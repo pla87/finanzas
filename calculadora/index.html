@@ -317,6 +317,50 @@
     .modo-btn:hover { border-color: rgb(var(--brand-accent)); }
     .modo-btn:focus-visible { outline: 2px solid rgb(var(--brand-accent) / 0.6); outline-offset: 1px; }
     .modo-btn:disabled { opacity: .6; cursor: default; }
+    /* Rótulo de cada fuente de deuda («Con hipoteca» / «Sin hipoteca»). Cambia de texto con el
+       candado, y el ancho lo fija el más largo de los dos (data-max, en el idioma activo) para que
+       el cambio no mueva nada de lo que tiene al lado. */
+    .rotulo-fuente { display: inline-block; }
+    .rotulo-fuente::after { content: attr(data-max); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+    /* Tasación que sigue a la oferta: atenuada y en cursiva, que es la forma de decir «no es un dato
+       tuyo». No está desactivada: escribir en ella la hace propia. */
+    .campo.sigue { opacity: .6; font-style: italic; font-weight: 500; }
+    .campo.sigue:focus { opacity: 1; }
+    /* Conmutador de tres posiciones: cada opción es un botón de radio; la marcada va en el acento. */
+    .seg { display: inline-flex; border: 1px solid rgb(var(--brand-border)); border-radius: 6px; overflow: hidden; background: rgb(var(--brand-bg)); flex: none; }
+    .seg button { margin: 0; padding: 4px 8px; font: inherit; font-size: 11px; line-height: 1; color: rgb(var(--brand-textMuted)); background: transparent; border: 0; cursor: pointer; white-space: nowrap; }
+    .seg button + button { border-left: 1px solid rgb(var(--brand-border)); }
+    .seg button[aria-checked="true"] { background: rgb(var(--brand-accent)); color: #fff; font-weight: 700; }
+    .seg button:hover:not([aria-checked="true"]):not(:disabled) { color: rgb(var(--brand-accent)); }
+    .seg button:focus-visible { outline: 2px solid rgb(var(--brand-accent) / 0.6); outline-offset: -2px; }
+    .seg button:disabled { opacity: .6; cursor: default; }
+    /* Interruptor de «Amortización de capital». */
+    .interruptor { display: inline-flex; cursor: pointer; }
+    .interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .interruptor-pista { position: relative; width: 30px; height: 16px; border-radius: 999px; background: rgb(var(--brand-border)); transition: background .15s; }
+    .interruptor-pista::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+    .interruptor input:checked + .interruptor-pista { background: rgb(var(--brand-accent)); }
+    .interruptor input:checked + .interruptor-pista::after { transform: translateX(14px); }
+    .interruptor input:focus-visible + .interruptor-pista { outline: 2px solid rgb(var(--brand-accent) / 0.6); outline-offset: 2px; }
+    .interruptor input:disabled + .interruptor-pista { opacity: .6; }
+    /* La acelerada del préstamo no tiene sentido sin amortizar capital: se atenúa. */
+    .casilla.no-aplica { opacity: .45; cursor: default; }
+    .casilla.no-aplica input { cursor: default; }
+    /* Reordenar las opciones del comparador: asa en la cabecera, columna arrastrada atenuada e
+       indicador de destino como una raya en el borde de la columna (en todas sus filas). */
+    .cmp-asa { font-size: 12px; line-height: 18px; padding: 0 5px; border-radius: 6px; cursor: grab; touch-action: none; user-select: none;
+      border: 1px solid rgb(var(--brand-border)); background: rgb(var(--brand-bg)); color: rgb(var(--brand-textMuted)); }
+    .cmp-asa:hover, .cmp-asa:focus-visible { border-color: rgb(var(--brand-accent)); color: rgb(var(--brand-accent)); outline: none; }
+    .cmp-asa:disabled { opacity: .4; cursor: default; }
+    .tbl-comparar thead th[data-opcion] { cursor: grab; }
+    .tbl-comparar thead th[data-opcion] button { cursor: pointer; }
+    .tbl-comparar thead th[data-opcion] .cmp-asa { cursor: grab; }
+    .tbl-comparar .cmp-arrastrada { opacity: .45; }
+    .tbl-comparar .cmp-dest-izq { box-shadow: inset 3px 0 0 rgb(var(--brand-accent)); }
+    .tbl-comparar .cmp-dest-der { box-shadow: inset -3px 0 0 rgb(var(--brand-accent)); }
+    body.cmp-arrastrando, body.cmp-arrastrando * { user-select: none !important; cursor: grabbing !important; }
+    #cmpFantasma { position: fixed; z-index: 9999; pointer-events: none; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      background: rgb(var(--brand-accent)); color: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.3); transform: translate(-50%, -140%); }
     /* Aviso de recorte: discreto, junto al campo y fugaz. El ámbar es el color de «ojo» de la
        herramienta; el rojo se reserva para los valores que se dejan tal cual pero preocupan. */
     .aviso-limite { position: fixed; z-index: 9998; max-width: min(86vw, 22rem);
@@ -465,6 +509,15 @@
           <div class="control"><span class="mini">€</span><input type="text" inputmode="decimal" data-money id="oferta" value="247000" class="campo text-brand-accent"><span class="mini">-%</span><input type="text" inputmode="decimal" id="descuentoOferta" value="5" class="campo campo-corto" data-i18n-title="descuentoOfertaTip"></div>
         </div>
 
+        <!-- La tasación no lleva candado: mientras nadie la toque vale lo mismo que la oferta y la
+             sigue (campo atenuado); al escribir una propia queda fija, y ♻️ la vuelve a enlazar. La
+             casilla oculta guarda si es propia, y viaja con el guardado, el historial y el enlace. -->
+        <div class="fila">
+          <label for="tasacion" class="tooltip-help" data-i18n="tasacion" data-i18n-title="tasacionTipSigue">Tasación</label>
+          <div class="control"><span class="hueco-candado"></span><span class="unidad">€</span><input type="text" inputmode="decimal" data-money id="tasacion" value="247000" class="campo sigue"></div>
+        </div>
+        <input type="checkbox" id="tasacionPropia" class="hidden">
+
         <div class="fila">
           <label for="superficie" class="tooltip-help" data-i18n-title="superficieTip"><span data-i18n="superficie">Superficie</span> <span class="opacity-70">(<span id="outEurM2" class="num">--</span>)</span></label>
           <div class="control"><span class="hueco-candado"></span><span class="unidad">m²</span><input type="text" inputmode="decimal" data-money id="superficie" value="80" class="campo"></div>
@@ -526,7 +579,7 @@
         <div class="space-y-3">
         <div class="flex items-center gap-2 pt-1">
           <button type="button" class="lock-btn" onclick="alternarFuente('hipoteca')" id="lockHipoteca"></button>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-brand-textMuted" data-i18n="hipoteca">Hipoteca</h3>
+          <h3 id="rotuloHipoteca" class="rotulo-fuente text-xs font-bold uppercase tracking-wider text-brand-textMuted">Con hipoteca</h3>
         </div>
         <input type="checkbox" id="usarHipoteca" checked class="hidden">
         <div id="bloqueHipoteca" class="space-y-3">
@@ -534,6 +587,18 @@
             <label for="pctFinanciado" class="tooltip-help" data-i18n="pctFinanciado" data-i18n-title="pctFinanciadoTip">Porcentaje financiado</label>
             <div class="control"><span class="hueco-candado"></span><span class="unidad">%</span><input type="text" inputmode="decimal" id="pctFinanciado" value="70" class="campo text-brand-accent"></div>
           </div>
+          <!-- Sobre qué valor se aplica el %. «Compra» es la oferta, que es lo que la herramienta
+               ha financiado siempre. El <select> oculto es el que guarda, comparte y restaura. -->
+          <div class="fila">
+            <span class="etq tooltip-help" id="lblBaseHip" data-i18n="baseHipoteca" data-i18n-title="baseHipotecaTip">Sobre</span>
+            <div class="seg" id="segBaseHipoteca" role="radiogroup" data-i18n-aria="baseHipotecaAria" aria-label="Valor sobre el que se financia">
+              <button type="button" role="radio" data-base="compra" aria-checked="true" data-i18n="baseCompra" data-i18n-title="baseCompraTip">Compra</button>
+              <button type="button" role="radio" data-base="tasacion" aria-checked="false" data-i18n="baseTasacion" data-i18n-title="baseTasacionTip">Tasación</button>
+              <button type="button" role="radio" data-base="menor" aria-checked="false" data-i18n="baseMenor" data-i18n-title="baseMenorTip">El menor</button>
+            </div>
+            <select id="baseHipoteca" class="hidden" aria-hidden="true" tabindex="-1"><option value="compra" selected>compra</option><option value="tasacion">tasacion</option><option value="menor">menor</option></select>
+          </div>
+          <p id="notaBaseHip" class="text-[10px] text-brand-textMuted leading-snug -mt-1"></p>
           <div class="fila">
             <div class="etq-doble"><label for="plazoHipoteca" data-i18n="plazo">Plazo</label><label class="casilla tooltip-help" data-i18n-title="aceleradaHipTip">(<input type="checkbox" id="hipotecaAcelerada"> <span data-i18n="aceleradaCorta">amort. acelerada</span>)</label></div>
             <div class="control"><span class="hueco-candado"></span><span class="unidad" data-i18n="kpiAnos">años</span><input type="text" inputmode="decimal" id="plazoHipoteca" value="30" class="campo"></div>
@@ -562,7 +627,7 @@
         <div class="space-y-3">
         <div class="flex items-center gap-2 pt-2 border-t border-brand-border">
           <button type="button" class="lock-btn mt-3" onclick="alternarFuente('prestamo')" id="lockPrestamo"></button>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-brand-textMuted mt-3" data-i18n="prestamo">Préstamo personal</h3>
+          <h3 id="rotuloPrestamo" class="rotulo-fuente text-xs font-bold uppercase tracking-wider text-brand-textMuted mt-3">Sin préstamo personal</h3>
         </div>
         <input type="checkbox" id="usarPrestamo" class="hidden">
         <div id="bloquePrestamo" class="space-y-3">
@@ -571,7 +636,11 @@
             <div class="control"><span class="hueco-candado"></span><span class="unidad">€</span><input type="text" inputmode="decimal" data-money id="importePrestamo" value="0" class="campo text-brand-accent"></div>
           </div>
           <div class="fila">
-            <div class="etq-doble"><label for="plazoPrestamo" data-i18n="plazo">Plazo</label><label class="casilla tooltip-help" data-i18n-title="aceleradaPreTip">(<input type="checkbox" id="prestamoAcelerado" checked> <span data-i18n="aceleradaCorta">amort. acelerada</span>)</label></div>
+            <label for="amortizacionPre" class="tooltip-help" data-i18n="amortizacionCapital" data-i18n-title="amortizacionCapitalTip">Amortización de capital</label>
+            <div class="control"><span class="hueco-candado"></span><label class="interruptor"><input type="checkbox" id="amortizacionPre" checked><span class="interruptor-pista" aria-hidden="true"></span></label></div>
+          </div>
+          <div class="fila">
+            <div class="etq-doble"><label for="plazoPrestamo" data-i18n="plazo">Plazo</label><label class="casilla tooltip-help" id="lblAceleradaPre" data-i18n-title="aceleradaPreTip">(<input type="checkbox" id="prestamoAcelerado" checked> <span data-i18n="aceleradaCorta">amort. acelerada</span>)</label></div>
             <div class="control"><span class="hueco-candado"></span><span class="unidad" data-i18n="kpiAnos">años</span><input type="text" inputmode="decimal" id="plazoPrestamo" value="5" class="campo"></div>
           </div>
           <div class="fila">
@@ -711,7 +780,15 @@
           <div class="h-72"><canvas id="chartPatrimonio" role="img" aria-label="Líneas de ganancia, deuda viva y caja acumulada a lo largo de la proyección" data-i18n-aria="ariaPatrimonio" class="grafica-lienzo"></canvas><p class="grafica-aviso text-xs text-brand-textMuted text-center px-4 pt-16" hidden data-i18n="graficasNoDisponibles"></p></div>
         </div>
         <div class="bg-brand-card border border-brand-border rounded-xl p-5">
-          <h3 class="text-sm font-bold mb-3" data-i18n="graficaRentabilidad">Rentabilidad anualizada acumulada</h3>
+          <!-- Con opciones en el comparador, la cabecera lleva un conmutador para ver sólo la financiación
+               actual o una línea por cada opción comparada. Sin opciones no hay nada que elegir y se oculta. -->
+          <div class="flex items-center justify-between flex-wrap gap-x-3 gap-y-2 mb-3">
+            <h3 class="text-sm font-bold" data-i18n="graficaRentabilidad">Rentabilidad anualizada acumulada</h3>
+            <div class="seg" id="segGraficaRent" role="radiogroup" data-i18n-aria="graficaModoAria" aria-label="Qué líneas dibujar" hidden>
+              <button type="button" role="radio" data-modo="actual" aria-checked="true" data-i18n="graficaSoloActual">Solo la actual</button>
+              <button type="button" role="radio" data-modo="todas" aria-checked="false" data-i18n="graficaTodas">Todas las opciones comparadas</button>
+            </div>
+          </div>
           <div class="h-72"><canvas id="chartRentabilidad" role="img" aria-label="Línea de la rentabilidad anualizada acumulada, año a año" data-i18n-aria="ariaRentabilidad" class="grafica-lienzo"></canvas><p class="grafica-aviso text-xs text-brand-textMuted text-center px-4 pt-16" hidden data-i18n="graficasNoDisponibles"></p></div>
         </div>
       </div>
@@ -887,6 +964,7 @@
   <script>
     const STORAGE_KEY = 'calc_pisos_v2';
     const THEME_KEY = 'calc_pisos_theme';
+    const GRAFICA_KEY = 'calc_pisos_grafica';
     const LANG_KEY = 'calc_pisos_lang';
 
 
@@ -1017,6 +1095,24 @@
         apertura: 'Comisión apertura',
         aperturaTip: 'Porcentaje del principal de esta deuda que cobra el banco al firmar. Se paga de tu bolsillo, así que suma a la liquidez aportada.\n\nFiscalmente es un gasto de financiación, como los intereses: se deduce en el primer año del alquiler, dentro del mismo tope que los intereses (los gastos de financiación y de conservación no pueden superar los ingresos del año): lo que no quepa se deduce en los cuatro años siguientes. No forma parte del valor de adquisición del piso.',
         aceleradaHipTip: 'Amortización acelerada. Si está marcada, cada año la caja acumulada se destina a reducir el principal de la hipoteca\nen lugar de quedarse en tu bolsillo. Cancela la deuda mucho antes.\n\nCon las dos aceleradas, el dinero va primero a la deuda con el tipo más alto.',
+        tasacion: 'Tasación', tasacionTipSigue: 'Valor que fija la tasadora para el banco. Mientras no la toques vale lo mismo que la oferta y la sigue (por eso se ve atenuada). Escribe la tuya y queda fija; ♻️ la vuelve a enlazar.',
+        tasacionTipPropia: 'Valor que fija la tasadora para el banco. Es una cifra tuya y ya no sigue a la oferta; ♻️ la vuelve a enlazar. Sólo cuenta si financias sobre la tasación o sobre el menor de los dos valores.',
+        avisoTasacion: 'La tasación se aleja un {0} de la oferta (más de ±30 %). Es posible, pero conviene comprobarla: el banco financia sobre el menor de los dos valores.',
+        baseHipoteca: 'Financiar sobre', baseHipotecaAria: 'Valor sobre el que se financia la hipoteca',
+        baseHipotecaTip: 'Valor sobre el que se aplica el porcentaje financiado. Los bancos financian sobre el menor entre el precio de compra y la tasación: si tasan por debajo de lo que pagas, la hipoteca se calcula sobre la tasación y la diferencia la pones tú.',
+        baseCompra: 'Compra', baseCompraTip: 'Valor de compra: la oferta (lo de siempre)',
+        baseTasacion: 'Tasación', baseTasacionTip: 'Valor de tasación',
+        baseMenor: 'El menor', baseMenorTip: 'El menor de los dos: compra o tasación',
+        notaBaseCompra: 'Base: {0} (valor de compra)', notaBaseTasacion: 'Base: {0} (valor de tasación)', notaBaseMenorCompra: 'Base: {0} (el menor: la compra)', notaBaseMenorTasacion: 'Base: {0} (el menor: la tasación)',
+        rotuloConHipoteca: 'Con hipoteca', rotuloSinHipoteca: 'Sin hipoteca', rotuloConPrestamo: 'Con préstamo personal', rotuloSinPrestamo: 'Sin préstamo personal',
+        amortizacionCapital: 'Amortización de capital',
+        amortizacionCapitalTip: 'Activa: cuota constante, el principal baja cada mes (lo de siempre).\n\nDesactivada: préstamo sólo de intereses. La cuota mensual es sólo el interés, el principal no baja durante el plazo y se devuelve de una vez al acabar (o al vender, si es antes, como deuda viva). Ese pago final sale de la caja del año y, si no llega, de una aportación tuya. Los intereses se siguen deduciendo.',
+        aceleradaPreSinCapital: 'No disponible: con el préstamo sólo de intereses no hay principal que ir amortizando; se paga entero al final.',
+        compNomSoloInt: 'sólo intereses', compNomBaseTasacion: 'sobre tasación', compNomBaseMenor: 'sobre el menor',
+        compMover: 'Mover la opción {0}: Alt+← / Alt+→ (o arrastrar)', compMovida: '{0} pasa a la posición {1} de {2}',
+        compCosteFin: 'Coste de la financiación',
+        compCosteFinTip: 'Lo que cuesta financiarse a lo largo de todo el horizonte, antes de impuestos: intereses de la hipoteca + intereses del préstamo personal + comisiones de apertura.\nNo incluye el principal que devuelves, ni los gastos de compra, ni lo que desgravan los intereses.\nSustituye a «Intereses pagados» cuando alguna opción usa préstamo, porque lo engloba.',
+        graficaSoloActual: 'Solo la actual', graficaTodas: 'Todas las opciones comparadas', graficaModoAria: 'Qué líneas dibujar en la gráfica de rentabilidad', serieActual: 'Actual (en pantalla)',
         aceleradaPreTip: 'Amortización acelerada. Si está marcada, la caja acumulada amortiza este préstamo.\n\nCon las dos aceleradas, el dinero va primero a la deuda con el tipo más alto\ny sólo lo que sobre a la otra.',
         cuotaMensual: 'Cuota mensual', cuota: 'Cuota', principal: 'Principal', sinHipoteca: 'Sin hipoteca', sinPrestamo: 'Sin préstamo',
         rupturaCaja: 'Caja a 0 al',
@@ -1135,7 +1231,7 @@
         avisoImpuestos: 'Los tipos de ITP y AJD que trae la herramienta son orientativos, revisados en septiembre de 2026 contra agregadores fiscales y no contra los boletines autonómicos. Cambian con cada presupuesto, varios los cobran por tramos de valor, y hay tipos reducidos por edad, renta, familia numerosa o zona despoblada que esto no recoge. Comprueba el tipo vigente en tu comunidad y ajústalo abriendo el candado del impuesto de compra.',
         ayudaTitulo: 'Cómo funciona el modelo',
         ayuda1t: 'Qué calcula.', ayuda1: 'Compras un piso con una hipoteca y, si quieres, un préstamo personal; lo que no cubran lo pones de tu bolsillo. La herramienta proyecta año a año la deuda viva, el valor del inmueble, la caja que genera y la rentabilidad anualizada acumulada.',
-        ayuda2t: 'Las cuotas.', ayuda2: 'Hipoteca y préstamo son de cuota constante (sistema francés) y se amortizan mes a mes. El saldo que ves cada año es el que queda tras las doce cuotas.',
+        ayuda2t: 'Las cuotas.', ayuda2: 'Hipoteca y préstamo son de cuota constante (sistema francés) y se amortizan mes a mes. El saldo que ves cada año es el que queda tras las doce cuotas. Si desactivas «Amortización de capital» en el préstamo, éste es sólo de intereses: el saldo no baja y el principal se paga entero al acabar el plazo (o al vender).',
         ayuda3t: 'La amortización acelerada.', ayuda3: 'Si la activas, la caja acumulada no se queda en tu bolsillo: cada año se descuenta del principal pendiente y el contador de caja vuelve a cero. Cuando están activas las dos, cobra primero la deuda con el tipo más alto, que suele ser el préstamo personal pero no tiene por qué: el orden lo deciden los tipos que hayas puesto.',
         ayuda4t: 'Los impuestos.', ayuda4: 'Del alquiler anual se restan los gastos, el interés que se paga ese año por los préstamos y la amortización fiscal. Sobre lo que queda se aplica tu tipo marginal, pero sólo a la parte que tributa. El interés es el real de cada año, no un reparto uniforme: en una cuota francesa pesa mucho al principio y poco al final.',
         ayudaIrpft: 'La reducción del alquiler.', ayudaIrpf: 'La «parte que tributa» arranca en el 50 %. Desde la Ley 12/2023, para los contratos firmados desde el 26 de mayo de 2023, la reducción general por alquilar una vivienda como residencia habitual es del 50 % del rendimiento neto. Puede ser del 60 % (si hiciste obras de rehabilitación en los dos años anteriores), del 70 % (inquilino de 18 a 35 años en zona tensionada, o vivienda social) o del 90 % (nuevo contrato en zona tensionada con una rebaja de más del 5 % sobre la renta anterior). Si te corresponde otra, cámbiala en Parámetros: con un 60 % de reducción tributa el 40 %, con un 70 % el 30 % y con un 90 % el 10 %.',
@@ -1293,6 +1389,24 @@
         apertura: 'Arrangement fee',
         aperturaTip: 'Percentage of this debt\u2019s principal that the bank charges at signing. You pay it out of pocket, so it adds to the cash you put in.\n\nFor tax it is a financing expense, like interest: it is deducted in the first rental year, within the same cap as interest (financing and upkeep costs cannot exceed the year\u2019s rent): whatever does not fit is deducted over the next four years. It is not part of the flat\u2019s acquisition value.',
         aceleradaHipTip: 'Accelerated repayment. If ticked, each year the accumulated cash pays down mortgage principal instead of\nstaying in your pocket. It clears the debt far sooner.\n\nWith both accelerated, the money goes first to whichever debt carries the higher rate.',
+        tasacion: 'Appraisal', tasacionTipSigue: 'Value the appraiser sets for the bank. Until you touch it, it equals the offer and follows it (hence the dimmed look). Type your own and it stays fixed; ♻️ links it back.',
+        tasacionTipPropia: 'Value the appraiser sets for the bank. It is your own figure and no longer follows the offer; ♻️ links it back. It only matters if you finance on the appraisal or on the lower of the two values.',
+        avisoTasacion: 'The appraisal is {0} away from the offer (more than ±30%). It is possible, but worth checking: the bank lends on the lower of the two values.',
+        baseHipoteca: 'Finance on', baseHipotecaAria: 'Value the mortgage is financed on',
+        baseHipotecaTip: 'Value the financed percentage applies to. Banks lend on the lower of the purchase price and the appraisal: if they appraise below what you pay, the mortgage is sized on the appraisal and you cover the difference.',
+        baseCompra: 'Purchase', baseCompraTip: 'Purchase value: the offer (as always)',
+        baseTasacion: 'Appraisal', baseTasacionTip: 'Appraised value',
+        baseMenor: 'The lower', baseMenorTip: 'The lower of the two: purchase or appraisal',
+        notaBaseCompra: 'Base: {0} (purchase value)', notaBaseTasacion: 'Base: {0} (appraised value)', notaBaseMenorCompra: 'Base: {0} (the lower: purchase)', notaBaseMenorTasacion: 'Base: {0} (the lower: appraisal)',
+        rotuloConHipoteca: 'With mortgage', rotuloSinHipoteca: 'Without mortgage', rotuloConPrestamo: 'With personal loan', rotuloSinPrestamo: 'Without personal loan',
+        amortizacionCapital: 'Capital repayment',
+        amortizacionCapitalTip: 'On: constant instalment, principal falls every month (as always).\n\nOff: interest-only loan. The monthly instalment is just the interest, the principal does not fall during the term and is repaid in one go at the end (or on sale, if earlier, as live debt). That final payment comes out of the year\u2019s cash and, if it falls short, from a contribution of yours. Interest stays deductible.',
+        aceleradaPreSinCapital: 'Not available: with an interest-only loan there is no principal to pay down gradually; it is repaid in full at the end.',
+        compNomSoloInt: 'interest-only', compNomBaseTasacion: 'on appraisal', compNomBaseMenor: 'on the lower',
+        compMover: 'Move option {0}: Alt+← / Alt+→ (or drag)', compMovida: '{0} moves to position {1} of {2}',
+        compCosteFin: 'Financing cost',
+        compCosteFinTip: 'What financing costs over the whole horizon, before tax: mortgage interest + personal loan interest + arrangement fees.\nIt does not include the principal you repay, purchase costs, or what the interest saves in tax.\nIt replaces \u201cInterest paid\u201d when any option uses a loan, because it contains it.',
+        graficaSoloActual: 'Current only', graficaTodas: 'All compared options', graficaModoAria: 'Which lines to draw in the return chart', serieActual: 'Current (on screen)',
         aceleradaPreTip: 'Accelerated repayment. If ticked, accumulated cash pays down this loan.\n\nWith both accelerated, the money goes first to whichever debt carries the higher\nrate, and only the remainder to the other.',
         cuotaMensual: 'Monthly instalment', cuota: 'Instalment', principal: 'Principal', sinHipoteca: 'No mortgage', sinPrestamo: 'No loan',
         rupturaCaja: 'Cash at 0 at',
@@ -1411,7 +1525,7 @@
         avisoImpuestos: 'The ITP and AJD rates shipped with this tool are indicative, reviewed in September 2026 against tax aggregators rather than the regional statute books. They change with every budget, several communities charge them in value brackets, and there are reduced rates by age, income, family size or depopulated area that this does not capture. Check the rate in force in your community and adjust it by unlocking the purchase tax.',
         ayudaTitulo: 'How the model works',
         ayuda1t: 'What it computes.', ayuda1: 'You buy a flat with a mortgage and, optionally, a personal loan; whatever they do not cover you put in yourself. The tool projects debt outstanding, property value, cash generated and the cumulative annualised return, year by year.',
-        ayuda2t: 'The instalments.', ayuda2: 'Mortgage and loan are constant-instalment (French amortisation) and repay monthly. The balance shown each year is what remains after the twelve instalments.',
+        ayuda2t: 'The instalments.', ayuda2: 'Mortgage and loan are constant-instalment (French amortisation) and repay monthly. The balance shown each year is what remains after the twelve instalments. If you turn off \u201cCapital repayment\u201d on the loan it becomes interest-only: the balance does not fall and the principal is repaid in full at the end of the term (or on sale).',
         ayuda3t: 'Accelerated repayment.', ayuda3: 'Switch it on and accumulated cash does not stay in your pocket: each year it comes off the outstanding principal and the cash counter resets. With both on, whichever debt carries the higher rate is paid first — usually the personal loan, but not necessarily: the rates you enter decide the order.',
         ayuda4t: 'The tax.', ayuda4: 'Costs, the interest paid that year on the loans and depreciation come off the annual rent. Your marginal rate applies to what is left, but only to the share that is actually taxed. Interest is the real figure for each year, not an even spread: on a constant instalment it weighs heavily at the start and lightly at the end.',
         ayudaIrpft: 'The letting relief.', ayudaIrpf: 'The "share actually taxed" starts at 50%. Since Law 12/2023, for contracts signed from 26 May 2023, the general relief for letting a home as a main residence is 50% of net rental income. It can be 60% (if you carried out refurbishment works in the previous two years), 70% (tenant aged 18 to 35 in a stressed area, or social housing) or 90% (a new contract in a stressed area with a rent cut of more than 5% on the previous one). If another applies to you, change it in Parameters: with a 60% relief 40% is taxed, with 70% it is 30% and with 90% it is 10%.',
@@ -1520,7 +1634,8 @@
 
         { q: '¿Por qué el préstamo personal casi nunca compensa?', a: `
           <p>Porque cruza la línea al revés. Un préstamo personal cuesta, ya deducido, bastante más de lo que rinde el piso, así que cada euro financiado así <strong>resta</strong> rentabilidad en vez de sumarla.</p>
-          <p>Sirve para llegar a una operación que no podrías hacer de otro modo, no para mejorarla. Si lo activas, mira cómo la rentabilidad anualizada baja mientras la deuda dura, y cómo se recupera en cuanto se cancela.</p>` },
+          <p>Sirve para llegar a una operación que no podrías hacer de otro modo, no para mejorarla. Si lo activas, mira cómo la rentabilidad anualizada baja mientras la deuda dura, y cómo se recupera en cuanto se cancela.</p>
+          <p>Si desactivas «Amortización de capital» el préstamo es sólo de intereses: la cuota baja a ese interés y el principal no se mueve, pero se devuelve de golpe al acabar el plazo, de la caja de ese año. Suma más intereses en total, porque la deuda no baja mientras tanto; a cambio, hasta el final la cuota es más pequeña.</p>` },
 
         { q: '¿Por qué amortizar anticipadamente puede bajar la rentabilidad?', a: `
           <p>Porque amortizar es invertir al tipo de tu hipoteca. Si la tienes al 2,8% y el piso rinde más que eso, cada euro que metes en amortizar renta un 2,2% en vez de lo que rentaría en cualquier otro sitio.</p>
@@ -1586,7 +1701,8 @@
 
         { q: 'Why does a personal loan almost never pay?', a: `
           <p>Because it crosses the line the wrong way. After the deduction, a personal loan costs considerably more than the property earns, so every euro financed that way <strong>subtracts</strong> return rather than adding it.</p>
-          <p>It is there to make a deal possible that otherwise would not be, not to improve one. Switch it on and watch the annualised return sag while the loan lasts, then recover once it clears.</p>` },
+          <p>It is there to make a deal possible that otherwise would not be, not to improve one. Switch it on and watch the annualised return sag while the loan lasts, then recover once it clears.</p>
+          <p>If you turn off \u201cCapital repayment\u201d the loan is interest-only: the instalment drops to that interest and the principal does not move, but it is repaid in one go at the end of the term, out of that year\u2019s cash. It adds up to more interest overall, because the debt does not fall in the meantime; in return the instalment is smaller until the end.</p>` },
 
         { q: 'Why can early repayment lower the return?', a: `
           <p>Because repaying early is investing at your mortgage rate. If it is at 2.8% and the flat earns more than that, every euro you put into repayment earns 2.2% instead of what it would have earned anywhere else.</p>
@@ -1851,6 +1967,52 @@
       const bloque = el('bloque' + capitalizar(fuente));
       bloque.classList.toggle('fuente-off', !activa);
       bloque.querySelectorAll('input, select, button').forEach(e => { e.disabled = !activa; });
+      // El rótulo dice en qué estado está la deuda. Su ancho lo fija el más largo de los dos textos
+      // (data-max), así que el cambio no mueve nada a su lado.
+      const [con, sin] = fuente === 'hipoteca' ? ['rotuloConHipoteca', 'rotuloSinHipoteca'] : ['rotuloConPrestamo', 'rotuloSinPrestamo'];
+      const rotulo = el('rotulo' + capitalizar(fuente));
+      rotulo.textContent = t(activa ? con : sin);
+      rotulo.dataset.max = [t(con), t(sin)].reduce((a, b) => b.length > a.length ? b : a);
+      if (fuente === 'prestamo') pintarAmortizacionPre();
+      else pintarBaseHipoteca();
+    }
+
+    // «Amortización de capital» sólo cuenta con el préstamo vivo; sin ella, la acelerada del préstamo
+    // no tiene sentido y se atenúa (conserva su marca, por si se vuelve a amortizar capital).
+    function pintarAmortizacionPre() {
+      const activa = el('usarPrestamo').checked, amortiza = el('amortizacionPre').checked;
+      const acel = el('prestamoAcelerado'), etiqueta = el('lblAceleradaPre');
+      const sinCapital = activa && !amortiza;
+      acel.disabled = !activa || !amortiza;
+      etiqueta.classList.toggle('no-aplica', sinCapital);
+      etiqueta.title = sinCapital ? t('aceleradaPreSinCapital') : t('aceleradaPreTip');
+    }
+
+    // El conmutador de tres posiciones refleja el <select> oculto, que es el que guarda, comparte y
+    // restaura. Sólo la opción marcada entra en el orden del tabulador (la flecha mueve dentro).
+    function pintarBaseHipoteca() {
+      const base = el('baseHipoteca').value;
+      el('segBaseHipoteca').querySelectorAll('[data-base]').forEach(b => {
+        const marcada = b.dataset.base === base;
+        b.setAttribute('aria-checked', String(marcada));
+        b.tabIndex = marcada ? 0 : -1;
+      });
+    }
+    function elegirBaseHipoteca(base) {
+      const sel = el('baseHipoteca');
+      if (sel.value === base) return;
+      sel.value = base;
+      pintarBaseHipoteca();
+      confirmarCambio();
+    }
+
+    // La tasación sigue a la oferta mientras no sea propia. Se ve en el campo (atenuado) y en su globo.
+    function pintarTasacion() {
+      const propia = el('tasacionPropia').checked, campo = el('tasacion');
+      campo.classList.toggle('sigue', !propia);
+      campo.dataset.i18nTitle = propia ? 'tasacionTipPropia' : 'tasacionTipSigue';
+      const rotulo = document.querySelector('label[for="tasacion"]');
+      if (rotulo) rotulo.dataset.i18nTitle = campo.dataset.i18nTitle;
     }
 
     function alternarFuente(fuente) {
@@ -1877,6 +2039,7 @@
       descuentoOferta: { min: 0, max: 90, paso: 0.01, dec: 2, u: '%' },
       oferta: { min: 1000, max: MAX_IMPORTE, paso: 1, dec: 0, u: '€' },
       valor: { min: 1000, max: MAX_IMPORTE, paso: 1, dec: 0, u: '€' },
+      tasacion: { min: 1000, max: MAX_IMPORTE, paso: 1, dec: 0, u: '€' },
       superficie: { min: 10, max: 5000, paso: 1, dec: 0, u: 'm²' },
       pctImpuestos: { min: 0, max: 15, paso: 0.01, dec: 2, u: '%' },
       pctNotaria: { min: 0, max: 5, paso: 0.01, dec: 2, u: '%' },
@@ -2082,7 +2245,7 @@
     // Avisos en rojo: cada valor posible pero preocupante pone su campo en rojo y deja la
     // explicación en el title. Un campo que no avisa vuelve a su title de siempre. Nada se
     // corrige: son valores posibles, y quien los escribe puede tener sus razones.
-    const IDS_AVISO = ['oferta', 'descuentoOferta', 'superficie', 'outEurM2', 'pctImpuestos', 'pctNotaria', 'comision', 'reforma',
+    const IDS_AVISO = ['oferta', 'tasacion', 'descuentoOferta', 'superficie', 'outEurM2', 'pctImpuestos', 'pctNotaria', 'comision', 'reforma',
       'plazoHipoteca', 'tipoHipoteca', 'aperturaHip', 'plazoPrestamo', 'tipoPrestamo', 'aperturaPre',
       'alquiler', 'mesesVacios', ...GASTOS_ESTIMADOS, 'inflacion', 'revalorizacion',
       'tasaIbi', 'tasaComunidad', 'tasaSeguroHogar', 'tasaImpagos', 'tasaMantenimiento',
@@ -2092,6 +2255,12 @@
       const av = {};
       const poner = (ids, texto) => { if (texto) [].concat(ids).forEach(id => { av[id] = av[id] || texto; }); };
       poner('oferta', d.oferta > d.precioAnunciado + 0.5 && t('avisoOfertaMayor'));
+      // Una tasación propia muy lejos de la oferta: el banco financia sobre el menor de las dos, y una
+      // diferencia grande suele ser una errata. Mientras sigue a la oferta no hay nada que avisar.
+      if (el('tasacionPropia').checked && d.oferta > 0) {
+        const desvio = d.tasacion / d.oferta - 1;
+        poner('tasacion', Math.abs(desvio) > 0.3 + 1e-9 && tf('avisoTasacion', (desvio > 0 ? '+' : '−') + fmtPct(Math.abs(desvio), 1)));
+      }
       poner('descuentoOferta', d.descuento > 0.4 + 1e-6 && tf('avisoDescuento', fmtPct(d.descuento, 1)));
       if (d.superficie > 0) {
         const m2 = d.oferta / d.superficie;
@@ -2305,6 +2474,10 @@
       // ofertaDesdeDescuento), y cualquiera de las dos se escribe sin pedir permiso.
       const oferta = num('oferta');
       const valor = estimado('valor', oferta);
+      // La tasación sigue a la oferta mientras no sea propia (sin candado: lo decide la casilla oculta).
+      const tasacionPropia = el('tasacionPropia').checked;
+      if (!tasacionPropia) fijar('tasacion', oferta);
+      const tasacion = tasacionPropia ? num('tasacion') : oferta;
       const superficie = num('superficie');
       const comision = num('comision');
       const ivaComision = yes('ivaComision');
@@ -2324,7 +2497,13 @@
       // La hipoteca cubre un porcentaje del precio del piso; los gastos de compra no se financian.
       const usarHipoteca = el('usarHipoteca').checked;
       const pctFinanciado = usarHipoteca ? Math.min(Math.max(num('pctFinanciado'), 0), 100) : 0;
-      const principalHip = pctFinanciado / 100 * oferta;
+      // El % se aplica sobre la base elegida. «Valor de compra» es la oferta (lo que se ha financiado
+      // siempre, y el defecto, para que el ejemplo y los enlaces antiguos no cambien); los bancos
+      // financian sobre el menor de compra y tasación. Nunca más que el coste total, que es lo que
+      // hay que pagar: una tasación disparatada no puede dejar la liquidez en negativo.
+      const baseHipoteca = ['tasacion', 'menor'].includes(el('baseHipoteca').value) ? el('baseHipoteca').value : 'compra';
+      const baseHipValor = baseHipoteca === 'tasacion' ? tasacion : baseHipoteca === 'menor' ? Math.min(oferta, tasacion) : oferta;
+      const principalHip = Math.min(pctFinanciado / 100 * baseHipValor, costeTotal);
       // Los plazos también se acotan aquí, no sólo en el campo: un «?h=1e6» de un enlace o una cifra a
       // medio escribir no pueden alargar los bucles de la proyección.
       const plazoHip = Math.min(Math.max(num('plazoHipoteca'), 1), LIMITES.plazoHipoteca.max);
@@ -2347,8 +2526,12 @@
       }
       const plazoPre = Math.min(Math.max(num('plazoPrestamo'), 1), LIMITES.plazoPrestamo.max);
       const tipoPre = num('tipoPrestamo') / 100;
-      const cuotaPre = pmt(tipoPre / 12, plazoPre * 12, principalPre);
-      const preAcelerado = yes('prestamoAcelerado');
+      // Sin amortización de capital el préstamo es sólo de intereses: la cuota es el interés del mes,
+      // el principal no baja y se devuelve de golpe al acabar el plazo. La acelerada no tiene
+      // sentido ahí (no hay principal que ir bajando) y se ignora aunque la casilla siga marcada.
+      const amortizaPre = el('amortizacionPre').checked;
+      const cuotaPre = amortizaPre ? pmt(tipoPre / 12, plazoPre * 12, principalPre) : principalPre * tipoPre / 12;
+      const preAcelerado = yes('prestamoAcelerado') && amortizaPre;
 
       // La comisión de apertura se paga al firmar, como porcentaje del principal de cada deuda, y
       // sale de la liquidez del día uno: el banco no la financia. No entra en costeTotal porque no
@@ -2403,7 +2586,8 @@
       // Interés medio de toda la vida del préstamo. Ya no entra en la base fiscal -ahí va el
       // interés real de cada año- pero se sigue enseñando como referencia en la tabla fiscal.
       const interesHipAnual = plazoHip > 0 ? (plazoHip * 12 * cuotaHip - principalHip) / plazoHip : 0;
-      const interesPreAnual = plazoPre > 0 ? (plazoPre * 12 * cuotaPre - principalPre) / plazoPre : 0;
+      const interesPreAnual = !amortizaPre ? principalPre * tipoPre
+        : plazoPre > 0 ? (plazoPre * 12 * cuotaPre - principalPre) / plazoPre : 0;
 
       const inflacion = num('inflacion') / 100;
       // El piso puede correr a un ritmo distinto del de los precios. Cerrado, va a la par.
@@ -2467,6 +2651,21 @@
         return { fin: 0, cuotas, interes, principal: cuotas - interes };
       };
 
+      // Un año del préstamo personal. Con amortización de capital es el tramo de siempre. Sólo
+      // intereses: cada mes del plazo se paga el interés sobre el principal entero, y en el año en
+      // que acaba el plazo se devuelve el principal de una vez (va en las cuotas del año, así que
+      // sale de la caja o, si no llega, de una aportación, como cualquier otra cuota). Antes de ese
+      // año el saldo no se mueve; vender antes lo cuenta como deuda viva.
+      const mesesPre = Math.round(plazoPre * 12);
+      const tramoPre = (ini, n) => {
+        if (amortizaPre) return tramoAno(ini, tipoPre, cuotaPre);
+        if (!(ini >= SALDO_MINIMO)) return { fin: 0, cuotas: 0, interes: 0, principal: 0 };
+        const meses = Math.min(Math.max(mesesPre - (n - 1) * 12, 0), 12);
+        const interes = ini * tipoPre / 12 * meses;
+        if (mesesPre > n * 12) return { fin: ini, cuotas: interes, interes, principal: 0 };
+        return { fin: 0, cuotas: interes + ini, interes, principal: ini };
+      };
+
       // El interés deducible es el que se paga ese año, no la media de la vida del préstamo.
       // La hipoteca francesa carga casi todo el interés al principio: el primer año se paga bastante
       // más que la media de toda la vida, y deducir la media hacía pagar de más en los primeros
@@ -2528,7 +2727,7 @@
       // apertura, que es un gasto de una sola vez; el tope del art. 23.1.a sí se aplica.
       const primerAno = (principal, tipo, cuota) => tramoAno(principal, tipo, cuota);
       const hip1 = primerAno(principalHip, tipoHip, cuotaHip);
-      const pre1 = primerAno(principalPre, tipoPre, cuotaPre);
+      const pre1 = tramoPre(principalPre, 1);
       const regConPrestamo = regimen(hip1.interes + pre1.interes,
         (principalHip > 0 ? cuotaHip * 12 : 0) + (principalPre > 0 ? cuotaPre * 12 : 0), 1);
       const regConHipoteca = regimen(hip1.interes, principalHip > 0 ? cuotaHip * 12 : 0, 1);
@@ -2607,7 +2806,7 @@
           preIni = saldos.pre;
         }
         const dh = tramoAno(hipIni, tipoHip, cuotaHip);
-        const dp = tramoAno(preIni, tipoPre, cuotaPre);
+        const dp = tramoPre(preIni, n);
         const hipFin = dh.fin, preFin = dp.fin;
         const patrimonio = (valor + reforma) * Math.pow(1 + revalorizacion, n) - hipFin - preFin;
 
@@ -2731,7 +2930,7 @@
       const primeraAportacion = filas.find(f => f.aportacion > 0);
 
       return {
-        precioAnunciado, oferta, valor, superficie, reforma, comision, obraNueva, region,
+        precioAnunciado, oferta, valor, tasacion, baseHipoteca, baseHipValor, amortizaPre, superficie, reforma, comision, obraNueva, region,
         pctImpuestos, pctNotaria, gastosCompra, costeTotal, aportado,
         comisionHip, comisionPre, comisionApertura, recortes,
         usarHipoteca, pctFinanciado, principalHip, cuotaHip, plazoHip, tipoHip, tipoPre,
@@ -2810,6 +3009,14 @@
         : fmtPct(d.rupturaCaja, 2);
       el('outRupturaCaja').className = 'font-bold num ' + (d.rupturaCaja === undefined ? 'val-muted'
         : (d.rupturaCaja === null || tipoActual >= d.rupturaCaja) ? 'val-neg' : 'val-pos');
+      pintarTasacion();
+      pintarAmortizacionPre();
+      pintarBaseHipoteca();
+      // La base de la hipoteca, dicha con su cifra: es lo que explica por qué el principal no es el
+      // 70 % de la oferta cuando se financia sobre la tasación.
+      const claveNota = d.baseHipoteca === 'tasacion' ? 'notaBaseTasacion' : d.baseHipoteca === 'menor'
+        ? (d.tasacion < d.oferta ? 'notaBaseMenorTasacion' : 'notaBaseMenorCompra') : 'notaBaseCompra';
+      el('notaBaseHip').textContent = tf(claveNota, fmt(d.baseHipValor));
       el('outTopePrestamo').textContent = fmt(d.topePrestamo);
       el('outCuotaPrestamo').textContent = d.principalPre > 0 ? fmt(d.cuotaPre) : t('sinPrestamo');
       el('outLiquidez').textContent = fmt(d.aportado);
@@ -2974,6 +3181,7 @@
       renderRegimenes(d);
       renderTablas(d);
       renderFaqApalancamiento(d);
+      pintarSelectorGrafica();
       renderCharts(d);
       pintarAvisos(d);
       pintarComparacion();
@@ -3241,6 +3449,27 @@
       };
     }
 
+    // Qué dibuja la gráfica de rentabilidad: sólo la financiación actual o una línea por opción
+    // comparada. Es una preferencia de quien mira (como el tema), no parte del escenario: va en
+    // localStorage y no viaja en el enlace. Sin opciones el conmutador se esconde y se dibuja la actual.
+    let MODO_GRAFICA = 'actual';
+    try { if (localStorage.getItem(GRAFICA_KEY) === 'todas') MODO_GRAFICA = 'todas'; } catch (e) {}
+    const graficaDeTodas = () => MODO_GRAFICA === 'todas' && OPCIONES.length > 0;
+    function pintarSelectorGrafica() {
+      const seg = el('segGraficaRent');
+      seg.hidden = OPCIONES.length === 0;
+      seg.querySelectorAll('[data-modo]').forEach(b => {
+        const marcada = b.dataset.modo === MODO_GRAFICA;
+        b.setAttribute('aria-checked', String(marcada)); b.tabIndex = marcada ? 0 : -1;
+      });
+    }
+    function elegirModoGrafica(modo) {
+      if (modo === MODO_GRAFICA) return;
+      MODO_GRAFICA = modo;
+      try { localStorage.setItem(GRAFICA_KEY, modo); } catch (e) {}
+      render();
+    }
+
     function renderCharts(d) {
       // Sin Chart.js (CDN bloqueado o caído) no hay nada que dibujar: el lienzo se oculta y el
       // aviso ocupa su sitio, para que la tarjeta no quede vacía sin explicación.
@@ -3283,20 +3512,35 @@
         }
       });
 
+      // La serie de la financiación que hay en pantalla. Con varias líneas, la actual se destaca (más
+      // gruesa y con relleno) y cada opción lleva el nombre que tiene en el comparador y su color.
+      const serie = (filas) => [null, ...filas.map(f => f.anualizada === null ? null : f.anualizada * 100)];
+      const todas = graficaDeTodas();
+      const datasetsRent = [{
+        label: todas ? t('serieActual') : t('serieRentabilidad'),
+        data: serie(d.filas),
+        borderColor: colorVar('--brand-purple'), backgroundColor: colorVar('--brand-purple', todas ? 0.06 : 0.12),
+        fill: true, tension: 0.25, pointRadius: 0, borderWidth: todas ? 3.5 : 2, spanGaps: false,
+        // Debajo de las demás: si una opción es idéntica a la actual, su línea se ve sobre la gruesa y no queda tapada.
+        order: 99
+      }];
+      if (todas) {
+        // Las opciones se calculan con la misma maquinaria que el comparador, y sólo con el modo activo:
+        // en el modo normal esto ni se toca. El año de referencia no importa, sólo las filas.
+        const filasOpciones = conFinanciaciones(OPCIONES, o => o.filas);
+        const colores = [colorVar('--brand-accent'), colorVar('--brand-amber'), colorVar('--brand-emerald'), colorVar('--brand-rose')];
+        OPCIONES.forEach((o, i) => datasetsRent.push({
+          label: nombreOpcion(o), data: serie(filasOpciones[i]),
+          borderColor: colores[i % colores.length], backgroundColor: 'transparent',
+          fill: false, tension: 0.25, pointRadius: 0, borderWidth: 2, spanGaps: false, order: i + 1
+        }));
+      }
       charts.rentabilidad = new Chart(el('chartRentabilidad'), {
         type: 'line',
-        data: {
-          labels: anos,
-          datasets: [{
-            label: t('serieRentabilidad'),
-            data: [null, ...d.filas.map(f => f.anualizada === null ? null : f.anualizada * 100)],
-            borderColor: colorVar('--brand-purple'), backgroundColor: colorVar('--brand-purple', 0.12),
-            fill: true, tension: 0.25, pointRadius: 0, borderWidth: 2, spanGaps: false
-          }]
-        },
+        data: { labels: anos, datasets: datasetsRent },
         options: {
           responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: leyenda, tooltip: { callbacks: { label: c => `${fmtNum(c.parsed.y, 2)}%` } } },
+          plugins: { legend: leyenda, tooltip: { callbacks: { label: c => (todas ? c.dataset.label + ': ' : '') + `${fmtNum(c.parsed.y, 2)}%` } } },
           scales: { x: ejes.x, y: { grid: { color: rejillaColor }, ticks: { color: texto, font: { size: 10 }, callback: v => fmtNum(v, 0) + '%' } } }
         }
       });
@@ -3434,9 +3678,9 @@
       render();
     }
 
-    const CAMPOS = ['precioAnunciado', 'descuentoOferta', 'oferta', 'valor', 'superficie', 'obraNueva', 'ccaa',
+    const CAMPOS = ['precioAnunciado', 'descuentoOferta', 'oferta', 'tasacion', 'valor', 'superficie', 'obraNueva', 'ccaa',
       'pctImpuestos', 'pctNotaria', 'comision', 'reforma',
-      'pctFinanciado', 'plazoHipoteca', 'tipoHipoteca', 'aperturaHip',
+      'pctFinanciado', 'baseHipoteca', 'plazoHipoteca', 'tipoHipoteca', 'aperturaHip',
       'importePrestamo', 'plazoPrestamo', 'tipoPrestamo', 'aperturaPre',
       'alquiler', 'mesesVacios', 'comunidad', 'ibi', 'seguroHogar', 'seguroImpagos', 'mantenimiento',
       'tasaIbi', 'tasaComunidad', 'tasaSeguroHogar', 'tasaImpagos', 'tasaMantenimiento',
@@ -3444,7 +3688,8 @@
       'pctGastosVenta', 'pctGananciaVenta',
       'inflacion', 'revalorizacion', 'horizonte', 'indexar', 'anoRef'];
     const CASILLAS = [...ESTIMABLES.map(c => 'auto' + capitalizar(c)), ...FUENTES.map(f => 'usar' + capitalizar(f)),
-      'ivaComision', 'hipotecaAcelerada', 'prestamoAcelerado', 'aperturaHipEur', 'aperturaPreEur'];
+      'ivaComision', 'hipotecaAcelerada', 'prestamoAcelerado', 'aperturaHipEur', 'aperturaPreEur',
+      'tasacionPropia', 'amortizacionPre'];
 
     const DEFECTOS = {};
     const leerEstado = () => {
@@ -3501,6 +3746,7 @@
       if (estado.descuentoOferta !== undefined) fijar('descuentoOferta', num('descuentoOferta'), 2, 0);
       ESTIMABLES.forEach(pintarCandado);
       FUENTES.forEach(pintarFuente);
+      pintarTasacion();
       formatearCampos();
     }
 
@@ -3666,9 +3912,11 @@
 
     // Dos decimales como mucho: es lo que enseñan los campos y lo que parseNum lee sin
     // confundir una coma decimal con un separador de miles («2,125» se leería como 2125).
+    const BASES_HIPOTECA = ['compra', 'tasacion', 'menor'];
     const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     const leerFinanciacion = () => ({
       usarHipoteca: el('usarHipoteca').checked, pctFinanciado: r2(num('pctFinanciado')),
+      baseHipoteca: el('baseHipoteca').value,
       plazoHipoteca: r2(num('plazoHipoteca')), tipoHipoteca: r2(num('tipoHipoteca')),
       // En % hasta cuatro decimales (para que pasar a € y volver no mueva el importe); en € dos.
       aperturaHip: redondearAlPaso(num('aperturaHip'), el('aperturaHipEur').checked ? 0.01 : 0.000001),
@@ -3678,12 +3926,14 @@
       hipotecaAcelerada: el('hipotecaAcelerada').checked,
       usarPrestamo: el('usarPrestamo').checked, importePrestamo: Math.round(num('importePrestamo')),
       plazoPrestamo: r2(num('plazoPrestamo')), tipoPrestamo: r2(num('tipoPrestamo')),
-      prestamoAcelerado: el('prestamoAcelerado').checked
+      prestamoAcelerado: el('prestamoAcelerado').checked,
+      amortizacionPre: el('amortizacionPre').checked
     });
 
     function ponerFinanciacion(f) {
       el('usarHipoteca').checked = f.usarHipoteca;
       fijar('pctFinanciado', f.pctFinanciado, 2);
+      el('baseHipoteca').value = BASES_HIPOTECA.includes(f.baseHipoteca) ? f.baseHipoteca : 'compra';
       fijar('plazoHipoteca', f.plazoHipoteca, 2);
       fijar('tipoHipoteca', f.tipoHipoteca, 2, 2);
       // El modo antes que el valor: de él depende cuántos decimales se escriben.
@@ -3697,6 +3947,7 @@
       fijar('tipoPrestamo', f.tipoPrestamo, 2, 2);
       fijar('aperturaPre', f.aperturaPre, ...decimalesCampo('aperturaPre'));
       el('prestamoAcelerado').checked = f.prestamoAcelerado;
+      el('amortizacionPre').checked = f.amortizacionPre !== false;
     }
 
     // Lo que de verdad financia una opción: una fuente apagada, o encendida pero a cero, no
@@ -3704,8 +3955,9 @@
     const hayHip = (f) => f.usarHipoteca && f.pctFinanciado > 0;
     const hayPre = (f) => f.usarPrestamo && f.importePrestamo > 0;
     const claveFinanciacion = (f) => JSON.stringify([
-      hayHip(f) ? [f.pctFinanciado, f.plazoHipoteca, f.tipoHipoteca, f.hipotecaAcelerada, f.aperturaHip, !!f.aperturaHipEur] : 0,
-      hayPre(f) ? [f.importePrestamo, f.plazoPrestamo, f.tipoPrestamo, f.prestamoAcelerado, f.aperturaPre, !!f.aperturaPreEur] : 0
+      hayHip(f) ? [f.pctFinanciado, f.plazoHipoteca, f.tipoHipoteca, f.hipotecaAcelerada, f.aperturaHip, !!f.aperturaHipEur, f.baseHipoteca || 'compra'] : 0,
+      // La acelerada sólo cuenta si el préstamo amortiza capital: sin ello no hace nada.
+      hayPre(f) ? [f.importePrestamo, f.plazoPrestamo, f.tipoPrestamo, f.prestamoAcelerado && f.amortizacionPre !== false, f.aperturaPre, !!f.aperturaPreEur, f.amortizacionPre !== false] : 0
     ]);
 
     const fmtMax = (v) => new Intl.NumberFormat(t('locale'), { maximumFractionDigits: 2 }).format(v);
@@ -3717,10 +3969,13 @@
       const piezas = [];
       if (hip) piezas.push(tf('compNomHip', fmtMax(f.pctFinanciado), fmtMax(f.plazoHipoteca), fmtNum(f.tipoHipoteca, 2)));
       // La comisión de apertura sólo se nombra cuando existe, y justo detrás de su deuda.
+      if (hip && f.baseHipoteca === 'tasacion') piezas.push(t('compNomBaseTasacion'));
+      if (hip && f.baseHipoteca === 'menor') piezas.push(t('compNomBaseMenor'));
       if (hip && f.aperturaHip > 0) piezas.push(f.aperturaHipEur ? tf('compNomAperturaEur', fmt(f.aperturaHip)) : tf('compNomApertura', fmtMax4(f.aperturaHip)));
       if (pre) piezas.push(tf(hip ? 'compNomPre' : 'compNomPreSolo', fmt(f.importePrestamo), fmtMax(f.tipoPrestamo)));
+      if (pre && f.amortizacionPre === false) piezas.push(t('compNomSoloInt'));
       if (pre && f.aperturaPre > 0) piezas.push(f.aperturaPreEur ? tf('compNomAperturaEur', fmt(f.aperturaPre)) : tf('compNomApertura', fmtMax4(f.aperturaPre)));
-      const aHip = hip && f.hipotecaAcelerada, aPre = pre && f.prestamoAcelerado;
+      const aHip = hip && f.hipotecaAcelerada, aPre = pre && f.prestamoAcelerado && f.amortizacionPre !== false;
       if (aHip || aPre) {
         // Con las dos deudas vivas y una sola acelerada hay que decir cuál; si no, basta «acelerada».
         piezas.push(hip && pre && aHip !== aPre ? t(aHip ? 'compNomHipAcel' : 'compNomPreAcel') : t('compNomAcel'));
@@ -3745,6 +4000,7 @@
         CASILLAS.forEach(id => { el(id).checked = estado[id]; });
         ESTIMABLES.forEach(pintarCandado);
         FUENTES.forEach(pintarFuente);
+        pintarTasacion();
         if (sel) { try { activo.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
       }
     }
@@ -3761,6 +4017,8 @@
         roce: d.roceSinReval, anualizada: d.filaRef.anualizada, tirVenta: d.filaRef.tirVenta,
         anosDeuda: !hayDeuda ? 0 : d.sinDeuda ? d.sinDeuda.n : Infinity,
         intereses: d.reparto.intereses,
+        // Coste de financiarse en el horizonte: intereses de las dos deudas más las comisiones de apertura.
+        costeFin: d.reparto.intereses + d.comisionApertura, hayPre: d.principalPre > 0,
         horizonte: d.horizonte, anoRef: d.anoRef
       };
     }
@@ -3777,7 +4035,10 @@
       { id: 'tirVenta', etq: (m) => tf('rentTirVenta', m.anoRef), tip: () => t('rentTirVentaTip'), v: m => m.tirVenta, f: v => fmtPct(v, 1), mejor: 'max', r: v => Math.round(v * 1000) },
       { id: 'anosDeuda', etq: () => t('compAnosDeuda'), v: m => m.anosDeuda, mejor: 'min', r: v => v,
         f: (v, m) => v === 0 ? '—' : singular(isFinite(v) ? `${v} ${t('kpiAnos')}` : `> ${m.horizonte} ${t('kpiAnos')}`) },
-      { id: 'intereses', etq: () => t('compIntereses'), v: m => m.intereses, f: fmt, mejor: 'min', r: Math.round }
+      // Con préstamo, el coste de financiarse engloba a los intereses (son uno de sus sumandos): la fila
+      // nueva sustituye a la de intereses, en vez de enseñar dos cifras casi iguales.
+      { id: 'intereses', etq: () => t('compIntereses'), v: m => m.intereses, f: fmt, mejor: 'min', r: Math.round, solo: ms => !ms.some(m => m.hayPre) },
+      { id: 'costeFinanciacion', etq: () => t('compCosteFin'), tip: () => t('compCosteFinTip'), v: m => m.costeFin, f: fmt, mejor: 'min', r: Math.round, solo: ms => ms.some(m => m.hayPre) }
     ];
 
     // Escapa también > y ': el nombre de una opción lo escribe el usuario y acaba en un innerHTML.
@@ -3821,6 +4082,7 @@
         const piezas = piezasOpcion(o);
         return `<th scope="col" data-opcion="${o.letra}">
           <div class="cmp-cab"><span class="cmp-letra" data-renombrar="${o.letra}" title="${escapar(nombreOpcion(o) + ' · ' + t('compararRenombrar'))}"><span class="cmp-letra-txt">${escapar(nombreOpcion(o))}</span><button type="button" class="cmp-lapiz" data-lapiz title="${t('compararLapiz')}" aria-label="${t('compararLapiz')}">${LAPIZ_SVG}</button></span><span class="flex gap-1">
+            <button type="button" class="cmp-asa" data-mover="${o.letra}" title="${escapar(tf('compMover', nombreOpcion(o)))}" aria-label="${escapar(tf('compMover', nombreOpcion(o)))}">⠿</button>
             <button type="button" class="cmp-btn" data-cargar="${o.letra}" title="${t('compararCargarTip')}">${t('compararCargar')}</button>
             <button type="button" class="cmp-btn" data-quitar="${o.letra}" title="${t('compararQuitar')}" aria-label="${t('compararQuitar')}">✕</button></span></div>
           <div class="cmp-nombre" title="${escapar(piezas.join(' '))}">${piezas.map(p => `<span>${escapar(p)}</span>`).join('')}</div></th>`;
@@ -3884,6 +4146,8 @@
         else if (ev.key === 'Escape') { ev.preventDefault(); cerrar(false); }
       });
       campo.addEventListener('blur', () => cerrar(true));
+      // Con el editor abierto no se reordena: las columnas no se pueden mover mientras se escribe.
+      document.querySelectorAll('#comparar [data-mover]').forEach(b => { b.disabled = true; });
       etiqueta.textContent = ''; etiqueta.appendChild(campo);
       campo.focus(); campo.select();
     }
@@ -3911,6 +4175,104 @@
       if (lapiz) renombrarOpcion(document.querySelector(`#comparar [data-renombrar="${letra}"]`));
       else if (quitar) quitarComparacion(quitar); else cargarOpcion(cargar);
     }
+
+    // Reordenar las columnas. Las opciones se identifican por su letra; el orden es el de la lista,
+    // que es también el que se guarda, viaja en el enlace y entra en el historial. Los nombres por
+    // defecto («Opción N») salen de la posición, así que se renumeran solos.
+    function moverOpcion(letra, destino) {
+      const i = OPCIONES.findIndex(o => o.letra === letra);
+      const j = Math.max(0, Math.min(OPCIONES.length - 1, destino));
+      if (i < 0 || i === j) return false;
+      const [o] = OPCIONES.splice(i, 1);
+      OPCIONES.splice(j, 0, o);
+      ultimaTabla = null;
+      confirmarCambio();
+      return true;
+    }
+    function anunciarMovida(letra) {
+      const i = OPCIONES.findIndex(o => o.letra === letra);
+      if (i >= 0) avisarComparar(tf('compMovida', nombreOpcion(OPCIONES[i]), i + 1, OPCIONES.length));
+    }
+
+    // Teclado: Alt+← / Alt+→ (o las flechas solas, porque Alt+← es «atrás» en algunos navegadores)
+    // con el foco en el asa de la cabecera. El foco se queda en la asa de la misma opción.
+    function teclaAsa(ev) {
+      const asa = ev.target.closest && ev.target.closest('[data-mover]');
+      if (!asa || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      ev.preventDefault();
+      const letra = asa.dataset.mover, i = OPCIONES.findIndex(o => o.letra === letra);
+      if (moverOpcion(letra, i + (ev.key === 'ArrowLeft' ? -1 : 1))) {
+        const nueva = document.querySelector(`#comparar [data-mover="${letra}"]`);
+        if (nueva) nueva.focus();
+        anunciarMovida(letra);
+      }
+    }
+
+    // Ratón y táctil con eventos de puntero. Con el ratón se arrastra desde cualquier punto de la
+    // cabecera que no sea un botón ni el campo del nombre, tras un umbral de 5 px: así el clic y el
+    // doble clic de renombrar siguen siendo clic y doble clic. Con el dedo sólo desde el asa
+    // (touch-action: none), que el resto de la cabecera tiene que dejar desplazar la tabla.
+    let arrastre = null;
+    function iniciarArrastre(ev) {
+      if (arrastre || cierreEdicion || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+      const th = ev.target.closest && ev.target.closest('thead th[data-opcion]');
+      if (!th) return;
+      const asa = ev.target.closest('[data-mover]');
+      if (asa ? asa.disabled : (ev.pointerType !== 'mouse' || ev.target.closest('button, input'))) return;
+      arrastre = { letra: th.dataset.opcion, id: ev.pointerId, x0: ev.clientX, activo: false, destino: null, vel: 0, timer: null };
+      document.addEventListener('pointermove', moverArrastre);
+      document.addEventListener('pointerup', soltarArrastre);
+      document.addEventListener('pointercancel', cancelarArrastre);
+    }
+    const columnaDe = (letra) => document.querySelectorAll(`#tblComparar [data-opcion="${letra}"]`);
+    function moverArrastre(ev) {
+      if (!arrastre || ev.pointerId !== arrastre.id) return;
+      if (!arrastre.activo) {
+        if (Math.abs(ev.clientX - arrastre.x0) < 5) return;
+        arrastre.activo = true;
+        document.body.classList.add('cmp-arrastrando');
+        columnaDe(arrastre.letra).forEach(c => c.classList.add('cmp-arrastrada'));
+        const f = document.createElement('div');
+        f.id = 'cmpFantasma'; f.textContent = nombreOpcion(OPCIONES.find(o => o.letra === arrastre.letra));
+        document.body.appendChild(f);
+        arrastre.timer = setInterval(() => { const c = document.querySelector('#comparar .comparar-caja'); if (c && arrastre.vel) c.scrollLeft += arrastre.vel; }, 16);
+      }
+      ev.preventDefault();
+      const f = el('cmpFantasma');
+      f.style.left = ev.clientX + 'px'; f.style.top = ev.clientY + 'px';
+      // El borde de la caja arrastra el scroll: en móvil la tabla es más ancha que la pantalla.
+      const caja = document.querySelector('#comparar .comparar-caja').getBoundingClientRect();
+      arrastre.vel = ev.clientX < caja.left + 40 ? -10 : ev.clientX > caja.right - 40 ? 10 : 0;
+      // Dónde caería: entre qué dos columnas, contando cuántos centros quedan a la izquierda del puntero.
+      const ths = [...document.querySelectorAll('#tblComparar thead th[data-opcion]')];
+      const centros = ths.map(t => { const r = t.getBoundingClientRect(); return r.left + r.width / 2; });
+      const borde = centros.filter(c => c < ev.clientX).length;
+      const i = ths.findIndex(t => t.dataset.opcion === arrastre.letra);
+      document.querySelectorAll('#tblComparar .cmp-dest-izq, #tblComparar .cmp-dest-der').forEach(c => c.classList.remove('cmp-dest-izq', 'cmp-dest-der'));
+      arrastre.destino = borde > i ? borde - 1 : borde;
+      if (arrastre.destino === i) return;                       // no se movería: sin indicador
+      if (borde < ths.length) columnaDe(ths[borde].dataset.opcion).forEach(c => c.classList.add('cmp-dest-izq'));
+      else columnaDe(ths[ths.length - 1].dataset.opcion).forEach(c => c.classList.add('cmp-dest-der'));
+    }
+    function limpiarArrastre() {
+      if (!arrastre) return null;
+      const a = arrastre; arrastre = null;
+      clearInterval(a.timer);
+      document.removeEventListener('pointermove', moverArrastre);
+      document.removeEventListener('pointerup', soltarArrastre);
+      document.removeEventListener('pointercancel', cancelarArrastre);
+      document.body.classList.remove('cmp-arrastrando');
+      const f = el('cmpFantasma'); if (f) f.remove();
+      document.querySelectorAll('#tblComparar .cmp-arrastrada, #tblComparar .cmp-dest-izq, #tblComparar .cmp-dest-der')
+        .forEach(c => c.classList.remove('cmp-arrastrada', 'cmp-dest-izq', 'cmp-dest-der'));
+      return a;
+    }
+    function soltarArrastre(ev) {
+      if (!arrastre || ev.pointerId !== arrastre.id) return;
+      const a = limpiarArrastre();
+      if (a.activo && a.destino !== null && moverOpcion(a.letra, a.destino)) anunciarMovida(a.letra);
+    }
+    function cancelarArrastre(ev) { if (arrastre && ev.pointerId === arrastre.id) limpiarArrastre(); }
 
     function anadirComparacion() {
       if (OPCIONES.length >= MAX_OPCIONES) return;
@@ -3954,11 +4316,13 @@
         vistas.add(o.letra);
         limpias.push({ letra: o.letra, nombre: limpiarNombre(o.nombre),
           usarHipoteca: o.usarHipoteca === true, pctFinanciado: lim('pctFinanciado', o.pctFinanciado),
+          baseHipoteca: BASES_HIPOTECA.includes(o.baseHipoteca) ? o.baseHipoteca : 'compra',
           plazoHipoteca: lim('plazoHipoteca', o.plazoHipoteca), tipoHipoteca: lim('tipoHipoteca', o.tipoHipoteca),
           aperturaHip: apertura(o.aperturaHip, eurH), aperturaHipEur: eurH, hipotecaAcelerada: o.hipotecaAcelerada === true,
           usarPrestamo: o.usarPrestamo === true, importePrestamo: lim('importePrestamo', o.importePrestamo),
           plazoPrestamo: lim('plazoPrestamo', o.plazoPrestamo), tipoPrestamo: lim('tipoPrestamo', o.tipoPrestamo),
-          aperturaPre: apertura(o.aperturaPre, eurP), aperturaPreEur: eurP, prestamoAcelerado: o.prestamoAcelerado === true });
+          aperturaPre: apertura(o.aperturaPre, eurP), aperturaPreEur: eurP, prestamoAcelerado: o.prestamoAcelerado === true,
+          amortizacionPre: o.amortizacionPre !== false });
       }
       // Se conserva el orden guardado: es el que ve el usuario.
       return limpias;
@@ -4035,7 +4399,7 @@
     // está en la lista recalcula desde la primera cifra.
     const CIFRAS_MINIMAS = {
       precioAnunciado: 6, oferta: 6, valor: 6, superficie: 2, comision: 3, reforma: 4,
-      pctFinanciado: 2, plazoHipoteca: 2, tipoHipoteca: 2, importePrestamo: 4, tipoPrestamo: 2,
+      pctFinanciado: 2, tasacion: 6, plazoHipoteca: 2, tipoHipoteca: 2, importePrestamo: 4, tipoPrestamo: 2,
       alquiler: 3, comunidad: 2, ibi: 3, seguroHogar: 3, seguroImpagos: 3, mantenimiento: 3,
       inflacion: 2, revalorizacion: 2, tipoMarginal: 2, baseTributable: 2, pctConstruccion: 2,
       pctGananciaVenta: 2, horizonte: 2
@@ -4058,6 +4422,10 @@
       pctFinanciado: 'f', plazoHipoteca: 'h', tipoHipoteca: 't', aperturaHip: 'ch',
       importePrestamo: 'i', plazoPrestamo: 'l', tipoPrestamo: 'e', aperturaPre: 'cp',
       aperturaHipEur: 'chm', aperturaPreEur: 'cpm',
+      // Tasación, base de la hipoteca y amortización de capital del préstamo. Sin clave valen lo de
+      // siempre (la tasación sigue a la oferta, base «compra», préstamo que amortiza), así que un
+      // enlace anterior se lee igual que antes.
+      tasacion: 'tz', tasacionPropia: 'zt', baseHipoteca: 'bh', amortizacionPre: 'wa',
       alquiler: 'a', mesesVacios: 'm',
       comunidad: 'u', ibi: 'b', seguroHogar: 'g', seguroImpagos: 'sm', mantenimiento: 'mn',
       tasaIbi: 'xb', tasaComunidad: 'xu', tasaSeguroHogar: 'xg', tasaImpagos: 'xi', tasaMantenimiento: 'xm',
@@ -4142,7 +4510,7 @@
           if (k === 'N') { o.nombre = desescaparNombre(v); continue; }
           const id = porClave[k];
           if (id === undefined) continue;
-          o[id] = typeof FIN_BASE[id] === 'boolean' ? v === '1' : Number(v);
+          o[id] = typeof FIN_BASE[id] === 'boolean' ? v === '1' : typeof FIN_BASE[id] === 'string' ? v : Number(v);
         }
         return o;
       });
@@ -4154,7 +4522,7 @@
       const actual = leerEstado();
       const params = new URLSearchParams();
       // Las cifras que se estiman solas (candado cerrado) no viajan: se vuelven a estimar al abrir.
-      const estimada = (id) => ESTIMABLES.includes(id) && actual['auto' + capitalizar(id)];
+      const estimada = (id) => (ESTIMABLES.includes(id) && actual['auto' + capitalizar(id)]) || (id === 'tasacion' && !actual.tasacionPropia);
       // Se comparan como números: «500.000» y «500000» son el mismo precio.
       const valor = (v, id) => /\d/.test(String(v)) ? String(parseCampo(id, v)) : String(v);
       CAMPOS.forEach(id => { if (valor(actual[id], id) !== valor(DEFECTOS[id], id) && !estimada(id)) params.set(claveCorta(id), valor(actual[id], id).slice(0, 40)); });
@@ -4174,6 +4542,8 @@
       // los nombres largos y las claves de la primera versión, que son las de los enlaces ya compartidos.
       const clave = (id) => [claveCorta(id), CLAVES_ANTIGUAS[id], id].find(k => k && params.has(k)) ?? null;
       CAMPOS.forEach(id => { const k = clave(id); if (k) estado[id] = params.get(k).slice(0, 40); });
+      // Una tasación que viaja sin su casilla es una cifra puesta a propósito: es propia.
+      if (estado.tasacion !== undefined && estado.tasacionPropia === undefined) estado.tasacionPropia = true;
       CASILLAS.forEach(id => { const k = clave(id); if (k) estado[id] = params.get(k) === '1' || (MODOS_EUR.includes(id) && params.get(k) === 'e'); });
       // Un enlace sin tema ni comparación (los de antes) no toca ni lo uno ni lo otro.
       const tema = params.get(CLAVE_TEMA);
@@ -4270,6 +4640,20 @@
       // Salir del campo (change/blur) es cuando actúa el límite duro, antes de recalcular. El
       // descuento sólo en change: su valor es derivado cuando la oferta supera el anunciado (sale
       // negativo), y recortarlo por mero paso del foco destruiría ese estado sin que nadie lo escribiera.
+      // Escribir en la tasación la hace propia (deja de seguir a la oferta). Se marca ya en `input`
+      // y no al confirmar: si no, el recálculo de media escritura la pisaría con la oferta.
+      el('tasacion').addEventListener('input', () => { el('tasacionPropia').checked = true; pintarTasacion(); });
+      // Conmutador de la base: clic, y flechas dentro del grupo (como un grupo de radio).
+      el('segBaseHipoteca').addEventListener('click', (ev) => { const b = ev.target.closest('[data-base]'); if (b && !b.disabled) elegirBaseHipoteca(b.dataset.base); });
+      el('segBaseHipoteca').addEventListener('keydown', (ev) => {
+        const paso = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+        if (!paso || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        ev.preventDefault();
+        const bs = [...el('segBaseHipoteca').querySelectorAll('[data-base]')];
+        const actual = bs.findIndex(b => b === document.activeElement || b.dataset.base === el('baseHipoteca').value);
+        const nuevo = bs[Math.max(0, Math.min(bs.length - 1, actual + paso))];
+        elegirBaseHipoteca(nuevo.dataset.base); nuevo.focus();
+      });
       CAMPOS.forEach(id => {
         const campo = el(id);
         if (campo.tagName === 'SELECT') { campo.addEventListener('change', confirmarCambio); return; }
@@ -4288,6 +4672,17 @@
         el(id).addEventListener('mousedown', accionComparar);
         el(id).addEventListener('click', accionComparar);
       }
+      el('segGraficaRent').addEventListener('click', (ev) => { const b = ev.target.closest('[data-modo]'); if (b) elegirModoGrafica(b.dataset.modo); });
+      el('segGraficaRent').addEventListener('keydown', (ev) => {
+        const paso = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+        if (!paso) return;
+        ev.preventDefault();
+        const modo = paso > 0 ? 'todas' : 'actual';
+        elegirModoGrafica(modo); el('segGraficaRent').querySelector(`[data-modo="${modo}"]`).focus();
+      });
+      el('comparar').addEventListener('pointerdown', iniciarArrastre);
+      el('comparar').addEventListener('keydown', teclaAsa);
+      document.addEventListener('selectstart', (ev) => { if (arrastre && arrastre.activo) ev.preventDefault(); });
       el('comparar').addEventListener('dblclick', (ev) => {
         const e = ev.target.closest && ev.target.closest('[data-renombrar]');
         if (e) renombrarOpcion(e);

@@ -103,12 +103,16 @@ const montar = (p) => {
   set('reforma', p.C10);
   document.getElementById('usarHipoteca').checked = true;
   set('pctFinanciado', (p.C4 - p.C11) / p.C4 * 100);
+  // Base de la hipoteca: la tasación va como propia y la base se elige; sin parámetros, lo de siempre.
+  document.getElementById('tasacionPropia').checked = p.tasacion !== undefined; set('tasacion', p.tasacion ?? p.C4);
+  document.getElementById('baseHipoteca').value = p.base || 'compra';
+  document.getElementById('amortizacionPre').checked = !p.sinAmort;
   set('plazoHipoteca', p.C15); set('tipoHipoteca', p.C16 * 100);
   set('hipotecaAcelerada', p.C19 === 'Sí' ? 'si' : 'no');
   set('aperturaHip', (p.comHip || 0) * 100); set('aperturaPre', (p.comPre || 0) * 100);
   const gastosHoja = 0.1 * p.C4 + 1000 + p.C7 * (p.C8 === 'Sí' ? 1.21 : 1);
   const desembolsoHoja = p.C11 + gastosHoja + p.C10;
-  const prestamo = Math.max(desembolsoHoja - p.C13, 0);
+  const prestamo = p.prestamo !== undefined ? p.prestamo : Math.max(desembolsoHoja - p.C13, 0);
   document.getElementById('usarPrestamo').checked = prestamo > 0;
   set('importePrestamo', prestamo);
   set('plazoPrestamo', p.C21); set('tipoPrestamo', p.C22 * 100);

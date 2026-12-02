@@ -1,6 +1,6 @@
 # Pruebas
 
-Veintiséis suites que abren la herramienta en un Chromium de verdad y comprueban lo que hace.
+Veintisiete suites que abren la herramienta en un Chromium de verdad y comprueban lo que hace.
 No hay unidades ni mocks: el motor vive dentro del HTML, así que se prueba donde vive.
 
 ## Correrlas
@@ -9,7 +9,7 @@ No hay unidades ni mocks: el motor vive dentro del HTML, así que se prueba dond
 cd test
 npm install            # sólo la primera vez
 npx playwright install chromium   # idem, salvo en contenedores que ya lo traen
-npm test               # las veintiséis
+npm test               # las veintisiete
 npm test -- verificar cruzar      # sólo algunas
 ```
 
@@ -24,7 +24,7 @@ Las dos primeras son la red de seguridad de verdad; las demás cuidan comportami
 guardados en `esperado.json`.
 
 **`cruzar`** — el motor contra `modelo.py`, una transcripción independiente del modelo escrita
-en Python a partir de las mismas fórmulas, en quince escenarios (con y sin préstamo personal, con
+en Python a partir de las mismas fórmulas, en veintidós escenarios (los siete últimos: base de la hipoteca sobre tasación o el menor de los dos, y el préstamo personal sólo de intereses) (con y sin préstamo personal, con
 una y otra amortización acelerada, piso barato, sin entrada, deuda que se cancela a mitad de año, cuarenta años sin deuda para agotar la amortización fiscal, comisión de apertura, gastos estimados con las tasas por defecto y tres del tope de intereses y conservación: una comisión que no cabe el año 1 y se arrastra, un interés que choca con el tope y uno que no deja hueco nunca y caduca). Dos implementaciones escritas por
 separado que coinciden al céntimo es lo que da confianza en las ramas que el escenario por
 defecto no toca. También contrasta el año 1 del resumen (impuesto, caja y lo que se deduce, con la
@@ -77,6 +77,7 @@ exigiendo igualdad exacta al céntimo.
 | `enlaces` | candados en cadena, y que el círculo del reparto cierre sin residuo |
 | `payback` | el año en que recuperas lo aportado |
 | `candados` | los gastos estimados y sus multiplicadores |
+| `financiacion` | la tasación que sigue a la oferta (sin candado), la base de la hipoteca (compra / tasación / el menor), el préstamo sólo de intereses (principal quieto, pago final de golpe, acelerada atenuada), reordenar las opciones del comparador (ratón, táctil y Alt+←/→), la fila «Coste de la financiación», los rótulos «Con/Sin» de las deudas y la gráfica de rentabilidad con todas las opciones |
 | `faq` | las preguntas de finanzas y su tabla en vivo |
 | `v2test` | formato de cifras, idioma y persistencia |
 | `v3` | comunidades autónomas y detalles de la interfaz |

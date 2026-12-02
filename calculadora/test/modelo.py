@@ -42,12 +42,28 @@ def correr(p):
     C7,C8,C10,C11 = p['C7'],p['C8'],p['C10'],p['C11']
     C9 = 0.1*C4 + 1000 + C7*(1.21 if C8=='Sí' else 1)
     C12 = C11 + C9 + C10
-    C13 = p['C13']
     C15,C16 = p['C15'],p['C16']
-    C18 = PMT(C16/12, C15*12, C4-C11)
+    # Base de la hipoteca: el % financiado (el de la hoja: (C4-C11)/C4) se aplica sobre la compra
+    # (C4, lo de siempre), la tasación o el menor de los dos. Nunca más que el coste total. Con
+    # 'prestamo' explícito el préstamo es esa cifra y la liquidez es lo que quede por cubrir; sin
+    # él, vale lo que decía la hoja (desembolso menos liquidez).
+    pct_fin = (C4 - C11) / C4
+    tas = p.get('tasacion', C4)
+    base_hip = {'compra': C4, 'tasacion': tas, 'menor': min(C4, tas)}[p.get('base', 'compra')]
+    F3 = min(pct_fin * base_hip, C4 + C9 + C10)
+    if 'prestamo' in p:
+        H3 = p['prestamo']
+        C13 = C4 + C9 + C10 - F3 - H3
+    else:
+        C13 = p['C13']
+        H3 = C12 - C13
+    C18 = PMT(C16/12, C15*12, F3)
     C19 = p['C19']
     C21,C22 = p['C21'],p['C22']
-    C23 = PMT(C22/12, C21*12, C12-C13)
+    # Préstamo sólo de intereses ('sinAmort'): la cuota es el interés del mes y el principal se
+    # devuelve de golpe en el año en que acaba el plazo (va en las cuotas de ese año).
+    sin_amort = p.get('sinAmort', False)
+    C23 = H3*C22/12 if sin_amort else PMT(C22/12, C21*12, H3)
     C24 = p['C24']
     C26,C27,C28,C30,C31 = p['C26'],p['C27'],p['C28'],p['C30'],p['C31']
     C29 = C30/2
@@ -58,8 +74,6 @@ def correr(p):
     C33 = 0.03*BASE_AMORT
     C49 = p['C49']
 
-    F3 = C4 - C11
-    H3 = C12 - C13
     tasa = 0.45*0.4
     # Comisión de apertura: porcentaje del principal de cada deuda, pagado al firmar y por tanto
     # parte de lo aportado. No entra en el coste ni en el valor de adquisición del piso.
@@ -120,12 +134,23 @@ def correr(p):
 
     # El interés deducible es el del año, no la media de la vida del préstamo: en una cuota
     # francesa está casi todo al principio, y deducir la media desplaza impuestos entre años.
+    def ano_pre(ini, n):
+        """Un año del préstamo personal: (saldo final, cuotas pagadas, interés)."""
+        if not sin_amort: return ano_deuda(ini, C22, C23)
+        if ini < SALDO_MINIMO: return 0.0, 0.0, 0.0
+        meses_plazo = round(C21*12)
+        meses = min(max(meses_plazo - (n-1)*12, 0), 12)
+        interes = ini*C22/12*meses
+        if meses_plazo > n*12: return ini, interes, interes
+        return 0.0, interes + ini, interes
+
     h1 = ano_deuda(F3, C16, C18) if F3 > 0 else (0, 0, 0)
-    p1 = ano_deuda(H3, C22, C23) if H3 > 0 else (0, 0, 0)
+    p1 = ano_pre(H3, 1) if H3 > 0 else (0, 0, 0)
     int_hip1, int_pre1 = h1[2], p1[2]
     # Las tres columnas del primer año describen el régimen anual, sin la comisión de apertura
     # (un gasto de una sola vez): el límite sí se aplica, pero sin nada arrastrado de antes.
-    C36, C37, _ = regimen(int_hip1 + int_pre1, h1[1] + p1[1])
+    # (la cuota de régimen es la mensual por doce, sin el pago final de un préstamo de un año)
+    C36, C37, _ = regimen(int_hip1 + int_pre1, h1[1] + (C23*12 if H3 > 0 else 0))
     C38, C39, _ = regimen(int_hip1, h1[1])
     C40, C41, _ = regimen(0, 0)
 
@@ -158,7 +183,7 @@ def correr(p):
         else:
             sobrante = L_prev
             saldos = {'hip': max(G_prev, 0.0), 'pre': max(I_prev, 0.0)}
-            acelera = {'hip': C19 == 'Sí', 'pre': C24 == 'Sí'}
+            acelera = {'hip': C19 == 'Sí', 'pre': C24 == 'Sí' and not sin_amort}
             tipos = {'hip': C16, 'pre': C22}
             # A igualdad de tipo manda el préstamo, que es el de plazo más corto.
             for cual in sorted(['pre', 'hip'], key=lambda c: -tipos[c]):
@@ -168,7 +193,7 @@ def correr(p):
                     sobrante -= pago
             F, H = saldos['hip'], saldos['pre']
         G, cuota_hip, int_hip = ano_deuda(F, C16, C18) if F > 0 else (0.0, 0.0, 0.0)
-        I, cuota_pre, int_pre = ano_deuda(H, C22, C23) if H > 0 else (0.0, 0.0, 0.0)
+        I, cuota_pre, int_pre = ano_pre(H, n) if H > 0 else (0.0, 0.0, 0.0)
         J = (C3 + C10)*(1+C49)**n - G - I
         # El año 1 es un año completo, como los demás: la deuda baja doce cuotas y el piso se
         # revaloriza doce meses, así que el alquiler, los gastos y el IRPF también son de doce.
@@ -238,6 +263,17 @@ ESC = {
  'interes_limite': {'C16':0.06,'C15':6,'C30':1800,'horizonte':10},
  # Interés tan alto que ningún año deja hueco: el exceso se acumula y lo de más de cuatro años se pierde.
  'interes_caduca': {'C16':0.08,'horizonte':12},
+ # Financiación sobre la tasación (más baja que la compra) y sobre el menor de los dos; el préstamo
+ # se escribe en euros (lo que la base deja sin financiar no es el hueco de la hoja).
+ 'base_tasacion': {'tasacion':420000, 'base':'tasacion', 'prestamo':30000, 'C11':100000},
+ 'base_menor_compra': {'tasacion':560000, 'base':'menor', 'prestamo':30000, 'C11':100000},
+ 'base_menor_tasacion': {'tasacion':440000, 'base':'menor', 'C11':100000, 'prestamo':0, 'comHip':0.01},
+ # Préstamo sólo de intereses: principal quieto cinco años y pago final de golpe; con comisión, con
+ # la acelerada marcada (que no debe hacer nada) y con un plazo que acaba dentro de un año (el tercero).
+ 'solo_intereses': {'sinAmort':True, 'prestamo':40000, 'C11':100000},
+ 'solo_int_acel':  {'sinAmort':True, 'prestamo':40000, 'C11':100000, 'C24':'Sí', 'C19':'Sí', 'comPre':0.02, 'C30':3000},
+ 'solo_int_corto': {'sinAmort':True, 'prestamo':40000, 'C11':100000, 'C21':1, 'horizonte':10},
+ 'solo_int_base':  {'sinAmort':True, 'prestamo':25000, 'C11':100000, 'tasacion':460000, 'base':'tasacion', 'C21':7, 'horizonte':12},
  'estimados':     {'estimados':True, 'C26':0.002*500000, 'C27':1.2*100, 'C28':2.5*100, 'C31':0.02*2000*12},
 }
 res = {}

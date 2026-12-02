@@ -9,7 +9,7 @@ const AQUI = fileURLToPath(new URL('./', import.meta.url));
 // con la transcripción, lo que diga el resto importa poco.
 const SUITES = [
   ['verificar',      'el motor contra los valores de la hoja original'],
-  ['cruzar',         'el motor contra la transcripción en Python, quince escenarios'],
+  ['cruzar',         'el motor contra la transcripción en Python, veintidós escenarios'],
   ['repro2',         'los defectos de la primera auditoría siguen corregidos'],
   ['prioridad',      'la caja amortiza la deuda cara antes que la barata'],
   ['orden',          'y el orden lo deciden los tipos, no el tipo de préstamo'],
@@ -33,6 +33,7 @@ const SUITES = [
   ['revision',       'deuda que se cancela a mitad de año, tope de amortización, tramo del 30 %, enlaces parciales y modales'],
   ['irpf',           'tope y arrastre del art. 23.1.a, año 1 completo y rentabilidad bruta de doce meses'],
   ['revision2',      'segunda revisión: residuo de deuda, año 1 único, lectura de importes, enlaces, comparador y guardado'],
+  ['financiacion',  'tasación, base de la hipoteca, préstamo sólo de intereses, reordenar el comparador, coste de financiación, rótulos de las deudas y gráfica con todas las opciones'],
   ['revision3',      'tercera revisión: primer número de un texto, campo ilegible, ROCE del año 1, KPI legibles, móvil, idioma en el enlace y deshacer el reseteo'],
 ];
 

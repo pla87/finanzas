@@ -58,7 +58,7 @@ check('hay 26 claves de una letra (todas las que caben)', cortas.filter(k => k.l
 const antiguas = await p.evaluate(() => CLAVES_ANTIGUAS);
 // Los campos nacidos después de la primera versión no tienen clave antigua: nunca hubo un enlace
 // que las llevara. Se lista cada uno para que añadir otro sea una decisión y no un descuido.
-const POSTERIORES = ['aperturaHip', 'aperturaPre', 'aperturaHipEur', 'aperturaPreEur'];
+const POSTERIORES = ['aperturaHip', 'aperturaPre', 'aperturaHipEur', 'aperturaPreEur', 'tasacion', 'tasacionPropia', 'baseHipoteca', 'amortizacionPre'];
 check('las claves antiguas cubren todos los ids anteriores a ellas', tabla.ids.filter(id => !POSTERIORES.includes(id)).every(id => antiguas[id]));
 check('y los campos posteriores no inventan una', POSTERIORES.every(id => !(id in antiguas)));
 const todasAnt = Object.values(antiguas);

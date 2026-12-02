@@ -101,6 +101,15 @@
     }
     .manual-banner:hover { background-color: rgb(var(--brand-accent) / .16); }
     .manual-banner:hover .manual-banner-text { text-decoration: underline; }
+    /* En móvil la franja del manual se queda arriba al desplazarse. Lleva el fondo de la página
+       debajo de su tinte para que el contenido que pasa por detrás no se transparente. */
+    @media (max-width: 639px) {
+      .manual-banner {
+        position: sticky; top: 0; z-index: 9000;
+        background-color: rgb(var(--brand-bg));
+        background-image: linear-gradient(rgb(var(--brand-accent) / .08), rgb(var(--brand-accent) / .08));
+      }
+    }
     /* Aviso de móvil: una línea fina pegada abajo, solo por debajo de 640 px. */
     .mobile-ribbon { display: none; }
     @media (max-width: 639px) {

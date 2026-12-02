@@ -86,6 +86,15 @@ body {
 }
 .manual-banner:hover { background-color: rgb(var(--brand-accent) / .16); }
 .manual-banner:hover .manual-banner-text { text-decoration: underline; }
+/* En móvil la franja del manual se queda arriba al desplazarse. Lleva el fondo de la página
+   debajo de su tinte para que el contenido que pasa por detrás no se transparente. */
+@media (max-width: 639px) {
+  .manual-banner {
+    position: sticky; top: 0; z-index: 9000;
+    background-color: rgb(var(--brand-bg));
+    background-image: linear-gradient(rgb(var(--brand-accent) / .08), rgb(var(--brand-accent) / .08));
+  }
+}
 /* Aviso de móvil: una línea fina pegada abajo, solo por debajo de 640 px. */
 .mobile-ribbon { display: none; }
 @media (max-width: 639px) {
@@ -176,8 +185,10 @@ html[data-theme="light"] .mobile-modal-ok { color: #ffffff; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* clip y no hidden: con hidden en html y en body, el body pasa a ser un contenedor con
+   scroll propio que no se desplaza, y la franja del manual (sticky en móvil) no se pega. */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   position: relative;
 }

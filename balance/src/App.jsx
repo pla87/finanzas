@@ -1315,7 +1315,8 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
   return (
     <LocaleContext.Provider value={numberLocale}>
     <TooltipProvider>
-      <div className={`min-h-screen w-full max-w-full overflow-x-hidden ${themeClasses.bg} p-3 sm:p-4 md:p-8 font-sans transition-colors duration-200`}>
+      {/* overflow-x-clip y no hidden: hidden convierte el contenedor en uno con scroll propio y la franja del manual, que en móvil va pegada arriba (sticky), dejaría de pegarse. */}
+      <div className={`min-h-screen w-full max-w-full overflow-x-clip ${themeClasses.bg} p-3 sm:p-4 md:p-8 font-sans transition-colors duration-200`}>
         {/* Franja del manual, en todos los tamaños y sin forma de cerrarla.
             Va en el flujo de la página y no fija, para no tapar nada; los
             márgenes negativos la llevan hasta el borde por encima del relleno

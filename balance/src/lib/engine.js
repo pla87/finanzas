@@ -27,7 +27,8 @@ import {
   convertToBase,
   assetClassOf,
   pensionTypeOf,
-  numeroOr
+  numeroOr,
+  hayViviendaHabitual
 } from './finance.js';
 import { COUNTRY_PRESETS } from './presets.js';
 import { wealthTaxDue } from './wealthTax.js';
@@ -250,7 +251,14 @@ export function computeBalance({
 
   // Gastos
   const sumPersonMonthly = Object.values(expenses.person_monthly || {}).reduce((acc, v) => acc + Number(v), 0);
-  const sumHouseholdMonthly = Object.values(expenses.household_monthly || {}).reduce((acc, v) => acc + Number(v), 0);
+  // El alquiler de tu vivienda es un gasto solo si no tienes una en propiedad:
+  // con vivienda habitual no se paga, y contarlo sería sumar un coste que no
+  // existe. La ficha lo enseña apagado en ese caso; aquí es donde se decide.
+  const alquilerIntroducido = Math.max(0, Number((expenses.household_monthly || {}).rent) || 0);
+  const alquilerCuenta = !hayViviendaHabitual(assets);
+  const alquilerMensual = alquilerCuenta ? alquilerIntroducido : 0;
+  const sumHouseholdMonthly = Object.entries(expenses.household_monthly || {})
+    .reduce((acc, [k, v]) => acc + (k === 'rent' ? alquilerMensual : Number(v)), 0);
   const sumFamilyAnnual = Object.values(expenses.family_annual || {}).reduce((acc, v) => acc + Number(v), 0);
 
   const validFamilyMembers = Math.max(1, Number(familyMembers) || 1);
@@ -442,7 +450,7 @@ export function computeBalance({
     liquidSellable, monthlyDebtInterest, relaxedDebtCost, relaxedBurn, runwaySellableMonths,
     statusLevels,
     milestoneDetails,
-    netReturnBase, sumPersonMonthly, sumHouseholdMonthly, sumFamilyAnnual, validFamilyMembers,
+    netReturnBase, sumPersonMonthly, sumHouseholdMonthly, alquilerCuenta, alquilerMensual, sumFamilyAnnual, validFamilyMembers,
     assetCategoryTotals, assetClassTotals, liabilityCategoryTotals,
     expensiveDebt, lowYieldPensions, unremuneratedCash, excessExpensesList,
     foreignCurrencyAssetsBase, foreignCurrencyPct,

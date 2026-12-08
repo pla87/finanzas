@@ -45,6 +45,10 @@ export function isPresetBasket(expenses, countryKey) {
   return ['person_monthly', 'household_monthly', 'family_annual'].every(grupo => {
     const propio = expenses[grupo] || {};
     const claves = new Set([...Object.keys(propio), ...Object.keys(preset[grupo])]);
-    return [...claves].every(k => Number(propio[k]) === Number(preset[grupo][k]));
+    // El alquiler no forma parte de ninguna cesta: no hay una media del alquiler
+    // de tu vivienda. Ausente vale 0, o quien tenía gastos guardados de antes de
+    // que existiera el campo dejaría de contar como «cesta sin tocar».
+    const valor = (obj, k) => Number(obj[k] ?? (k === 'rent' ? 0 : undefined));
+    return [...claves].every(k => valor(propio, k) === valor(preset[grupo], k));
   });
 }

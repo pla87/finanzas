@@ -163,6 +163,40 @@ La **vivienda habitual** sin alquiler imputado escrito rinde de uso un 3,5 % del
 alquiler. El uso solo mueve la rentabilidad total, el ROA, el ROE y la cobertura «por uso»: la
 caja, el flujo pasivo, la cobertura de dinero, los niveles FIRE y la auditoría no lo ven.
 
+El **alquiler de tu vivienda** viaja como `familyExpenses.rent_imputed` y es una clave
+gestionada (está en `EXPENSE_FILE_KEYS`, no entre lo ajeno de `retiroExtras`: no se guarda
+dos veces). Vive en `expenses.household_monthly.rent` y cuenta en el coste de vida solo si
+no hay ningún inmueble de uso «habitual» (`hayViviendaHabitual`), que es la regla de Retiro;
+con vivienda habitual el campo se enseña atenuado. Un fichero sin la clave conserva el
+alquiler que había; con un 0 escrito, lo pone a 0.
+
+La revalorización inmobiliaria se escribe como `macro.propertyInflation` **y** como
+`propertyInflationCoupled`: Retiro acopla por defecto la revalorización a la inflación e
+ignora `propertyInflation` si no se le dice que está desacoplada. Va `true` solo cuando las
+dos cifras coinciden. Al importar, si el fichero trae la marca, manda ella: acoplada es la
+inflación, desacoplada es `propertyInflation`.
+
+Una **hipoteca con plazo 0** (escrito, no ausente) es una deuda sin cuadro, como una tarjeta:
+vale su saldo de hoy. Al exportar viaja con el saldo en `initialPrincipal`, el mes en curso en
+`startDate` y `durationMonths: 0`, que es lo que hace que Retiro (que capitaliza desde el
+inicio) lea hoy el mismo saldo. Un fichero antiguo con un plazo 0 y un inicio lejano entra
+por su principal, sin capitalizar lo que Retiro habría capitalizado: es la lectura
+conservadora y la que no mueve las copias que hizo Balance.
+
+Lo que **no** coincide entre las dos herramientas, y es por diseño:
+
+- **Sin pareja.** Retiro no cuenta lo que es de la pareja (P2) y cuenta lo conjunto al 50 %;
+  Balance cuenta todo. Un hogar de una persona con activos de P2 o conjuntos tiene un
+  patrimonio de hoy distinto en cada herramienta.
+- **Educación.** Balance la lleva como un gasto fijo anual (`education`). Retiro la calcula
+  por la edad de los hijos y las etapas (`eduGuarderia`, `eduColegio`...) y no lee el de
+  Balance; el de Balance viaja, pero solo es dato de Balance.
+- **Hogar de más de siete.** Retiro representa titular, pareja y hasta cinco hijos. Balance
+  admite hasta `MAX_MIEMBROS`; al exportar uno mayor avisa (en el mensaje de guardado y en la
+  ficha de Gastos), pero no recorta nada.
+- **Otras pensiones.** Se conservan hasta 50; si el fichero trae más, la vista previa de la
+  importación lo dice.
+
 No cambies el formato sin decirlo: al otro lado hay otra aplicación leyéndolo.
 
 ## El manual

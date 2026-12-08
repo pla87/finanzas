@@ -113,7 +113,7 @@ export function escenarioAleatorio(seed, { duro = 0.15 } = {}) {
   const gasto = (lo, hi) => raro() ? elige([0, 1e6]) : Math.round(uni(lo, hi));
   const expenses = {
     person_monthly: { food: gasto(0, 700), clothes: gasto(0, 300), supplies_person: gasto(0, 200), transport: gasto(0, 500), other_person: gasto(0, 400) },
-    household_monthly: { supplies: gasto(0, 600), subs: gasto(0, 200), otherHouse: gasto(0, 400) },
+    household_monthly: { supplies: gasto(0, 600), subs: gasto(0, 200), otherHouse: gasto(0, 400), rent: gasto(0, 2500) },
     family_annual: { housekeeper: gasto(0, 12000), education: gasto(0, 20000), vacations: gasto(0, 15000), vehicleMaint: gasto(0, 6000), otherFixed: gasto(0, 8000) }
   };
 
@@ -241,6 +241,10 @@ export function comprobarEscenario(esc) {
     'liquidSellable', 'capGrowthBase', 'interestCashflowMonthly', 'dividendCashflowMonthly']) {
     if (!cerca(c[k], c2[k], 1e-6)) mal(`${k} cambia al guardar y volver a cargar: ${c[k]} → ${c2[k]}`);
   }
+  // La revalorización inmobiliaria viaja con su marca de acoplada a la inflación: sin ella, Retiro la pisa.
+  const exportado = buildExportPayload(esc).macro;
+  if ((exportado.propertyInflationCoupled === true) !== (exportado.propertyInflation === exportado.inflation)) mal('propertyInflationCoupled no dice lo que dicen las cifras');
+  if (!cerca(vuelta.macroParams.realEstateAppreciationPct, esc.macroParams.realEstateAppreciationPct, 1e-9)) mal('la revalorización inmobiliaria cambia al guardar y volver a cargar');
   for (const k of Object.keys(c.assetClassTotals)) {
     if (!cerca(c.assetClassTotals[k], c2.assetClassTotals[k], 1e-6)) mal(`la clase ${k} cambia al guardar y volver a cargar`);
   }

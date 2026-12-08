@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   parseImportPayload, buildExportPayload, serializeMacro,
   serializeAssets, DEFAULT_MACRO_PARAMS, calculateRealEstateReturns,
-  conRendimientosCalculados, leerExtrasDeRetiro, miembrosDelHogar, MAX_MIEMBROS
+  conRendimientosCalculados, leerExtrasDeRetiro, miembrosDelHogar, MAX_MIEMBROS,
+  serializeExpenses, deserializeExpenses, serializeLiabilities, deserializeLiabilities, resolveLiability,
+  deserializeMacro, hogarExcedeRetiro, MAX_MIEMBROS_RETIRO
 } from './finance.js';
 import { computeBalance } from './engine.js';
 
@@ -94,7 +96,7 @@ test('las claves de `macro` que Balance no gestiona vuelven idénticas', () => {
   const vuelta = ida_y_vuelta(ficheroDeRetiro());
   const gestionadas = new Set(Object.keys(serializeMacro(DEFAULT_MACRO_PARAMS)));
   const ajenas = Object.keys(MACRO_RETIRO).filter(k => !gestionadas.has(k));
-  assert.ok(ajenas.length >= 25, `deberían ser al menos 25 y son ${ajenas.length}`);
+  assert.ok(ajenas.length >= 24, `deberían ser al menos 25 y son ${ajenas.length}`);
   for (const k of ajenas) assert.deepEqual(vuelta.macro[k], MACRO_RETIRO[k], k);
 });
 
@@ -109,9 +111,10 @@ test('lo que Balance sí gestiona de `macro` manda sobre lo que traía el ficher
   assert.equal(vuelta.macro.ccaa, 'madrid');
 });
 
-test('los gastos que Balance no usa (el alquiler imputado) vuelven y los suyos no se pisan', () => {
-  const vuelta = ida_y_vuelta(ficheroDeRetiro());
-  assert.equal(vuelta.familyExpenses.rent_imputed, 1200);
+test('los gastos que Balance no usa vuelven y los suyos no se pisan', () => {
+  const vuelta = ida_y_vuelta({ ...ficheroDeRetiro(), familyExpenses: { ...GASTOS_RETIRO, educacionRetiro: 7 } });
+  assert.equal(vuelta.familyExpenses.educacionRetiro, 7);
+  assert.equal(vuelta.familyExpenses.rent_imputed, 1200, 'el alquiler es de Balance y vuelve por su propio campo');
   const { rent_imputed, ...resto } = GASTOS_RETIRO;
   for (const [k, v] of Object.entries(resto)) assert.equal(vuelta.familyExpenses[k], v, k);
 
@@ -123,12 +126,13 @@ test('los gastos que Balance no usa (el alquiler imputado) vuelven y los suyos n
   });
   assert.equal(v2.familyExpenses.food, 999);
   assert.equal(v2.familyExpenses.rent_imputed, 1200);
+  assert.equal(n.retiroExtras.familyExpenses.rent_imputed, undefined, 'no se guarda dos veces');
 });
 
 test('un fichero de Balance no inventa claves ajenas, y uno sin macro no borra las que ya hay', () => {
   const propio = ida_y_vuelta({ macro: { inflation: 3 }, familyExpenses: { food: 5 } });
   assert.equal(propio.macro.ccaa, undefined);
-  assert.equal(propio.familyExpenses.rent_imputed, undefined);
+  assert.equal(propio.familyExpenses.rent_imputed, 0, 'el alquiler ya es de Balance: siempre se escribe');
   const sinSecciones = parseImportPayload({ familyMembers: 3 });
   assert.equal(sinSecciones.retiroExtras, undefined);
 });
@@ -222,4 +226,165 @@ test('otherPensions: el motor da exactamente lo mismo con y sin pensiones en el 
     });
   };
   assert.deepEqual(calcula({ ...ficheroDeRetiro(), otherPensions: OTRAS_PENSIONES }), calcula(ficheroDeRetiro()));
+});
+
+// --- ALQUILER DE LA VIVIENDA (`rent_imputed`) ---
+
+const GASTOS_BASE = {
+  person_monthly: { food: 300, clothes: 60, supplies_person: 50, transport: 150, other_person: 80 },
+  household_monthly: { supplies: 200, subs: 40, otherHouse: 50, rent: 0 },
+  family_annual: { housekeeper: 0, education: 0, vacations: 2000, vehicleMaint: 500, otherFixed: 500 }
+};
+const conAlquiler = (rent) => ({ ...GASTOS_BASE, household_monthly: { ...GASTOS_BASE.household_monthly, rent } });
+const CASA = { id: 'c', name: 'Casa', subcategory: 'real_estate', currency: 'EUR', value: 200000, monthlyRent: 0, useType: 'habitual' };
+const CAJA = { id: 'k', name: 'Cuenta', subcategory: 'cash', currency: 'EUR', value: 50000, cashReturnPct: 1 };
+const calcula = (assets, expenses) => computeBalance({
+  assets, liabilities: [], expenses, familyMembers: 2, macroParams: DEFAULT_MACRO_PARAMS,
+  baseCurrency: 'EUR', selectedCountry: 'es_urban', exchangeRates: { EUR: 1 }
+});
+
+test('alquiler: con vivienda habitual en propiedad no cuenta, sin ella sí', () => {
+  const sin = calcula([CASA, CAJA], conAlquiler(0));
+  const conCasa = calcula([CASA, CAJA], conAlquiler(1000));
+  assert.equal(conCasa.totalMonthlyExpenses, sin.totalMonthlyExpenses, 'con casa habitual, el alquiler no entra');
+  assert.equal(conCasa.alquilerCuenta, false);
+
+  const inquilino = [{ ...CASA, useType: 'rented' }, CAJA];
+  const base = calcula(inquilino, conAlquiler(0));
+  const paga = calcula(inquilino, conAlquiler(1000));
+  assert.equal(paga.alquilerCuenta, true);
+  assert.equal(paga.totalMonthlyExpenses - base.totalMonthlyExpenses, 1000);
+  assert.equal(paga.totalAnnualExpenses - base.totalAnnualExpenses, 12000);
+  assert.equal(paga.sumHouseholdMonthly - base.sumHouseholdMonthly, 1000);
+  // y llega a todo lo que depende del coste de vida
+  assert.ok(paga.netMonthlyCashflow < base.netMonthlyCashflow);
+  assert.ok(paga.runwayTotalMonths < base.runwayTotalMonths);
+  assert.ok(paga.leanMonthlyExpenses > base.leanMonthlyExpenses);
+
+  // sin ningún inmueble también paga alquiler
+  assert.equal(calcula([CAJA], conAlquiler(700)).alquilerMensual, 700);
+});
+
+test('alquiler: un campo que falta (gastos guardados antes de existir) vale 0', () => {
+  const vieja = { ...GASTOS_BASE, household_monthly: { supplies: 200, subs: 40, otherHouse: 50 } };
+  assert.equal(calcula([CAJA], vieja).totalMonthlyExpenses, calcula([CAJA], conAlquiler(0)).totalMonthlyExpenses);
+});
+
+test('alquiler: viaja como rent_imputed, ida y vuelta, y no se duplica entre lo ajeno', () => {
+  assert.equal(serializeExpenses(conAlquiler(850)).rent_imputed, 850);
+  assert.equal(deserializeExpenses({ rent_imputed: 850 }).household_monthly.rent, 850);
+
+  const n = parseImportPayload(ficheroDeRetiro(), {});
+  assert.equal(n.expenses.household_monthly.rent, 1200, 'un fichero de Retiro trae su alquiler');
+  assert.equal(n.retiroExtras.familyExpenses.rent_imputed, undefined, 'ya no es lo ajeno');
+
+  const fuera = buildExportPayload({
+    assets: n.assets, liabilities: [], expenses: n.expenses, macroParams: n.macroParams, baseCurrency: 'EUR',
+    selectedCountry: 'es_urban', familyMembers: 4, retiroExtras: { familyExpenses: { rent_imputed: 55 } }, exchangeRates: {}
+  });
+  assert.equal(fuera.familyExpenses.rent_imputed, 1200, 'manda el de Balance aunque lo ajeno guardado diga otra cosa');
+  assert.equal(Object.keys(fuera.familyExpenses).filter(k => k === 'rent_imputed').length, 1);
+});
+
+test('alquiler: un fichero sin la clave conserva el actual, y un 0 escrito es un 0', () => {
+  const sinClave = parseImportPayload({ familyExpenses: { food: 5 } }, { expenseFallback: { household_monthly: { rent: 640 } } });
+  assert.equal(sinClave.expenses.household_monthly.rent, 640);
+  const conCero = parseImportPayload({ familyExpenses: { food: 5, rent_imputed: 0 } }, { expenseFallback: { household_monthly: { rent: 640 } } });
+  assert.equal(conCero.expenses.household_monthly.rent, 0);
+  const negativo = parseImportPayload({ familyExpenses: { rent_imputed: -300 } });
+  assert.equal(negativo.expenses.household_monthly.rent, 0, 'los importes no admiten negativos');
+  assert.equal(parseImportPayload({ familyExpenses: { food: 5 } }).expenses.household_monthly.rent, 0);
+});
+
+test('alquiler: el ejemplo (con vivienda habitual) no cambia de cifras', () => {
+  const sin = calcula([CASA, CAJA], { ...GASTOS_BASE, household_monthly: { supplies: 200, subs: 40, otherHouse: 50 } });
+  const con = calcula([CASA, CAJA], conAlquiler(0));
+  assert.deepEqual(con.totalMonthlyExpenses, sin.totalMonthlyExpenses);
+  assert.equal(con.netMonthlyCashflow, sin.netMonthlyCashflow);
+});
+
+// --- REVALORIZACIÓN INMOBILIARIA ---
+
+test('revalorización: se escribe acoplada solo cuando coincide con la inflación', () => {
+  const distinta = serializeMacro({ ...DEFAULT_MACRO_PARAMS, inflationPct: 2, realEstateAppreciationPct: 4 });
+  assert.equal(distinta.propertyInflation, 4);
+  assert.equal(distinta.propertyInflationCoupled, false);
+  const igual = serializeMacro({ ...DEFAULT_MACRO_PARAMS, inflationPct: 3, realEstateAppreciationPct: 3 });
+  assert.equal(igual.propertyInflationCoupled, true);
+});
+
+test('revalorización: al importar, desacoplada manda propertyInflation y acoplada manda la inflación', () => {
+  assert.equal(deserializeMacro({ inflation: 2, propertyInflation: 4, propertyInflationCoupled: false }).realEstateAppreciationPct, 4);
+  assert.equal(deserializeMacro({ inflation: 2, propertyInflation: 4, propertyInflationCoupled: true }).realEstateAppreciationPct, 2);
+  // sin la clave, lo de siempre
+  assert.equal(deserializeMacro({ inflation: 2, propertyInflation: 4 }).realEstateAppreciationPct, 4);
+  assert.equal(deserializeMacro({ inflation: 2 }).realEstateAppreciationPct, 2);
+  // ida y vuelta de un balance con la revalorización distinta
+  const original = { ...DEFAULT_MACRO_PARAMS, inflationPct: 2, realEstateAppreciationPct: 4.5 };
+  assert.equal(deserializeMacro(JSON.parse(JSON.stringify(serializeMacro(original)))).realEstateAppreciationPct, 4.5);
+  // una clave de Retiro: no se guarda como ajena, la escribe Balance
+  const n = parseImportPayload(ficheroDeRetiro(), {});
+  assert.equal(n.retiroExtras.macro.propertyInflationCoupled, undefined);
+});
+
+// --- HOGAR MAYOR DE LO QUE RETIRO REPRESENTA ---
+
+test('hogar: Retiro representa hasta pareja y cinco hijos', () => {
+  assert.equal(MAX_MIEMBROS_RETIRO, 7);
+  assert.equal(hogarExcedeRetiro(7), false);
+  assert.equal(hogarExcedeRetiro(8), true);
+  assert.equal(hogarExcedeRetiro(undefined), false);
+});
+
+// --- OTRAS PENSIONES RECORTADAS ---
+
+test('otherPensions: si se recortan, la importación lo dice', () => {
+  const muchas = Array.from({ length: 80 }, (_, i) => ({ id: `p${i}` }));
+  const n = parseImportPayload({ ...ficheroDeRetiro(), otherPensions: muchas }, {});
+  assert.deepEqual(n.otherPensionsRecortadas, { from: 80, to: 50 });
+  assert.equal(parseImportPayload({ ...ficheroDeRetiro(), otherPensions: muchas.slice(0, 50) }, {}).otherPensionsRecortadas, undefined);
+  assert.equal(parseImportPayload(ficheroDeRetiro(), {}).otherPensionsRecortadas, undefined);
+});
+
+// --- HIPOTECA SIN PLAZO ---
+
+// El cálculo que hace Retiro con un plazo de 0 (calculateLoanAmortizationExact):
+// sin cuota, la deuda capitaliza desde el inicio; con cuota, la amortiza desde el inicio.
+function saldoEnRetiro({ initialPrincipal: P, interestRatePct, durationMonths, startDate, monthlyPayment, noMonthlyPayment }, ahora) {
+  const rate = Math.max(0, Number(interestRatePct) || 0) / 100 / 12;
+  const hasTerm = Math.round(Number(durationMonths)) > 0;
+  const pay = monthlyPayment > 0 ? monthlyPayment : null;
+  const [sy, sm] = startDate.split('-').map(Number);
+  const m = Math.max(0, (ahora.getFullYear() - sy) * 12 + (ahora.getMonth() + 1 - sm));
+  if (noMonthlyPayment || (!hasTerm && pay === null)) return Math.round(P * Math.pow(1 + rate, m) * 100) / 100;
+  const u = Math.pow(1 + rate, m);
+  return Math.max(0, Math.round((rate > 0 ? P * u - pay * ((u - 1) / rate) : P - pay * m) * 100) / 100);
+}
+
+test('hipoteca con plazo 0: Retiro lee hoy el mismo saldo que Balance', () => {
+  const ahora = new Date();
+  const casos = [
+    { id: 'a', subcategory: 'mortgages', initialPrincipal: 200000, value: 150000, startDate: '2019-03', durationMonths: 0, interestRatePct: 2.5, monthlyPayment: 0 },
+    { id: 'b', subcategory: 'mortgages', initialPrincipal: 200000, value: 150000, startDate: '2019-03', durationMonths: 0, interestRatePct: 2.5, monthlyPayment: 600 },
+    { id: 'c', subcategory: 'mortgages', initialPrincipal: 90000, value: 90000, startDate: '2010-01', durationMonths: -4, interestRatePct: 0, monthlyPayment: 300 }
+  ];
+  for (const c of casos) {
+    const [f] = serializeLiabilities([c], { baseCurrency: 'EUR' });
+    assert.equal(f.durationMonths, 0, c.id);
+    assert.equal(f.initialPrincipal, c.value, `${c.id}: el principal del fichero es el saldo de hoy`);
+    assert.equal(saldoEnRetiro(f, ahora), resolveLiability(c, ahora).value, `${c.id}: Retiro y Balance, mismo saldo`);
+  }
+});
+
+test('hipoteca con plazo 0 que llega por fichero: es una deuda sin cuadro, vale su principal', () => {
+  const [h] = deserializeLiabilities([{ id: 'h', subcategory: 'mortgages', initialPrincipal: 200000, startDate: '2019-03', durationMonths: 0, interestRatePct: 2.5, monthlyPayment: 0 }]);
+  assert.equal(h.value, 200000);
+  assert.equal(h.initialPrincipal, 200000);
+  assert.equal(h.durationMonths, 0);
+  assert.equal(resolveLiability(h).value, 200000);
+  // y lo que se exporta después le da a Retiro ese mismo saldo
+  const [f] = serializeLiabilities([h], { baseCurrency: 'EUR' });
+  assert.equal(saldoEnRetiro(f, new Date()), 200000);
+  // un plazo ausente (no escrito) sigue tomando el valor por defecto
+  assert.equal(deserializeLiabilities([{ id: 'x', subcategory: 'mortgages', value: 1000 }])[0].durationMonths, 240);
 });

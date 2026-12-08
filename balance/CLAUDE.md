@@ -25,7 +25,7 @@ no es que falle, es que no encuentra ni un fichero.
 
 ```bash
 npm run dev      # desarrollo
-npm test         # 368 pruebas (node:test, sin dependencias)
+npm test         # 373 pruebas (node:test, sin dependencias)
 npm run build    # compilar a dist/
 npm run informe  # comprobar que el PDF dice lo mismo que la pantalla (necesita build)
 FUZZ_N=50000 npm test   # apretar el barrido aleatorio antes de tocar el motor
@@ -136,7 +136,7 @@ pareja ni hijos, 2 = pareja, N>=3 = pareja y N-2 hijos). Un fichero antiguo de R
 `familyMembers` sigue entrando por `hasPartner` y `childrenAges`.
 
 **Lo que Balance no usa, vuelve tal como llegó.** El principio es uno solo: abrir una copia de
-Retiro aquí y volver a guardarla no puede cambiarle nada a Retiro. Cuatro sitios lo cumplen:
+Retiro aquí y volver a guardarla no puede cambiarle nada a Retiro. Cinco sitios lo cumplen:
 - `macro` y `familyExpenses`: las claves que Balance no escribe ni lee con ningún nombre (edades
   de retiro, comunidad, educación, precio del oro, destino de excedente y déficit, alquiler
   imputado `rent_imputed`... unas 25 de `macro`) se guardan al importar en `retiroExtras`
@@ -148,6 +148,12 @@ Retiro aquí y volver a guardarla no puede cambiarle nada a Retiro. Cuatro sitio
   Parámetros: usarlo dejaría muerto ese campo para todo lo que venga de Retiro. La excepción
   deliberada es `hasMaint`, que solo se conserva en un inmueble vacío (en los demás lo decide el
   uso, y un valor de cuando era otra cosa no puede ganar).
+- `otherPensions` (pensiones que no son de jubilación: orfandad, viudedad...) son de Retiro y
+  **no son patrimonio**: Balance no las muestra ni las cuenta en nada, el motor da lo mismo con
+  y sin ellas. Al importar se guardan tal cual (copia profunda, solo objetos, máximo 50) dentro
+  de `retiroExtras`, y al exportar se devuelven; sin clave en el fichero se conserva lo que
+  hubiera, y sin nada guardado no se escribe la clave. «Restaurar ejemplo» las borra. No salen en
+  la vista previa de importación.
 - `familyMembers` es un entero de 1 a 20 al importar, al leer de localStorage y en el campo.
 - Si añades a `macro` o a los gastos una clave que Balance gestione, ponla en `serializeMacro` o
   en `EXPENSE_FILE_KEYS`: así deja de contar como ajena y no se duplica.

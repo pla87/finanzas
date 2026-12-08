@@ -1347,12 +1347,22 @@ const sinClavesDe = (obj, propias) => {
   return out;
 };
 
+// Pensiones que no son de jubilación (orfandad, viudedad...): son de Retiro y no son patrimonio,
+// así que Balance no las interpreta ni las cuenta, solo las devuelve. Copia profunda de lo que
+// sean objetos, con tope para que un fichero hostil no llene el localStorage.
+const MAX_OTRAS_PENSIONES = 50;
+const copiarPensionesAjenas = (lista) =>
+  lista.filter(esObjeto).slice(0, MAX_OTRAS_PENSIONES).map(p => JSON.parse(JSON.stringify(p)));
+
 // Lo guardado en localStorage puede venir roto: solo se aceptan dos objetos.
 export function leerExtrasDeRetiro(raw) {
   const s = esObjeto(raw) ? raw : {};
   return {
     macro: esObjeto(s.macro) ? sinClavesDe(s.macro, new Set()) : {},
-    familyExpenses: esObjeto(s.familyExpenses) ? sinClavesDe(s.familyExpenses, new Set()) : {}
+    familyExpenses: esObjeto(s.familyExpenses) ? sinClavesDe(s.familyExpenses, new Set()) : {},
+    // La clave solo existe si hay algo guardado: así un balance propio no escribe
+    // `otherPensions` al exportar, y una lista vacía de Retiro vuelve vacía.
+    ...(Array.isArray(s.otherPensions) ? { otherPensions: copiarPensionesAjenas(s.otherPensions) } : {})
   };
 }
 
@@ -1375,6 +1385,7 @@ export function buildExportPayload(state) {
     // lo que Balance gestiona.
     familyExpenses: { ...sinClavesDe(extras.familyExpenses, CLAVES_GASTOS_DE_BALANCE), ...serializeExpenses(expenses) },
     macro: { ...sinClavesDe(extras.macro, CLAVES_MACRO_DE_BALANCE), ...serializeMacro(macroParams) },
+    ...(extras.otherPensions ? { otherPensions: extras.otherPensions } : {}),
     exchangeRates
   };
 }
@@ -1437,6 +1448,10 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
   if (esObjeto(macroDelFichero)) {
     out.macroParams = deserializeMacro(macroDelFichero, macroFallback);
     out.retiroExtras = { ...out.retiroExtras, macro: sinClavesDe(macroDelFichero, CLAVES_MACRO_DE_BALANCE) };
+  }
+  // Sin la clave, el llamante conserva lo que tuviera; con ella, se reemplaza.
+  if (Array.isArray(parsed.otherPensions)) {
+    out.retiroExtras = { ...out.retiroExtras, otherPensions: copiarPensionesAjenas(parsed.otherPensions) };
   }
   const activos = deserializeAssets(Array.isArray(parsed.assetsData) ? parsed.assetsData : parsed.assets, out.macroParams || macroFallback || DEFAULT_MACRO_PARAMS);
   if (activos) out.assets = activos;

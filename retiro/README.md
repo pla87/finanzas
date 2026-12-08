@@ -42,6 +42,17 @@ Tributan en la base general con el resto del trabajo (arts. 19 y 20 incluidos), 
 derecho a pensión. Cuentan como renta pasiva para la edad FIRE sólo las vitalicias, netas del
 IRPF que generan; las temporales no. En Monte Carlo y Robustez son deterministas, como la pública.
 
+## El fichero: lo que Retiro no conoce
+
+Lo que el fichero trae y Retiro no usa (claves de `macro` de Balance como `wealthRegion`, `fireMultiple`,
+`marginalTax`…, gastos familiares como `education` y claves de nivel superior desconocidas) se conserva y se
+reexporta tal cual, también por el autoguardado; lo propio de Retiro manda sobre lo ajeno. Otros detalles
+del formato compartido: un fichero sin `chattelEvents` (o sin `rent_imputed`) conserva lo que Retiro tenía;
+`rent_imputed` es el alquiler que se paga si no hay vivienda habitual en propiedad y, si el fichero no lo
+trae, se avisa de que se revise; `propertyInflation` distinta de `inflation` sin `propertyInflationCoupled`
+se lee como desacoplada; un hogar de más de 7 personas se recorta aquí pero se reexporta con su tamaño
+original mientras no se cambie el hogar; y `otherPensions` admite 50 por fichero, como en Balance.
+
 ## La edad de jubilación legal y la pensión pública
 
 Parámetros lleva «Edad de jubilación legal» (entero de 63 a 70, 67 por defecto; con 38 años y 6 meses
@@ -50,7 +61,9 @@ en el fichero como `macro.legalPensionAge`; **un fichero sin la clave vale 67** 
 antiguos). La pensión pública empieza el año en que se cumplen las dos condiciones: edad >= la legal
 Y retirado (edad >= su edad de retiro). Retirarse antes no la adelanta; retirarse después la cobra al
 retirarse, con el complemento por demora del 4 % por cada año completo trabajado después de la edad
-legal (art. 210.2 LGSS), sobre la pensión calculada y **topado a la pensión máxima** (la ley deja
+legal (art. 210.2 LGSS: 4 % fijo por «cada año completo cotizado», RD 371/2023 art. 2; el RD excluye los
+periodos sin trabajo efectivo, así que sólo suman los años con una etapa de cuenta ajena o autónomo, no los
+de hueco ni de paro), sobre la pensión calculada y **topado a la pensión máxima** (la ley deja
 cobrar el exceso sobre el tope como cantidad aparte; aquí se topa, que es lo prudente). Los años
 trabajados después de la edad legal cuentan para los años cotizados y la base reguladora. No es la
 edad de rescate de los planes y seguros de jubilación, que sigue siendo `LEGAL_PENSION_AGE` (67).

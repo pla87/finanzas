@@ -5,6 +5,7 @@ import {
   serializeAssets, DEFAULT_MACRO_PARAMS, calculateRealEstateReturns,
   conRendimientosCalculados, leerExtrasDeRetiro, miembrosDelHogar, MAX_MIEMBROS
 } from './finance.js';
+import { computeBalance } from './engine.js';
 
 // El viaje Retiro -> Balance -> Retiro. Lo que Balance no usa no es suyo para
 // tirarlo: tiene que volver tal como llegó, y lo que sí gestiona manda sobre
@@ -167,4 +168,58 @@ test('un vacío hecho en Balance sale con mantenimiento, porque Balance se lo cu
     { baseCurrency: 'EUR', macroParams: DEFAULT_MACRO_PARAMS }
   );
   assert.equal(a.hasMaint, true);
+});
+
+// Pensiones que no son de jubilación: Balance no las usa, pero no puede perderlas.
+const OTRAS_PENSIONES = [
+  { id: 'op_1', name: 'Orfandad', type: 'orphan', owner: 'p1', amount: 350, period: 'monthly', payments: 14, startYear: 2027, years: 12, indexation: 'pct', indexPct: 1.5, taxable: false },
+  { id: 'op_2', name: 'Viudedad', type: 'widow', owner: 'p2', amount: 9000, period: 'annual', payments: 1, startYear: 2040, years: 25, indexation: 'inflation', indexPct: 0, taxable: true }
+];
+
+test('otherPensions: ida y vuelta idéntica, y la copia es profunda', () => {
+  const f = { ...ficheroDeRetiro(), otherPensions: OTRAS_PENSIONES };
+  const n = parseImportPayload(f, {});
+  assert.deepEqual(n.retiroExtras.otherPensions, OTRAS_PENSIONES);
+  assert.notEqual(n.retiroExtras.otherPensions[0], f.otherPensions[0]);
+  assert.deepEqual(ida_y_vuelta(f).otherPensions, OTRAS_PENSIONES);
+  // una lista vacía de Retiro también vuelve vacía
+  assert.deepEqual(ida_y_vuelta({ ...ficheroDeRetiro(), otherPensions: [] }).otherPensions, []);
+});
+
+test('otherPensions: sin la clave en el fichero se conserva lo anterior, y un balance propio no la escribe', () => {
+  const previo = parseImportPayload({ ...ficheroDeRetiro(), otherPensions: OTRAS_PENSIONES }, {}).retiroExtras;
+  const sin = parseImportPayload(ficheroDeRetiro(), {});
+  assert.equal(sin.retiroExtras.otherPensions, undefined);
+  // lo que hace la interfaz al aplicar: mezcla sobre lo guardado
+  assert.deepEqual({ ...previo, ...sin.retiroExtras }.otherPensions, OTRAS_PENSIONES);
+  assert.equal('otherPensions' in ida_y_vuelta(ficheroDeRetiro()), false);
+});
+
+test('otherPensions: Restaurar ejemplo la borra, y lo guardado roto se descarta', () => {
+  assert.equal('otherPensions' in leerExtrasDeRetiro(null), false);
+  assert.equal('otherPensions' in leerExtrasDeRetiro({ otherPensions: 'x' }), false);
+  assert.deepEqual(leerExtrasDeRetiro({ otherPensions: [1, null, { a: 1 }, [2]] }).otherPensions, [{ a: 1 }]);
+  const fuera = buildExportPayload({
+    assets: [], liabilities: [], expenses: serializeNada, macroParams: DEFAULT_MACRO_PARAMS, baseCurrency: 'EUR',
+    selectedCountry: 'es_urban', familyMembers: 1, retiroExtras: leerExtrasDeRetiro(null), exchangeRates: {}
+  });
+  assert.equal('otherPensions' in fuera, false);
+});
+
+test('otherPensions: se limita a 50 elementos, y solo cuentan los objetos', () => {
+  const muchas = Array.from({ length: 80 }, (_, i) => ({ id: `p${i}` }));
+  const n = parseImportPayload({ ...ficheroDeRetiro(), otherPensions: ['x', ...muchas] }, {});
+  assert.equal(n.retiroExtras.otherPensions.length, 50);
+  assert.equal(n.retiroExtras.otherPensions[0].id, 'p0');
+});
+
+test('otherPensions: el motor da exactamente lo mismo con y sin pensiones en el fichero', () => {
+  const calcula = (f) => {
+    const n = parseImportPayload(f, {});
+    return computeBalance({
+      assets: n.assets, liabilities: n.liabilities || [], expenses: n.expenses, familyMembers: n.familyMembers,
+      macroParams: n.macroParams, baseCurrency: 'EUR', selectedCountry: 'es_urban', exchangeRates: { EUR: 1, USD: 1.1 }
+    });
+  };
+  assert.deepEqual(calcula({ ...ficheroDeRetiro(), otherPensions: OTRAS_PENSIONES }), calcula(ficheroDeRetiro()));
 });

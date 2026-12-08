@@ -39,6 +39,21 @@ const SCENARIOS = {
     const alquilado = assetsData.find(a => a.category === 'real_estate' && a.useType === 'rented');
     realEstateEvents = [{ id: 'ev_venta_12', assetId: alquilado.id, type: 'sell', year: START_YEAR + 4 }];
   },
+  // Planes y seguros de jubilación con saldo y un despido seguido de un hueco largo: dos años sin
+  // trabajar los desbloquean y el año que se vacían para cubrir el déficit el tipo que se les aplica
+  // sale de la base general. La proyección lo calculaba con la cuota general MÁS el impuesto del
+  // ahorro (dividendos) y el optimizador solo con la general: 72 € de diferencia ese año con
+  // retiro a los 43 (y más de 1.400 € con otros balances), que se cerraban al siguiente.
+  'paro largo con planes y seguros, retiro 43': () => {
+    careers[1].stages = [{ type: 'employed', company: 'E', years: 2, salary: 30000, salaryIncCoupled: true, endType: 'layoff', layoffDays: 33, tenureBefore: 0, rsus: 0, benefits: 0, empPensionPct: 0, compPensionPct: 0 }];
+    document.getElementById('p1_paro_init').value = 24;
+    document.getElementById('retireAge').value = 43; document.getElementById('retireAgeP2').value = 43;
+  },
+  'paro largo con planes y seguros, sin pareja': () => {
+    document.getElementById('exp_hasPartner').value = 'no'; togglePartnerAndRun();
+    careers[1].stages = [{ type: 'employed', company: 'E', years: 2, salary: 30000, salaryIncCoupled: true, endType: 'layoff', layoffDays: 33, tenureBefore: 0, rsus: 0, benefits: 0, empPensionPct: 0, compPensionPct: 0 }, { type: 'unemployed', company: 'Paro', years: 3, salary: 0, salaryIncCoupled: true }, { type: 'employed', company: 'F', years: 30, salary: 30000, salaryIncCoupled: true, endType: 'voluntary', tenureBefore: 0, rsus: 0, benefits: 0, empPensionPct: 0, compPensionPct: 0 }];
+    document.getElementById('retireAge').value = 46;
+  },
   'con renta fija y déficit desde ella': () => {
     assetsData.push({ id: 'bond_test', name: '(EJEMPLO) Fondo Renta Fija', category: 'bonds', owner: 'joint', currency: 'EUR', value: 150000 });
     document.getElementById('deficitDest').value = 'bonds';

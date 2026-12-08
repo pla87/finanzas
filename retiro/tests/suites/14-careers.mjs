@@ -7,6 +7,8 @@ export default async function run({ open, assert, near }) {
       const yearFrac0 = getRemainingYearFraction(); // 0,31 en las pruebas
       const p1 = parseInt(document.getElementById('p1_age').value);
       const st0 = careers[1].stages[0];
+      // Sola en la carrera: con otra etapa detrás, sin hueco, el año del despido se trabaja entero (suite 31).
+      careers[1].stages.length = 1;
       st0.years = 3; st0.endType = 'layoff'; st0.tenureBefore = 10; st0.layoffDays = 33; st0.salary = 60000; st0.salaryIncCoupled = true;
       document.getElementById('retireAge').value = 60; document.getElementById('retireAgeP2').value = 57;
       runSimulation();

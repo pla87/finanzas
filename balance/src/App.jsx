@@ -31,6 +31,7 @@ import {
   MAX_MIEMBROS,
   miembrosDelHogar,
   leerExtrasDeRetiro,
+  hogarExcedeRetiro,
   conRendimientosCalculados,
   restoreDeleted,
   listaDeObjetos
@@ -389,6 +390,12 @@ function App() {
     });
     if (parsed.family_annual && parsed.family_annual.propertyTax !== undefined) {
       delete parsed.family_annual.propertyTax;
+    }
+    // El alquiler antes era una clave ajena de Retiro, guardada aparte. Quien
+    // ya había cargado un fichero suyo lo conserva en su campo.
+    if (parsed.household_monthly && parsed.household_monthly.rent === undefined) {
+      const heredado = Number(leerExtrasDeRetiro(safeParse('fire_retiro_extras_v1', null)).familyExpenses.rent_imputed);
+      if (heredado > 0) parsed.household_monthly = { ...parsed.household_monthly, rent: heredado };
     }
     return parsed;
   });
@@ -755,8 +762,15 @@ const handleExportPDF = () => {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    setDataFeedbackMsg({ type: 'success', text: t.backup_downloaded });
-    setTimeout(() => setDataFeedbackMsg(null), 4000);
+    // Retiro no representa un hogar de más de siete: el fichero se guarda entero
+    // y se avisa, porque cargarlo allí lo recortaría sin decir nada.
+    if (hogarExcedeRetiro(familyMembers)) {
+      setDataFeedbackMsg({ type: 'warning', text: t.backup_downloaded_big_household.replace('{n}', String(familyMembers)) });
+      setTimeout(() => setDataFeedbackMsg(null), 12000);
+    } else {
+      setDataFeedbackMsg({ type: 'success', text: t.backup_downloaded });
+      setTimeout(() => setDataFeedbackMsg(null), 4000);
+    }
   };
 
  const handleImportData = (e) => {
@@ -772,7 +786,8 @@ const handleExportPDF = () => {
           macroFallback: macroParams,
           expenseFallback: {
             person_monthly: COUNTRY_PRESETS.es_urban.person_monthly,
-            household_monthly: COUNTRY_PRESETS.es_urban.household_monthly,
+            // El alquiler que ya había: un fichero sin esa clave no lo borra.
+            household_monthly: { ...COUNTRY_PRESETS.es_urban.household_monthly, rent: Number(expenses.household_monthly?.rent) || 0 },
             family_annual: COUNTRY_PRESETS.es_urban.family_annual
           }
         });
@@ -850,7 +865,8 @@ const applyCountryPreset = () => {
 
       setExpenses({
         person_monthly: convertObj(preset.person_monthly),
-        household_monthly: convertObj(preset.household_monthly),
+        // El alquiler es tuyo, no de la cesta media del país.
+        household_monthly: { ...convertObj(preset.household_monthly), rent: Number(expenses.household_monthly?.rent) || 0 },
         family_annual: convertObj(preset.family_annual)
       });
       setExpensesSample(selectedCountry);
@@ -2360,6 +2376,12 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     </div>
                   </div>
 
+                  {hogarExcedeRetiro(familyMembers) && (
+                    <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
+                      {t.family_retiro_limit}
+                    </p>
+                  )}
+
                   {/* 1. MENSUALES POR PERSONA */}
                   <div className="space-y-3">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-1.5 gap-1 font-sans">
@@ -2398,7 +2420,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
-                      {Object.entries(expenses.household_monthly || {}).map(([key, val]) => (
+                      {Object.entries(expenses.household_monthly || {}).filter(([key]) => key !== 'rent').map(([key, val]) => (
                         <div key={key} className="flex flex-col gap-1">
                           <label className={`text-[11px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
                           <div className="relative flex items-center">
@@ -2415,6 +2437,26 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </div>
                         </div>
                       ))}
+                      {/* El alquiler solo cuenta sin vivienda habitual en propiedad: con ella el campo se
+                          queda a la vista pero apagado, para que se vea que existe y por qué no suma. */}
+                      <div className={`flex flex-col gap-1 ${calculations.alquilerCuenta ? '' : 'opacity-50'}`} data-field="rent">
+                        <label className={`text-[11px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t.exp_rent}</label>
+                        <div className="relative flex items-center">
+                          <FormattedNumberInput
+                            value={expenses.household_monthly?.rent ?? 0}
+                            onChange={newVal => editExpenses({
+                              ...expenses,
+                              household_monthly: { ...expenses.household_monthly, rent: newVal }
+                            })}
+                            min={0}
+                            className={`w-full border rounded-lg p-1.5 pr-7 font-mono text-xs ${themeClasses.input}`}
+                          />
+                          <span className="absolute right-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
+                        </div>
+                        {!calculations.alquilerCuenta && (
+                          <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.exp_rent_off}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -5093,6 +5135,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 return t.import_preview_warning_partial.replace('{list}', texto);
               })()}
             </p>
+
+            {importPreview.next.otherPensionsRecortadas && (
+              <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
+                {t.import_pensions_trimmed
+                  .replace('{from}', String(importPreview.next.otherPensionsRecortadas.from))
+                  .replace('{to}', String(importPreview.next.otherPensionsRecortadas.to))}
+              </p>
+            )}
 
             {importPreview.next.currencyConversions?.length > 0 && (
               <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">

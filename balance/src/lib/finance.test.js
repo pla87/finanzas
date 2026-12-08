@@ -936,7 +936,7 @@ test('deserializeExpenses: vuelven a los nombres del estado', () => {
 test('gastos: ida y vuelta sin pérdida', () => {
   const original = {
     person_monthly: { food: 310, clothes: 40, supplies_person: 25, transport: 90, other_person: 15 },
-    household_monthly: { supplies: 130, subs: 45, otherHouse: 20 },
+    household_monthly: { supplies: 130, subs: 45, otherHouse: 20, rent: 900 },
     family_annual: { housekeeper: 3000, education: 1200, vacations: 2500, vehicleMaint: 600, otherFixed: 400 }
   };
   assert.deepEqual(deserializeExpenses(serializeExpenses(original)), original);

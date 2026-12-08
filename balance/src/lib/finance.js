@@ -82,6 +82,11 @@ export const MAX_CONTRIBUYENTES = 20;
 // Cuántas personas pagan el gasto «por persona». Sin tope, un fichero con 1e9
 // miembros multiplicaba la cesta hasta el infinito, y 2,5 personas no existen.
 export const MAX_MIEMBROS = 20;
+// Retiro modela un hogar como titular, pareja y hasta cinco hijos: siete. Balance
+// admite más porque solo multiplica los gastos por persona, y al exportar uno
+// mayor Retiro no puede representarlo entero.
+export const MAX_MIEMBROS_RETIRO = 7;
+export const hogarExcedeRetiro = (n) => Number(n) > MAX_MIEMBROS_RETIRO;
 export const miembrosDelHogar = (v) => Math.min(MAX_MIEMBROS, Math.max(1, Math.round(Number(v) || 1)));
 const TASA = [-50, 100];
 const COSTE = [0, 100];
@@ -810,7 +815,10 @@ const EXPENSE_FILE_KEYS = {
   household_monthly: {
     supplies: 'supplies_h',
     subs: 'subs',
-    otherHouse: 'otherHouse'
+    otherHouse: 'otherHouse',
+    // El alquiler que pagas por tu vivienda. Es el `rent_imputed` de Retiro y solo
+    // cuenta si no hay vivienda habitual en propiedad: ver `hayViviendaHabitual`.
+    rent: 'rent_imputed'
   },
   family_annual: {
     housekeeper: 'housekeeper',
@@ -832,7 +840,7 @@ export function serializeExpenses(expenses) {
   return out;
 }
 
-export function deserializeExpenses(familyExpenses) {
+export function deserializeExpenses(familyExpenses, { alquilerPrevio = 0 } = {}) {
   const fe = familyExpenses || {};
   const out = {};
   Object.entries(EXPENSE_FILE_KEYS).forEach(([group, keyMap]) => {
@@ -841,7 +849,21 @@ export function deserializeExpenses(familyExpenses) {
       out[group][stateKey] = Number(fe[fileKey]) || 0;
     });
   });
+  // Un fichero que no trae el alquiler (uno de Balance anterior a este campo, o
+  // uno parcial) no lo pone a cero: se queda con el que había. Un 0 escrito
+  // sí es un 0.
+  out.household_monthly.rent = (fe.rent_imputed === undefined || fe.rent_imputed === null)
+    ? Math.max(0, Number(alquilerPrevio) || 0)
+    : importe(fe.rent_imputed);
   return out;
+}
+
+// ¿Hay algún inmueble de uso habitual? Si lo hay, el alquiler de la vivienda
+// no se paga y no cuenta como gasto: es la misma regla que aplica Retiro
+// (`rent_imputed` solo entra sin vivienda habitual). Cuenta el uso, no el valor:
+// una casa a cero euros sigue siendo la casa donde vives.
+export function hayViviendaHabitual(assets) {
+  return (assets || []).some(a => a && a.subcategory === 'real_estate' && a.useType === 'habitual');
 }
 
 // Un cero es un cero, no la ausencia de un dato. `Number(x) || porDefecto`
@@ -920,6 +942,11 @@ export function serializeMacro(macroParams) {
     // que la revalorización del ladrillo no se pierda al pasar de una
     // herramienta a la otra; leemos ambos al importar.
     propertyInflation: numeroOr(macroParams.realEstateAppreciationPct, 2.0),
+    // Retiro acopla por defecto la revalorización inmobiliaria a la inflación, y
+    // si no le decimos lo contrario ignora `propertyInflation` y usa la
+    // inflación: un 4% de revalorización puesto aquí volvía convertido en el 2%.
+    // Va acoplada solo cuando coinciden, que es cuando da igual.
+    propertyInflationCoupled: numeroOr(macroParams.realEstateAppreciationPct, 2.0) === numeroOr(macroParams.inflationPct, 2.0),
     reMaint: numeroOr(macroParams.realEstateMaintenancePct, 0.6),
     reOpex: numeroOr(macroParams.rentalOperatingCostsPct, 15.0),
     reDeduction: numeroOr(macroParams.rentalPrimaryHomeDeductionPct, 50.0),
@@ -945,6 +972,21 @@ export function serializeMacro(macroParams) {
   };
 }
 
+// La revalorización inmobiliaria que trae un fichero. Si Retiro dice si la
+// tiene acoplada a la inflación, manda esa pareja: acoplada, es la inflación
+// (lo que Retiro usa aunque `propertyInflation` se haya quedado vieja);
+// desacoplada, es `propertyInflation`. Sin esa clave —un fichero de Balance
+// anterior o uno hecho a mano—, el orden de siempre.
+function revalorizacionDelFichero(src) {
+  const inflacion = src.inflation ?? src.inflationPct;
+  if (typeof src.propertyInflationCoupled === 'boolean') {
+    return src.propertyInflationCoupled
+      ? (inflacion ?? src.propertyInflation)
+      : (src.propertyInflation ?? src.reAppreciation ?? src.realEstateAppreciationPct ?? inflacion);
+  }
+  return src.reAppreciation ?? src.realEstateAppreciationPct ?? src.propertyInflation ?? inflacion;
+}
+
 // `base` son los valores que se conservan para lo que el fichero no trae: los
 // de fábrica al abrir sin más, pero los de en vigor al cargar una copia
 // parcial. Un `macro` con solo la inflación no debe devolver la región, los
@@ -958,10 +1000,7 @@ export function deserializeMacro(macroSrc, base = DEFAULT_MACRO_PARAMS) {
     inflationPct: clampParam('inflationPct', numeroOr(src.inflation ?? src.inflationPct, por.inflationPct)),
     // Un fichero anterior a este parámetro no lo trae: se hereda la inflación,
     // que es exactamente lo que la herramienta usaba entonces.
-    realEstateAppreciationPct: clampParam('realEstateAppreciationPct', numeroOr(
-      src.reAppreciation ?? src.realEstateAppreciationPct ?? src.propertyInflation ?? src.inflation ?? src.inflationPct,
-      por.realEstateAppreciationPct
-    )),
+    realEstateAppreciationPct: clampParam('realEstateAppreciationPct', numeroOr(revalorizacionDelFichero(src), por.realEstateAppreciationPct)),
     stockGrowthPct: clampParam('stockGrowthPct', numeroOr(src.stockGrowth ?? src.stockGrowthPct, por.stockGrowthPct)),
     refDividendYieldPct: clampParam('refDividendYieldPct', numeroOr(src.divYield ?? src.refDividendYieldPct, por.refDividendYieldPct)),
     bondYieldPct: clampParam('bondYieldPct', numeroOr(src.bondYield ?? src.bondYieldPct, por.bondYieldPct)),
@@ -1104,6 +1143,21 @@ function mesActual(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
+// Una hipoteca sin plazo utilizable no tiene cuadro que correr: aquí vale su
+// saldo y paga la cuota que se haya escrito. Retiro, ante lo mismo, deja la
+// deuda viva y le capitaliza los intereses desde la fecha de inicio. Para que
+// las dos herramientas lean el mismo saldo hoy, el fichero tiene que llevar el
+// saldo de hoy como principal y el mes de hoy como inicio (ver
+// serializeLiabilities), exactamente como una tarjeta.
+function esHipotecaSinCuadro(l) {
+  if (l.subcategory !== 'mortgages') return false;
+  // Solo un plazo escrito y sin sentido (0, negativo). Uno ausente sigue
+  // tomando el valor por defecto, que es lo que necesita un fichero de otra
+  // herramienta que no traiga el campo.
+  const n = numeroOr(l.durationMonths, null);
+  return n !== null && Math.round(n) < 1;
+}
+
 function cuotaDelCuadro(l) {
   const n = Math.round(Number(l.durationMonths));
   if (!Number.isFinite(n) || n < 1) return false;
@@ -1112,58 +1166,67 @@ function cuotaDelCuadro(l) {
 }
 
 export function serializeLiabilities(liabilities, { baseCurrency }) {
-  return liabilities.map(l => ({
-    id: l.id,
-    name: l.name,
-    subcategory: l.subcategory || 'mortgages',
-    propertyLink: l.propertyLink || '',
-    currency: l.currency || baseCurrency,
-    // En una deuda que no se amortiza —una tarjeta, un préstamo familiar— el
-    // saldo ES `value`: no hay cuadro del que derivarlo, y `initialPrincipal`
-    // es el único campo del fichero que puede llevarlo. Escribía el importe
-    // del alta, que se queda congelado en cuanto empiezas a devolver: una Visa
-    // bajada de 1.500 € a 300 € volvía del fichero debiendo 1.500 otra vez.
-    // La hipoteca es la excepción de verdad: ahí el principal original es un
-    // dato propio, y el saldo sale de correr el cuadro.
-    initialPrincipal: l.subcategory === 'mortgages'
-      ? numeroOr(l.initialPrincipal, numeroOr(l.value, 0))
-      : numeroOr(l.value, numeroOr(l.initialPrincipal, 0)),
-    // La fecha de hoy en todo lo que no lleva cuadro de amortización, que aquí
-    // es todo menos la hipoteca. En esas deudas el trío que mantiene el
-    // usuario —saldo, plazo y cuota— describe lo que queda HOY, así que la
-    // fecha tiene que decir lo mismo o la ficha se contradice a sí misma: con
-    // la del alta, quien la lea corre el saldo de hoy desde hace tres años y
-    // lo da por medio devuelto. Y una deuda familiar sin cuota se capitaliza
-    // desde esa fecha, así que además le caían tres años de intereses encima.
-    //
-    // La hipoteca es la excepción: ahí el histórico es el dato y el saldo sale
-    // precisamente de correr el cuadro desde el día que se firmó.
-    startDate: l.subcategory === 'mortgages'
-      ? (l.startDate || `${new Date().getFullYear()}-01`)
-      : mesActual(),
-    // Un plazo de 0 no es un plazo ausente. Escribir 240 en su lugar convertía
-    // una hipoteca sin cuadro —que aquí vale su principal y no paga cuota— en
-    // una hipoteca de veinte años que, con su fecha de inicio antigua, volvía
-    // del fichero completamente amortizada: cientos de miles de euros de deuda
-    // desaparecían del balance al guardar y volver a cargar.
-    durationMonths: numeroOr(l.durationMonths, 240),
-    interestRatePct: numeroOr(l.interestRatePct, 0),
-    // En una deuda con cuadro —hipoteca con plazo, préstamo personal— la cuota no es un dato:
-    // sale del cuadro, y aquí se recalcula al cargar. Va como 0, que en Retiro quiere decir
-    // «calcúlala tú». Cuando viajaba redondeada a céntimos, Retiro la leía como una cuota fija
-    // declarada y el saldo se le desviaba unos céntimos al año; en una variable, calculada
-    // además con el tipo del día en que se guardó, la desviación era de euros.
-    monthlyPayment: cuotaDelCuadro(l) ? 0 : numeroOr(l.monthlyPayment, 0),
-    // Lo que dice el motor, no la casilla a pelo: una hipoteca con cuadro o un
-    // préstamo personal pagan su cuota aunque la casilla venga marcada, y
-    // Retiro leería «sin cuota» en una deuda que sí la paga.
-    noMonthlyPayment: resolveLiability(l).noMonthlyPayment,
-    // Campos propios de esta herramienta. Retire los ignora, pero si no
-    // viajaran, una hipoteca variable volvería convertida en fija.
-    rateType: l.rateType === 'variable' ? 'variable' : 'fixed',
-    spreadPct: Number(l.spreadPct) || 0,
-    balanceOverride: Number(l.balanceOverride) || 0
-  }));
+  return liabilities.map(l => {
+    const sinCuadro = esHipotecaSinCuadro(l);
+    return {
+      id: l.id,
+      name: l.name,
+      subcategory: l.subcategory || 'mortgages',
+      propertyLink: l.propertyLink || '',
+      currency: l.currency || baseCurrency,
+      // En una deuda que no se amortiza —una tarjeta, un préstamo familiar— el
+      // saldo ES `value`: no hay cuadro del que derivarlo, y `initialPrincipal`
+      // es el único campo del fichero que puede llevarlo. Escribía el importe
+      // del alta, que se queda congelado en cuanto empiezas a devolver: una Visa
+      // bajada de 1.500 € a 300 € volvía del fichero debiendo 1.500 otra vez.
+      // La hipoteca es la excepción de verdad: ahí el principal original es un
+      // dato propio, y el saldo sale de correr el cuadro.
+      // Una hipoteca sin plazo es lo mismo que una tarjeta: su saldo es lo que
+      // se debe hoy, y el principal original ya no dice nada del cuadro.
+      initialPrincipal: sinCuadro
+        ? resolveLiability(l).value
+        : l.subcategory === 'mortgages'
+          ? numeroOr(l.initialPrincipal, numeroOr(l.value, 0))
+          : numeroOr(l.value, numeroOr(l.initialPrincipal, 0)),
+      // La fecha de hoy en todo lo que no lleva cuadro de amortización, que aquí
+      // es todo menos la hipoteca. En esas deudas el trío que mantiene el
+      // usuario —saldo, plazo y cuota— describe lo que queda HOY, así que la
+      // fecha tiene que decir lo mismo o la ficha se contradice a sí misma: con
+      // la del alta, quien la lea corre el saldo de hoy desde hace tres años y
+      // lo da por medio devuelto. Y una deuda familiar sin cuota se capitaliza
+      // desde esa fecha, así que además le caían tres años de intereses encima.
+      //
+      // La hipoteca es la excepción: ahí el histórico es el dato y el saldo sale
+      // precisamente de correr el cuadro desde el día que se firmó.
+      startDate: l.subcategory === 'mortgages' && !sinCuadro
+        ? (l.startDate || `${new Date().getFullYear()}-01`)
+        : mesActual(),
+      // Un plazo de 0 no es un plazo ausente. Escribir 240 en su lugar convertía
+      // una hipoteca sin cuadro —que aquí vale su principal y no paga cuota— en
+      // una hipoteca de veinte años que, con su fecha de inicio antigua, volvía
+      // del fichero completamente amortizada: cientos de miles de euros de deuda
+      // desaparecían del balance al guardar y volver a cargar.
+      // Y una hipoteca a la que le falta el plazo viaja con 0, no con 240: con
+      // plazo, Retiro le calcularía un cuadro que aquí no existe.
+      durationMonths: sinCuadro ? 0 : numeroOr(l.durationMonths, 240),
+      interestRatePct: numeroOr(l.interestRatePct, 0),
+      // En una deuda con cuadro —hipoteca con plazo, préstamo personal— la cuota no es un dato:
+      // sale del cuadro, y aquí se recalcula al cargar. Va como 0, que en Retiro quiere decir
+      // «calcúlala tú». Cuando viajaba redondeada a céntimos, Retiro la leía como una cuota fija
+      // declarada y el saldo se le desviaba unos céntimos al año; en una variable, calculada
+      // además con el tipo del día en que se guardó, la desviación era de euros.
+      monthlyPayment: cuotaDelCuadro(l) ? 0 : numeroOr(l.monthlyPayment, 0),
+      // Lo que dice el motor, no la casilla a pelo: una hipoteca con cuadro o un
+      // préstamo personal pagan su cuota aunque la casilla venga marcada, y
+      // Retiro leería «sin cuota» en una deuda que sí la paga.
+      noMonthlyPayment: resolveLiability(l).noMonthlyPayment,
+      // Campos propios de esta herramienta. Retire los ignora, pero si no
+      // viajaran, una hipoteca variable volvería convertida en fija.
+      rateType: l.rateType === 'variable' ? 'variable' : 'fixed',
+      spreadPct: Number(l.spreadPct) || 0,
+      balanceOverride: Number(l.balanceOverride) || 0
+    };
+  });
 }
 
 export function deserializeAssets(rawAssets, importedMacro) {
@@ -1280,7 +1343,14 @@ export function deserializeLiabilities(rawLiabs) {
       //
       // La hipoteca no pasa por aquí: su modelo ES el cuadro, y de correrlo se
       // encarga resolveLiability cada vez que hace falta.
-      if (l.subcategory !== 'mortgages') {
+      if (esHipotecaSinCuadro(l)) {
+        // Sin plazo, la hipoteca es una deuda sin cuadro: vale su saldo, que es
+        // el valor escrito o, si no lo hay, el principal. El inicio pasa a ser
+        // hoy, como en el resto de deudas sin cuadro, y así lo que se exporte
+        // después le da a Retiro el mismo saldo (él capitaliza desde el inicio).
+        const saldo = importe(l.value, importe(l.initialPrincipal));
+        l = { ...l, value: saldo, initialPrincipal: saldo, startDate: mesActual(ahora), durationMonths: 0 };
+      } else if (l.subcategory !== 'mortgages') {
         const principal = Number(l.initialPrincipal) || Number(l.value) || 0;
         const plazo = Number(l.durationMonths) || 0;
 
@@ -1452,6 +1522,10 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
   // Sin la clave, el llamante conserva lo que tuviera; con ella, se reemplaza.
   if (Array.isArray(parsed.otherPensions)) {
     out.retiroExtras = { ...out.retiroExtras, otherPensions: copiarPensionesAjenas(parsed.otherPensions) };
+    // Lo que sobra del tope se descarta, y se dice: sin el aviso, quien tuviera
+    // más de 50 las perdía en silencio al cargar.
+    const traidas = parsed.otherPensions.filter(esObjeto).length;
+    if (traidas > MAX_OTRAS_PENSIONES) out.otherPensionsRecortadas = { from: traidas, to: MAX_OTRAS_PENSIONES };
   }
   const activos = deserializeAssets(Array.isArray(parsed.assetsData) ? parsed.assetsData : parsed.assets, out.macroParams || macroFallback || DEFAULT_MACRO_PARAMS);
   if (activos) out.assets = activos;
@@ -1468,7 +1542,7 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
   }
 
   if (parsed.familyExpenses) {
-    out.expenses = deserializeExpenses(parsed.familyExpenses);
+    out.expenses = deserializeExpenses(parsed.familyExpenses, { alquilerPrevio: expenseFallback?.household_monthly?.rent });
     if (esObjeto(parsed.familyExpenses)) {
       out.retiroExtras = { ...out.retiroExtras, familyExpenses: sinClavesDe(parsed.familyExpenses, CLAVES_GASTOS_DE_BALANCE) };
     }

@@ -1248,7 +1248,7 @@
             <div><label class="block text-brand-textMuted mb-1">Mantenimiento del hogar</label><input type="number" min="0" step="10" id="exp_otherHouse" class="w-full bg-brand-bg border border-brand-border rounded p-2 text-white font-mono" oninput="saveExpensesDebounced()"></div>
             <div>
               <label class="block text-brand-textMuted mb-1 tooltip-help" title="Coste mensual de arrendamiento aplicable únicamente si no se&#10;tiene ninguna vivienda habitual en propiedad.">
-                Alquiler si no hay vivienda propia ⓘ
+                Alquiler de tu vivienda (si no tienes una en propiedad) ⓘ
               </label>
               <input type="number" min="0" step="50" id="exp_rent_imputed" class="w-full bg-brand-bg border border-brand-border rounded p-2 text-amber-300 font-mono" oninput="saveExpensesDebounced()">
               <span class="text-[10px] text-brand-textMuted block mt-0.5">Solo computa cuando no hay piso de tipo "Vivienda Habitual".</span>
@@ -3462,9 +3462,24 @@ let familyExpenses = {
       return (age === retireAge && retireAge >= legalAge) ? 0.5 : 1;
     }
 
-    // Años completos trabajados después de la edad legal: los que dan el complemento por demora.
-    function publicPensionDelayYears(legalAge, retireAge) {
-      return Math.max(0, Math.floor(retireAge - legalAge + 1e-9));
+    // Años completos TRABAJADOS después de la edad legal: los que dan el complemento por demora.
+    // El art. 210.2 LGSS (redacción de la Ley 21/2021, desarrollada por el RD 371/2023) da un 4 % por
+    // «cada año completo cotizado» entre la edad ordinaria y el hecho causante, y el art. 2.2 del RD
+    // excluye los periodos sin trabajo efectivo. Por eso no basta con retirarse después de la legal:
+    // los años con hueco, o en una etapa de paro, no suman. Con la carrera (`career`) se cuentan los
+    // años de edad [legal, retiro) en los que la etapa viva al empezar el año es de cuenta ajena o de
+    // autónomo; antes de hoy (legal < edad actual) se supone la situación del año en curso. Sin
+    // carrera (llamada suelta) queda el tope: los años completos entre la legal y el retiro.
+    function publicPensionDelayYears(legalAge, retireAge, career, yearFrac0) {
+      const tope = Math.max(0, Math.floor(retireAge - legalAge + 1e-9));
+      if (!career || tope === 0) return tope;
+      const age0 = Number(career.age) || 0;
+      let trabajados = 0;
+      for (let k = 0; k < tope; k++) {
+        const at = stageAtYear(career.stages, Math.max(0, legalAge + k - age0), yearFrac0);
+        if (at && (at.stage.type === 'employed' || at.stage.type === 'freelance')) trabajados++;
+      }
+      return Math.min(tope, trabajados);
     }
 
     // Un plan de pensiones o un seguro de jubilación solo se puede rescatar cuando su TITULAR
@@ -3888,6 +3903,15 @@ let familyExpenses = {
     // ficheros de Balance no traen titular, y tratar «sin titular» como «conjunto» metía a la mitad
     // el patrimonio de quien vive solo. Para que no quede ningún caso intermedio, al importar y al
     // cargar se le da titular a todo lo que no lo trae (ver `normalizaTitulares`).
+    // Reparte por titular una renta de un activo: p1 y p2 para el suyo, mitad y mitad para uno conjunto
+    // (sin pareja, todo para P1). Devuelve [P1, P2].
+    function repartoPorTitular(a, hasPartnerFlag, amount) {
+      if (!hasPartnerFlag) return [amount, 0];
+      if (a && a.owner === 'p1') return [amount, 0];
+      if (a && a.owner === 'p2') return [0, amount];
+      return [amount / 2, amount / 2];
+    }
+
     function soloShare(a) {
       return (!hasPartner && a && a.owner === 'joint') ? 0.5 : 1.0;
     }
@@ -4030,13 +4054,18 @@ function calculateLoanAmortizationExact(P, annualRatePct, nMonths, startDateStr,
   };
 }
 
-function calculateWorkerSocialSecurity(grossLabor) {
+// `fraccionAnio` es la parte del año que de verdad se cotiza (el año en curso, el del despido o el
+// del retiro, que son medios años) e `incFactor` la inflación acumulada del plan: el tope es la base
+// máxima ANUAL, así que se prorratea por lo trabajado y se indexa como la cuota de autónomo. Con un
+// tope fijo y entero, un medio año de sueldo alto pagaba menos cuota de la que corresponde y a treinta
+// años el tope valía la mitad en términos reales.
+function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor = 1) {
       // Cuota del trabajador en 2026: contingencias comunes 4,70% + desempleo (indefinido) 1,55% +
       // formación profesional 0,10% + MEI 0,15% = 6,50%. Fuente: Orden PJC/297/2026, de 30 de marzo
       // (BOE-A-2026-7296), arts. 4, 5 y 16 (el 0,90% del MEI se reparte 0,75 empresa / 0,15
       // trabajador; con 2025 era 0,80 en total y la cuota obrera, sin MEI, de 6,35%). Desempleo y
       // formación se mantienen en los tipos de siempre. La base máxima es la de la misma orden.
-      const cotizable = Math.min(Math.max(0, grossLabor), BASE_MAX_COTIZACION_ANUAL);
+      const cotizable = Math.min(Math.max(0, grossLabor), BASE_MAX_COTIZACION_ANUAL * incFactor * fraccionAnio);
       return cotizable * 0.065;
     }
 
@@ -4049,7 +4078,7 @@ function calculateWorkerSocialSecurity(grossLabor) {
     //   inmobiliario). NO da derecho a esas dos minoraciones: aplicárselas suponía tributar
     //   ~249 € sobre una base de 15.431 € de alquiler en vez de los ~1.900 € reales.
     // reductions: aportaciones a sistemas de previsión social que reducen la base general.
-    function getGeneralBaseBreakdown(workIncome, otherGeneralIncome = 0, reductions = 0) {
+    function getGeneralBaseBreakdown(workIncome, otherGeneralIncome = 0, reductions = 0, otherNonWorkIncome = 0) {
       const work = Math.max(0, Number(workIncome) || 0);
       const other = Math.max(0, Number(otherGeneralIncome) || 0);
       const red = Math.max(0, Number(reductions) || 0);
@@ -4064,8 +4093,18 @@ function calculateWorkerSocialSecurity(grossLabor) {
       //    publica la AEAT en su manual de la renta: 7.302 € hasta 14.852 €; 7.302 − 1,75 ×
       //    (RN − 14.852) hasta 17.673,52 €; 2.364,34 − 1,14 × (RN − 17.673,52) hasta 19.747,50 €;
       //    nada por encima. (Antes estaban los de 2018: 6.498 € y 14.047,50 €.)
+      //    «Rentas distintas del trabajo» (art. 20.1 LIRPF: «rentas, excluidas las exentas, distintas de
+      //    las del trabajo superiores a 6.500 euros»): según el manual de la Renta de la AEAT es la suma
+      //    algebraica de los rendimientos netos del capital (mobiliario e inmobiliario) y de actividades,
+      //    más imputaciones de renta y ganancias y pérdidas patrimoniales del ejercicio. Por eso el
+      //    umbral mira el alquiler (`other`) MÁS lo que no entra en la base general: dividendos,
+      //    intereses y ganancias por ventas (`otherNonWorkIncome`). Antes sólo contaba el alquiler, y
+      //    quien vivía de dividendos conservaba una reducción que la ley le niega.
+      //    Fuentes: https://sede.agenciatributaria.gob.es/Sede/en_gb/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-3-determinacion-rendimiento-neto-reducido.html
+      //    y art. 20 de la Ley 35/2006 (BOE-A-2006-20764).
+      const nonWork = Math.max(0, Number(otherNonWorkIncome) || 0);
       let workReduction = 0;
-      if (netWorkIncome > 0 && other <= 6500) {
+      if (netWorkIncome > 0 && other + nonWork <= 6500) {
         if (netWorkIncome <= 14852) {
           workReduction = 7302;
         } else if (netWorkIncome <= 17673.52) {
@@ -4080,8 +4119,8 @@ function calculateWorkerSocialSecurity(grossLabor) {
       return { work, other, reductions: red, deductibleExpenses, workReduction, base };
     }
 
-    function calculateIRPFTax(workIncome, otherGeneralIncome = 0, ccaa = 'madrid', reductions = 0) {
-      const { base } = getGeneralBaseBreakdown(workIncome, otherGeneralIncome, reductions);
+    function calculateIRPFTax(workIncome, otherGeneralIncome = 0, ccaa = 'madrid', reductions = 0, otherNonWorkIncome = 0) {
+      const { base } = getGeneralBaseBreakdown(workIncome, otherGeneralIncome, reductions, otherNonWorkIncome);
       if (base <= 0) return 0;
 
       const stateBrackets = [
@@ -4090,22 +4129,34 @@ function calculateWorkerSocialSecurity(grossLabor) {
         { cap: 300000, rate: 0.225 }, { cap: Infinity, rate: 0.245 }
       ];
 
+      // Escalas autonómicas de la base general: las del ejercicio 2025, que publica la AEAT en el Manual
+      // práctico de Renta 2025, cap. 15, «Gravamen autonómico» (una página por comunidad; consultadas el
+      // 8-dic-2026, actualizadas por la AEAT el 17-mar-2026), p. ej.
+      // https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-cataluna.html
+      // Contrastadas y corregidas con ella: Aragón, Asturias, Baleares, Canarias, Cantabria, Castilla y León
+      // (tipo del 2.º tramo: 12 %, no 11,5 %), Cataluña (escala nueva de 8 tramos, del 9,5 % al 25,5 %: la de
+      // 9 tramos con 10,5 % y 18,8 % era la de 2024), Extremadura, Galicia, La Rioja, Murcia y Valencia. Madrid,
+      // Andalucía y Castilla-La Mancha ya coincidían (Madrid con los límites exactos en céntimos). Asturias y
+      // Canarias llevan en la propia página la nota de una ley posterior que retocó la escala de 2025
+      // (Ley 3/2025 del Principado; Ley 9/2025 canaria): se toma la tabla publicada. Sin contrastar y sin
+      // tocar: Ceuta y Melilla (la AEAT da para ellas la escala del art. 65 LIRPF, pero el modelo
+      // usa tipos propios, la mitad de esa escala, que no se han podido contrastar con fuente oficial), País Vasco y Navarra (forales). La escala se supone constante hacia delante.
       const regionalRates = {
-        madrid: [ { cap: 13362, rate: 0.085 }, { cap: 19004, rate: 0.107 }, { cap: 35426, rate: 0.128 }, { cap: 57320, rate: 0.174 }, { cap: Infinity, rate: 0.205 } ],
+        madrid: [ { cap: 13362.22, rate: 0.085 }, { cap: 19004.63, rate: 0.107 }, { cap: 35425.68, rate: 0.128 }, { cap: 57320.4, rate: 0.174 }, { cap: Infinity, rate: 0.205 } ],
         andalucia: [ { cap: 13000, rate: 0.095 }, { cap: 21100, rate: 0.120 }, { cap: 35200, rate: 0.150 }, { cap: 60000, rate: 0.185 }, { cap: Infinity, rate: 0.225 } ],
-        aragon: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.120 }, { cap: 35200, rate: 0.150 }, { cap: 50000, rate: 0.190 }, { cap: 70000, rate: 0.215 }, { cap: 90000, rate: 0.235 }, { cap: 130000, rate: 0.245 }, { cap: Infinity, rate: 0.255 } ],
-        asturias: [ { cap: 12450, rate: 0.100 }, { cap: 17707, rate: 0.120 }, { cap: 33007, rate: 0.140 }, { cap: 53407, rate: 0.185 }, { cap: 70000, rate: 0.215 }, { cap: 90000, rate: 0.225 }, { cap: 175000, rate: 0.250 }, { cap: Infinity, rate: 0.255 } ],
-        baleares: [ { cap: 10000, rate: 0.090 }, { cap: 18000, rate: 0.1175 }, { cap: 30000, rate: 0.1475 }, { cap: 48000, rate: 0.1775 }, { cap: 70000, rate: 0.2175 }, { cap: 90000, rate: 0.2275 }, { cap: 120000, rate: 0.2375 }, { cap: 175000, rate: 0.2475 }, { cap: Infinity, rate: 0.250 } ],
-        canarias: [ { cap: 12450, rate: 0.090 }, { cap: 17707, rate: 0.115 }, { cap: 33007, rate: 0.140 }, { cap: 53407, rate: 0.185 }, { cap: 90000, rate: 0.235 }, { cap: 120000, rate: 0.250 }, { cap: Infinity, rate: 0.260 } ],
-        cantabria: [ { cap: 12450, rate: 0.090 }, { cap: 20200, rate: 0.115 }, { cap: 35200, rate: 0.140 }, { cap: 60000, rate: 0.185 }, { cap: 90000, rate: 0.235 }, { cap: Infinity, rate: 0.255 } ],
+        aragon: [ { cap: 13072.5, rate: 0.095 }, { cap: 21210, rate: 0.12 }, { cap: 36960, rate: 0.15 }, { cap: 52500, rate: 0.185 }, { cap: 60000, rate: 0.205 }, { cap: 80000, rate: 0.23 }, { cap: 90000, rate: 0.24 }, { cap: 130000, rate: 0.25 }, { cap: Infinity, rate: 0.255 } ],
+        asturias: [ { cap: 12450, rate: 0.09 }, { cap: 17707.2, rate: 0.12 }, { cap: 33007.2, rate: 0.14 }, { cap: 53407.2, rate: 0.192 }, { cap: 70000, rate: 0.215 }, { cap: 90000, rate: 0.225 }, { cap: 175000, rate: 0.25 }, { cap: Infinity, rate: 0.26 } ],
+        baleares: [ { cap: 10000, rate: 0.09 }, { cap: 18000, rate: 0.1125 }, { cap: 30000, rate: 0.1425 }, { cap: 48000, rate: 0.175 }, { cap: 70000, rate: 0.19 }, { cap: 90000, rate: 0.2175 }, { cap: 120000, rate: 0.2275 }, { cap: 175000, rate: 0.2375 }, { cap: Infinity, rate: 0.2475 } ],
+        canarias: [ { cap: 13748, rate: 0.09 }, { cap: 19422, rate: 0.115 }, { cap: 35924, rate: 0.14 }, { cap: 57566, rate: 0.185 }, { cap: 93268, rate: 0.235 }, { cap: 123745, rate: 0.25 }, { cap: Infinity, rate: 0.26 } ],
+        cantabria: [ { cap: 13000, rate: 0.085 }, { cap: 21000, rate: 0.11 }, { cap: 35200, rate: 0.145 }, { cap: 60000, rate: 0.18 }, { cap: 90000, rate: 0.225 }, { cap: Infinity, rate: 0.245 } ],
         clm: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.120 }, { cap: 35200, rate: 0.150 }, { cap: 60000, rate: 0.185 }, { cap: Infinity, rate: 0.225 } ],
-        cyl: [ { cap: 12450, rate: 0.090 }, { cap: 20200, rate: 0.115 }, { cap: 35200, rate: 0.140 }, { cap: 53407, rate: 0.185 }, { cap: Infinity, rate: 0.215 } ],
-        catalunya: [ { cap: 12450, rate: 0.105 }, { cap: 17707, rate: 0.120 }, { cap: 33007, rate: 0.140 }, { cap: 53407, rate: 0.185 }, { cap: 90000, rate: 0.215 }, { cap: 120000, rate: 0.235 }, { cap: 175000, rate: 0.245 }, { cap: Infinity, rate: 0.255 } ],
-        extremadura: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.125 }, { cap: 24200, rate: 0.155 }, { cap: 35200, rate: 0.165 }, { cap: 60000, rate: 0.205 }, { cap: 80000, rate: 0.235 }, { cap: 99200, rate: 0.245 }, { cap: 120000, rate: 0.250 }, { cap: Infinity, rate: 0.250 } ],
-        galicia: [ { cap: 12450, rate: 0.090 }, { cap: 20200, rate: 0.1165 }, { cap: 35200, rate: 0.149 }, { cap: 60000, rate: 0.184 }, { cap: Infinity, rate: 0.225 } ],
-        rioja: [ { cap: 12450, rate: 0.090 }, { cap: 20200, rate: 0.116 }, { cap: 35200, rate: 0.146 }, { cap: 50000, rate: 0.187 }, { cap: 60000, rate: 0.207 }, { cap: 120000, rate: 0.260 }, { cap: Infinity, rate: 0.270 } ],
-        murcia: [ { cap: 12450, rate: 0.094 }, { cap: 20200, rate: 0.117 }, { cap: 34000, rate: 0.143 }, { cap: 60000, rate: 0.186 }, { cap: Infinity, rate: 0.229 } ],
-        valencia: [ { cap: 12450, rate: 0.090 }, { cap: 17000, rate: 0.110 }, { cap: 30000, rate: 0.140 }, { cap: 50000, rate: 0.185 }, { cap: 65000, rate: 0.225 }, { cap: 80000, rate: 0.245 }, { cap: 120000, rate: 0.265 }, { cap: Infinity, rate: 0.295 } ],
+        cyl: [ { cap: 12450, rate: 0.09 }, { cap: 20200, rate: 0.12 }, { cap: 35200, rate: 0.14 }, { cap: 53407.2, rate: 0.185 }, { cap: Infinity, rate: 0.215 } ],
+        catalunya: [ { cap: 12500, rate: 0.095 }, { cap: 22000, rate: 0.125 }, { cap: 33000, rate: 0.16 }, { cap: 53000, rate: 0.19 }, { cap: 90000, rate: 0.215 }, { cap: 120000, rate: 0.235 }, { cap: 175000, rate: 0.245 }, { cap: Infinity, rate: 0.255 } ],
+        extremadura: [ { cap: 12450, rate: 0.08 }, { cap: 20200, rate: 0.1 }, { cap: 24200, rate: 0.16 }, { cap: 35200, rate: 0.175 }, { cap: 60000, rate: 0.21 }, { cap: 80200, rate: 0.235 }, { cap: 99200, rate: 0.24 }, { cap: 120200, rate: 0.245 }, { cap: Infinity, rate: 0.25 } ],
+        galicia: [ { cap: 12985.35, rate: 0.09 }, { cap: 21068.6, rate: 0.1165 }, { cap: 35200, rate: 0.149 }, { cap: 60000, rate: 0.184 }, { cap: Infinity, rate: 0.225 } ],
+        rioja: [ { cap: 12450, rate: 0.08 }, { cap: 20200, rate: 0.106 }, { cap: 35200, rate: 0.136 }, { cap: 40000, rate: 0.178 }, { cap: 50000, rate: 0.183 }, { cap: 60000, rate: 0.19 }, { cap: 120000, rate: 0.245 }, { cap: Infinity, rate: 0.27 } ],
+        murcia: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.112 }, { cap: 34000, rate: 0.133 }, { cap: 60000, rate: 0.179 }, { cap: Infinity, rate: 0.225 } ],
+        valencia: [ { cap: 12000, rate: 0.09 }, { cap: 22000, rate: 0.12 }, { cap: 32000, rate: 0.15 }, { cap: 42000, rate: 0.175 }, { cap: 52000, rate: 0.2 }, { cap: 62000, rate: 0.225 }, { cap: 72000, rate: 0.25 }, { cap: 100000, rate: 0.265 }, { cap: 150000, rate: 0.275 }, { cap: 200000, rate: 0.285 }, { cap: Infinity, rate: 0.295 } ],
         ceuta_melilla: [ { cap: 12450, rate: 0.0475 }, { cap: 20200, rate: 0.060 }, { cap: 35200, rate: 0.075 }, { cap: 60000, rate: 0.0925 }, { cap: 300000, rate: 0.1125 }, { cap: Infinity, rate: 0.1225 } ]
       };
 
@@ -5128,8 +5179,8 @@ let nonMortgageInit = 0, mortgageInit = 0;
   const p2TotalYrsWorked = hasPartner ? getParticipantContributedYears(2, testAgeP2) : 0;
   const p1AvgSal = getParticipantAvgSalary(1, testAgeP1);
   const p2AvgSal = hasPartner ? getParticipantAvgSalary(2, testAgeP2) : 0;
-  const p1PenDetails = calculatePublicPensionDetails(p1TotalYrsWorked, p1AvgSal, publicPensionDelayYears(legalAge, testAgeP1));
-  const p2PenDetails = calculatePublicPensionDetails(p2TotalYrsWorked, p2AvgSal, publicPensionDelayYears(legalAge, testAgeP2));
+  const p1PenDetails = calculatePublicPensionDetails(p1TotalYrsWorked, p1AvgSal, publicPensionDelayYears(legalAge, testAgeP1, careers[1], yearFrac0));
+  const p2PenDetails = calculatePublicPensionDetails(p2TotalYrsWorked, p2AvgSal, publicPensionDelayYears(legalAge, testAgeP2, careers[2], yearFrac0));
   // Año de edad en que empieza a cobrarse cada pensión (ver publicPensionStartAge).
   const pubStartP1 = publicPensionStartAge(legalAge, testAgeP1);
   const pubStartP2 = publicPensionStartAge(legalAge, testAgeP2);
@@ -5314,6 +5365,9 @@ let capitalGainsTaxPaid = 0;
     });
 
     // --- 3. PROCESAR VENTAS PROGRAMADAS EN EL OPTIMIZADOR ---
+    // Ganancia patrimonial de las ventas del año, por titular: cuenta como «renta distinta del trabajo»
+    // para la reducción del art. 20 (ver getGeneralBaseBreakdown).
+    let ventaInmP1 = 0, ventaInmP2 = 0;
     const sellsThisYear = realEstateEvents.filter(e => e.type === 'sell' && e.year === currentSimYear);
     sellsThisYear.forEach(s => {
       const asset = evalAssets.find(a => a.id === s.assetId);
@@ -5344,6 +5398,7 @@ let capitalGainsTaxPaid = 0;
         const gain = Math.max(0, currentSaleVal - origCost - buyExp - sellExp);
         const plusvaliaTax = calculateSavingsTax(gain);
         capitalGainsTaxPaid += plusvaliaTax;
+        { const [g1, g2] = repartoPorTitular(asset, hasPartner, gain); ventaInmP1 += g1; ventaInmP2 += g2; }
 
         // Cancelar hipoteca vinculada
         const targetLoans = evalLoans.filter(l => {
@@ -5453,7 +5508,7 @@ let capitalGainsTaxPaid = 0;
           yearlyStageContributionsEval[currentStage.planTargetAssetId] = (yearlyStageContributionsEval[currentStage.planTargetAssetId] || 0) + compToPlan;
         }
 
-        const ssWorker = calculateWorkerSocialSecurity(curSalBase);
+        const ssWorker = calculateWorkerSocialSecurity(curSalBase, yearFrac * mult, incFactor);
 
         let sevAmount = 0, halfYearParo = 0;
         if (isInvoluntaryLayoff) {
@@ -5474,7 +5529,12 @@ let capitalGainsTaxPaid = 0;
       } else if (currentStage.type === 'freelance') {
         consecutiveUnemployedMonths[pId] = 0;
         paroBlocked[pId] = false;
-        const netYield = Math.max(0, sal - ((Number(currentStage.freelanceExpenses) || 0) * incFactor * yearFrac) - AUTONOMO_ANNUAL_QUOTA_TODAY * incFactor * yearFrac);
+        // Como el empleado: el año en que la etapa acaba, o en que te retiras, se trabaja medio año
+        // (salvo que otra etapa de trabajo siga sin hueco). Los gastos y la cuota de autónomo se
+        // pagan sólo esos meses, así que el medio año los lleva también.
+        const worksNextF = isNaturalStageEnd && !isRetireYear && stageWorksNextYear(pObj.stages, i, yearFrac0);
+        const multF = (isLayoffYear && !worksNextF) ? 0.5 : 1.0;
+        const netYield = Math.max(0, sal - ((Number(currentStage.freelanceExpenses) || 0) * incFactor * yearFrac) - AUTONOMO_ANNUAL_QUOTA_TODAY * incFactor * yearFrac) * multF;
         return { grossLabor: netYield, taxableLabor: netYield, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: netYield, ssWorker: 0 };
       } else {
         consecutiveUnemployedMonths[pId] += 12 * yearFrac;
@@ -5538,30 +5598,8 @@ let capitalGainsTaxPaid = 0;
     const rentalBaseP1 = hasPartner ? netRentalAfterDeduction / 2 : netRentalAfterDeduction;
     const rentalBaseP2 = hasPartner ? netRentalAfterDeduction / 2 : 0;
 
-    const workIncome1 = Math.max(0, res1.taxableLabor + res1.paro + publicPensionP1 + otherPen.taxP1 + (res1.isSev ? Math.max(0, res1.sevAmount - 180000) : 0));
-    const workIncome2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionP2 + otherPen.taxP2 + (res2.isSev ? Math.max(0, res2.sevAmount - 180000) : 0));
-    const taxableIncome1 = Math.max(0, workIncome1 + rentalBaseP1 - ppContribP1);
-    const taxableIncome2 = Math.max(0, workIncome2 + rentalBaseP2 - ppContribP2);
-
-    const tax1 = calculateIRPFTax(workIncome1, rentalBaseP1, ccaa, ppContribP1);
-    const tax2 = calculateIRPFTax(workIncome2, rentalBaseP2, ccaa, ppContribP2);
-
-    const cashTax1 = calculateIRPFTax(Math.max(0, workIncome1 - res1.rsus), rentalBaseP1, ccaa, ppContribP1);
-    const cashTax2 = calculateIRPFTax(Math.max(0, workIncome2 - res2.rsus), rentalBaseP2, ccaa, ppContribP2);
-
-    const taxRSU1 = Math.max(0, tax1 - cashTax1);
-    const taxRSU2 = Math.max(0, tax2 - cashTax2);
-    const netRSU1 = Math.max(0, res1.rsus - taxRSU1);
-    const netRSU2 = Math.max(0, res2.rsus - taxRSU2);
-    // Las acciones entregadas entran en cartera a su valor de mercado en el momento del vesting,
-    // que ya ha tributado como rendimiento del trabajo: ese importe es su precio de adquisición.
-    // Sin sumarlo al coste, cada RSU se contabilizaba como plusvalía latente íntegra y disparaba
-    // el tipo aplicado a las desinversiones.
-    // Se incorporan DESPUÉS de calcular los dividendos, como hace runSimulation(): la cartera viva
-    // de la que cuelga el dividendo de las acciones con rendimiento propio es la de antes de la
-    // entrega. Sumarlas antes inflaba esa proporción y el optimizador cobraba de más.
-
-let grossSavingsP1 = 0, grossSavingsP2 = 0;
+    // Dividendos e intereses antes del IRPF general: cuentan como «rentas distintas del trabajo» (art. 20).
+    let grossSavingsP1 = 0, grossSavingsP2 = 0;
 
     const initialGrowthEUR_eval = activeAssets.filter(a => a.category === 'stocks').reduce((sum, a) => sum + toEUR(a.value, a.currency), 0);
     const theoreticalGrowthTotal_eval = initialGrowthEUR_eval * growthIndex[i];
@@ -5591,6 +5629,32 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
 
     const savingsTaxTotal = calculateSavingsTax(grossSavingsP1) + (hasPartner ? calculateSavingsTax(grossSavingsP2) : 0);
     const totalNetDivAndInterests = (grossSavingsP1 + grossSavingsP2) - savingsTaxTotal;
+
+    const otrasRentasP1 = grossSavingsP1 + ventaInmP1;
+    const otrasRentasP2 = grossSavingsP2 + ventaInmP2;
+    const workIncome1 = Math.max(0, res1.taxableLabor + res1.paro + publicPensionP1 + otherPen.taxP1 + (res1.isSev ? Math.max(0, res1.sevAmount - 180000) : 0));
+    const workIncome2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionP2 + otherPen.taxP2 + (res2.isSev ? Math.max(0, res2.sevAmount - 180000) : 0));
+    const taxableIncome1 = Math.max(0, workIncome1 + rentalBaseP1 - ppContribP1);
+    const taxableIncome2 = Math.max(0, workIncome2 + rentalBaseP2 - ppContribP2);
+
+    const tax1 = calculateIRPFTax(workIncome1, rentalBaseP1, ccaa, ppContribP1, otrasRentasP1);
+    const tax2 = calculateIRPFTax(workIncome2, rentalBaseP2, ccaa, ppContribP2, otrasRentasP2);
+
+    const cashTax1 = calculateIRPFTax(Math.max(0, workIncome1 - res1.rsus), rentalBaseP1, ccaa, ppContribP1, otrasRentasP1);
+    const cashTax2 = calculateIRPFTax(Math.max(0, workIncome2 - res2.rsus), rentalBaseP2, ccaa, ppContribP2, otrasRentasP2);
+
+    const taxRSU1 = Math.max(0, tax1 - cashTax1);
+    const taxRSU2 = Math.max(0, tax2 - cashTax2);
+    const netRSU1 = Math.max(0, res1.rsus - taxRSU1);
+    const netRSU2 = Math.max(0, res2.rsus - taxRSU2);
+    // Las acciones entregadas entran en cartera a su valor de mercado en el momento del vesting,
+    // que ya ha tributado como rendimiento del trabajo: ese importe es su precio de adquisición.
+    // Sin sumarlo al coste, cada RSU se contabilizaba como plusvalía latente íntegra y disparaba
+    // el tipo aplicado a las desinversiones.
+    // Se incorporan DESPUÉS de calcular los dividendos, como hace runSimulation(): la cartera viva
+    // de la que cuelga el dividendo de las acciones con rendimiento propio es la de antes de la
+    // entrega. Sumarlas antes inflaba esa proporción y el optimizador cobraba de más.
+
     if (netRSU1 + netRSU2 > 0) growthLots.push(makeLot(netRSU1 + netRSU2, netRSU1 + netRSU2));
     cGrowth += (netRSU1 + netRSU2);
 
@@ -6679,7 +6743,7 @@ const MC_WORKER_DATA = ['hasPartner', 'assetsData', 'liabilitiesData', 'careers'
   'childrenAges', 'realEstateEvents', 'chattelEvents', 'customYearlyRouting', 'exchangeRates', 'otherPensions'];
 const MC_WORKER_FUNCTIONS = () => [
   evaluateRetirementSafety,
-  pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost,
+  repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost,
   chattelLifeYears, chattelMaintPct, chattelNominalPrice, chattelBookValueAt, chattelMaintCostAt,
   chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, pensionRedemptionRate,
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
@@ -7748,8 +7812,8 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
 const p1AvgSal = getParticipantAvgSalary(1, retireAgeP1);
       const p2AvgSal = getParticipantAvgSalary(2, retireAgeP2);
 
-      const p1PenDetails = calculatePublicPensionDetails(p1TotalYrsWorked, p1AvgSal, publicPensionDelayYears(legalAge, retireAgeP1));
-      const p2PenDetails = calculatePublicPensionDetails(p2TotalYrsWorked, p2AvgSal, publicPensionDelayYears(legalAge, retireAgeP2));
+      const p1PenDetails = calculatePublicPensionDetails(p1TotalYrsWorked, p1AvgSal, publicPensionDelayYears(legalAge, retireAgeP1, careers[1], yearFrac0));
+      const p2PenDetails = calculatePublicPensionDetails(p2TotalYrsWorked, p2AvgSal, publicPensionDelayYears(legalAge, retireAgeP2, careers[2], yearFrac0));
       const pubStartP1 = publicPensionStartAge(legalAge, retireAgeP1);
       const pubStartP2 = publicPensionStartAge(legalAge, retireAgeP2);
 
@@ -7957,6 +8021,7 @@ if (loan.propertyLink) {
         // amortización extra que marca la cancelación (999999999) dejaba el préstamo en cero al
         // llegar al cuadro, así que el año de la venta salía sin un céntimo de hipoteca y con una
         // hipoteca cancelada mayor de la debida.
+        let ventaInmP1 = 0, ventaInmP2 = 0;   // ganancia de las ventas del año por titular (art. 20, ver el optimizador)
         const sellsThisYear = realEstateEvents.filter(e => e.type === 'sell' && e.year === year);
         sellsThisYear.forEach(s => {
           const asset = assetsData.find(a => a.id === s.assetId);
@@ -7973,6 +8038,7 @@ if (loan.propertyLink) {
             const gain = Math.max(0, currentSaleVal - origCost - buyExp - sellExp);
             const plusvaliaTax = calculateSavingsTax(gain);
             capitalGainsTaxPaid += plusvaliaTax;
+            { const [g1, g2] = repartoPorTitular(asset, hasPartner, gain); ventaInmP1 += g1; ventaInmP2 += g2; }
 
             // Cancelar hipoteca vinculada y marcar el año de cancelación
             let mortCancelled = 0;
@@ -8146,7 +8212,7 @@ if (isPostRetirement || !currentStage) {
               yearlyStageContributions[currentStage.planTargetAssetId] += compToPlan;
             }
 
-const ssWorker = calculateWorkerSocialSecurity(curSalBase);
+const ssWorker = calculateWorkerSocialSecurity(curSalBase, yearFrac * mult, incFactor);
             let taxableLabor = Math.max(0, gross + imputedEmployerPremium - empContribution - ssWorker);
             let sevAmount = 0;
             let halfYearParo = 0;
@@ -8186,8 +8252,11 @@ return {
           } else if (currentStage.type === 'freelance') {
             consecutiveUnemployedMonths[pId] = 0;
             paroBlocked[pId] = false;
+            // Medio año el año en que acaba la etapa o te retiras, como el empleado (ver evaluateRetirementSafety).
+            const worksNextF = isNaturalStageEnd && !isExactRetireYear && stageWorksNextYear(pObj.stages, i, yearFrac0);
+            const multF = (isLayoffYear && !worksNextF) ? 0.5 : 1.0;
             const netYield = Math.max(0, (sal - (Number(currentStage.freelanceExpenses) || 0) * incFactor * yearFrac));
-            const gross = Math.max(0, netYield - AUTONOMO_ANNUAL_QUOTA_TODAY * incFactor * yearFrac);
+            const gross = Math.max(0, netYield - AUTONOMO_ANNUAL_QUOTA_TODAY * incFactor * yearFrac) * multF;
             return { grossLabor: gross, taxableLabor: gross, empContribution: 0, paro: 0, paroMonths: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: gross, benefits: 0 };
 
           } else if (currentStage.type === 'unemployed') {
@@ -8271,33 +8340,8 @@ if (reBreakdownLines.length === 0) reBreakdownLines.push('  • Sin inmuebles al
         const rentalBaseP1 = hasPartner ? netRentalAfterDeduction / 2 : netRentalAfterDeduction;
         const rentalBaseP2 = hasPartner ? netRentalAfterDeduction / 2 : 0;
 
-        // 2. IRPF Base Liquidable General Consolidada (Trabajo + Pensiones + Alquileres).
-        // Los rendimientos del trabajo y los del capital inmobiliario se pasan por separado:
-        // los gastos deducibles del art. 19.2.f y la reducción del art. 20 LIRPF solo se aplican
-        // sobre los primeros.
-        // Una pensión es rendimiento del trabajo a efectos de IRPF (art. 17.2.a LIRPF), igual que la
-        // pública y el paro: entra en esta base y recibe el gasto del art. 19.2.f y la reducción del
-        // art. 20. Las exentas (`taxable` falso) cobran en caja pero no suman aquí.
-        const workIncome1 = Math.max(0, res1.taxableLabor + res1.paro + publicPensionAnnualP1 + otherPen.taxP1 + (res1.isSev ? Math.max(0, res1.sevAmount - 180000) : 0));
-        const workIncome2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionAnnualP2 + otherPen.taxP2 + (res2.isSev ? Math.max(0, res2.sevAmount - 180000) : 0));
-        const taxableIncome1 = Math.max(0, workIncome1 + rentalBaseP1 - ppContribP1);
-        const taxableIncome2 = Math.max(0, workIncome2 + rentalBaseP2 - ppContribP2);
-
-        const tax1 = calculateIRPFTax(workIncome1, rentalBaseP1, ccaa, ppContribP1);
-        const tax2 = calculateIRPFTax(workIncome2, rentalBaseP2, ccaa, ppContribP2);
-        const totalIRPFGeneral = tax1 + tax2;
-
-        // Base dineraria sin RSUs para calcular el impuesto marginal soportado por las acciones
-        const cashTax1 = calculateIRPFTax(Math.max(0, workIncome1 - res1.rsus), rentalBaseP1, ccaa, ppContribP1);
-        const cashTax2 = calculateIRPFTax(Math.max(0, workIncome2 - res2.rsus), rentalBaseP2, ccaa, ppContribP2);
-
-        const taxRSU1 = Math.max(0, tax1 - cashTax1);
-        const taxRSU2 = Math.max(0, tax2 - cashTax2);
-        const netRSU1 = Math.max(0, res1.rsus - taxRSU1);
-        const netRSU2 = Math.max(0, res2.rsus - taxRSU2);
-        const totalNetRSU = netRSU1 + netRSU2;
-
-// 3. Rendimientos del Capital Mobiliario y Base del Ahorro
+        // 3. Rendimientos del Capital Mobiliario y Base del Ahorro. Se calculan ANTES del IRPF general porque
+        // los dividendos e intereses cuentan como «rentas distintas del trabajo» para la reducción del art. 20.
 let grossSavingsP1 = 0, grossSavingsP2 = 0;
 
         // Proporción real de cartera de crecimiento viva tras desinversiones
@@ -8333,8 +8377,37 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         const ahorroTaxP1 = calculateSavingsTax(grossSavingsP1);
         const ahorroTaxP2 = hasPartner ? calculateSavingsTax(grossSavingsP2) : 0;
         const savingsTaxTotal = ahorroTaxP1 + ahorroTaxP2;
-        const totalConsolidatedIRPF = totalIRPFGeneral + savingsTaxTotal;
         const totalNetDivAndInterests = totalGrossSavings - savingsTaxTotal;
+
+        // 2. IRPF Base Liquidable General Consolidada (Trabajo + Pensiones + Alquileres).
+        // Los rendimientos del trabajo y los del capital inmobiliario se pasan por separado:
+        // los gastos deducibles del art. 19.2.f y la reducción del art. 20 LIRPF solo se aplican
+        // sobre los primeros.
+        // Una pensión es rendimiento del trabajo a efectos de IRPF (art. 17.2.a LIRPF), igual que la
+        // pública y el paro: entra en esta base y recibe el gasto del art. 19.2.f y la reducción del
+        // art. 20. Las exentas (`taxable` falso) cobran en caja pero no suman aquí.
+        const otrasRentasP1 = grossSavingsP1 + ventaInmP1;
+        const otrasRentasP2 = grossSavingsP2 + ventaInmP2;
+        const workIncome1 = Math.max(0, res1.taxableLabor + res1.paro + publicPensionAnnualP1 + otherPen.taxP1 + (res1.isSev ? Math.max(0, res1.sevAmount - 180000) : 0));
+        const workIncome2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionAnnualP2 + otherPen.taxP2 + (res2.isSev ? Math.max(0, res2.sevAmount - 180000) : 0));
+        const taxableIncome1 = Math.max(0, workIncome1 + rentalBaseP1 - ppContribP1);
+        const taxableIncome2 = Math.max(0, workIncome2 + rentalBaseP2 - ppContribP2);
+
+        const tax1 = calculateIRPFTax(workIncome1, rentalBaseP1, ccaa, ppContribP1, otrasRentasP1);
+        const tax2 = calculateIRPFTax(workIncome2, rentalBaseP2, ccaa, ppContribP2, otrasRentasP2);
+        const totalIRPFGeneral = tax1 + tax2;
+        const totalConsolidatedIRPF = totalIRPFGeneral + savingsTaxTotal;
+
+        // Base dineraria sin RSUs para calcular el impuesto marginal soportado por las acciones
+        const cashTax1 = calculateIRPFTax(Math.max(0, workIncome1 - res1.rsus), rentalBaseP1, ccaa, ppContribP1, otrasRentasP1);
+        const cashTax2 = calculateIRPFTax(Math.max(0, workIncome2 - res2.rsus), rentalBaseP2, ccaa, ppContribP2, otrasRentasP2);
+
+        const taxRSU1 = Math.max(0, tax1 - cashTax1);
+        const taxRSU2 = Math.max(0, tax2 - cashTax2);
+        const netRSU1 = Math.max(0, res1.rsus - taxRSU1);
+        const netRSU2 = Math.max(0, res2.rsus - taxRSU2);
+        const totalNetRSU = netRSU1 + netRSU2;
+
 
         // Las acciones entregadas entran en cartera a su valor de mercado en el vesting, que ya
         // ha tributado como rendimiento del trabajo: ese importe es su precio de adquisición.
@@ -8402,13 +8475,13 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           `No cotiza a la Seguridad Social ni genera derecho a pensión.`
         ].join('\n');
 
-     const buildMiniDeclaracion = (pName, res, pAge, pensionPub, ppContrib, rentBase, taxableInc, tax, otraPension = 0) => {
+     const buildMiniDeclaracion = (pName, res, pAge, pensionPub, ppContrib, rentBase, taxableInc, tax, otraPension = 0, otrasRentas = 0) => {
           if (taxableInc <= 0 && tax <= 0 && res.grossLabor <= 0 && res.paro <= 0 && pensionPub <= 0 && otraPension <= 0) {
             return `• ${pName} — BASE GENERAL:\n  - Sin rendimientos íntegros`;
           }
           const lines = [`• ${pName} - BASE IMPONIBLE GENERAL:`];
 const totalTrabajo = res.salaryBase + res.rsus + res.benefits + res.paro + pensionPub + otraPension + (res.isSev ? Math.max(0, res.sevAmount - 180000) : 0);
-          const bd = getGeneralBaseBreakdown(totalTrabajo, rentBase, ppContrib);
+          const bd = getGeneralBaseBreakdown(totalTrabajo, rentBase, ppContrib, otrasRentas);
           lines.push(`  (+) Rendimientos del trabajo: ${fmt(totalTrabajo)}`);
           if (rentBase > 0) lines.push(`  (+) Capital inmobiliario (neto): ${fmt(rentBase)}`);
           const deducciones = [
@@ -8430,8 +8503,8 @@ const totalTrabajo = res.salaryBase + res.rsus + res.benefits + res.paro + pensi
 const irpfTooltipText = [
           `LIQUIDACIÓN IRPF CONSOLIDADA (${ccaa.toUpperCase()}):`,
           `----------------------------`,
-          buildMiniDeclaracion(careers[1].name + ' (P1)', res1, ageP1, publicPensionAnnualP1, ppContribP1, rentalBaseP1, taxableIncome1, tax1, otherPen.taxP1),
-          hasPartner ? `----------------------------\n` + buildMiniDeclaracion(careers[2].name + ' (P2)', res2, ageP2, publicPensionAnnualP2, ppContribP2, rentalBaseP2, taxableIncome2, tax2, otherPen.taxP2) : '',
+          buildMiniDeclaracion(careers[1].name + ' (P1)', res1, ageP1, publicPensionAnnualP1, ppContribP1, rentalBaseP1, taxableIncome1, tax1, otherPen.taxP1, otrasRentasP1),
+          hasPartner ? `----------------------------\n` + buildMiniDeclaracion(careers[2].name + ' (P2)', res2, ageP2, publicPensionAnnualP2, ppContribP2, rentalBaseP2, taxableIncome2, tax2, otherPen.taxP2, otrasRentasP2) : '',
           `----------------------------`,
           `• BASE IMPONIBLE DEL AHORRO (Capital Mobiliario):`,
           `  (+) Dividendos e intereses brutos: ${fmt(totalGrossSavings)}`,
@@ -9094,12 +9167,12 @@ capTaxesPaid: capitalGainsTaxPaid,
         // criterio FIRE mira un solo año, y una renta que se acaba daría una edad que no se sostiene.
         // La pública tampoco cuenta (depende del Estado y de la casilla de Parámetros).
         const lifePenNet = (() => {
-          const neto = (life, lifeTax, work, rental, pp, taxWith) => {
+          const neto = (life, lifeTax, work, rental, pp, taxWith, otras = 0) => {
             if (!(life > 0)) return 0;
-            return Math.max(0, life - Math.max(0, taxWith - calculateIRPFTax(Math.max(0, work - lifeTax), rental, ccaa, pp)));
+            return Math.max(0, life - Math.max(0, taxWith - calculateIRPFTax(Math.max(0, work - lifeTax), rental, ccaa, pp, otras)));
           };
-          return neto(otherPen.lifeP1, otherPen.lifeTaxP1, workIncome1, rentalBaseP1, ppContribP1, tax1)
-            + neto(otherPen.lifeP2, otherPen.lifeTaxP2, workIncome2, rentalBaseP2, ppContribP2, tax2);
+          return neto(otherPen.lifeP1, otherPen.lifeTaxP1, workIncome1, rentalBaseP1, ppContribP1, tax1, otrasRentasP1)
+            + neto(otherPen.lifeP2, otherPen.lifeTaxP2, workIncome2, rentalBaseP2, ppContribP2, tax2, otrasRentasP2);
         })();
         const passiveMonthly = (totalNetDivAndInterests + netRentalDirect + lifePenNet) / (12 * yearFrac);
         const livingMonthly = baseOutflows / (12 * yearFrac);
@@ -9112,13 +9185,13 @@ capTaxesPaid: capitalGainsTaxPaid,
         // si con ellas se cubre el gasto y sin las temporales no. Sin temporales activas ese año, no
         // hay nada que comparar.
         if (otherPen.total - otherPen.lifeP1 - otherPen.lifeP2 > 0) {
-          const netoTodas = (total, taxable, work, rental, pp, taxWith) => {
+          const netoTodas = (total, taxable, work, rental, pp, taxWith, otras = 0) => {
             if (!(total > 0)) return 0;
-            return Math.max(0, total - Math.max(0, taxWith - calculateIRPFTax(Math.max(0, work - taxable), rental, ccaa, pp)));
+            return Math.max(0, total - Math.max(0, taxWith - calculateIRPFTax(Math.max(0, work - taxable), rental, ccaa, pp, otras)));
           };
           const passiveConTemporales = (totalNetDivAndInterests + netRentalDirect
-            + netoTodas(otherPen.p1, otherPen.taxP1, workIncome1, rentalBaseP1, ppContribP1, tax1)
-            + netoTodas(otherPen.p2, otherPen.taxP2, workIncome2, rentalBaseP2, ppContribP2, tax2)) / (12 * yearFrac);
+            + netoTodas(otherPen.p1, otherPen.taxP1, workIncome1, rentalBaseP1, ppContribP1, tax1, otrasRentasP1)
+            + netoTodas(otherPen.p2, otherPen.taxP2, workIncome2, rentalBaseP2, ppContribP2, tax2, otrasRentasP2)) / (12 * yearFrac);
           if (passiveConTemporales >= livingMonthly && !(passiveMonthly >= livingMonthly)) fireTempYears.push({ year, age: ageP1 });
         }
 
@@ -10282,6 +10355,11 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
     // recorta o rellena con paro lo señala aquí con un texto corto, para que se vea si lo que se
     // ha metido tiene sentido. La función que calcula es pura sobre `careers`, `otherPensions` y
     // los controles, y devuelve datos; `renderCronograma` sólo los pinta.
+    // «1 mes», «5 meses»: el plural se decide con el número ya redondeado, que es el que se lee.
+    function mesesTxt(n) {
+      return `${fmtNumber(n, 0)} ${Math.round(n) === 1 ? 'mes' : 'meses'}`;
+    }
+
     function buildCronograma() {
       const yf0 = getRemainingYearFraction();
       const infl = numParam('inflationParam', 2.0) / 100;
@@ -10361,6 +10439,13 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
               if (sale && st.endType !== 'voluntary' && age < legalAge && avail > 0 && !stageWorksNextYear(c.stages, i, yf0)) {
                 paid = Math.min(6 * yf, avail); avail -= paid; exitPaid[i] = paid;
               }
+              // Retirarse antes de la edad legal desde un empleo cuyo fin no es voluntario es una salida
+              // no voluntaria (prejubilación pactada): el motor paga ese mismo año hasta 6 meses de
+              // prestación (isEarlyRetirementExit), tanto si la etapa acababa ese año como si no. Sin
+              // esto el cronograma dejaba el año del retiro a cero y no coincidía con el Cash Flow.
+              if (i === iLast && st.endType !== 'voluntary' && age < legalAge && avail > 0) {
+                paid = Math.min(6 * yf, avail); avail -= paid; exitPaid[i] = paid;
+              }
             } else if (st.type === 'freelance') blocked = false;
             paroYears.push({ year: START_YEAR + i, paid });
           }
@@ -10378,7 +10463,7 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
         // Pensión pública: la misma estimación que explica el panel de cada participante.
         // Empieza donde empieza de verdad: a la edad legal, o al retirarse si es después (con el
         // complemento por demora). Es la misma cuenta que hacen los dos motores.
-        const det = calculatePublicPensionDetails(getParticipantContributedYears(k, retireAge[k]), getParticipantAvgSalary(k, retireAge[k]), publicPensionDelayYears(legalAge, retireAge[k]));
+        const det = calculatePublicPensionDetails(getParticipantContributedYears(k, retireAge[k]), getParticipantAvgSalary(k, retireAge[k]), publicPensionDelayYears(legalAge, retireAge[k], c, yf0));
         const pubStartAge = publicPensionStartAge(legalAge, retireAge[k]);
         // Si empieza por el retiro, la barra arranca en la línea de retiro (mitad del año): ese año
         // la pensión va a medias, justo lo que deja de cobrarse de sueldo.
@@ -10392,35 +10477,50 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
           startYear: p.startYear, years: p.years
         })).filter(p => p.x1 > p.x0);
 
-        // «Adelanta el retiro»: hasta dónde llega lo último que se cobra. Es el fin de la última etapa
-        // con ingresos (cuenta ajena o autónomo) más los meses de prestación que le siguen (6 del
-        // despido, los de las etapas de paro y los del hueco), contados como si el retiro fuera
-        // lejano para que la respuesta no dependa del retiro actual (si no, tras pulsar cambiaría el
-        // año pagado y el aviso volvería a proponer otro paso). La edad es la MAYOR cuya línea de retiro
-        // (mitad del año de retiro: cutT) no pasa de ese instante: se retira cuando acaba lo pagado, no
-        // un año después con meses sin ingresos de por medio. Si el paro acaba a mitad de año se
-        // redondea hacia abajo, porque el motor no paga prestación en el propio año del retiro y
-        // redondear hacia arriba dejaría ese año entero sin cubrir. Sin ninguna etapa con ingresos, o si
-        // esa edad no es anterior al retiro actual, no hay nada que adelantar y no se ofrece.
+        // «Adelanta el retiro»: la mayor edad, menor que la actual, con la que ya no queda ningún mes sin
+        // ingresos antes del retiro. Se prueba cada edad con la MISMA contabilidad que luego pintará el
+        // aviso (scanParo con ese retiro): el motor no paga prestación en el propio año del retiro, así
+        // que mirar «hasta dónde llega lo pagado» contando también ese año (como se hacía) proponía
+        // edades que dejaban meses sin cubrir (30 de 93 pulsaciones en la revisión). Lo que cuenta como
+        // sin ingresos: el hueco entre el fin de la última etapa y la línea de retiro (mitad del año de
+        // retiro) menos lo que cubre la prestación, más los meses de las etapas de paro que ni ella paga.
+        // Siempre existe una edad sin hueco (la del año en que acaba la última etapa con ingresos), salvo
+        // que el deslizador no deje bajar tanto; en ese caso se ofrece la que menos deja y el texto del
+        // botón lo dice. Sin ninguna etapa con ingresos, o si no mejora la edad actual, no se ofrece.
+        const mesesSinIngresos = (iR) => {
+          const s = scanParo(iR);
+          const cut = yf0 + iR - 0.5;
+          const gy = [];
+          for (let i = 0; i <= iR; i++) if (!stageAtYear(c.stages, i, yf0)) gy.push(i);
+          let unc = 0;
+          if (gy.length) {
+            const tot = Math.max(0, (cut - endT) * 12);
+            unc += Math.max(0, tot - Math.min(tot, s.gapPaid + (s.exitPaid[gy[0] - 1] || 0)));
+          }
+          for (let i = 0; i <= iR; i++) {
+            const at = stageAtYear(c.stages, i, yf0);
+            if (!at || at.stage.type !== 'unemployed') continue;
+            const yf = i === 0 ? yf0 : 1;
+            const meses = i < iR ? 12 * yf : Math.max(0, 12 * (yf - 0.5));
+            unc += Math.max(0, meses - s.paroYears[i].paid);
+          }
+          return unc;
+        };
         let advance = null;
         {
           const stagesAll = c.stages || [];
-          let lastIdx = -1;
-          stagesAll.forEach((st, idx) => { if (st.type === 'employed' || st.type === 'freelance') lastIdx = idx; });
-          if (lastIdx >= 0) {
-            const full = scanParo(Math.max(iRet, 100 - age0[k]) + 1);
-            let paidAfter = full.gapPaid;
-            Object.keys(full.paroByStage).forEach(ix => { if (Number(ix) > lastIdx) paidAfter += full.paroByStage[ix].paid; });
-            // La prestación del despido de la propia última etapa cae en su último año.
-            Object.keys(full.exitPaid).map(Number).forEach(i => {
-              const at = stageAtYear(stagesAll, i, yf0);
-              if (at && at.stage === stagesAll[lastIdx]) paidAfter += full.exitPaid[i];
-            });
-            const E = stages[lastIdx].b + paidAfter / 12;
-            const iTo = Math.floor(E - yf0 + 0.5 + 1e-9);
+          const hayIngresos = stagesAll.some(st => st.type === 'employed' || st.type === 'freelance');
+          if (hayIngresos) {
             const sliderMin = parseInt(document.getElementById(k === 1 ? 'retireAge' : 'retireAgeP2')?.min) || age0[k];
-            const toAge = Math.max(age0[k], sliderMin, age0[k] + iTo);
-            if (E > 0 && toAge < retireAge[k]) advance = { k, age: toAge, year: START_YEAR + (toAge - age0[k]) };
+            const lowest = Math.max(age0[k], sliderMin);
+            const ahora = mesesSinIngresos(iRet);
+            let best = null;
+            for (let a = retireAge[k] - 1; a >= lowest; a--) {
+              const u = mesesSinIngresos(a - age0[k]);
+              if (best === null || u < best.u - 1e-9) best = { a, u };
+              if (u < 0.5) break;
+            }
+            if (best && best.u <= ahora + 1e-9) advance = { k, age: best.a, year: START_YEAR + (best.a - age0[k]), uncovered: best.u < 0.5 ? 0 : best.u };
           }
         }
 
@@ -10432,17 +10532,17 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
           const total = Math.round(gapTotalMonths), cubre = Math.round(paroMonths);
           const ultima = c.stages[c.stages.length - 1];
           const cobertura = cubre > 0
-            ? `La prestación por desempleo cubre ${fmtNumber(cubre, 0)} de los ${fmtNumber(total, 0)} meses${cubre < total ? `; el resto, ${fmtNumber(total - cubre, 0)} meses, sin ingresos` : ''}.`
+            ? `La prestación por desempleo cubre ${fmtNumber(cubre, 0)} de ${Math.round(total) === 1 ? 'el único mes' : `los ${fmtNumber(total, 0)} meses`}${cubre < total ? `; el resto, ${mesesTxt(total - cubre)}, sin ingresos` : ''}.`
             : (ultima && ultima.type === 'employed' && ultima.endType === 'voluntary'
-              ? `La última etapa termina de forma voluntaria: sin prestación, los ${fmtNumber(total, 0)} meses sin ingresos.`
-              : `No hay prestación devengada: los ${fmtNumber(total, 0)} meses sin ingresos.`);
+              ? `La última etapa termina de forma voluntaria: sin prestación, ${Math.round(total) === 1 ? 'el mes' : `los ${fmtNumber(total, 0)} meses`} sin ingresos.`
+              : `No hay prestación devengada: ${Math.round(total) === 1 ? 'el mes' : `los ${fmtNumber(total, 0)} meses`} sin ingresos.`);
           own.push({ code: 'gap', severity: 'warn', text: `${label}: sin etapa laboral en ${yrs} (antes del retiro a los ${retireAge[k]}). ${cobertura} Añade una etapa o adelanta el retiro.`, advance, advanceLabel: 'adelanta el retiro' });
         }
         stages.filter(s => s.exceeds).forEach(s => own.push({ code: 'exceeds', severity: 'warn', text: `${label}: la etapa «${s.name}» llega hasta ${yearOf(s.x1)}, pero te retiras a los ${retireAge[k]} (${START_YEAR + iRet}): los años siguientes no cuentan.` }));
         stages.filter(s => s.afterRetire).forEach(s => own.push({ code: 'afterRetire', severity: 'warn', text: `${label}: la etapa «${s.name}» empieza después del retiro (${START_YEAR + iRet}) y no cuenta para nada.` }));
         stages.forEach(s => {
           const r = paroByStage[s.idx];
-          if (r && r.paid < r.months - 0.5) own.push({ code: 'paro', severity: 'warn', text: `${label}: el paro de «${s.name}» dura ${fmtNumber(r.months, 0)} meses y sólo hay prestación devengada para ${fmtNumber(r.paid, 0)}. El resto, sin ingresos.` });
+          if (r && r.paid < r.months - 0.5) own.push({ code: 'paro', severity: 'warn', text: `${label}: el paro de «${s.name}» dura ${mesesTxt(r.months)} y sólo hay prestación devengada para ${fmtNumber(r.paid, 0)}. El resto, sin ingresos.` });
         });
         if (!pub.hasRight && countPublic) own.push({ code: 'sinPension', severity: 'info', text: `${label}: con ${fmtNumber(det.years, 1)} años cotizados no llega a los 15 que dan derecho a pensión pública de jubilación.` });
         problems.push(...own);
@@ -10458,7 +10558,7 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
       if (!p.advance || !p.advanceLabel) return escHtml(p.text);
       const at = p.text.lastIndexOf(p.advanceLabel);
       if (at < 0) return escHtml(p.text);
-      const tip = `Pone la edad de retiro en ${p.advance.age} años (${p.advance.year}), cuando acaba lo último que se cobra`;
+      const tip = `Pone la edad de retiro en ${p.advance.age} años (${p.advance.year}), ${p.advance.uncovered >= 0.5 ? `que es la que menos deja: aun así quedan ${mesesTxt(p.advance.uncovered)} sin ingresos` : 'sin meses sin ingresos antes del retiro'}`;
       return escHtml(p.text.slice(0, at))
         + `<button type="button" class="crono-link" data-advance="${p.advance.k}" data-advance-age="${p.advance.age}" title="${escHtml(tip)}" onclick="advanceRetireTo(${p.advance.k}, ${p.advance.age})">${escHtml(p.advanceLabel)}</button>`
         + escHtml(p.text.slice(at + p.advanceLabel.length));
@@ -10502,7 +10602,7 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
           const [kindLabel, cls] = KIND[s.type] || ['Etapa', 'crono-employed'];
           const salaryTxt = s.salary === null ? 'Prestación por desempleo' : `${s.type === 'freelance' ? 'Facturación' : 'Salario'} bruto ${fmt(s.salary)}/año (de hoy)`;
           const pr = pp.paro[s.idx];
-          const paroTxt = pr ? ` · prestación para ${fmtNumber(pr.paid, 0)} de ${fmtNumber(pr.months, 0)} meses` : '';
+          const paroTxt = pr ? ` · prestación para ${fmtNumber(pr.paid, 0)} de ${mesesTxt(pr.months)}` : '';
           const title = `${s.name} · ${kindLabel} · de ${START_YEAR + Math.max(0, Math.floor(s.x0 - START_YEAR))} a ${Math.floor(s.x1 - 1e-9)} · ${fmtNumber(s.b - s.a, 1)} años · ${salaryTxt}${paroTxt}${s.exceeds ? ' · LOS AÑOS DESPUÉS DE TU RETIRO NO CUENTAN' : ''}${s.afterRetire ? ' · EMPIEZA TRAS EL RETIRO: NO CUENTA' : ''}`;
           const limit = s.exceeds ? s.cutX : s.x1;
           let h = `<div class="crono-bar ${cls}${s.afterRetire ? ' crono-ignored' : ''}" data-kind="stage" data-stage-type="${s.type}" data-exceeds="${s.exceeds}" style="left:${pct(s.x0)}%;width:${w(s.x0, limit)}%" title="${escHtml(title)}"><b>${escHtml(s.name)}</b><small>${s.afterRetire ? 'tras tu retiro' : (s.salary === null ? 'Paro' : fmtCompact(s.salary))}</small></div>`;
@@ -10551,7 +10651,7 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
 
       const tableRows = d.persons.flatMap(pp => [
         ...pp.stages.map(s => `<tr><td>${escHtml(pp.name)}</td><td>${escHtml(s.name)}</td><td>${(KIND[s.type] || ['Etapa'])[0]}</td><td>${Math.floor(s.x0)}</td><td>${Math.floor(s.x1 - 1e-9)}</td><td>${s.salary === null ? 'Prestación por desempleo' : fmt(s.salary) + '/año'}</td><td>${s.exceeds ? 'Los años tras el retiro no cuentan' : (s.afterRetire ? 'No cuenta (tras el retiro)' : 'Encaja')}</td></tr>`),
-        ...(pp.gap ? [`<tr><td>${escHtml(pp.name)}</td><td>${pp.paroSeg ? 'Paro (prestación)' : 'Sin etapa'}</td><td>Hueco</td><td>${pp.gapYears[0]}</td><td>${pp.gapYears[pp.gapYears.length - 1]}</td><td>—</td><td>${pp.paroSeg ? `${fmtNumber(pp.paroSeg.months, 0)} meses de prestación; después, sin ingresos` : 'Sin prestación ni ingresos'}</td></tr>`] : []),
+        ...(pp.gap ? [`<tr><td>${escHtml(pp.name)}</td><td>${pp.paroSeg ? 'Paro (prestación)' : 'Sin etapa'}</td><td>Hueco</td><td>${pp.gapYears[0]}</td><td>${pp.gapYears[pp.gapYears.length - 1]}</td><td>—</td><td>${pp.paroSeg ? `${mesesTxt(pp.paroSeg.months)} de prestación; después, sin ingresos` : 'Sin prestación ni ingresos'}</td></tr>`] : []),
         `<tr><td>${escHtml(pp.name)}</td><td>Retiro</td><td>Hito</td><td>${pp.retireYear}</td><td>—</td><td>—</td><td>A los ${pp.retireAge} años</td></tr>`,
         `<tr><td>${escHtml(pp.name)}</td><td>Pensión pública</td><td>Hito</td><td>${Math.floor(pp.pub.x0)}</td><td>—</td><td>${pp.pub.hasRight ? fmt(pp.pub.amount) + '/año' : 'Sin derecho'}</td><td>${pp.pub.counted ? `Cuenta (desde los ${pp.pub.startAge}${pp.pub.delayYears > 0 && pp.pub.hasRight ? `, +${fmtNumber(pp.pub.delayPct, 0)} % por demora` : ''})` : 'No se cuenta (Parámetros)'}</td></tr>`,
         ...pp.pensions.map(q => `<tr><td>${escHtml(pp.name)}</td><td>${escHtml(q.name || 'Pensión')}</td><td>${OTHER_PENSION_LABELS[q.type]}</td><td>${q.startYear}</td><td>${q.years === null ? 'Vitalicia' : q.startYear + q.years - 1}</td><td>${fmt(q.amount)}/año</td><td>${q.taxable ? 'Tributa' : 'Exenta'}</td></tr>`)
@@ -11717,6 +11817,37 @@ let expDebounceTimer = null;
       updateChildrenAgesUI();
     }
 
+// Lo que el fichero compartido trae y Retiro no conoce se conserva y se reexporta tal cual (Balance
+// hace lo mismo con lo ajeno): claves de `macro` (región y reparto del impuesto sobre el patrimonio,
+// tipos marginales, múltiplo FIRE...), claves de nivel superior y gastos familiares que sólo existen
+// en la otra herramienta. Viven aquí, se rellenan al importar y viajan en el autoguardado porque salen
+// de buildStateObject. Sin esto, cargar un fichero de Balance y volver a guardarlo se los dejaba.
+const MACRO_KNOWN_KEYS = ['stockGrowth', 'divYield', 'cashYield', 'bondYield', 'tipsRealYield', 'goldRealReturn', 'goldPricePerGram',
+  'inflation', 'propertyInflation', 'propertyInflationCoupled', 'pensionGrowthCoupled', 'expenseChange', 'expenseReduction',
+  'countPublicPension', 'legalPensionAge', 'rentInflation', 'rentInflationCoupled', 'pensionGrowth', 'reRentalYield', 'reMaint',
+  'reOpex', 'reDeduction', 'bufferMonths', 'retireAgeP1', 'retireAgeP2', 'surplusDest', 'deficitDest', 'ccaa', 'eduGuarderia',
+  'eduColegio', 'eduUniversidad', 'chartHorizon', 'ppContribution', 'elderCareMonthly', 'elderCareAge', 'childrenEmancipationAge',
+  'robHorizonAge'];
+const TOP_KNOWN_KEYS = ['version', 'exportDate', 'otherPensions', 'careers', 'familyExpenses', 'hasPartner', 'childrenAges', 'familyMembers',
+  'customYearlyRouting', 'realEstateEvents', 'chattelEvents', 'assetsData', 'liabilitiesData', 'exchangeRates', 'macro'];
+const OTHER_PENSIONS_MAX = 50;   // el mismo tope por fichero que Balance
+let ajenoMacro = {};
+let ajenoTop = {};
+// Hogar del fichero cuando era mayor de lo que cabe aquí (pareja y 5 hijos = 7): se recuerda para no
+// devolverle a Balance un 7 en lugar del 16 que traía si el usuario no ha tocado el hogar en Retiro.
+let hogarRecortado = null;
+// Copia de lo desconocido: con JSON para no compartir referencias con el fichero y sin las claves que
+// tocarían el prototipo.
+function copiaAjena(obj, conocidas) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  Object.keys(obj).forEach(k => {
+    if (conocidas.includes(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+    try { const v = JSON.parse(JSON.stringify(obj[k])); if (v !== undefined) out[k] = v; } catch (err) {}
+  });
+  return out;
+}
+
 function buildStateObject() {
   const getVal = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
 
@@ -11753,7 +11884,9 @@ function buildStateObject() {
       return copy;
     });
 
+  const miembrosHogar = (hasPartner ? 2 : 1) + childrenAges.length;
   return {
+    ...ajenoTop,
     version: APP_VERSION,
     exportDate: new Date().toISOString(),
     careers,
@@ -11761,7 +11894,8 @@ function buildStateObject() {
     hasPartner,
     childrenAges,
     // Lo que lee Balance, que no distingue pareja de hijos: el tamaño del hogar.
-    familyMembers: (hasPartner ? 2 : 1) + childrenAges.length,
+    // Si el fichero traía un hogar que aquí se recortó y el usuario no lo ha cambiado, se devuelve el original.
+    familyMembers: (hogarRecortado && hogarRecortado.actual === miembrosHogar) ? hogarRecortado.miembros : miembrosHogar,
     customYearlyRouting,
     realEstateEvents,
     chattelEvents,
@@ -11772,6 +11906,7 @@ function buildStateObject() {
     liabilitiesData: cleanLiabilities,
     exchangeRates,
     macro: {
+      ...ajenoMacro,
       stockGrowth: getVal('stockGrowthParam'),
       divYield: getVal('divYieldParam'),
       cashYield: getVal('cashYieldParam'),
@@ -11884,7 +12019,16 @@ function applyStateObject(parsed) {
   }
 
   // 2. Gastos Familiares
+  // `rent_imputed` es el alquiler que se paga si no hay vivienda habitual en propiedad. Un fichero sin
+  // la clave (Balance, uno antiguo) no dice nada de él: se conserva el valor que Retiro ya tenía (o el
+  // de ejemplo, 1.200) y se escribe EXPLÍCITAMENTE en el estado, para que el campo y el motor valgan
+  // siempre lo mismo (antes el campo enseñaba 1.200 y el motor leía `undefined` = 0 hasta tocar un gasto).
+  const rentPrevio = Number.isFinite(Number(familyExpenses.rent_imputed)) && familyExpenses.rent_imputed !== '' && familyExpenses.rent_imputed !== null
+    ? Number(familyExpenses.rent_imputed) : 1200;
   if (parsed.familyExpenses) familyExpenses = parsed.familyExpenses;
+  const rentDelFichero = parsed.familyExpenses ? parsed.familyExpenses.rent_imputed : undefined;
+  const rentAusente = !(rentDelFichero !== '' && rentDelFichero !== null && rentDelFichero !== undefined && Number.isFinite(Number(rentDelFichero)));
+  if (rentAusente) familyExpenses.rent_imputed = rentPrevio;
 
   // 3. Estado de Pareja e Hijos
   // Balance guarda el hogar como un número (`familyMembers`) y no sabe de parejas ni de edades; este
@@ -11895,6 +12039,7 @@ function applyStateObject(parsed) {
   // manda el número. Antes se ignoraba el número, y un hogar de 2 volvía de aquí como 4.
   let avisoEdadesHijos = false;
   let avisoHogarRecortado = 0;
+  hogarRecortado = null;
   const miembros = (typeof parsed.familyMembers === 'number' && Number.isFinite(parsed.familyMembers))
     ? Math.max(1, Math.floor(parsed.familyMembers)) : null;
   const detalleCuadra = parsed.hasPartner !== undefined && Array.isArray(parsed.childrenAges)
@@ -11915,6 +12060,7 @@ function applyStateObject(parsed) {
     if (partnerEl) partnerEl.value = hasPartner ? 'yes' : 'no';
     const countEl = document.getElementById('exp_childrenCount');
     if (countEl) countEl.value = String(childrenAges.length);
+    if (avisoHogarRecortado) hogarRecortado = { miembros: avisoHogarRecortado, actual: (hasPartner ? 2 : 1) + childrenAges.length };
   } else {
     if (parsed.hasPartner !== undefined) {
       hasPartner = !!parsed.hasPartner;
@@ -11932,14 +12078,18 @@ function applyStateObject(parsed) {
   // 4. Enrutamiento anual personalizado, Activos y Deudas
   if (parsed.customYearlyRouting) customYearlyRouting = parsed.customYearlyRouting;
   if (parsed.realEstateEvents) realEstateEvents = parsed.realEstateEvents;
-  // Un fichero guardado antes de que existieran las compras de bienes muebles no trae la
-  // clave: en ese caso hay que vaciarla igualmente, no heredar la de la sesión anterior.
-  chattelEvents = Array.isArray(parsed.chattelEvents) ? parsed.chattelEvents : [];
+  // Como los inmuebles: un fichero que no trae la clave (uno anterior a los bienes muebles, o de Balance)
+  // no es una orden de vaciarla, así que se conservan las compras que hubiera. Con `[]` se vacían.
+  if (Array.isArray(parsed.chattelEvents)) chattelEvents = parsed.chattelEvents;
   // Otras pensiones: Balance y Retiro exportan siempre la clave (aunque vacía). Con `[]` se vacían; un
   // fichero que NO trae la clave (anterior, o de otra herramienta) no toca las que haya: no es una
   // orden de borrarlas. Lo que viene de fuera se recorta (importes >= 0, años enteros >= 1 o null,
   // pagas 12 o 14, enumerados válidos), porque el motor lo da por hecho.
-  if (Array.isArray(parsed.otherPensions)) otherPensions = parsed.otherPensions.map(normalizeOtherPension);
+  let avisoPensionesRecortadas = 0;
+  if (Array.isArray(parsed.otherPensions)) {
+    if (parsed.otherPensions.length > OTHER_PENSIONS_MAX) avisoPensionesRecortadas = parsed.otherPensions.length;
+    otherPensions = parsed.otherPensions.slice(0, OTHER_PENSIONS_MAX).map(normalizeOtherPension);
+  }
   // Las del formulario se editan y borran POR identificador: uno repetido o vacío (el saneado de ids
   // conserva los repetidos, que en activos no estorban) haría que editar una cambiase otra.
   { const vistos = new Set(); otherPensions.forEach((p, k) => { if (!p.id || vistos.has(p.id)) p.id = `op_imp${k}_${Math.random().toString(36).slice(2, 6)}`; vistos.add(p.id); }); }
@@ -11988,8 +12138,12 @@ function applyStateObject(parsed) {
     exchangeRates = { ...exchangeRates, ...delFichero, EUR: 1.0 };
   }
 
+  // Lo que no es de Retiro se conserva para reexportarlo (ver MACRO_KNOWN_KEYS).
+  ajenoTop = copiaAjena(parsed, TOP_KNOWN_KEYS);
+
   // 5. Parámetros Macroeconómicos, Fiscales y Objetivos
   if (parsed.macro) {
+    ajenoMacro = copiaAjena(parsed.macro, MACRO_KNOWN_KEYS);
     const setVal = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
     // Un 0 del fichero es un 0 deliberado (Balance exporta números, no cadenas): `x || defecto`
     // lo convertía en el valor por defecto -costes operativos 0% → 15%, deducción 0% → 50%-. Sólo
@@ -12012,7 +12166,14 @@ function applyStateObject(parsed) {
     setVal('propertyInflationParam', parsed.macro.propertyInflation !== undefined ? parsed.macro.propertyInflation : numOr(parsed.macro.inflation, 2.0));
     setVal('rentInflationParam', parsed.macro.rentInflation !== undefined ? parsed.macro.rentInflation : numOr(parsed.macro.inflation, 2.0));
     const propBox = document.getElementById('propertyInflationCoupled');
-    if (propBox) propBox.checked = parsed.macro.propertyInflationCoupled !== false;
+    // Sin la clave (fichero de Balance o antiguo), una inflación de la vivienda distinta de la general
+    // es una decisión de desacoplarlas: se respeta el valor en vez de volver a acoplarlas y pisarlo.
+    if (propBox) {
+      const piF = (v) => (v === null || v === '' || typeof v === 'boolean') ? NaN : Number(v);
+      const pi = piF(parsed.macro.propertyInflation), inf = piF(parsed.macro.inflation);
+      const desacopladaPorValor = parsed.macro.propertyInflationCoupled === undefined && Number.isFinite(pi) && Math.abs(pi - (Number.isFinite(inf) ? inf : 2.0)) > 1e-9;
+      propBox.checked = parsed.macro.propertyInflationCoupled !== false && !desacopladaPorValor;
+    }
     const pensBox = document.getElementById('pensionGrowthCoupled');
     if (pensBox) pensBox.checked = parsed.macro.pensionGrowthCoupled !== false;
     const pubPensBox = document.getElementById('countPublicPension');
@@ -12090,6 +12251,8 @@ function applyStateObject(parsed) {
   // Devuelve el texto de los avisos para quien importa ('' si no hay ninguno).
   const avisos = [];
   if (avisoEdadesHijos) avisos.push('El fichero solo trae el número de personas del hogar, no las edades de los hijos: revisa las edades de los hijos en el apartado de gastos familiares.');
+  if (avisoPensionesRecortadas) avisos.push(`El fichero trae ${avisoPensionesRecortadas} otras pensiones y se admiten ${OTHER_PENSIONS_MAX} por fichero: se han conservado las ${OTHER_PENSIONS_MAX} primeras.`);
+  if (rentAusente && !assetsData.some(a => a.category === 'real_estate' && a.useType === 'habitual' && enPlan(a))) avisos.push('Revisa el alquiler de tu vivienda en Familia y Gastos: el fichero no lo trae y no tienes vivienda habitual en propiedad, así que se cuenta el que había (' + fmtNumber(familyExpenses.rent_imputed, 0) + ' €/mes).');
   if (avisoHogarRecortado) avisos.push(`El fichero indica ${avisoHogarRecortado} personas en el hogar y este simulador admite como máximo pareja y 5 hijos (7 personas): el hogar se ha recortado.`);
   return avisos.join('\n\n');
 }

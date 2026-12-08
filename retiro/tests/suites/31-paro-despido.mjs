@@ -11,8 +11,8 @@
 //  - tras el retiro no se cobra paro por un hueco anterior;
 //  - el cronograma cuenta lo mismo que los motores: «Paro (N meses de prestación)» mientras dura
 //    la prestación y «sin etapa» sólo después, con el aviso del hueco diciendo cuánto cubre;
-//  - «adelanta el retiro», en el aviso del hueco, es un botón que pone el retiro en el final de lo último
-//    pagado (última etapa con ingresos más los meses de prestación): recalcula, se maneja con el teclado,
+//  - «adelanta el retiro», en el aviso del hueco, es un botón que pone el retiro en la mayor edad que no deja
+//    meses sin ingresos (el motor no paga prestación en el año del retiro: ver la suite 32): recalcula, se maneja con el teclado,
 //    deja el foco en los avisos y no sale si no hay nada pagado o nada que adelantar;
 //  - el cronograma ya no lleva leyenda: cada cosa va rotulada, con un solo eje «edad (año)» por
 //    participante cuyas marcas no se pisan ni a 390 px.
@@ -281,21 +281,21 @@ export default async function run({ open, assert, near }) {
       });
       assert(igual, 'la proyección tras pulsar es la del retiro nuevo');
 
-      // b) Despido y hueco con 19,24 meses de prestación: lo pagado acaba en t = 4,60 -> mayor edad cuya
-      //    línea (t = i + 0,31 - 0,5) no lo pasa: i = 4. Redondea hacia abajo: el motor no paga prestación en
-      //    el propio año del retiro, y hacia arriba dejaría ese año entero sin cubrir.
+      // b) Despido y hueco con 19,24 meses de prestación. El motor no paga prestación en el propio año del
+      //    retiro, así que retirarse en el hueco (a1 + 4) deja meses sin ingresos aunque haya paro devengado
+      //    (la línea de retiro cae a mitad de ese año y lo pagado ya se ha gastado): la mayor edad sin meses
+      //    sin ingresos es la del año en que acaba la etapa (a1 + 3). Antes proponía a1 + 4 y dejaba 3,7 meses
+      //    descubiertos (la suite 32 lo recorre entero).
       a1 = await montar([{}], 10, 6);
       e = await estado();
       assert(e.boton, 'con paro devengado y hueco también sale: ' + JSON.stringify(e));
       const huecoAntes = e.gapMeses;
       await page.evaluate(() => document.querySelector('#cronogramaProblems [data-advance="1"]').click());   // clic (el de arriba fue con el teclado)
       e = await estado();
-      assert(e.edad === a1 + 4, `con paro hasta mitad de año: retiro a ${a1 + 4}, queda ${e.edad}`);
+      assert(e.edad === a1 + 3, `retiro a ${a1 + 3} (año en que acaba la etapa), queda ${e.edad}`);
       assert(!e.boton, 'tras pulsar no se vuelve a proponer otro paso: ' + e.codes);
       assert(e.gapMeses < huecoAntes, `el hueco se acorta (${huecoAntes} -> ${e.gapMeses})`);
-      // Y cada año pagado queda cubierto: los meses de prestación llegan hasta la línea de retiro.
-      const cubre = await page.evaluate(() => { const p = buildCronograma().persons[0]; return { paro: p.paroSeg ? p.paroSeg.months : 0, hueco: p.gapTotalMonths }; });
-      assert(cubre.paro > 0 && cubre.paro <= cubre.hueco + 1e-9, 'lo que queda del hueco lo cubre la prestación pagada: ' + JSON.stringify(cubre));
+      assert(e.gapMeses === 0 && !/gap/.test(e.codes), 'y ya no queda hueco: ' + JSON.stringify(e));
 
       // c) Sin nada pagado antes del retiro (sólo una etapa de paro): no hay botón.
       await montar([{ type: 'unemployed', company: 'Paro', years: 3 }], 10);

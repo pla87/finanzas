@@ -29,6 +29,11 @@ import {
   PARAM_LIMITS,
   MAX_CONTRIBUYENTES,
   MAX_MIEMBROS,
+  MAX_IMPORTE,
+  MAX_PLAZO_MESES,
+  LIMITE_TASA_ACTIVO,
+  LIMITE_TIPO_DEUDA,
+  LIMITE_DIFERENCIAL,
   miembrosDelHogar,
   leerExtrasDeRetiro,
   hogarExcedeRetiro,
@@ -1135,6 +1140,13 @@ if (liabilityToSave.subcategory === 'personal_loans') {
 
   // Cada mérito trae su unidad desde el motor, así que la frase se rellena
   // sin tener que adivinar si un 40 son euros, meses o por ciento.
+  // «1 año», no «1 años»: con el redondeo a un decimal, 1,04 también se lee 1.
+  const formatYears = (val, maxDec = 1) => {
+    const txt = formatNumber(val, maxDec);
+    const f = 10 ** maxDec;
+    return `${txt} ${Math.round(Number(val) * f) / f === 1 ? t.kpi_year : t.kpi_years}`;
+  };
+
   const renderStrength = (st) => {
     const texto = t[`audit_good_${st.id}`];
     if (!texto) return null;
@@ -1142,7 +1154,7 @@ if (liabilityToSave.subcategory === 'personal_loans') {
     const v = st.unit === 'currency' ? formatCurrency(st.value)
       : st.unit === 'pct' ? `${formatNumber(st.value, 1)}%`
       : st.unit === 'months' ? `${formatNumber(st.value, 1)}`
-      : st.unit === 'years' ? `${formatNumber(st.value, 1)}`
+      : st.unit === 'years' ? formatYears(st.value, 1)
       : formatNumber(st.value, 0);
     return texto.replace('{value}', v);
   };
@@ -1152,7 +1164,7 @@ if (liabilityToSave.subcategory === 'personal_loans') {
   const renderDimensionReading = (d) => {
     const v = d.unit === 'currency' ? formatCurrency(d.value)
       : d.unit === 'months' ? (d.value === Infinity ? '∞' : `${formatNumber(d.value, 1)} ${t.kpi_months}`)
-      : d.unit === 'years' ? `${formatNumber(d.value, 1)} ${t.kpi_years}`
+      : d.unit === 'years' ? formatYears(d.value, 1)
       : d.unit === 'points' ? `${formatNumber(d.value, 0)} ${t.pts}`
       : `${formatNumber(d.value, 1)}%`;
 
@@ -1176,7 +1188,7 @@ if (liabilityToSave.subcategory === 'personal_loans') {
       case 'grow_net_worth':
         return t.audit_do_grow_net_worth
           .replace('{amount}', amount || '')
-          .replace('{target}', `${formatNumber(a.value, 0)} ${t.kpi_years}`);
+          .replace('{target}', formatYears(a.value, 0));
       case 'repay_debt':
         return t.audit_do_repay_debt
           .replace('{amount}', amount || '')
@@ -1380,7 +1392,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
 
             {/* PDF, guardar y cargar, en el mismo orden que en /retiro.
                 Los mismos tres botones siguen estando con su texto en la
-                pestaña de Variables; aquí van solo con icono porque en la
+                pestaña de Parámetros; aquí van solo con icono porque en la
                 cabecera no cabe más. */}
             <button onClick={handleExportPDF} aria-label={t.tt_header_pdf} title={t.tt_header_pdf} className="flex-1 basis-0 min-w-0 h-11 sm:flex-none sm:h-9 sm:w-9 text-base sm:text-sm flex items-center justify-center rounded-lg border transition bg-brand-card border-brand-border hover:bg-slate-300 dark:hover:bg-slate-800">
               📄
@@ -2397,6 +2409,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={val}
+                              range={[0, MAX_IMPORTE]}
                               onChange={newVal => editExpenses({
                                 ...expenses,
                                 person_monthly: { ...expenses.person_monthly, [key]: newVal }
@@ -2426,6 +2439,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={val}
+                              range={[0, MAX_IMPORTE]}
                               onChange={newVal => editExpenses({
                                 ...expenses,
                                 household_monthly: { ...expenses.household_monthly, [key]: newVal }
@@ -2444,6 +2458,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={expenses.household_monthly?.rent ?? 0}
+                            range={[0, MAX_IMPORTE]}
                             onChange={newVal => editExpenses({
                               ...expenses,
                               household_monthly: { ...expenses.household_monthly, rent: newVal }
@@ -2475,6 +2490,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={val}
+                              range={[0, MAX_IMPORTE]}
                               onChange={newVal => editExpenses({
                                 ...expenses,
                                 family_annual: { ...expenses.family_annual, [key]: newVal }
@@ -3457,7 +3473,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <span className="font-bold font-sans">{t.wf_gross_cash} ⓘ</span>
                   </Tooltip>
                   <span className={`font-mono font-black text-sm ${calculations.monthlyPassiveCashflow >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
-                    {calculations.monthlyPassiveCashflow >= 0 ? '+' : ''}{formatCurrency(calculations.monthlyPassiveCashflow)}
+                    {calculations.monthlyPassiveCashflow >= 0 ? '+' : ''}{formatCurrency(calculations.monthlyPassiveCashflow)}{t.per_month_short}
                   </span>
                 </div>
 
@@ -4285,6 +4301,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               </label>
                             <FormattedNumberInput
                                 value={editingAsset.sharesCount ?? 0}
+                                range={[0, MAX_IMPORTE]}
                                 decimals={2}
                                 min={0}
                                 onChange={v => setEditingAsset({
@@ -4301,6 +4318,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               </label>
                               <FormattedNumberInput
                                 value={editingAsset.sharePrice || 0}
+                                range={[0, MAX_IMPORTE]}
                                 decimals={2}
                                 onChange={v => setEditingAsset({ ...editingAsset, sharePrice: v })}
                                 min={0}
@@ -4337,6 +4355,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={editingAsset.cashReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                               decimals={2}
                               onChange={v => setEditingAsset({ ...editingAsset, cashReturnPct: Math.min(1000, Math.max(-100, v)) })}
                               className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4349,6 +4368,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={editingAsset.capitalReturnPct !== undefined ? editingAsset.capitalReturnPct : macroParams.stockGrowthPct}
+                        range={LIMITE_TASA_ACTIVO}
                               decimals={2}
                               onChange={v => setEditingAsset({ ...editingAsset, capitalReturnPct: Math.min(1000, Math.max(-100, v)) })}
                               className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4365,6 +4385,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_value}</label>
                           <FormattedNumberInput
                             value={editingAsset.value}
+                            range={[0, MAX_IMPORTE]}
                             onChange={v => setEditingAsset({ ...editingAsset, value: v })}
                             min={0}
                             className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4390,6 +4411,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={editingAsset.cashReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                               decimals={2}
                               onChange={v => setEditingAsset({ ...editingAsset, cashReturnPct: Math.min(1000, Math.max(-100, v)) })}
                               className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4402,6 +4424,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={editingAsset.capitalReturnPct !== undefined ? editingAsset.capitalReturnPct : macroParams.stockGrowthPct}
+                        range={LIMITE_TASA_ACTIVO}
                               decimals={2}
                               onChange={v => setEditingAsset({ ...editingAsset, capitalReturnPct: Math.min(1000, Math.max(-100, v)) })}
                               className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4417,6 +4440,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={editingAsset.cashReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                               decimals={2}
                               onChange={v => setEditingAsset({ ...editingAsset, cashReturnPct: Math.min(1000, Math.max(-100, v)) })}
                               className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4449,6 +4473,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_value}</label>
                       <FormattedNumberInput
                         value={editingAsset.value}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => setEditingAsset({ ...editingAsset, value: v })}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4475,6 +4500,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_acquisition_cost}</label>
                       <FormattedNumberInput
                         value={editingAsset.acquisitionCost || 0}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => setEditingAsset({ ...editingAsset, acquisitionCost: v })}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4508,6 +4534,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </label>
                           <FormattedNumberInput
                             value={editingAsset.monthlyRent || 0}
+                            range={[0, MAX_IMPORTE]}
                             onChange={v => setEditingAsset({ ...editingAsset, monthlyRent: v })}
                             min={0}
                             className={`w-full h-10 border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4561,6 +4588,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="relative flex items-center">
                         <FormattedNumberInput
                           value={editingAsset.cashReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                           decimals={2}
                           onChange={v => setEditingAsset({ ...editingAsset, cashReturnPct: Math.min(1000, Math.max(-100, v)) })}
                           className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4592,6 +4620,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="relative flex items-center">
                         <FormattedNumberInput
                           value={editingAsset.capitalReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                           decimals={2}
                           onChange={v => setEditingAsset({ ...editingAsset, capitalReturnPct: Math.min(1000, Math.max(-100, v)) })}
                           className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
@@ -4608,6 +4637,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={editingAsset.capitalReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                             decimals={2}
                             onChange={v => setEditingAsset({ ...editingAsset, capitalReturnPct: Math.min(1000, Math.max(-100, v)) })}
                             className={`w-full border rounded p-2 pr-6 font-mono text-xs ${themeClasses.input}`}
@@ -4620,6 +4650,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={editingAsset.useReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                             decimals={2}
                             onChange={v => setEditingAsset({ ...editingAsset, useReturnPct: Math.min(1000, Math.max(-100, v)) })}
                             className={`w-full border rounded p-2 pr-6 font-mono text-xs ${themeClasses.input}`}
@@ -4634,6 +4665,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={editingAsset.cashReturnPct}
+                        range={LIMITE_TASA_ACTIVO}
                             decimals={2}
                             onChange={v => setEditingAsset({ ...editingAsset, cashReturnPct: Math.min(1000, Math.max(-100, v)) })}
                             className={`w-full border rounded p-2 pr-6 font-mono text-xs ${themeClasses.input}`}
@@ -4728,6 +4760,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       </label>
                       <FormattedNumberInput
                         value={editingLiability.initialPrincipal || 0}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => setEditingLiability({ ...editingLiability, initialPrincipal: v })}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4774,6 +4807,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           creía haber escrito un plazo que no estaba ahí. */}
                       <FormattedNumberInput
                         value={editingLiability.durationMonths ?? (editingLiability.subcategory === 'mortgages' ? 300 : 48)}
+                        range={[1, MAX_PLAZO_MESES]}
                         onChange={v => setEditingLiability({ ...editingLiability, durationMonths: v })}
                         min={1}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4792,6 +4826,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           value={editingLiability.rateType === 'variable'
                             ? (editingLiability.spreadPct ?? DEFAULT_MORTGAGE_SPREAD_PCT)
                             : editingLiability.interestRatePct}
+                        range={(editingLiability.rateType === 'variable' ? LIMITE_DIFERENCIAL : LIMITE_TIPO_DEUDA)}
                           decimals={2}
                           min={editingLiability.rateType === 'variable' ? undefined : 0}
                           onChange={v => setEditingLiability(editingLiability.rateType === 'variable'
@@ -4847,6 +4882,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_balance_override}</label>
                       <FormattedNumberInput
                         value={editingLiability.balanceOverride || 0}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => setEditingLiability({ ...editingLiability, balanceOverride: v })}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -4892,6 +4928,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end`}>{t.field_family_amount}</label>
                       <FormattedNumberInput
                         value={editingLiability.value || 0}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => {
                           const months = Number(editingLiability.durationMonths) || 1;
                           const rate = Number(editingLiability.interestRatePct) || 0;
@@ -4910,6 +4947,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="relative flex items-center">
                         <FormattedNumberInput
                           value={editingLiability.interestRatePct || 0}
+                        range={LIMITE_TIPO_DEUDA}
                           decimals={2}
                           min={0}
                           onChange={newRate => {
@@ -4960,6 +4998,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block text-xs ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-bold font-sans`}>{t.field_family_months}</label>
                       <FormattedNumberInput
                         value={editingLiability.durationMonths ?? 1}
+                        range={[1, MAX_PLAZO_MESES]}
                         min={1}
                         onChange={m => {
                           const total = Number(editingLiability.value) || 0;
@@ -4980,6 +5019,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block text-xs ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-bold font-sans`}>{t.field_family_payment}</label>
                       <FormattedNumberInput
                         value={editingLiability.monthlyPayment ?? 0}
+                        range={[0, MAX_IMPORTE]}
                         min={1}
                         onChange={pay => {
                           const total = Number(editingLiability.value) || 0;
@@ -5003,6 +5043,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.col_pending_balance}</label>
                       <FormattedNumberInput
                         value={editingLiability.value}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => setEditingLiability({ ...editingLiability, value: v })}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
@@ -5028,6 +5069,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="relative flex items-center">
                         <FormattedNumberInput
                           value={editingLiability.interestRatePct}
+                        range={LIMITE_TIPO_DEUDA}
                           decimals={2}
                           min={0}
                           onChange={v => setEditingLiability({ ...editingLiability, interestRatePct: Math.min(100, v) })}
@@ -5040,6 +5082,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <label className={`block text-xs ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-bold font-sans`}>{t.col_monthly_payment}</label>
                       <FormattedNumberInput
                         value={editingLiability.monthlyPayment}
+                        range={[0, MAX_IMPORTE]}
                         onChange={v => setEditingLiability({ ...editingLiability, monthlyPayment: v })}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 text-xs font-mono ${themeClasses.input}`}
@@ -5654,7 +5697,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
   </TooltipProvider>
 
       {/* El selector de archivo vive aquí y no dentro de la pestaña de
-          Variables: el botón de cargar de la cabecera está siempre visible,
+          Parámetros: el botón de cargar de la cabecera está siempre visible,
           y con el input montado solo en esa pestaña no hacía nada desde
           ninguna otra. */}
       <input

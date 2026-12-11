@@ -9,12 +9,20 @@
 // patrimonio pagan cosas muy distintas según dónde vivan. Las cifras de aquí
 // son ORIENTATIVAS y llevan fecha: la normativa autonómica cambia cada año y
 // esto no consulta nada en vivo. Tanto el mínimo exento como la bonificación
-// se pueden ajustar a mano desde Variables si tu comunidad no está o si ha
+// se pueden ajustar a mano desde Parámetros si tu comunidad no está o si ha
 // cambiado desde esa fecha.
 
 // A qué momento corresponden los datos autonómicos de este fichero. Se enseña
-// en Variables y en los supuestos para que nadie dé por hecho que están al día.
-export const WEALTH_TAX_AS_OF = '2024-12-31';
+// en Parámetros y en los supuestos para que nadie dé por hecho que están al día.
+//
+// Contrastado en diciembre de 2026 contra el «Manual práctico de Patrimonio
+// 2025» de la AEAT (versión del 18/03/2026, capítulo 4, «Redución por mínimo
+// exento», y capítulo 5, «Bonificacións autonómicas»), que es el último
+// ejercicio con manual publicado. La única cifra de 2026 es la de la Comunidad
+// Valenciana (Ley 5/2026, art. 19, BOE-A-2026-19331), porque ya está en vigor
+// para el devengo del 31/12/2026. Las demás comunidades no se han podido
+// contrastar para 2026 en una fuente oficial: se dejan como en 2025.
+export const WEALTH_TAX_AS_OF = '2025-12-31';
 
 // Escala estatal (Ley 19/1991). Se aplica cuando la comunidad no ha aprobado
 // la suya, y aquí se usa para todas: modelar ocho escalas autonómicas casi
@@ -50,15 +58,22 @@ export const SOLIDARITY_EXEMPTION = 700000;
 
 // Mínimo exento y bonificación por comunidad. Solo están las que se han podido
 // contrastar; el resto usa el régimen estatal y se ajusta a mano.
+//
+// Madrid, Andalucía y Murcia: la bonificación del 100 % es, mientras exista el
+// ITSGF, un régimen transitorio (la cuota que queda es la diferencia entre el
+// impuesto y el ITSGF); aquí se modela como 100 % más el suelo de solidaridad,
+// que da lo mismo. Extremadura: el mínimo general es de 500.000 € y la
+// bonificación es del 100 % de la cuota minorada (art. 14 y 15 bis del DL
+// 1/2018). Aragón vuelve a los 700.000 € estatales.
 export const WEALTH_TAX_REGIONS = {
   estatal:     { name_es: 'Régimen estatal (por defecto)', name_en: 'State regime (default)', exemption: 700000, bonificationPct: 0 },
   madrid:      { name_es: 'Madrid', name_en: 'Madrid', exemption: 700000, bonificationPct: 100 },
   andalucia:   { name_es: 'Andalucía', name_en: 'Andalusia', exemption: 700000, bonificationPct: 100 },
-  extremadura: { name_es: 'Extremadura', name_en: 'Extremadura', exemption: 700000, bonificationPct: 100 },
+  extremadura: { name_es: 'Extremadura', name_en: 'Extremadura', exemption: 500000, bonificationPct: 100 },
   murcia:      { name_es: 'Murcia', name_en: 'Murcia', exemption: 700000, bonificationPct: 100 },
   cataluna:    { name_es: 'Cataluña', name_en: 'Catalonia', exemption: 500000, bonificationPct: 0 },
-  valencia:    { name_es: 'Comunidad Valenciana', name_en: 'Valencia', exemption: 500000, bonificationPct: 0 },
-  aragon:      { name_es: 'Aragón', name_en: 'Aragon', exemption: 400000, bonificationPct: 0 },
+  valencia:    { name_es: 'Comunidad Valenciana', name_en: 'Valencia', exemption: 2000000, bonificationPct: 0 },
+  aragon:      { name_es: 'Aragón', name_en: 'Aragon', exemption: 700000, bonificationPct: 0 },
   baleares:    { name_es: 'Illes Balears', name_en: 'Balearic Islands', exemption: 3000000, bonificationPct: 0 },
   otra:        { name_es: 'Otra comunidad (ajústalo abajo)', name_en: 'Other region (adjust below)', exemption: 700000, bonificationPct: 0 }
 };

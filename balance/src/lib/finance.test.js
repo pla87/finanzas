@@ -1258,6 +1258,16 @@ test('tipo efectivo: una variable es euríbor más diferencial', () => {
   assert.ok(Math.abs(effectiveInterestRatePct(variable, -0.5) - 0.4) < 1e-9);
 });
 
+test('tipo efectivo: nunca baja de cero, igual que el cuadro de amortización', () => {
+  // calculateLoanAmortization recorta el tipo en 0: con euríbor −1,5 y
+  // diferencial 0,5 la cuota se calcula al 0 %, y el interés que enseña el
+  // balance tiene que ser el mismo, no un −1 % que sumaba rentabilidad.
+  const variable = { subcategory: 'mortgages', rateType: 'variable', spreadPct: 0.5, interestRatePct: 2.5 };
+  assert.equal(effectiveInterestRatePct(variable, -1.5), 0);
+  assert.equal(effectiveInterestRatePct({ subcategory: 'family_loans', interestRatePct: -2 }, 3), 0);
+  assert.ok(Math.abs(effectiveInterestRatePct(variable, -0.2) - 0.3) < 1e-9);
+});
+
 test('tipo efectivo: sin euríbor la variable cae al tipo guardado', () => {
   const variable = { subcategory: 'mortgages', rateType: 'variable', spreadPct: 0.9, interestRatePct: 3.1 };
   assert.equal(effectiveInterestRatePct(variable, null), 3.1);
@@ -1826,4 +1836,76 @@ test('una vivienda habitual de Retiro (uso 3,5 y alquiler 0) conserva el 3,5 al 
   const fuera = JSON.parse(JSON.stringify(buildExportPayload({ ...SAMPLE_STATE, assets: dentro.assets })));
   assert.equal(fuera.assetsData[0].useReturnPct, 3.5);
   assert.equal(fuera.assetsData[0].monthlyRent, 0);
+});
+
+// --- RANGOS DE LO QUE ENTRA POR EL FICHERO ---
+// Un fichero ajeno (o escrito a mano) puede traer valores que ningún campo de
+// la interfaz admitiría. Estas pruebas fijan el rango de cada uno; las
+// decisiones están en MAX_IMPORTE, MAX_PLAZO_MESES y los límites de tipo.
+
+test('importar: los gastos de un fichero de Retiro no admiten negativos ni infinitos', () => {
+  const back = parseImportPayload({
+    familyExpenses: { food: -300, clothes: 1e300, rent_imputed: -900, vacations: 'abc' }
+  });
+  const todos = Object.values(back.expenses).flatMap(g => Object.values(g));
+  assert.ok(todos.every(v => Number.isFinite(v) && v >= 0 && v <= 1e12), JSON.stringify(back.expenses));
+  assert.equal(back.expenses.household_monthly.rent, 0);
+});
+
+test('importar: los gastos del formato propio también se acotan por arriba', () => {
+  const back = parseImportPayload({
+    expenses: { person_monthly: { food: 1e300, other: -5 }, household_monthly: {}, family_annual: {} }
+  });
+  assert.equal(back.expenses.person_monthly.food, 1e12);
+  assert.equal(back.expenses.person_monthly.other, 0);
+});
+
+test('importar: un importe desorbitado se recorta al tope, no se propaga', () => {
+  const back = parseImportPayload({
+    assets: [{ id: 'a', name: 'x', category: 'cash', value: 1e21, monthlyRent: 1e30, acquisitionCost: 1e40, sharesCount: 1e25 }]
+  });
+  const a = back.assets[0];
+  for (const k of ['value', 'monthlyRent', 'acquisitionCost', 'sharesCount']) {
+    assert.ok(a[k] <= 1e12, `${k} = ${a[k]}`);
+  }
+});
+
+test('importar: plazo, tipo, diferencial y fecha de una deuda quedan en rango', () => {
+  const [d] = deserializeLiabilities([{
+    id: 'l', name: 'Absurda', subcategory: 'personal_loans', initialPrincipal: 10000, value: 10000,
+    interestRatePct: 1e6, spreadPct: -500, durationMonths: 1e9, startDate: 'ayer'
+  }]);
+  assert.ok(d.interestRatePct <= 100 && d.interestRatePct >= 0);
+  assert.ok(d.durationMonths <= 1200, `plazo ${d.durationMonths}`);
+  assert.ok(d.spreadPct >= -10 && d.spreadPct <= 100, `diferencial ${d.spreadPct}`);
+  assert.match(d.startDate, /^\d{4}-(0[1-9]|1[0-2])$/);
+  assert.ok(Number.isFinite(d.value) && d.value > 0, 'la deuda no se evapora ni se vuelve NaN');
+});
+
+test('importar: una hipoteca con plazo gigante conserva un saldo finito', () => {
+  const [h] = deserializeLiabilities([{
+    id: 'm', name: 'Hip', subcategory: 'mortgages', initialPrincipal: 200000, interestRatePct: 3,
+    durationMonths: 5e6, startDate: '2020-01'
+  }]);
+  const r = resolveLiability(h);
+  assert.ok(Number.isFinite(r.value) && r.value > 0 && r.value <= 200000, `saldo ${r.value}`);
+});
+
+test('importar: fechas fuera de época se descartan, las buenas se normalizan', () => {
+  const casos = [['0001-05', false], ['9999-12', false], ['2023-13', false], ['2023-06-15', '2023-06'], ['2019-3', '2019-03']];
+  for (const [entrada, esperada] of casos) {
+    const [d] = deserializeLiabilities([{ id: 'm', name: 'Hip', subcategory: 'mortgages', initialPrincipal: 100000,
+      interestRatePct: 2, durationMonths: 300, startDate: entrada }]);
+    if (esperada) assert.equal(d.startDate, esperada, entrada);
+    else assert.notEqual(d.startDate, entrada, entrada);
+  }
+});
+
+test('importar: edades de hijos y coste operativo por inmueble en rango', () => {
+  const back = parseImportPayload({
+    hasPartner: true, childrenAges: [3, -4, 1e9],
+    assets: [{ id: 'r', name: 'Piso', category: 'real_estate', value: 100000, opexPct: 900 }]
+  });
+  assert.ok(back.householdDetail.childrenAges.every(e => e >= 0 && e <= 120));
+  assert.equal(back.assets[0].opexPct, 100);
 });

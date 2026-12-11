@@ -96,7 +96,7 @@ test('patrimonio: las escalas están ordenadas y llevan fecha', () => {
     for (const b of escala) { assert.ok(b.upTo > previo); previo = b.upTo; }
     assert.equal(escala[escala.length - 1].upTo, Infinity);
   }
-  // La fecha se enseña en Variables y en los supuestos: sin ella, nadie sabe
+  // La fecha se enseña en Parámetros y en los supuestos: sin ella, nadie sabe
   // a qué año corresponden las bonificaciones autonómicas.
   assert.match(WEALTH_TAX_AS_OF, /^\d{4}-\d{2}-\d{2}$/);
 });
@@ -107,6 +107,24 @@ test('patrimonio: todas las comunidades listadas están completas', () => {
     assert.ok(Number.isFinite(r.exemption) && r.exemption >= 0, `${clave} sin mínimo exento`);
     assert.ok(r.bonificationPct >= 0 && r.bonificationPct <= 100, `${clave} con bonificación fuera de rango`);
   }
+});
+
+// Las cifras de cada comunidad, tal como las publica la AEAT en el Manual
+// práctico de Patrimonio 2025 (mínimo exento, cap. 4; bonificaciones, cap. 5) y,
+// para Valencia, la Ley 5/2026 (BOE-A-2026-19331, art. 19). Esta prueba fija la
+// tabla a lo contrastado: si alguien «corrige» un valor a ojo, cae aquí.
+test('patrimonio: la tabla autonómica coincide con lo contrastado en fuente oficial', () => {
+  const esperado = {
+    estatal: [700000, 0], madrid: [700000, 100], andalucia: [700000, 100],
+    extremadura: [500000, 100], murcia: [700000, 100], cataluna: [500000, 0],
+    valencia: [2000000, 0], aragon: [700000, 0], baleares: [3000000, 0], otra: [700000, 0]
+  };
+  assert.deepEqual(Object.keys(WEALTH_TAX_REGIONS).sort(), Object.keys(esperado).sort());
+  for (const [clave, [exento, bonif]] of Object.entries(esperado)) {
+    assert.equal(WEALTH_TAX_REGIONS[clave].exemption, exento, `${clave}: mínimo exento`);
+    assert.equal(WEALTH_TAX_REGIONS[clave].bonificationPct, bonif, `${clave}: bonificación`);
+  }
+  assert.equal(WEALTH_TAX_AS_OF, '2025-12-31');
 });
 
 // --- POR CONTRIBUYENTE ---

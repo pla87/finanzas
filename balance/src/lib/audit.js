@@ -131,18 +131,36 @@ export function buildAudit(input) {
     if (ltv <= 30) leverageStrengths.push(bien('leverage_low', round1(ltv), 'pct'));
     else if (ltv <= 50) leverageStrengths.push(bien('leverage_moderate', round1(ltv), 'pct'));
   }
+  // Lo que hay que amortizar para llegar al LTV objetivo t. La herramienta no
+  // tiene ingresos: el dinero sale de los propios activos, así que amortizar x
+  // baja a la vez la deuda y el activo, y el LTV resultante es (L − x)/(A − x).
+  // Despejando x = (L − t·A)/(1 − t). La fórmula anterior, L − t·A, suponía
+  // dinero que entra de fuera y se quedaba corta: con A = 1.000.000, L = 700.000
+  // y objetivo del 50 % proponía 200.000, y tras pagarlos con la caja el LTV era
+  // (500.000)/(800.000) = 62,5 %, no el 50 % prometido.
+  // Si x alcanza el activo entero no hay forma de llegar al objetivo vendiendo
+  // (balance insolvente o al borde): entonces no se propone nada en vez de una
+  // cifra imposible.
+  const repayToLtv = (targetPct) => {
+    const t = targetPct / 100;
+    if (!(t >= 0 && t < 1)) return null;
+    const x = Math.max(0, (totalLiabilities - t * totalAssets) / (1 - t));
+    return x < totalAssets ? x : null;
+  };
+  const leverageRepay = leverageNext ? repayToLtv(-leverageNext.value) : null;
   dims.push({
     id: 'leverage', axis: 'structure', max: 25,
     applicable: leverageApplies,
     strengths: leverageStrengths,
     points: leverageApplies ? round1(insolvent ? 0 : scoreFromAnchors(ltv, ANCHORS.leverageLtv)) : null,
     value: round1(ltv), unit: 'pct',
-    action: leverageNext ? {
+    // La ganancia se calcula con el LTV que queda tras amortizar, que es justo el
+    // del tramo objetivo: por eso la nota prometida es la que se obtiene.
+    action: leverageNext && leverageRepay !== null ? {
       id: 'repay_debt',
       value: -leverageNext.value,
       gain: round1(leverageNext.gain),
-      // Deuda que habría que amortizar para bajar el LTV a ese tramo.
-      requiredBase: Math.max(0, totalLiabilities - (-leverageNext.value / 100) * totalAssets)
+      requiredBase: leverageRepay
     } : null
   });
 

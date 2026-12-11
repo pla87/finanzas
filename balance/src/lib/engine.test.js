@@ -535,3 +535,49 @@ test('motor: el uso por defecto de la vivienda habitual no toca caja, cobertura 
   assert.ok(sin.roa > sin.roaFinancial && sin.totalGrossReturnBase > sin.netReturnBase - 1);
   assert.ok(sin.coverage.usePct > 0, 'la cobertura por uso ya no es cero');
 });
+
+// --- NIVEL 3: la caja neta del balance manda ---
+// El impuesto sobre el patrimonio sale de la caja de los activos (assetCashflowSurplus
+// lo resta). El nivel 3 se leía con el flujo bruto y salía verde con
+// «−458 €/m» en la tarjeta que dice «caja neta positiva».
+function sinGastoNiDeuda(assets, extra = {}) {
+  return {
+    assets, liabilities: [], expenses: { person_monthly: {}, household_monthly: {}, family_annual: {} },
+    familyMembers: 2, macroParams: DEFAULT_MACRO_PARAMS, baseCurrency: 'EUR',
+    selectedCountry: 'es_urban', exchangeRates: RATES, ...extra
+  };
+}
+
+test('nivel 3: un patrimonio que no rinde y paga impuesto sobre el patrimonio no es autosuficiente', () => {
+  const r = computeBalance(sinGastoNiDeuda([
+    { id: 'c', name: 'Caja', subcategory: 'cash', currency: 'EUR', value: 200000, cashReturnPct: 0 },
+    { id: 's', name: 'Fondo', subcategory: 'stocks', stockType: 'fund', stockClass: 'growth', currency: 'EUR', value: 1500000, cashReturnPct: 0, capitalReturnPct: 6 }
+  ]));
+  assert.equal(r.monthlyDebtPayments, 0);
+  assert.ok(r.monthlyWealthTax > 0);
+  assert.ok(r.assetCashflowSurplus < 0, 'el impuesto deja la caja neta en negativo');
+  // Se mira el criterio propio: el color puede venir bloqueado por un nivel previo.
+  assert.equal(r.milestoneDetails[3].meetsOwnCriteria, false);
+});
+
+test('nivel 3: sin deudas y con la caja neta en cero o positiva sigue en verde', () => {
+  // Cero cuenta como «no negativo»: los activos pagan exactamente lo suyo.
+  const cero = computeBalance(sinGastoNiDeuda([
+    { id: 'c', name: 'Caja', subcategory: 'cash', currency: 'EUR', value: 50000, cashReturnPct: 0 }
+  ]));
+  assert.equal(cero.assetCashflowSurplus, 0);
+  assert.equal(cero.milestoneDetails[3].meetsOwnCriteria, true);
+  const positivo = computeBalance(sinGastoNiDeuda([
+    { id: 'c', name: 'Caja', subcategory: 'cash', currency: 'EUR', value: 50000, cashReturnPct: 3 }
+  ]));
+  assert.ok(positivo.assetCashflowSurplus > 0);
+  assert.equal(positivo.milestoneDetails[3].meetsOwnCriteria, true);
+});
+
+test('variable: un euríbor muy negativo no convierte el interés de la deuda en rentabilidad', () => {
+  // euríbor −1,5 + diferencial 0,9 = −0,6: el cuadro lo recorta a 0 y el interés
+  // del balance también. Sin recorte, debtInterestBase salía negativo y subía el ROA.
+  const r = computeBalance(conHipotecaVariable({ euriborPct: -1.5 }));
+  assert.equal(r.weightedInterestPct, 0);
+  assert.ok(r.debtInterestBase >= 0);
+});

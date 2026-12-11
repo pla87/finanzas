@@ -6,7 +6,7 @@
 //
 // Cada sección recibe los valores que están en vigor ahora mismo, así que el
 // texto dice lo que la herramienta está haciendo de verdad, no lo que haría
-// con los valores por defecto. Si algo no te convence, se cambia en Variables
+// con los valores por defecto. Si algo no te convence, se cambia en Parámetros
 // y esta página se recalcula sola.
 
 import { SAVINGS_TAX_BRACKETS, USO_VIVIENDA_HABITUAL_PCT, numeroOr } from './finance.js';
@@ -75,8 +75,8 @@ export function buildAssumptions({ macroParams = {}, calculations = {}, euribor 
       id: 'divisa',
       title_es: 'Divisa',
       title_en: 'Currency',
-      body_es: 'Todo se presenta en euros; la herramienta es para España y la base no se cambia. Cada activo y cada deuda sí pueden estar en su propia divisa, y se convierten a euros para mostrarlos con los tipos de cambio que se descargan a diario. Los gastos no llevan divisa: son euros. Si importas una copia de seguridad guardada en otra divisa base, sus gastos se convierten al entrar.',
-      body_en: 'Everything is shown in euros; the tool is for Spain and the base does not change. Each asset and liability can carry its own currency, converted to euros for display using exchange rates downloaded daily. Expenses have no currency: they are euros. If you import a backup saved with a different base currency, its expenses are converted on the way in.'
+      body_es: 'Todo se presenta en euros; la herramienta es para España y la base no se cambia. Cada activo y cada deuda sí pueden estar en su propia divisa, y se convierten a euros para mostrarlos con los tipos de cambio que se descargan de lunes a viernes. Los gastos no llevan divisa: son euros. Si importas una copia de seguridad guardada en otra divisa base, sus gastos se convierten al entrar.',
+      body_en: 'Everything is shown in euros; the tool is for Spain and the base does not change. Each asset and liability can carry its own currency, converted to euros for display using exchange rates downloaded Monday to Friday. Expenses have no currency: they are euros. If you import a backup saved with a different base currency, its expenses are converted on the way in.'
     },
     {
       id: 'inflacion',
@@ -161,7 +161,7 @@ export function buildAssumptions({ macroParams = {}, calculations = {}, euribor 
       title_en: 'Wealth tax',
       body_es: `Se paga por tener, no por ganar, y se calcula sobre el patrimonio entero, no activo a activo. La vivienda habitual está exenta hasta ${n(PRIMARY_HOME_EXEMPTION, 0)} €, y en esa misma proporción su hipoteca deja de ser deducible —si no, la casa se descontaría dos veces—; sobre el resto hay un mínimo exento —${n(regimenPatrimonio.exemption, 0)} € con el régimen que tienes elegido (${lang === 'en' ? regimenPatrimonio.name_en : regimenPatrimonio.name_es})—; lo que pase de ahí tributa por la escala estatal, del 0,2% al 3,5%. La bonificación de tu comunidad, ahora del ${n(regimenPatrimonio.bonificationPct, 0)}%, se descuenta después. ${cuotaPatrimonio.es}
 
-El impuesto es por contribuyente, no por hogar, y eso cambia mucho la cuota: un patrimonio a medias no recorre una escala, recorre dos desde abajo, y cada uno se resta su propio mínimo exento y exenta su parte de la vivienda. El balance es del hogar entero y no sabe de quién es cada cosa —Retiro sí lo sabe, y si cargas un fichero suyo el titular de cada activo se conserva para la vuelta, pero aquí no se usa—. Por eso, con ${n(ipContribuyentes, 0)} ${ipContribuyentes === 1 ? 'contribuyente declarado' : 'contribuyentes declarados'} en Variables, el patrimonio se reparte a partes iguales entre ellos. Si en tu caso no es así —todo a nombre de uno, o en proporciones distintas—, la cuota real será mayor que esta.
+El impuesto es por contribuyente, no por hogar, y eso cambia mucho la cuota: un patrimonio a medias no recorre una escala, recorre dos desde abajo, y cada uno se resta su propio mínimo exento y exenta su parte de la vivienda. El balance es del hogar entero y no sabe de quién es cada cosa —Retiro sí lo sabe, y si cargas un fichero suyo el titular de cada activo se conserva para la vuelta, pero aquí no se usa—. Por eso, con ${n(ipContribuyentes, 0)} ${ipContribuyentes === 1 ? 'contribuyente declarado' : 'contribuyentes declarados'} en Parámetros, el patrimonio se reparte a partes iguales entre ellos. Si en tu caso no es así —todo a nombre de uno, o en proporciones distintas—, la cuota real será mayor que esta.
 
 Los derechos consolidados de los planes de pensiones están exentos (Ley 19/1991, art. 4): siguen contando en tu patrimonio neto, pero no entran en la base de este impuesto. Los seguros de ahorro no figuran en esa lista y sí cuentan. Los planes de previsión asegurados (PPA) también están exentos por la ley, pero esta herramienta no los distingue de otros seguros de jubilación y los cuenta.
 
@@ -169,7 +169,7 @@ Bonificar al 100% no deja la cuota en cero con un patrimonio grande: por encima 
 
 La escala es SIEMPRE la estatal, también en las comunidades que han aprobado la suya. Lo que de verdad decide la factura es el mínimo exento y la bonificación —a dos millones, la diferencia entre unas comunidades y otras va de cero a casi doce mil euros—, y esos dos sí están y se pueden cambiar. Las escalas autonómicas se separan poco de la estatal, así que modelar ocho casi iguales daría una precisión que los datos no tienen. Pero conviene saberlo: si tu comunidad tiene escala propia, esa parte es una aproximación, y es la única que no puedes corregir a mano. En patrimonios de un par de millones se juegan unos cientos de euros; en los grandes, algunos miles.
 
-Las cifras autonómicas son ORIENTATIVAS y están a ${WEALTH_TAX_AS_OF}. La normativa cambia cada año, esto no consulta nada en vivo y no están todas las comunidades: si la tuya falta o ha cambiado, ajusta a mano el mínimo exento y la bonificación en Variables.`,
+Las cifras autonómicas son ORIENTATIVAS y están a ${WEALTH_TAX_AS_OF}. La normativa cambia cada año, esto no consulta nada en vivo y no están todas las comunidades: si la tuya falta o ha cambiado, ajusta a mano el mínimo exento y la bonificación en Parámetros.`,
       body_en: `Paid for owning, not for earning, and computed on the estate as a whole rather than asset by asset. Your home is exempt up to ${n(PRIMARY_HOME_EXEMPTION, 0)} €, and in that same proportion its mortgage stops being deductible — otherwise the house would be discounted twice; on the rest there is a tax-free allowance — ${n(regimenPatrimonio.exemption, 0)} € under the regime you have selected (${lang === 'en' ? regimenPatrimonio.name_en : regimenPatrimonio.name_es}); anything above that is taxed on the state scale, 0.2% to 3.5%. Your region's rebate, currently ${n(regimenPatrimonio.bonificationPct, 0)}%, is applied afterwards. ${cuotaPatrimonio.en}
 
 The tax is per taxpayer, not per household, and that moves the bill a lot: an estate held in halves does not run up one scale, it runs up two from the bottom, and each holder deducts their own allowance and exempts their share of the home. The balance sheet belongs to the whole household and does not know who owns what — Retiro does, and if you load one of its files each asset's owner is kept for the return trip, but it is not used here. So with ${n(ipContribuyentes, 0)} taxpayer${ipContribuyentes === 1 ? '' : 's'} declared under Parameters, the estate is split evenly between them. If yours is not even — everything in one name, or in different proportions — the real bill will be higher than this.

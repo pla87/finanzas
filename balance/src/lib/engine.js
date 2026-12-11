@@ -324,9 +324,22 @@ export function computeBalance({
 
   let rawL1 = nonPrimaryNetWorth > 0 ? 2 : 0;
   let rawL2 = totalAssets > 0 && netWorth > 0 ? (isRoa150BpsAboveInflation ? 2 : (roaFinancial >= expectedInflationRate ? 1 : 0)) : 0;
-  let rawL3 = (monthlyDebtPayments === 0 && totalAssets > 0 && monthlyPassiveCashflow >= 0) || (monthlyPassiveCashflow > 0 && assetCashflowSurplus >= 0)
-  ? 2 
-  : (monthlyPassiveCashflow > 0 && monthlyDebtPayments > 0 && monthlyPassiveCashflow >= monthlyDebtPayments * 0.5 ? 1 : 0);
+  // Nivel 3: la tarjeta dice «flujo de caja neto mensual del balance positivo»,
+  // y ese flujo es assetCashflowSurplus: lo que rinden los activos menos las
+  // cuotas de la deuda MENOS el impuesto sobre el patrimonio. Antes la rama
+  // «sin deudas» miraba solo el flujo bruto, y un patrimonio que no rinde nada
+  // pero paga 458 €/m de impuesto salía en verde con ese −458 en pantalla.
+  //
+  // Se exige >= 0 y no > 0: un balance sin deudas, sin impuesto y con efectivo
+  // al 0 % deja los activos pagando exactamente lo suyo, que es autosuficiencia,
+  // aunque no sobre nada. Lo que cuenta es que la caja no se descapitalice.
+  // La rama sin deudas se conserva porque es la que deja pasar ese cero: la otra
+  // exige rendimiento estrictamente positivo.
+  const cajaNetaNoNegativa = assetCashflowSurplus >= 0;
+  let rawL3 = cajaNetaNoNegativa
+    && ((monthlyDebtPayments === 0 && totalAssets > 0 && monthlyPassiveCashflow >= 0) || monthlyPassiveCashflow > 0)
+    ? 2
+    : (monthlyPassiveCashflow > 0 && monthlyDebtPayments > 0 && monthlyPassiveCashflow >= monthlyDebtPayments * 0.5 ? 1 : 0);
 
   let rawL4 = 0;
   if (assetCashflowSurplus >= leanMonthlyExpenses && monthlyPassiveCashflow > 0) rawL4 = 2;

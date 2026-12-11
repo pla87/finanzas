@@ -88,6 +88,31 @@ export const MAX_MIEMBROS = 20;
 export const MAX_MIEMBROS_RETIRO = 7;
 export const hogarExcedeRetiro = (n) => Number(n) > MAX_MIEMBROS_RETIRO;
 export const miembrosDelHogar = (v) => Math.min(MAX_MIEMBROS, Math.max(1, Math.round(Number(v) || 1)));
+// --- TOPES DE LO QUE ENTRA ---
+// Ningún campo de la interfaz admite lo que un fichero ajeno sí puede traer, y
+// un 1e21 o un plazo de mil millones de meses se propagaba hasta el último
+// total (o hacía desbordar la potencia del cuadro y dejaba la deuda en NaN).
+// Estos son los techos de cada magnitud; la interfaz y la importación usan los
+// mismos para que campo y cálculo vean el mismo número.
+//
+// Un billón (1e12) en la divisa del ítem: por encima no hay patrimonio real, y
+// deja margen de sobra para sumar miles de partidas sin perder precisión.
+export const MAX_IMPORTE = 1e12;
+// Cien años. Una hipoteca a cincuenta ya es excepcional.
+export const MAX_PLAZO_MESES = 1200;
+// Rentabilidad de un activo, en %: puede ser negativa (se deprecia) pero no
+// perder más del 100 % al año, y se corta en 1000 % por error de tecleo.
+export const LIMITE_TASA_ACTIVO = [-100, 1000];
+// Tipo de interés de una deuda: no hay productos con tipo negativo, ni por
+// encima del 100 % (el techo que ya tenía la ficha).
+export const LIMITE_TIPO_DEUDA = [0, 100];
+// Diferencial sobre el euríbor. Puede ser negativo, pero poco: el tipo final
+// se recorta en cero de todos modos (ver effectiveInterestRatePct).
+export const LIMITE_DIFERENCIAL = [-10, 100];
+// Edad de un hijo en el fichero de Retiro.
+const MAX_EDAD = 120;
+// Años en los que una fecha de inicio significa algo. Fuera, es un error.
+const ANIO_MIN = 1900, ANIO_MAX = 2100;
 const TASA = [-50, 100];
 const COSTE = [0, 100];
 export const PARAM_LIMITS = {
@@ -274,7 +299,16 @@ export function paymentForBalance(balance, annualRatePct, monthsRemaining) {
 // Esto es una foto del patrimonio hoy, no una proyección: el tipo que sale de
 // aquí se mantiene constante en todo el cuadro. No se modela la senda futura
 // del euríbor a propósito, porque no cambiaría lo que vale el balance hoy.
+//
+// Nunca por debajo de cero: calculateLoanAmortization recorta el tipo en 0 al
+// calcular la cuota, y el interés que se enseña y que entra en el ROA tiene que
+// ser el mismo que el del cuadro. Con euríbor −1,5 y diferencial 0,5 salía un
+// −1 % que restaba interés y subía la rentabilidad del balance.
 export function effectiveInterestRatePct(liability, euriborPct) {
+  return Math.max(0, tipoSinRecortar(liability, euriborPct));
+}
+
+function tipoSinRecortar(liability, euriborPct) {
   if (!liability || liability.rateType !== 'variable') {
     return Number(liability?.interestRatePct) || 0;
   }
@@ -846,14 +880,14 @@ export function deserializeExpenses(familyExpenses, { alquilerPrevio = 0 } = {})
   Object.entries(EXPENSE_FILE_KEYS).forEach(([group, keyMap]) => {
     out[group] = {};
     Object.entries(keyMap).forEach(([stateKey, fileKey]) => {
-      out[group][stateKey] = Number(fe[fileKey]) || 0;
+      out[group][stateKey] = importe(fe[fileKey]);
     });
   });
   // Un fichero que no trae el alquiler (uno de Balance anterior a este campo, o
   // uno parcial) no lo pone a cero: se queda con el que había. Un 0 escrito
   // sí es un 0.
   out.household_monthly.rent = (fe.rent_imputed === undefined || fe.rent_imputed === null)
-    ? Math.max(0, Number(alquilerPrevio) || 0)
+    ? importe(alquilerPrevio)
     : importe(fe.rent_imputed);
   return out;
 }
@@ -927,7 +961,20 @@ export function restoreDeleted(previous, current) {
 // no significa nada, y aguas abajo salen colchones de liquidez negativos y
 // notas de auditoría por debajo de cero. Las fichas ya no dejan escribirlos;
 // esto cierra la otra puerta, la de un fichero traído de fuera.
-const importe = (v, porDefecto = 0) => Math.max(0, numeroOr(v, porDefecto));
+const acotar = ([lo, hi], v) => Math.min(hi, Math.max(lo, v));
+const importe = (v, porDefecto = 0) => Math.min(MAX_IMPORTE, Math.max(0, numeroOr(v, porDefecto)));
+
+// «AAAA-MM» o «AAAA-MM-DD» con año y mes razonables, normalizada a «AAAA-MM».
+// Lo demás —«ayer», el mes 13, el año 0001 o el 9999— devuelve undefined y la
+// deuda cae al valor por defecto de siempre, en lugar de correr el cuadro desde
+// una época imposible.
+function fechaMes(v) {
+  const m = /^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/.exec(String(v ?? '').trim());
+  if (!m) return undefined;
+  const anio = Number(m[1]), mes = Number(m[2]);
+  if (anio < ANIO_MIN || anio > ANIO_MAX || mes < 1 || mes > 12) return undefined;
+  return `${m[1]}-${String(mes).padStart(2, '0')}`;
+}
 
 export function serializeMacro(macroParams) {
   return {
@@ -1118,7 +1165,7 @@ const CAMPOS_A_SANEAR = ['opexPct', 'hasMaint'];
 function opexYMantenimientoSaneados(a) {
   const out = {};
   const opex = numeroOr(a.opexPct, null);
-  if (opex !== null) out.opexPct = Math.max(0, opex);
+  if (opex !== null) out.opexPct = Math.min(100, Math.max(0, opex));
   if (typeof a.hasMaint === 'boolean') out.hasMaint = a.hasMaint;
   return out;
 }
@@ -1260,7 +1307,7 @@ export function deserializeAssets(rawAssets, importedMacro) {
 
       // Con rango, como las fichas: un 1e21 de un fichero ajeno llegaba hasta
       // el último total.
-      const tasa = (v) => Math.min(1000, Math.max(-100, Number(v) || 0));
+      const tasa = (v) => acotar(LIMITE_TASA_ACTIVO, Number(v) || 0);
       let cashPct = tasa(a.cashReturnPct);
       let usePct = tasa(a.useReturnPct);
       let capPct = tasa(a.capitalReturnPct);
@@ -1311,10 +1358,10 @@ export function deserializeAssets(rawAssets, importedMacro) {
         // origen. Sin esa condición, el `purchasePrice` que Balance se inventa
         // al 75% del valor cuando no hay coste declarado volvía a entrar como
         // si fuera un coste real, convirtiendo una estimación en un dato.
-        ...(Number(a.acquisitionCost) > 0
-          ? { acquisitionCost: Number(a.acquisitionCost) }
-          : (a.acquisitionCost === undefined && Number(a.purchasePrice) > 0
-              ? { acquisitionCost: Number(a.purchasePrice) }
+        ...(importe(a.acquisitionCost) > 0
+          ? { acquisitionCost: importe(a.acquisitionCost) }
+          : (a.acquisitionCost === undefined && importe(a.purchasePrice) > 0
+              ? { acquisitionCost: importe(a.purchasePrice) }
               : {}))
       };
     }), 'asset');
@@ -1326,6 +1373,17 @@ export function deserializeLiabilities(rawLiabs) {
   const ahora = new Date();
   const sanitized = lista
     .filter(l => !String(l.id).startsWith('mort_re_buy_'))
+    // Antes de correr ningún cuadro: con un plazo de mil millones de meses la
+    // potencia desborda y el saldo sale NaN, y una fecha ilegible o de otra
+    // época desplaza el cuadro entero. Solo se tocan los campos presentes.
+    .map(l => ({
+      ...l,
+      ...(l.startDate !== undefined ? { startDate: fechaMes(l.startDate) } : {}),
+      ...(numeroOr(l.durationMonths, null) !== null ? { durationMonths: Math.min(MAX_PLAZO_MESES, importe(l.durationMonths)) } : {}),
+      ...(numeroOr(l.interestRatePct, null) !== null ? { interestRatePct: acotar(LIMITE_TIPO_DEUDA, numeroOr(l.interestRatePct, 0)) } : {}),
+      ...(numeroOr(l.initialPrincipal, null) !== null ? { initialPrincipal: importe(l.initialPrincipal) } : {}),
+      ...(numeroOr(l.value, null) !== null ? { value: importe(l.value) } : {})
+    }))
     // La casilla «sin cuota» no cuenta en una deuda con cuadro: resolveLiability
     // la ignora ahí, y dejarla viva hacía que el fichero contara otra cosa que
     // el motor.
@@ -1384,19 +1442,19 @@ export function deserializeLiabilities(rawLiabs) {
       // caer al principal, un préstamo saldado resucitaba por su importe
       // original en cuanto se recargaba la copia.
       value: importe(l.value, importe(l.initialPrincipal)),
-      interestRatePct: Math.min(100, Math.max(0, numeroOr(l.interestRatePct, 0))),
+      interestRatePct: acotar(LIMITE_TIPO_DEUDA, numeroOr(l.interestRatePct, 0)),
       monthlyPayment: importe(l.monthlyPayment),
       initialPrincipal: importe(l.initialPrincipal, importe(l.value)),
       startDate: l.startDate || `${new Date().getFullYear()}-01`,
-      durationMonths: importe(l.durationMonths, 240),
+      durationMonths: Math.min(MAX_PLAZO_MESES, importe(l.durationMonths, 240)),
       noMonthlyPayment: !!l.noMonthlyPayment,
       // Qué inmueble hipoteca esta deuda. Balance no lo usa; Retiro sí, y sin
       // conservarlo una ida y vuelta dejaba sus hipotecas sin vincular.
       propertyLink: l.propertyLink || '',
       rateType: l.rateType === 'variable' ? 'variable' : 'fixed',
-      spreadPct: Number(l.spreadPct) || 0,
+      spreadPct: acotar(LIMITE_DIFERENCIAL, numeroOr(l.spreadPct, 0)),
       // Un cero guardado significa «sin ancla», no «saldo cero».
-      ...(Number(l.balanceOverride) > 0 ? { balanceOverride: Number(l.balanceOverride) } : {})
+      ...(importe(l.balanceOverride) > 0 ? { balanceOverride: importe(l.balanceOverride) } : {})
     }));
   return syncLiabilitiesAmortization(conIdsUnicos(sanitized, 'liab'));
 }
@@ -1508,7 +1566,7 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
   if (typeof parsed.hasPartner === 'boolean' && Array.isArray(parsed.childrenAges)) {
     out.householdDetail = {
       hasPartner: parsed.hasPartner,
-      childrenAges: parsed.childrenAges.map(a => Math.max(0, numeroOr(a, 0)))
+      childrenAges: parsed.childrenAges.map(a => Math.min(MAX_EDAD, Math.max(0, numeroOr(a, 0))))
     };
   }
 
@@ -1550,7 +1608,7 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
     const sanitizeGroup = (grp, fallback) => {
       const res = { ...fallback };
       Object.entries(grp || {}).forEach(([k, v]) => {
-        res[k] = Math.max(0, Number(v) || 0);
+        res[k] = importe(v);
       });
       return res;
     };

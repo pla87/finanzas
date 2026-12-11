@@ -231,9 +231,33 @@ test('P2.9: ninguna dimensión supera su propio máximo', () => {
 test('P2.3: el objetivo de apalancamiento se expresa en deuda a amortizar', () => {
   const a = buildAudit(BASE);
   const lev = dim(a, 'leverage');
-  // Bajar de 55,2% a 50% sobre 230.000 de activo son 115.000 de deuda: 12.000 menos.
+  // Sin ingresos, lo que se amortiza sale de los activos y baja los dos lados:
+  // (127.000 − x)/(230.000 − x) = 0,5 → x = 24.000 (con 12.000 quedaría en 52,8 %).
   assert.equal(lev.action.value, 50);
-  assert.ok(Math.abs(lev.action.requiredBase - 12000) < 1, `obtenido ${lev.action.requiredBase}`);
+  assert.ok(Math.abs(lev.action.requiredBase - 24000) < 1, `obtenido ${lev.action.requiredBase}`);
+});
+
+test('amortizar lo que propone la auditoría deja el LTV exactamente en el objetivo', () => {
+  // La invariante: pagar x con activos propios lleva (L − x)/(A − x) al objetivo.
+  for (const [A, L] of [[1000000, 700000], [230000, 127000], [500000, 450000], [300000, 120000]]) {
+    const lev = dim(buildAudit({ ...BASE, totalAssets: A, totalLiabilities: L, netWorth: A - L, ltv: (L / A) * 100,
+      assetCategoryTotals: { cash: A }, holdings: [{ name: 'Caja', valueBase: A }] }), 'leverage');
+    if (!lev.action) continue;
+    const x = lev.action.requiredBase;
+    assert.ok(x > 0 && x < A);
+    assert.ok(Math.abs(((L - x) / (A - x)) * 100 - lev.action.value) < 1e-6, `A=${A} L=${L}: LTV tras amortizar`);
+  }
+  // El caso de la auditoría: 700.000 sobre 1.000.000 al 50 % pide 400.000, no 200.000.
+  const caso = dim(buildAudit({ ...BASE, totalAssets: 1000000, totalLiabilities: 700000, netWorth: 300000, ltv: 70,
+    assetCategoryTotals: { cash: 1000000 }, holdings: [{ name: 'Caja', valueBase: 1000000 }] }), 'leverage');
+  assert.equal(caso.action.value, 50);
+  assert.ok(Math.abs(caso.action.requiredBase - 400000) < 1e-6);
+});
+
+test('un balance insolvente no recibe una amortización imposible', () => {
+  // Debe más de lo que tiene: vender todo no llega al objetivo, y no se propone.
+  const a = buildAudit({ ...BASE, totalAssets: 100000, totalLiabilities: 180000, netWorth: -80000, ltv: 180 });
+  assert.equal(dim(a, 'leverage').action, null);
 });
 
 // --- LA MEJORA PROPUESTA EN CADA SECCIÓN ---

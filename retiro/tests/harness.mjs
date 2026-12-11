@@ -9,7 +9,10 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const INDEX = 'file://' + path.join(ROOT, 'index.html');
+// RETIRO_INDEX permite abrir otra versión de la página (p. ej. `index.viejo.html`, al lado de la
+// buena, para que tailwind.css se resuelva igual): así se comprueba que una suite nueva FALLA con el
+// código anterior, que es lo que la hace una guardia y no una decoración.
+export const INDEX = 'file://' + path.join(ROOT, process.env.RETIRO_INDEX || 'index.html');
 
 const chartJs = readFileSync(path.join(ROOT, 'node_modules/chart.js/dist/chart.umd.js'), 'utf8');
 const annotationJs = readFileSync(path.join(ROOT, 'node_modules/chartjs-plugin-annotation/dist/chartjs-plugin-annotation.js'), 'utf8');

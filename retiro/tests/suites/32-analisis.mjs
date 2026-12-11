@@ -168,7 +168,8 @@ export default async function run({ open, assert, near, esperaDialogo }) {
         s.macro.retireAgeP1 = String(retire); s.macro.inflation = '2';
         applyStateObject(s);
         const vistos = []; const o = calculateIRPFTax;
-        calculateIRPFTax = (...a) => { vistos.push(a[0]); return o(...a); };
+        // El autónomo es rendimiento de actividad (sexto argumento), no de trabajo: se suma a lo que ve la escala.
+        calculateIRPFTax = (...a) => { vistos.push(a[0] + (a[5] || 0)); return o(...a); };
         runSimulation(); calculateIRPFTax = o;
         const opt = {}; evaluateRetirementSafety(retire, 52, { collect: true }).series.forEach(q => { opt[q.year] = q.realNW; });
         const gap = Object.values(annualReportsData).filter(d => opt[d.year] !== undefined).reduce((m, d) => Math.max(m, Math.abs(d.endRealNW - opt[d.year])), 0);

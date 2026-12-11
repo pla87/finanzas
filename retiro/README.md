@@ -2,7 +2,7 @@
 
 Simulador de jubilación y libertad financiera para España, en
 **[pacolucena.com/retiro](https://pacolucena.com/retiro/)**. Proyecta el patrimonio año a año
-hasta los 100 —impuestos, pensión pública, inmuebles, hipotecas y gastos familiares— y busca
+hasta que el miembro más joven del hogar cumple 100 años —impuestos, pensión pública, inmuebles, hipotecas y gastos familiares— y busca
 la edad más temprana a la que el retiro es seguro: el patrimonio real no se encoge y nunca
 falta dinero líquido.
 
@@ -67,6 +67,45 @@ de hueco ni de paro), sobre la pensión calculada y **topado a la pensión máxi
 cobrar el exceso sobre el tope como cantidad aparte; aquí se topa, que es lo prudente). Los años
 trabajados después de la edad legal cuentan para los años cotizados y la base reguladora. No es la
 edad de rescate de los planes y seguros de jubilación, que sigue siendo `LEGAL_PENSION_AGE` (67).
+
+## Horizonte, mayores de 70 y valores imposibles
+
+- **Horizonte.** La proyección llega hasta que el **más joven** del hogar cumple 100 años (antes, hasta que
+  lo cumplía el mayor, y una pareja de 40 y 75 años perdía 35 años de la vida del joven). El mayor sigue
+  cobrando su pensión y con sus gastos pasados los 100. Un único `simulationYears()` fija el número de
+  años para los dos motores, el Monte Carlo, Robustez, las tablas y el selector de año de los eventos.
+- **Más de 70 años.** Quien ya tiene más de 70 se trata como ya jubilado/a: su deslizador de retiro queda
+  fijado (en la edad anterior a la actual) y la pestaña Robustez no compara edades de retiro que ya no
+  existen. Importar un plan nunca queda a medias por un fallo al pintar: la sincronización de la
+  interfaz va protegida paso a paso.
+- **Rangos.** Como en Balance, los importes no admiten negativos y los porcentajes sí donde tienen sentido.
+  Al importar, `sanearEstado()` corrige todo lo que esté fuera de rango y `applyStateObject` devuelve
+  UN solo aviso en castellano con la lista; al teclear, un escuchador en captura corrige el campo al salir
+  de él con el `min`/`max` del propio `<input>`. Los límites están en `MACRO_RANGOS` (parámetros) y en
+  `sanearEstado` (carreras, gastos, activos, deudas, eventos). Los deslizadores de Parámetros se han
+  ensanchado para caber lo que Balance produce: inflación −2..15 %, bolsa 0..20 %, liquidez 0..10 %,
+  renta fija 0..20 %, vivienda y alquileres −5..15 %. La aportación anual a planes de pensiones se limita
+  a 1.500 € (límite individual legal) y el dividendo no puede superar al crecimiento de la bolsa.
+
+## Fiscalidad: lo que modela y lo que no
+
+- **Cada cónyuge declara por separado**: alquileres e intereses de la caja se asignan por titular
+  (`owner`: p1, p2 o conjunto 50/50) y la venta de un inmueble tributa por titular, apilada sobre el
+  resto del ahorro del año.
+- **El primer año, truncado** a los meses que quedan, se declara anualizado y la cuota se prorratea
+  (`irpfAnioFraccionado`): los mínimos y las reducciones de la ley son anuales. Un año de calendario
+  real con trabajo parcial (el del retiro, el del final de una etapa) NO se anualiza: ahí esa renta es
+  la que de verdad se declara.
+- **Autónomos**: rendimiento de actividad económica en estimación directa simplificada. Neto = ingresos
+  − gastos − cuota de autónomos − 5 % de difícil justificación (máx. 2.000 €, art. 30.2.4.ª LIRPF y art. 30
+  RIRPF), y la reducción del art. 32.2.3.º LIRPF cuando las rentas son < 12.000 €. No lleva las reducciones
+  del trabajo por cuenta ajena (arts. 19 y 20). **No se aplica** la reducción del art. 32.2.1.º (2.000 € +
+  6.498 €, para quien trabaja para un solo cliente): depende de requisitos que el simulador no conoce.
+- **Ceuta y Melilla**: escala del art. 65 y deducción del 60 % de la cuota por la parte de la base que es
+  trabajo o actividad (art. 68.4 LIRPF). No se aplica al ahorro.
+- Asturias (Ley 3/2025) y Canarias (Ley 9/2025): sus escalas coinciden con las de la tabla (contrastadas
+  con el BOE). Asturias fija además su propio mínimo del contribuyente (6.105 €) que no se modela: se usa
+  el estatal (5.550 €) para todas.
 
 ## Desarrollo
 

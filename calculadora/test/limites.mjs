@@ -96,7 +96,7 @@ check('  uno del 35 % ya no avisa (el umbral es el 40 %)', !(await rojo('descuen
 await poner('descuentoOferta', '40');
 check('  ni el 40 % exacto', !(await rojo('descuentoOferta')));
 await poner('descuentoOferta', '41');
-check('  pero el 41 % sí, y el aviso habla del 40 %', (await rojo('descuentoOferta')) && /40 %/.test(await titulo('descuentoOferta')), await titulo('descuentoOferta'));
+check('  pero el 41 % sí, y el aviso habla del 40 %', (await rojo('descuentoOferta')) && /40\s%/.test(await titulo('descuentoOferta')), await titulo('descuentoOferta'));
 await poner('descuentoOferta', '-3');
 check('descuento −3 → 0', (await val('descuentoOferta')) === '0');
 await poner('descuentoOferta', '5');
@@ -123,9 +123,9 @@ await poner('pctFinanciado', '100');
 check('  y el 100 % tampoco (es el máximo del campo)', (await val('pctFinanciado')) === '100' && !(await rojo('pctFinanciado')));
 await poner('pctFinanciado', '70');
 await poner('alquiler', '300');
-check('rentabilidad bruta < 2 %: el alquiler avisa', (await rojo('alquiler')) && /2 %/.test(await titulo('alquiler')), await titulo('alquiler'));
+check('rentabilidad bruta < 2 %: el alquiler avisa', (await rojo('alquiler')) && /2\s%/.test(await titulo('alquiler')), await titulo('alquiler'));
 await poner('alquiler', '5000');
-check('rentabilidad bruta > 15 %: también', (await rojo('alquiler')) && /15 %/.test(await titulo('alquiler')));
+check('rentabilidad bruta > 15 %: también', (await rojo('alquiler')) && /15\s%/.test(await titulo('alquiler')));
 await poner('alquiler', '1250');
 check('  alquiler normal, sin aviso', !(await rojo('alquiler')));
 await p.click('#lockMantenimiento');
@@ -144,7 +144,7 @@ await poner('tasaMantenimiento', '2');
 await poner('tasaIbi', '2');
 check('IBI 2 % del precio: avisa (>1,5)', await rojo('tasaIbi'));
 await poner('tasaIbi', '0.2');
-check('un tipo de préstamo del 10 % marca «ALTO» y el title', await (async () => { await p.click('#lockPrestamo'); await poner('tipoPrestamo', '12'); return (await rojo('tipoPrestamo')) && /10 %/.test(await titulo('tipoPrestamo')); })());
+check('un tipo de préstamo del 10 % marca «ALTO» y el title', await (async () => { await p.click('#lockPrestamo'); await poner('tipoPrestamo', '12'); return (await rojo('tipoPrestamo')) && /10\s%/.test(await titulo('tipoPrestamo')); })());
 await poner('tipoPrestamo', '9');
 await p.click('#lockPrestamo');
 check('tras todo eso no queda nada en rojo', (await rojos()).length === 0, (await rojos()).join());
@@ -230,6 +230,33 @@ check('una opción fuera de rango se recorta con los mismos límites', op.pctFin
 // ---------- 13) y el motor no se cuelga con plazos disparatados ----------
 const ms = await p.evaluate(() => { const t1 = performance.now(); document.getElementById('plazoHipoteca').value = '99999999'; document.getElementById('horizonte').value = '99999999'; calcular(); const r = performance.now() - t1; document.getElementById('plazoHipoteca').value = '30'; document.getElementById('horizonte').value = '30'; return r; });
 check('calcular() con plazo y horizonte de 99.999.999 sigue siendo instantáneo', ms < 1500, `${ms.toFixed(0)} ms`);
+
+// ---------- 14) lo imposible no entra ni por enlace ni por guardado ----------
+// Precio, alquiler, gastos, plazos, tipos y comisiones negativos o disparatados: lo que llega de fuera
+// pasa por los mismos límites duros que lo escrito a mano, y la pantalla no enseña NaN ni Infinity.
+const IDS_FUERA = ['precioAnunciado', 'oferta', 'alquiler', 'mesesVacios', 'plazoHipoteca', 'plazoPrestamo', 'tipoHipoteca', 'tipoPrestamo',
+  'comision', 'reforma', 'comunidad', 'ibi', 'mantenimiento', 'pctFinanciado', 'pctNotaria', 'horizonte', 'tipoMarginal', 'baseTributable'];
+const dentroDeRango = (pg, id) => pg.evaluate((i) => { const l = limiteDe(i); const v = parseCampo(i, el(i).value); return Number.isFinite(v) && v >= l.min - 1e-9 && v <= l.max + 1e-9; }, id);
+const sinBasura = (pg) => pg.evaluate(() => !/NaN|Infinity|undefined/.test(document.body.innerText));
+const claveGuardado = await p.evaluate(() => STORAGE_KEY);
+let malosFuera = [];
+for (const id of IDS_FUERA) for (const v of ['-5', '99999999999', '1e3']) {
+  const clave = await p.evaluate((i) => claveCorta(i), id);
+  const pe = await abrir('?ver=2&' + encodeURIComponent(clave) + '=' + encodeURIComponent(v));
+  if (!(await dentroDeRango(pe, id)) || !(await sinBasura(pe)) || pe.errs.length) malosFuera.push(`enlace ${id}=${v}`);
+  await pe.close();
+  const est = await p.evaluate(() => leerEstado()); est[id] = v;
+  const pg = await abrir();
+  await pg.evaluate(([k, v]) => localStorage.setItem(k, v), [claveGuardado, JSON.stringify(est)]);
+  await pg.reload(); await pg.waitForTimeout(300);
+  if (!(await dentroDeRango(pg, id)) || !(await sinBasura(pg)) || pg.errs.length) malosFuera.push(`guardado ${id}=${v}`);
+  await pg.close();
+}
+check('precio, alquiler, gastos, plazos y tipos imposibles se recortan por enlace y por guardado', malosFuera.length === 0, malosFuera.join(', '));
+// La comisión de apertura en euros no puede pasar del principal aunque el enlace lo pida.
+const pa = await abrir('?ver=2&chm=1&ch=99999999&f=60');
+check('apertura en € por enlace: no pasa del principal', await pa.evaluate(() => { const d = calcular(); return d.comisionHip <= d.principalHip + 0.01 && d.comisionHip > 0; }));
+await pa.close();
 
 check('sin errores de consola', p.errs.length === 0, p.errs[0] ?? '');
 await b.close();

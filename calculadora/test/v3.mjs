@@ -89,6 +89,22 @@ await mov.click('#langBtn');
 check('360: y en inglés', (await mov.evaluate(() => [...document.querySelectorAll('.tab-btn')].map(e => e.innerText.trim()).join('|'))) === '📈 Projection|💵 Cash|🔥 Returns|⚙️ Parameters');
 check('móvil sin errores de consola', errsM.length === 0, errsM[0] ?? '');
 await mov.close();
+// 6) «Tu celda» de la tabla de rentabilidades solo se marca si el alquiler cae en el rango de una columna
+const celdaAhora = () => p.evaluate(() => { const c = document.querySelectorAll('#tablaRentabilidades .cell-now'); return { n: c.length, col: c.length ? document.querySelectorAll('#tablaRentabilidades thead th')[c[0].cellIndex].textContent : '' }; });
+check('con el alquiler de ejemplo hay una celda marcada', (await celdaAhora()).n === 1);
+await p.fill('#alquiler', '0'); await p.press('#alquiler', 'Tab');
+check('alquiler 0: ninguna celda marcada (la columna de 25 € no es la tuya)', (await celdaAhora()).n === 0, JSON.stringify(await celdaAhora()));
+await p.fill('#alquiler', '30'); await p.press('#alquiler', 'Tab');
+const c30 = await celdaAhora();
+check('alquiler 30 €: se marca la columna de 25 €, que sí lo contiene', c30.n === 1 && /25/.test(c30.col), JSON.stringify(c30));
+await p.fill('#alquiler', '2500'); await p.press('#alquiler', 'Tab');
+check('un alquiler normal vuelve a marcar su celda', (await celdaAhora()).n === 1);
+await p.evaluate(() => resetDefaults());
+
+// 8) Ceuta y Melilla: el tipo sugerido de obra nueva usa el IVA, y el tooltip avisa de que allí rige el IPSI
+const tipObra = await p.evaluate(() => [TEXTOS.es.obraNuevaTip, TEXTOS.en.obraNuevaTip]);
+check('el tooltip de «Obra nueva» avisa del IPSI en los dos idiomas', /IPSI/.test(tipObra[0]) && /IPSI/.test(tipObra[1]) && /Ceuta/.test(tipObra[1]));
+
 await p.setViewportSize({ width: 420, height: 900 });
 await p.waitForTimeout(400);
 await p.locator('main').screenshot({ path: salida('v3movil.png') });

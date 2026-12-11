@@ -46,9 +46,9 @@ await p.evaluate(() => { document.getElementById('tipoHipoteca').value = '2,80';
 const cifrasFaq = (idioma) => p.evaluate((idioma) => {
   aplicarIdioma(idioma);
   resetDefaults();
-  const llano = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/[-−]/g, '−');
+  const llano = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/ %/g, '%').replace(/[-−]/g, '−');
   // El espacio de «10.117 €» es un espacio duro: se normaliza igual que el texto.
-  const norm = (x) => x.replace(/\s+/g, ' ').replace(/[-−]/g, '−');
+  const norm = (x) => x.replace(/\s+/g, ' ').replace(/ %/g, '%').replace(/[-−]/g, '−');
   const texto = (i) => llano(FAQ[idioma][i].a);
   const financiando = (pct) => { el('pctFinanciado').value = String(pct); render(); return calcular(); };
   const e = idioma === 'es'
@@ -99,7 +99,7 @@ const cifrasFaq = (idioma) => p.evaluate((idioma) => {
   const ayuda = llano(t('ayudaIrpf'));
   const base = fmtNum(num('baseTributable'));
   obtenidas.push({ nombre: 'ayuda: la parte que tributa arranca en el valor de fábrica', esperado: base,
-    ok: ayuda.includes(idioma === 'es' ? `arranca en el ${base} %` : `starts at ${base}%`) });
+    ok: ayuda.includes(idioma === 'es' ? `arranca en el ${base}%` : `starts at ${base}%`) });
 
   aplicarIdioma('es');
   resetDefaults();

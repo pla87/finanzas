@@ -32,7 +32,7 @@ se paga en obra nueva junto al IVA del 10% (IGIC del 7% en Canarias).
 | Castilla y León | 8 % | 1,5 % | — | corroborado (una búsqueda dijo 7 %) | |
 | Castilla-La Mancha | 9 % | 1,5 % | — | corroborado | |
 | Cataluña | 10 % | 1,5 % | — | **tramos** 10/11/12/13 | |
-| Ceuta y Melilla | 6 % | 0,5 % | — | **sin corroborar** | |
+| Ceuta y Melilla | 6 % | 0,5 % | — | **sin corroborar** (obra nueva: IPSI, ver nota) | |
 | Extremadura | 8 % | 1,5 % | — | corroborado | |
 | Galicia | 8 % | 1,5 % | **9 → 8** | corroborado | |
 | Madrid | 6 % | 0,75 % | — | corroborado | |
@@ -67,6 +67,29 @@ euskadi.eus). La tabla traía un 0 % hasta noviembre de 2026.
 **Castilla-La Mancha.** AJD general del 1,5 % (Ley 3/2016); el 0,75 % que aparece en algunas
 tablas es el reducido de vivienda habitual de jóvenes y familias numerosas, que no aplica a un
 piso para alquilar.
+
+**Ceuta y Melilla: obra nueva con IPSI, no con IVA (revisión de diciembre de 2026).**
+En las dos ciudades no rige el IVA sino el IPSI (Ley 8/1991), con una ordenanza propia. La
+herramienta sugiere para su obra nueva lo mismo que para cualquier comunidad de IVA (10 % + AJD
+0,5 %), que **no es correcto**, pero no se ha cambiado el valor porque no se pudo confirmar contra
+una fuente oficial vigente para las dos ciudades. Lo que sí se leyó:
+
+- **Ceuta.** La Ordenanza fiscal del IPSI (texto consolidado de mayo de 2018, descargado de
+  tributosceuta.org) fija en su art. 33.Tres el **4 %** para la construcción y primera transmisión
+  de inmuebles y la ejecución de obra inmobiliaria, y el 2 % para la vivienda de protección oficial
+  de régimen especial o promoción pública. La prensa local (El Faro de Ceuta, 25 de abril de 2025)
+  cuenta que se aprobó bajar al **0,5 %** la primera transmisión de inmuebles destinados a vivienda
+  nueva; **no se pudo abrir el BOCCE ni la página del Gobierno de Ceuta** (devolvió 503), así que
+  ese 0,5 % no está confirmado con texto oficial.
+- **Melilla.** La página oficial del Gobierno de Melilla sobre compraventa de inmuebles
+  (melilla.es, actualizada el 28 de enero de 2026) da el **4 %** para la entrega de bienes
+  inmuebles y el 0,5 % solo para la primera transmisión de VPO; la obra contratada entre promotor y
+  contratista para viviendas va al 0,5 % y la construcción general al 10 %.
+- **AJD.** No se pudo confirmar si la escritura de obra nueva sujeta a IPSI paga además el AJD
+  estatal del 0,5 %, así que el 0,5 % de la tabla queda sin contrastar.
+
+Mientras no se confirme, el tooltip de «Obra nueva» avisa de que el tipo sugerido usa el IVA y
+conviene revisarlo; el campo es editable.
 
 **Tipos reducidos que la herramienta no recoge.** Casi todas las comunidades tienen tipos
 rebajados (entre 2 y 4 puntos) para menores de 35 años, familia numerosa, personas con

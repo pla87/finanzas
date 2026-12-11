@@ -168,7 +168,7 @@ const rojoAp = (id) => p.evaluate((i) => document.getElementById(i).classList.co
 await poner('aperturaHip', '17000');
 check('en €: 17.000 (9,8 % del principal) no avisa', !(await rojoAp('aperturaHip')));
 await poner('aperturaHip', '18000');
-check('en €: 18.000 (más del 10 %) avisa en rojo con su title', (await rojoAp('aperturaHip')) && /10 %/.test(await p.evaluate(() => document.getElementById('aperturaHip').title)));
+check('en €: 18.000 (más del 10 %) avisa en rojo con su title', (await rojoAp('aperturaHip')) && /10\s%/.test(await p.evaluate(() => document.getElementById('aperturaHip').title)));
 // Límite duro en €: no puede pasar del principal.
 await poner('aperturaHip', '999999');
 check('en €: 999.999 se recorta al principal (172.900,00)', (await p.inputValue('#aperturaHip')) === '172.900,00', await p.inputValue('#aperturaHip'));

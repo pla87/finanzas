@@ -175,6 +175,15 @@ await p.keyboard.press('ArrowRight');
 check('  y se maneja con las flechas', (await estado()).base === 'menor', (await estado()).base);
 await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
 check('  (y vuelve atrás)', (await estado()).base === 'compra', (await estado()).base);
+// Como un grupo de radio nativo, las flechas dan la vuelta en los extremos.
+await p.keyboard.press('ArrowLeft');
+check('  ← desde la primera salta a la última (da la vuelta)', (await estado()).base === 'menor', (await estado()).base);
+await p.keyboard.press('ArrowRight');
+check('  → desde la última vuelve a la primera', (await estado()).base === 'compra', (await estado()).base);
+await p.keyboard.press('ArrowUp');
+check('  ↑ también retrocede dando la vuelta', (await estado()).base === 'menor', (await estado()).base);
+await p.keyboard.press('ArrowDown');
+check('  y ↓ avanza dando la vuelta', (await estado()).base === 'compra', (await estado()).base);
 
 // Fuente apagada: el conmutador también se apaga con el bloque.
 await clickBase('menor');

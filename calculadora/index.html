@@ -58,12 +58,12 @@
     html[data-theme="dark"] .touch-tip { box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 
     /* Clases que el JS asigna sobre la marcha. Van en CSS propio y no en utilidades de Tailwind
-       porque el purgado sólo conserva las que aparecen literalmente en el HTML. */
+       porque el purgado solo conserva las que aparecen literalmente en el HTML. */
     .val-pos { color: rgb(var(--brand-emerald)); }
     .val-neg { color: rgb(var(--brand-rose)); }
     .val-muted { color: rgb(var(--brand-textMuted)); }
     /* Tabla «Año a año». Los números van en el color normal del texto: el verde de todas las
-       cifras positivas lo volvía todo del mismo tono y no dejaba ver qué importaba. Rojo sólo
+       cifras positivas lo volvía todo del mismo tono y no dejaba ver qué importaba. Rojo solo
        para lo negativo, y las columnas en euros de hoy, atenuadas y con un tinte azul muy leve
        para que se vea de un vistazo que la inflación se come una parte. */
     .tbl-ano th, .tbl-ano td { white-space: nowrap; }
@@ -253,7 +253,7 @@
     .cmp-btn { font-size: 11px; line-height: 18px; padding: 0 6px; border-radius: 6px; cursor: pointer;
       border: 1px solid rgb(var(--brand-border)); background: rgb(var(--brand-bg)); color: rgb(var(--brand-textMuted)); }
     .cmp-btn:hover { border-color: rgb(var(--brand-accent)); color: rgb(var(--brand-accent)); }
-    /* Las piezas de la descripción corren seguidas, separadas por « · », y parten línea sólo
+    /* Las piezas de la descripción corren seguidas, separadas por « · », y parten línea solo
        donde haga falta. Antes cada una era un bloque y «acelerada» bajaba aunque cupiese. */
     .cmp-nombre { font-size: 10px; line-height: 1.35; font-weight: 400; color: rgb(var(--brand-textMuted)); white-space: normal; overflow-wrap: anywhere; }
     .cmp-nombre span + span::before { content: ' · '; }
@@ -288,7 +288,7 @@
     .anoref-lista li { padding: 4px 10px; border-radius: 5px; cursor: pointer; text-align: center; font-variant-numeric: tabular-nums; }
     .anoref-lista li.activa { background: rgb(var(--brand-accent) / 0.16); }
     .anoref-lista li[aria-selected="true"] { background: rgb(var(--brand-accent)); color: #fff; }
-    /* Líneas de detalle bajo la cifra de cada indicador: sólo en escritorio, y hasta dos líneas. Va en
+    /* Líneas de detalle bajo la cifra de cada indicador: solo en escritorio, y hasta dos líneas. Va en
        CSS propio y no con line-clamp-2 de Tailwind porque `lg:block` pisaba su display:-webkit-box y no
        recortaba nada: el texto crecía sin límite. Si no cabe en dos, el título lo lleva entero. */
     .kpi-detalle { display: none; }
@@ -301,7 +301,7 @@
       .kpi-rotulo-anual { font-size: 9.5px; letter-spacing: -0.01em; gap: 3px; }
       /* A 1024 px la tarjeta es de unos 116 px útiles y «ANUALIZADA A [30] AÑOS» no cabe en una línea,
          así que se recortaba con «…». Los rótulos vecinos («RENTABILIDAD BRUTA», «AÑOS DE ALQUILER»)
-         ya parten en dos líneas a este ancho: éste parte igual, con el desplegable y «AÑOS» abajo. */
+         ya parten en dos líneas a este ancho: este parte igual, con el desplegable y «AÑOS» abajo. */
       .kpi-rotulo-anual.whitespace-nowrap { white-space: normal; flex-wrap: wrap; height: auto; }
       .kpi-rotulo-texto { overflow: visible; }
     }
@@ -458,7 +458,7 @@
       <div class="flex items-baseline justify-between gap-3 lg:block">
         <div class="kpi-rotulo-anual text-[11px] font-semibold text-brand-accent uppercase tracking-wide flex items-baseline gap-1 whitespace-nowrap">
           <span class="tooltip-help kpi-rotulo-texto" data-i18n="kpiAnualizada" data-i18n-title="kpiAnualizadaTip">ANUALIZADA A</span>
-          <!-- El año no es sólo una etiqueta: elige de qué fila de la proyección sale la cifra
+          <!-- El año no es solo una etiqueta: elige de qué fila de la proyección sale la cifra
                grande, para poder mirar la operación a cinco años sin recortar el horizonte. -->
           <span class="anoref">
             <select id="anoRef" class="anoref-nativo" tabindex="-1" aria-hidden="true"></select>
@@ -468,7 +468,7 @@
           <span class="kpi-rotulo-fin" data-i18n="kpiAnualizadaAnos">AÑOS</span>
         </div>
         <!-- «rentabilidad» detrás de la cifra, pequeño y gris: dice qué es sin gastar una línea.
-             Sólo en escritorio; en móvil la descripción de debajo ya lo cuenta. -->
+             Solo en escritorio; en móvil la descripción de debajo ya lo cuenta. -->
         <div class="lg:mt-1.5 whitespace-nowrap"><span class="text-base lg:text-xl font-bold num" id="kpiAnualizada">--</span><span class="hidden lg:inline text-[11px] font-normal text-brand-textMuted ml-1" data-i18n="kpiAnualizadaRent">rentabilidad</span></div>
       </div>
       <div class="lg:hidden text-[10px] leading-tight text-brand-textMuted mt-0.5" data-i18n="kpiAnualizadaDesc"></div>
@@ -780,7 +780,7 @@
           <div class="h-72"><canvas id="chartPatrimonio" role="img" aria-label="Líneas de ganancia, deuda viva y caja acumulada a lo largo de la proyección" data-i18n-aria="ariaPatrimonio" class="grafica-lienzo"></canvas><p class="grafica-aviso text-xs text-brand-textMuted text-center px-4 pt-16" hidden data-i18n="graficasNoDisponibles"></p></div>
         </div>
         <div class="bg-brand-card border border-brand-border rounded-xl p-5">
-          <!-- Con opciones en el comparador, la cabecera lleva un conmutador para ver sólo la financiación
+          <!-- Con opciones en el comparador, la cabecera lleva un conmutador para ver solo la financiación
                actual o una línea por cada opción comparada. Sin opciones no hay nada que elegir y se oculta. -->
           <div class="flex items-center justify-between flex-wrap gap-x-3 gap-y-2 mb-3">
             <h3 class="text-sm font-bold" data-i18n="graficaRentabilidad">Rentabilidad anualizada acumulada</h3>
@@ -799,7 +799,7 @@
         </div>
         <div class="overflow-x-auto scrollbar-thin">
           <table class="w-full text-xs num tbl-ano">
-            <!-- La cabecera la pinta renderProyeccion: la columna de aportación sólo existe si hay alguna. -->
+            <!-- La cabecera la pinta renderProyeccion: la columna de aportación solo existe si hay alguna. -->
             <thead id="theadProyeccion"></thead>
             <tbody id="tblProyeccion" class="divide-y divide-brand-border"></tbody>
           </table>
@@ -817,7 +817,7 @@
               <tr class="text-brand-textMuted border-b border-brand-border">
                 <th class="py-2 pr-3 font-semibold text-left" data-i18n="colConcepto">Concepto</th>
                 <th class="py-2 px-3 font-semibold text-right" data-i18n="colConPrestamo">Con préstamo e hipoteca</th>
-                <th class="py-2 px-3 font-semibold text-right" data-i18n="colSoloHipoteca">Sólo con hipoteca</th>
+                <th class="py-2 px-3 font-semibold text-right" data-i18n="colSoloHipoteca">Solo con hipoteca</th>
                 <th class="py-2 pl-3 font-semibold text-right" data-i18n="colSinDeuda">Sin deuda</th>
               </tr>
             </thead>
@@ -935,7 +935,7 @@
       <div class="flex items-start justify-between gap-4 border-b border-brand-border pb-3 mb-2">
         <div>
           <h2 id="faqTitulo" class="text-lg font-bold" data-i18n="faqTitulo">Preguntas de finanzas</h2>
-          <p class="text-[11px] text-brand-textMuted mt-0.5" data-i18n="faqSub">Por qué las cifras se comportan como se comportan. Los ejemplos numéricos son los del escenario de ejemplo; sólo la tabla del apalancamiento se recalcula con el escenario que tengas cargado.</p>
+          <p class="text-[11px] text-brand-textMuted mt-0.5" data-i18n="faqSub">Por qué las cifras se comportan como se comportan. Los ejemplos numéricos son los del escenario de ejemplo; solo la tabla del apalancamiento se recalcula con el escenario que tengas cargado.</p>
         </div>
         <button type="button" onclick="closeModal('faqModal')" aria-label="Cerrar" data-i18n-aria="cerrar" class="text-brand-textMuted hover:text-brand-accent text-xl leading-none"><span aria-hidden="true">✕</span></button>
       </div>
@@ -952,7 +952,7 @@
       <div class="border-t border-brand-border pt-2.5">
         <span data-i18n="pieCreado">Creado por</span>
         <a href="https://pacolucena.com" target="_blank" rel="noopener" class="text-brand-text font-semibold underline hover:text-brand-accent transition">pacolucena.com</a>
-        · <span data-i18n="pieDatos">Los datos se guardan sólo en tu navegador.</span>
+        · <span data-i18n="pieDatos">Los datos se guardan solo en tu navegador.</span>
       </div>
     </div>
   </footer>
@@ -1027,35 +1027,35 @@
         modoAperturaPct: 'Comisión de apertura en porcentaje del principal (pulsa para pasar a euros)',
         modoAperturaEur: 'Comisión de apertura en euros (pulsa para pasar a porcentaje)',
         avisoOfertaMayor: 'La oferta supera el precio anunciado: pagarías más de lo que pide el vendedor. Comprueba que no sea un error.',
-        avisoDescuento: 'Un descuento del {0} sobre el precio anunciado es muy difícil de conseguir (lo normal queda por debajo del 40 %). Mira si la oferta es realista.',
+        avisoDescuento: 'Un descuento del {0} sobre el precio anunciado es muy difícil de conseguir; lo habitual es que se quede por debajo del 40 %. Mira si la oferta es realista.',
         avisoEurM2Bajo: 'Sale a {0} por m², por debajo de 300 €/m²: es raro. Revisa el precio o la superficie.',
         avisoEurM2Alto: 'Sale a {0} por m², por encima de 15.000 €/m²: es muy alto. Revisa el precio o la superficie.',
-        avisoImpuestoCompra: 'Por encima del 12 % sólo llegan los últimos tramos de alguna escala autonómica (ITP habitual del 6 al 10 %; en obra nueva, IVA del 10 % más AJD). Revísalo.',
-        avisoNotaria: 'Notaría, registro y gestoría rara vez pasan del 3 % del precio.',
-        avisoComision: 'La comisión supone el {0} del precio de la oferta: lo habitual es no pasar del 5 %.',
+        avisoImpuestoCompra: 'Por encima del 12 % solo llegan los últimos tramos de alguna escala autonómica (ITP habitual del 6 al 10 %; en obra nueva, IVA del 10 % más AJD). Revísalo.',
+        avisoNotaria: 'Notaría, registro y gestoría rara vez pasan del 3 % del precio.',
+        avisoComision: 'La comisión supone el {0} del precio de la oferta: lo habitual es no pasar del 5 %.',
         avisoReforma: 'La reforma ({0}) cuesta más que el propio piso ({1}). Comprueba la cifra.',
         avisoPlazoHipoteca: 'Más de 30 años es un plazo largo: los intereses totales crecen mucho y la edad del titular suele limitarlo.',
-        avisoTipoHipoteca: 'Un tipo por encima del 6 % es muy alto para una hipoteca: la caja del primer año se resiente. Comprueba la cifra.',
+        avisoTipoHipoteca: 'Un tipo por encima del 6 % es muy alto para una hipoteca: la caja del primer año se resiente. Comprueba la cifra.',
         avisoPlazoPrestamo: 'Más de 10 años es un plazo muy largo para un préstamo personal.',
-        avisoTipoPrestamo: 'Tipo alto: un préstamo personal del 10 % o más se come buena parte de lo que rinde el piso.',
-        avisoApertura: 'La comisión de apertura es el {0} del principal, por encima del 10 %: está muy por encima de lo habitual.',
-        avisoRentBaja: 'Rentabilidad bruta del {0}: por debajo del 2 % el alquiler apenas cubre el coste del piso. Revisa el alquiler o el precio.',
-        avisoRentAlta: 'Rentabilidad bruta del {0}: por encima del 15 % casi nunca es real en un alquiler residencial. Comprueba el alquiler.',
+        avisoTipoPrestamo: 'Tipo alto: un préstamo personal del 10 % o más se come buena parte de lo que rinde el piso.',
+        avisoApertura: 'La comisión de apertura es el {0} del principal, por encima del 10 %: está muy por encima de lo habitual.',
+        avisoRentBaja: 'Rentabilidad bruta del {0}: por debajo del 2 % el alquiler apenas cubre el coste del piso. Revisa el alquiler o el precio.',
+        avisoRentAlta: 'Rentabilidad bruta del {0}: por encima del 15 % casi nunca es real en un alquiler residencial. Comprueba el alquiler.',
         avisoMesesVacios: 'Más de 3 meses al año sin inquilino es mucho: el piso pasaría vacío más de un cuarto del tiempo.',
         avisoGastos: 'Los gastos anuales ({0}) se llevan el {1} del alquiler cobrado, más de la mitad. Revisa las cifras.',
         avisoInflacionNeg: 'Una inflación negativa (deflación) haría bajar cada año el alquiler y los gastos: es poco habitual.',
-        avisoInflacionAlta: 'Una inflación sostenida por encima del 6 % durante todo el horizonte es un supuesto extremo.',
-        avisoRevalAlta: 'Revalorizar más de un 7 % anual año tras año es un supuesto muy optimista.',
-        avisoRevalBaja: 'Una revalorización por debajo del −3 % anual supone que el piso pierde valor todos los años: muy pesimista.',
-        avisoTasaIbi: 'Más del 1,5 % del precio al año de IBI queda muy por encima de lo habitual.',
+        avisoInflacionAlta: 'Una inflación sostenida por encima del 6 % durante todo el horizonte es un supuesto extremo.',
+        avisoRevalAlta: 'Revalorizar más de un 7 % anual año tras año es un supuesto muy optimista.',
+        avisoRevalBaja: 'Una revalorización por debajo del −3 % anual supone que el piso pierde valor todos los años: muy pesimista.',
+        avisoTasaIbi: 'Más del 1,5 % del precio al año de IBI queda muy por encima de lo habitual.',
         avisoTasaComunidad: 'Más de 3 €/m² al mes de comunidad es mucho.',
         avisoTasaSeguroHogar: 'Más de 6 €/m² al año de seguro de hogar es mucho.',
         avisoTasaImpagos: 'Más de 2 mensualidades al año de seguro de impagos es mucho: suele costar una fracción de una sola.',
-        avisoTasaMantenimiento: 'Más del 15 % del alquiler en mantenimiento es mucho.',
-        avisoTipoMarginal: 'Por encima del 54 % queda fuera de lo que aplica el IRPF: revisa el tipo marginal.',
-        avisoTasaAmortizacion: 'El máximo fiscal de amortización de un inmueble es el 3 % anual: por encima Hacienda no lo admite.',
-        avisoGastosVenta: 'Más del 10 % del precio en gastos de venta es mucho más de lo habitual (agencia, plusvalía municipal y gestiones suelen rondar el 5 %).',
-        avisoGananciaVenta: 'Por encima del 30 % no hay ningún tramo de la escala del ahorro del IRPF (el último es el 30 %).',
+        avisoTasaMantenimiento: 'Más del 15 % del alquiler en mantenimiento es mucho.',
+        avisoTipoMarginal: 'Por encima del 54 % queda fuera de lo que aplica el IRPF: revisa el tipo marginal.',
+        avisoTasaAmortizacion: 'El máximo fiscal de amortización de un inmueble es el 3 % anual: por encima Hacienda no lo admite.',
+        avisoGastosVenta: 'Más del 10 % del precio en gastos de venta es mucho más de lo habitual (agencia, plusvalía municipal y gestiones suelen rondar el 5 %).',
+        avisoGananciaVenta: 'Por encima del 30 % no hay ningún tramo de la escala del ahorro del IRPF (el último es el 30 %).',
         compartirTextoAcel: 'Piso de {0} alquilado a {1}/mes: rentabilidad bruta {2}, caja {3}/mes ({6}/mes van a amortizar deuda), anualizada a {4} años {5}.',
         kpiDeuda: 'FIN DE DEUDA',
         kpiDeudaTip: 'Año en el que se cancela toda la deuda: hipoteca y préstamo personal.\nCon amortización acelerada, la caja acumulada se destina a reducir principal y se adelanta.',
@@ -1066,7 +1066,7 @@
         kpiSinLiquidez: 'Sin liquidez aportada', kpiMesConDeuda: '/mes con la deuda viva', kpiMesSinDeuda: '/mes sin deuda',
         kpiDeudaInicial: 'Deuda inicial', kpiQuedan: 'Quedan', kpiAlAno: 'al año', kpiAnos: 'años', kpiAno: 'año', kpiAnualizadaAno: 'AÑO',
         kpiRecuperas: 'Caja recuperada en {1} años',
-        kpiRecuperasTip: 'Recuperas los {0} aportados en el año {1}, sólo con la caja que va dejando el alquiler y sin vender el piso.',
+        kpiRecuperasTip: 'Recuperas los {0} aportados en el año {1}, solo con la caja que va dejando el alquiler y sin vender el piso.',
         kpiNoRecuperaAcel: 'La caja va a amortizar deuda',
         kpiNoRecuperaAcelTip: 'La caja no llega a devolver los {0} aportados: cada año se destina a amortizar deuda antes de poder acumularse.',
         kpiNoRecupera: 'Caja: {0} de {2} aportados',
@@ -1079,25 +1079,25 @@
         descuentoOfertaTip: 'Descuento sobre el precio anunciado, en porcentaje.',
         superficie: 'Superficie', superficieTip: 'Superficie construida. Sirve para el precio por m² y para estimar la comunidad y el seguro.',
         valor: 'Valor real estimado', valorTip: 'Lo que crees que vale el piso de verdad. Es el punto de partida de la revalorización:\nsi compras por debajo de valor, la plusvalía aparece desde el año uno.\nCon el candado cerrado vale lo mismo que la oferta, que es el supuesto prudente.',
-        obraNueva: 'Obra nueva', obraNuevaTip: 'La vivienda usada paga ITP, que fija cada comunidad autónoma.\nLa obra nueva paga IVA (o IGIC en Canarias) más Actos Jurídicos Documentados.',
+        obraNueva: 'Obra nueva', obraNuevaTip: 'La vivienda usada paga ITP, que fija cada comunidad autónoma.\nLa obra nueva paga IVA (o IGIC en Canarias) más Actos Jurídicos Documentados.\nEn Ceuta y Melilla no rige el IVA sino el IPSI, con tipos propios de cada ciudad (en Melilla, el 4 % general en la entrega de viviendas): el tipo sugerido usa el IVA, así que revísalo.',
         ccaa: 'Comunidad autónoma', ccaaTip: 'Determina el tipo de ITP de la vivienda usada y el de AJD de la obra nueva.',
         comision: 'Comisión intermediarios', comisionTip: 'Honorarios de la agencia o del personal shopper, si los pagas tú.',
-        ivaComision: 'IVA', ivaComisionTip: 'Márcalo si la comisión lleva IVA (21%): se suma al coste de la operación.',
+        ivaComision: 'IVA', ivaComisionTip: 'Márcalo si la comisión lleva IVA (21 %): se suma al coste de la operación.',
         reforma: 'Reforma', reformaTip: 'Obra necesaria antes de alquilar. Suma al coste, a la base de amortización y al valor del inmueble.',
         impuestoCompra: 'Impuesto de compra', impuestoCompraTip: 'Con el candado cerrado sale del tipo que corresponde a la comunidad autónoma elegida\ny a si el piso es obra nueva. Ábrelo para escribir el tipo exacto de tu caso.',
         notaria: 'Notaría y registro', notariaTip: 'Notaría, registro y gestoría, estimados como un porcentaje del precio.',
         gastosCompra: 'Gastos de compra', costeTotal: 'Coste total',
         finTitulo: 'Financiación', finBadge: 'Deuda',
         hipoteca: 'Hipoteca', prestamo: 'Préstamo personal',
-        pctFinanciado: 'Porcentaje financiado', pctFinanciadoTip: 'Parte del precio del piso que cubre la hipoteca. Los gastos de compra no se financian.',
+        pctFinanciado: 'Porcentaje financiado', pctFinanciadoTip: 'Parte del valor del piso que cubre la hipoteca. Ese valor es la compra, la tasación o el menor de los dos, según lo que elijas en «Financiar sobre». Los gastos de compra no se financian.',
         importePrestamo: 'Importe', importePrestamoTip: 'Tope: lo que quede por cubrir del coste total una vez aplicada la hipoteca.',
         plazo: 'Plazo', tipoInteres: 'Tipo de interés', aceleradaCorta: 'amort. acelerada',
         apertura: 'Comisión apertura',
-        aperturaTip: 'Porcentaje del principal de esta deuda que cobra el banco al firmar. Se paga de tu bolsillo, así que suma a la liquidez aportada.\n\nFiscalmente es un gasto de financiación, como los intereses: se deduce en el primer año del alquiler, dentro del mismo tope que los intereses (los gastos de financiación y de conservación no pueden superar los ingresos del año): lo que no quepa se deduce en los cuatro años siguientes. No forma parte del valor de adquisición del piso.',
+        aperturaTip: 'Lo que cobra el banco al firmar, en % del principal de esta deuda o en euros (el botón %/€ cambia de modo). Se paga de tu bolsillo, así que suma a la liquidez aportada.\n\nFiscalmente es un gasto de financiación, como los intereses: se deduce en el primer año del alquiler, dentro del mismo tope que los intereses (los gastos de financiación y de conservación no pueden superar los ingresos del año): lo que no quepa se deduce en los cuatro años siguientes. No forma parte del valor de adquisición del piso.',
         aceleradaHipTip: 'Amortización acelerada. Si está marcada, cada año la caja acumulada se destina a reducir el principal de la hipoteca\nen lugar de quedarse en tu bolsillo. Cancela la deuda mucho antes.\n\nCon las dos aceleradas, el dinero va primero a la deuda con el tipo más alto.',
         tasacion: 'Tasación', tasacionTipSigue: 'Valor que fija la tasadora para el banco. Mientras no la toques vale lo mismo que la oferta y la sigue (por eso se ve atenuada). Escribe la tuya y queda fija; ♻️ la vuelve a enlazar.',
-        tasacionTipPropia: 'Valor que fija la tasadora para el banco. Es una cifra tuya y ya no sigue a la oferta; ♻️ la vuelve a enlazar. Sólo cuenta si financias sobre la tasación o sobre el menor de los dos valores.',
-        avisoTasacion: 'La tasación se aleja un {0} de la oferta (más de ±30 %). Es posible, pero conviene comprobarla: el banco financia sobre el menor de los dos valores.',
+        tasacionTipPropia: 'Valor que fija la tasadora para el banco. Es una cifra tuya y ya no sigue a la oferta; ♻️ la vuelve a enlazar. Solo cuenta si financias sobre la tasación o sobre el menor de los dos valores.',
+        avisoTasacion: 'La tasación se aleja un {0} de la oferta (más de ±30 %). Es posible, pero conviene comprobarla: el banco financia sobre el menor de los dos valores.',
         baseHipoteca: 'Financiar sobre', baseHipotecaAria: 'Valor sobre el que se financia la hipoteca',
         baseHipotecaTip: 'Valor sobre el que se aplica el porcentaje financiado. Los bancos financian sobre el menor entre el precio de compra y la tasación: si tasan por debajo de lo que pagas, la hipoteca se calcula sobre la tasación y la diferencia la pones tú.',
         baseCompra: 'Compra', baseCompraTip: 'Valor de compra: la oferta (lo de siempre)',
@@ -1106,14 +1106,14 @@
         notaBaseCompra: 'Base: {0} (valor de compra)', notaBaseTasacion: 'Base: {0} (valor de tasación)', notaBaseMenorCompra: 'Base: {0} (el menor: la compra)', notaBaseMenorTasacion: 'Base: {0} (el menor: la tasación)',
         rotuloConHipoteca: 'Con hipoteca', rotuloSinHipoteca: 'Sin hipoteca', rotuloConPrestamo: 'Con préstamo personal', rotuloSinPrestamo: 'Sin préstamo personal',
         amortizacionCapital: 'Amortización de capital',
-        amortizacionCapitalTip: 'Activa: cuota constante, el principal baja cada mes (lo de siempre).\n\nDesactivada: préstamo sólo de intereses. La cuota mensual es sólo el interés, el principal no baja durante el plazo y se devuelve de una vez al acabar (o al vender, si es antes, como deuda viva). Ese pago final sale de la caja del año y, si no llega, de una aportación tuya. Los intereses se siguen deduciendo.',
-        aceleradaPreSinCapital: 'No disponible: con el préstamo sólo de intereses no hay principal que ir amortizando; se paga entero al final.',
-        compNomSoloInt: 'sólo intereses', compNomBaseTasacion: 'sobre tasación', compNomBaseMenor: 'sobre el menor',
+        amortizacionCapitalTip: 'Activa: cuota constante, el principal baja cada mes (lo de siempre).\n\nDesactivada: préstamo solo de intereses. La cuota mensual es solo el interés, el principal no baja durante el plazo y se devuelve de una vez al acabar (o al vender, si es antes, como deuda viva). Ese pago final sale de la caja del año y, si no llega, de una aportación tuya. Los intereses se siguen deduciendo.',
+        aceleradaPreSinCapital: 'No disponible: con el préstamo solo de intereses no hay principal que ir amortizando; se paga entero al final.',
+        compNomSoloInt: 'solo intereses', compNomBaseTasacion: 'sobre tasación', compNomBaseMenor: 'sobre el menor',
         compMover: 'Mover la opción {0}: Alt+← / Alt+→ (o arrastrar)', compMovida: '{0} pasa a la posición {1} de {2}',
         compCosteFin: 'Coste de la financiación',
         compCosteFinTip: 'Lo que cuesta financiarse a lo largo de todo el horizonte, antes de impuestos: intereses de la hipoteca + intereses del préstamo personal + comisiones de apertura.\nNo incluye el principal que devuelves, ni los gastos de compra, ni lo que desgravan los intereses.\nSustituye a «Intereses pagados» cuando alguna opción usa préstamo, porque lo engloba.',
         graficaSoloActual: 'Solo la actual', graficaTodas: 'Todas las opciones comparadas', graficaModoAria: 'Qué líneas dibujar en la gráfica de rentabilidad', serieActual: 'Actual (en pantalla)',
-        aceleradaPreTip: 'Amortización acelerada. Si está marcada, la caja acumulada amortiza este préstamo.\n\nCon las dos aceleradas, el dinero va primero a la deuda con el tipo más alto\ny sólo lo que sobre a la otra.',
+        aceleradaPreTip: 'Amortización acelerada. Si está marcada, la caja acumulada amortiza este préstamo.\n\nCon las dos aceleradas, el dinero va primero a la deuda con el tipo más alto\ny solo lo que sobre a la otra.',
         cuotaMensual: 'Cuota mensual', cuota: 'Cuota', principal: 'Principal', sinHipoteca: 'Sin hipoteca', sinPrestamo: 'Sin préstamo',
         rupturaCaja: 'Caja a 0 al',
         rupturaCajaTip: 'Tipo de hipoteca al que la caja del primer año se queda en cero. Por encima de ahí el\npiso deja de pagarse solo y hay que ponerle dinero todos los meses.\n\nEs el margen que tienes ante una subida de tipos sin necesidad de simular una hipoteca\nvariable: si tu tipo ya está por encima, la cifra sale en rojo.',
@@ -1124,7 +1124,7 @@
         inflacion: 'Inflación', inflacionTip: 'Ritmo al que suben cada año el alquiler y los gastos recurrentes, si la indexación\nestá activada en Parámetros. Las cuotas de la deuda no suben: son a tipo fijo.',
         alquiler: 'Alquiler mensual', alquilerTip: 'Alquiler mensual que esperas cobrar mientras el piso está ocupado.',
         mesesVacios: 'Meses sin inquilino', alAno: 'al año',
-        mesesVaciosTip: 'Meses al año que el piso pasa vacío entre un inquilino y el siguiente: pintura, visitas\ny papeleo. Medio mes al año es un inquilino nuevo cada dos años.\n\nSólo recorta el ingreso. Los gastos, las cuotas y el IBI siguen corriendo enteros, que es\nlo que hace daño de verdad.',
+        mesesVaciosTip: 'Meses al año que el piso pasa vacío entre un inquilino y el siguiente: pintura, visitas\ny papeleo. Medio mes al año es un inquilino nuevo cada dos años.\n\nSolo recorta el ingreso. Los gastos, las cuotas y el IBI siguen corriendo enteros, que es\nlo que hace daño de verdad.',
         ingresoAnual: 'Ingreso anual',
         ingresoAnualTip: 'Alquiler que llegas a cobrar, ya descontados los meses vacíos, y el porcentaje del año\nque el piso está ocupado.', gastosRecurrentes: 'GASTOS RECURRENTES', reestimar: 'Reestimar todo',
         comunidad: 'Comunidad', comunidadTip: 'Cuota de la comunidad de propietarios.',
@@ -1148,7 +1148,7 @@
         rentRoceConTip: 'Lo anterior más la plusvalía latente del año. Es el rendimiento económico completo, pero\nla parte que añade está sobre el papel hasta que vendas, y depende por entero de que el\npiso suba lo que has supuesto.',
         rentAnualizada: 'Anualizada al año {0}',
         rentHorquilla: 'Anualizada al año {0} según revalorización',
-        rentHorquillaTip: 'La misma rentabilidad anualizada al año {0}, repetida con tres hipótesis de revalorización del\npiso: pesimista (no se revaloriza: 0 %), base (sube como la inflación: {1}) y optimista\n(inflación + 2 puntos: {2}).\nSi la inflación es negativa o cero, las cifras se ordenan de peor a mejor, sin repetir, y la de la inflación va subrayada.\n\nSe ve así cuánto de la rentabilidad depende de que el piso suba, que es lo único del modelo\nque nadie puede prometer. Lo demás (alquiler, gastos, deuda) se queda como lo tengas puesto.',
+        rentHorquillaTip: 'La misma rentabilidad anualizada al año {0}, repetida con tres hipótesis de revalorización del\npiso: pesimista (no se revaloriza: 0 %), base (sube como la inflación: {1}) y optimista\n(inflación + 2 puntos: {2}).\nSi la inflación es negativa o cero, las cifras se ordenan de peor a mejor, sin repetir, y la de la inflación va subrayada.\n\nSe ve así cuánto de la rentabilidad depende de que el piso suba, que es lo único del modelo\nque nadie puede prometer. Lo demás (alquiler, gastos, deuda) se queda como lo tengas puesto.',
         rentTirVenta: 'Anualizada vendiendo al año {0}',
         rentTirVentaTip: 'La rentabilidad que te llevas de verdad si vendes ese año, ya descontados los gastos de\nventa y el IRPF de la ganancia.',
         precioPagado: 'Precio pagado', cajaPrimerAno: 'CAJA DEL PRIMER AÑO COMPLETO',
@@ -1159,7 +1159,7 @@
         notaTope: 'El tope del art. 23.1.a LIRPF (intereses, comisión y mantenimiento no pueden pasar del alquiler del año) deja fuera {0} este año: se arrastra a los cuatro años siguientes.',
         topeAplicado: 'tope aplicado',
         topeAplicadoTip: 'El art. 23.1.a LIRPF limita intereses, comisión y mantenimiento al alquiler del año. Se deduce lo que se ve en la celda; {0} se arrastra a los cuatro años siguientes.',
-        regimenesSinApertura: 'No incluyen la comisión de apertura, que sólo se paga el año 1: está en la fila 1 de la proyección y en el resumen.',
+        regimenesSinApertura: 'No incluyen la comisión de apertura, que solo se paga el año 1: está en la fila 1 de la proyección y en el resumen.',
         tabProyeccion: '📈 Proyección', tabCaja: '💵 Flujo de caja', tabTablas: '🔥 Tablas de rentabilidad', tabParams: '⚙️ Parámetros',
         graficaPatrimonio: 'Patrimonio, deuda y caja', graficaRentabilidad: 'Rentabilidad anualizada acumulada',
         graficasNoDisponibles: 'Gráficas no disponibles: no se ha podido cargar la librería. Las cifras están en la tabla «Año a año».',
@@ -1178,9 +1178,9 @@
         subHoy: '€ de hoy', subReal: 'real',
         colPatrimonio: 'Patrimonio neto', colPatrimonioTip: 'Valor del inmueble revalorizado al ritmo que hayas puesto, menos toda la deuda viva.\nVa en euros de ese año, no de hoy.',
         colPatrimonioReal: 'Patrimonio neto',
-        colPatrimonioRealTip: 'En euros de hoy: el mismo patrimonio neto de la columna anterior, dividido por la inflación\nacumulada hasta ese año. Es lo que compraría ese dinero si lo tuvieras ahora mismo.\n\nA treinta años y al 3%, un euro de entonces son 41 céntimos de ahora: la mayor parte\nde lo que crece la columna de al lado es la propia inflación, no riqueza nueva.',
+        colPatrimonioRealTip: 'En euros de hoy: el mismo patrimonio neto de la columna anterior, dividido por la inflación\nacumulada hasta ese año. Es lo que compraría ese dinero si lo tuvieras ahora mismo.\n\nA treinta años y al 3 %, un euro de entonces son 41 céntimos de ahora: la mayor parte\nde lo que crece la columna de al lado es la propia inflación, no riqueza nueva.',
         colCajaAno: 'Caja del año', colCajaAnoTip: 'Caja neta generada durante el año. Alquiler cobrado menos gastos, cuotas e IRPF; el primer año cuenta como un año completo.',
-        colCajaAcum: 'Caja acumulada', colCajaAcumTip: 'Caja acumulada sin gastar. Con amortización acelerada se vacía cada vez que se destina a reducir deuda.',
+        colCajaAcum: 'Caja acumulada', colCajaAcumTip: 'Caja acumulada sin gastar. Con amortización acelerada baja cada vez que se destina a reducir deuda, y solo se vacía si la deuda absorbe toda la caja.',
         colNetoVenta: 'Neto si vendes',
         colNetoVentaTip: 'Lo que te quedaría en la cuenta si vendieras al acabar ese año: precio de mercado, menos\nlos gastos de venta, menos cancelar la deuda viva, menos el IRPF de la ganancia, más la\ncaja que llevases acumulada.\n\nOjo con la ganancia fiscal: la amortización que te has ido deduciendo cada año resta del\nvalor de adquisición, así que al vender vuelve a tributar.',
         colNetoVentaReal: 'Neto si vendes',
@@ -1191,7 +1191,7 @@
         colTirVentaTip: 'La misma rentabilidad anualizada, pero cobrando de verdad: sobre el neto de la venta en\nvez de sobre el patrimonio a precio de mercado.\n\nLa diferencia con la columna de al lado es lo que se lleva vender: agencia, impuestos y\nlo que devuelves de amortizaciones.',
         regimenesTitulo: 'Los tres regímenes de caja',
         regimenesAyuda: 'La caja anual del piso cambia según qué deuda siga viva. Cifras del primer año: con la indexación activada, alquiler y gastos crecen cada año y la proyección aplica el régimen que toque con los importes de ese año.',
-        colConcepto: 'Concepto', colConPrestamo: 'Con préstamo e hipoteca', colSoloHipoteca: 'Sólo con hipoteca', colSinDeuda: 'Sin deuda',
+        colConcepto: 'Concepto', colConPrestamo: 'Con préstamo e hipoteca', colSoloHipoteca: 'Solo con hipoteca', colSinDeuda: 'Sin deuda',
         interesDeducible: 'Interés deducible', interesDeducibleTip: 'Lo que se deduce de verdad del rendimiento del alquiler: el interés que pagan en el año los préstamos vivos, hasta el tope del alquiler del año. Con «tope aplicado», lo pagado es más y el exceso se arrastra.',
         baseFiscal: 'Base fiscal', baseFiscalTip: 'Alquiler menos gastos, interés deducido en el año y amortización. Intereses y conservación no pueden deducirse por encima del alquiler del año (art. 23.1.a LIRPF); si la base sale negativa, el impuesto es 0 y no se compensa.',
         desgloseGastos: 'Desglose de gastos anuales', baseImponible: 'Base imponible del alquiler',
@@ -1217,10 +1217,10 @@
         gastosVenta: 'Gastos de venta',
         gastosVentaTip: 'Lo que se lleva vender, como porcentaje del precio: comisión de la agencia con su IVA,\nplusvalía municipal, certificados y notaría.',
         tipoGanancia: 'Tipo sobre la ganancia',
-        tipoGananciaTip: 'IRPF de la ganancia patrimonial. Con el candado cerrado se aplica la escala del ahorro\n-19% hasta 6.000 €, 21% hasta 50.000, 23% hasta 200.000, 27% hasta 300.000 y 30% por\nencima- y el campo enseña el tipo efectivo que sale para el año elegido.\n\nSon los tramos vigentes hasta donde alcanza este modelo, no una fuente fiscal: ábrelo y\npon el tuyo si tu caso es otro.',
+        tipoGananciaTip: 'IRPF de la ganancia patrimonial. Con el candado cerrado se aplica la escala del ahorro\n-19 % hasta 6.000 €, 21 % hasta 50.000, 23 % hasta 200.000, 27 % hasta 300.000 y 30 % por\nencima- y el campo enseña el tipo efectivo que sale para el año elegido.\n\nSon los tramos vigentes hasta donde alcanza este modelo, no una fuente fiscal: ábrelo y\npon el tuyo si tu caso es otro.',
         tipoMarginal: 'Tipo marginal IRPF', tipoMarginalTip: 'Tu tipo marginal de IRPF: el que se aplica al último euro que ganas.',
-        baseTributable: 'Parte que tributa', baseTributableTip: 'Porcentaje del rendimiento neto que llega a tributar. De fábrica el 50 %: la reducción general\npor alquilar una vivienda como residencia habitual es del 50 % (contratos firmados desde el\n26 de mayo de 2023). Puede ser del 60, 70 o 90 %; mira «Cómo funciona el modelo».',
-        pctConstruccion: 'Peso de la construcción', pctConstruccionTip: 'Parte del precio que corresponde a la construcción y no al suelo.\nSólo la construcción se amortiza, y los gastos de compra se reparten\nigual que el precio.',
+        baseTributable: 'Parte que tributa', baseTributableTip: 'Porcentaje del rendimiento neto que llega a tributar. De fábrica el 50 %, lo que tributa\ncon la reducción más baja de un contrato nuevo. Escribe lo que tributa, no la reducción:\ncon una reducción del 90 % pon 10 y con una del 100 % pon 0. Los tramos y sus condiciones\nestán en «Cómo funciona el modelo».',
+        pctConstruccion: 'Peso de la construcción', pctConstruccionTip: 'Parte del precio que corresponde a la construcción y no al suelo.\nSolo la construcción se amortiza, y los gastos de compra se reparten\nigual que el precio.',
         tasaAmortizacion: 'Tasa de amortización', tasaAmortizacionTip: 'Amortización anual deducible sobre la base amortizable\n(construcción + reforma). Los gastos de compra entran en la parte\nque corresponde a la construcción.',
         revalorizacion: 'Revalorización', revalorizacionTip: 'Lo que sube el valor del piso cada año. Con el candado cerrado va a la par de la\ninflación, que es el supuesto neutro. Ábrelo si esperas que la zona corra por su cuenta.',
         horizonte: 'Años proyectados', indexar: 'Indexar alquiler y gastos',
@@ -1231,17 +1231,17 @@
         avisoImpuestos: 'Los tipos de ITP y AJD que trae la herramienta son orientativos, revisados en septiembre de 2026 contra agregadores fiscales y no contra los boletines autonómicos. Cambian con cada presupuesto, varios los cobran por tramos de valor, y hay tipos reducidos por edad, renta, familia numerosa o zona despoblada que esto no recoge. Comprueba el tipo vigente en tu comunidad y ajústalo abriendo el candado del impuesto de compra.',
         ayudaTitulo: 'Cómo funciona el modelo',
         ayuda1t: 'Qué calcula.', ayuda1: 'Compras un piso con una hipoteca y, si quieres, un préstamo personal; lo que no cubran lo pones de tu bolsillo. La herramienta proyecta año a año la deuda viva, el valor del inmueble, la caja que genera y la rentabilidad anualizada acumulada.',
-        ayuda2t: 'Las cuotas.', ayuda2: 'Hipoteca y préstamo son de cuota constante (sistema francés) y se amortizan mes a mes. El saldo que ves cada año es el que queda tras las doce cuotas. Si desactivas «Amortización de capital» en el préstamo, éste es sólo de intereses: el saldo no baja y el principal se paga entero al acabar el plazo (o al vender).',
-        ayuda3t: 'La amortización acelerada.', ayuda3: 'Si la activas, la caja acumulada no se queda en tu bolsillo: cada año se descuenta del principal pendiente y el contador de caja vuelve a cero. Cuando están activas las dos, cobra primero la deuda con el tipo más alto, que suele ser el préstamo personal pero no tiene por qué: el orden lo deciden los tipos que hayas puesto.',
-        ayuda4t: 'Los impuestos.', ayuda4: 'Del alquiler anual se restan los gastos, el interés que se paga ese año por los préstamos y la amortización fiscal. Sobre lo que queda se aplica tu tipo marginal, pero sólo a la parte que tributa. El interés es el real de cada año, no un reparto uniforme: en una cuota francesa pesa mucho al principio y poco al final.',
-        ayudaIrpft: 'La reducción del alquiler.', ayudaIrpf: 'La «parte que tributa» arranca en el 50 %. Desde la Ley 12/2023, para los contratos firmados desde el 26 de mayo de 2023, la reducción general por alquilar una vivienda como residencia habitual es del 50 % del rendimiento neto. Puede ser del 60 % (si hiciste obras de rehabilitación en los dos años anteriores), del 70 % (inquilino de 18 a 35 años en zona tensionada, o vivienda social) o del 90 % (nuevo contrato en zona tensionada con una rebaja de más del 5 % sobre la renta anterior). Si te corresponde otra, cámbiala en Parámetros: con un 60 % de reducción tributa el 40 %, con un 70 % el 30 % y con un 90 % el 10 %.',
+        ayuda2t: 'Las cuotas.', ayuda2: 'Hipoteca y préstamo son de cuota constante (sistema francés) y se amortizan mes a mes. El saldo que ves cada año es el que queda tras las doce cuotas. Si desactivas «Amortización de capital» en el préstamo, este es solo de intereses: el saldo no baja y el principal se paga entero al acabar el plazo (o al vender).',
+        ayuda3t: 'La amortización acelerada.', ayuda3: 'Si la activas, la caja acumulada no se queda en tu bolsillo: cada año se descuenta del principal pendiente, hasta donde llegue la deuda: si al cancelarla queda caja de sobra, ese resto sigue acumulándose. Cuando están activas las dos, cobra primero la deuda con el tipo más alto, que suele ser el préstamo personal pero no tiene por qué: el orden lo deciden los tipos que hayas puesto.',
+        ayuda4t: 'Los impuestos.', ayuda4: 'Del alquiler anual se restan los gastos, el interés que se paga ese año por los préstamos y la amortización fiscal. Sobre lo que queda se aplica tu tipo marginal, pero solo a la parte que tributa. El interés es el real de cada año, no un reparto uniforme: en una cuota francesa pesa mucho al principio y poco al final.',
+        ayudaIrpft: 'La reducción del alquiler.', ayudaIrpf: 'La «parte que tributa» arranca en el 50 %. La reducción por alquilar una vivienda como residencia habitual depende de la fecha del contrato (art. 23.2 de la Ley del IRPF). Para los contratos firmados desde el 1 de diciembre de 2026 (Real Decreto-ley 29/2026), si alquilas la vivienda por primera vez y no eres gran tenedor, la reducción es del 100 % cuando la renta queda por debajo del límite del índice de precios de referencia; si no, es del 95 % en zona tensionada con inquilino de 18 a 35 años, del 90 % en zona tensionada, del 85 % con inquilino de 18 a 35 años y del 50 % en los demás casos. En un contrato nuevo de una vivienda que ya estaba alquilada, depende de la renta frente a la del contrato anterior: del 70 al 100 % si la bajas más de un 5 %, del 50 % si no la subes y del 40 al 15 % si la subes. Además hay un 70 % para el alquiler social a una administración o a una entidad sin ánimo de lucro y un 60 % si la vivienda se rehabilitó en los dos años anteriores a firmar; si eres gran tenedor, solo te pueden corresponder estas dos. Los contratos firmados entre el 26 de mayo de 2023 y el 1 de diciembre de 2026 siguen con la reducción de antes: el 50 % general, con tramos del 60, 70 y 90 %. Si te corresponde otra, cámbiala en Parámetros escribiendo lo que tributa, no la reducción: con un 90 % de reducción tributa el 10 % y con un 100 %, nada.',
         ayuda5t: 'El año 0 y el primer año.', ayuda5: 'El año 0 es el momento de la compra: acabas de pagar los impuestos y los gastos, así que la ganancia sobre lo invertido arranca en negativo justo por ese importe. El año 1 es un año completo, como los demás: doce meses de alquiler, de cuotas y de revalorización.',
         ayuda6t: 'La ganancia sobre lo invertido', ayuda6: 'compara lo que tendrías al final de cada año (valor del piso menos deuda viva, más la caja acumulada) con la liquidez que pusiste. La rentabilidad anualizada convierte esa misma comparación en un tipo anual compuesto.',
         ayuda7t: 'Esto no es asesoramiento financiero.', ayuda7: 'Es un modelo simplificado: los meses sin inquilino son una media repartida por igual, y no incluye derramas ni cambios de tipo en hipotecas variables. La venta sí está, en sus dos columnas, con los gastos y el IRPF de la ganancia.',
         pieAvisoTitulo: '⚖️ Aviso legal:',
         pieAviso: 'Esta herramienta tiene fines exclusivamente informativos y de simulación cuantitativa. No constituye asesoramiento financiero, fiscal ni legal.',
         pieCreado: 'Creado por',
-        pieDatos: 'Los datos se guardan sólo en tu navegador.',
+        pieDatos: 'Los datos se guardan solo en tu navegador.',
         lockAuto: 'Estimado con el multiplicador estándar. Pulsa para escribir tu propia cifra.',
         lockManual: 'Cifra tuya. Pulsa para volver a estimarlo.',
         lockEscala: 'Sale de la escala de tramos del IRPF. Pulsa para poner un tipo plano tuyo.',
@@ -1257,7 +1257,7 @@
         kpiMasAportacionesCorto: 'Sobre {0} + {1} del año 1',
         kpiSobreAno1Corto: 'Sobre {0} del año 1',
         faqTitulo: 'Preguntas de finanzas',
-        faqSub: 'Por qué las cifras se comportan como se comportan. Los ejemplos numéricos son los del escenario de ejemplo; sólo la tabla del apalancamiento se recalcula con el escenario que tengas cargado.',
+        faqSub: 'Por qué las cifras se comportan como se comportan. Los ejemplos numéricos son los del escenario de ejemplo; solo la tabla del apalancamiento se recalcula con el escenario que tengas cargado.',
         btnFaq: 'Preguntas de finanzas',
         faqRendimientoPiso: 'Lo que rinde el piso',
         faqCosteHipoteca: 'Coste de la hipoteca, ya deducida',
@@ -1321,7 +1321,7 @@
         modoAperturaPct: 'Arrangement fee as a percentage of the principal (press to switch to euros)',
         modoAperturaEur: 'Arrangement fee in euros (press to switch to a percentage)',
         avisoOfertaMayor: 'The offer is above the asking price: you would pay more than the seller asks. Check it is not a mistake.',
-        avisoDescuento: 'A {0} discount on the asking price is very hard to get (normally it stays below 40%). Check the offer is realistic.',
+        avisoDescuento: 'A {0} discount on the asking price is very hard to get; it is usually below 40%. Check the offer is realistic.',
         avisoEurM2Bajo: 'That comes to {0} per m², below 300 €/m²: unusual. Check the price or the floor area.',
         avisoEurM2Alto: 'That comes to {0} per m², above 15,000 €/m²: very high. Check the price or the floor area.',
         avisoImpuestoCompra: 'Above 12% only the top bands of some regional scales get there (usual transfer tax of 6 to 10%; on new builds, 10% VAT plus stamp duty). Check it.',
@@ -1373,7 +1373,7 @@
         descuentoOfertaTip: 'Discount on the asking price, as a percentage.',
         superficie: 'Floor area', superficieTip: 'Built floor area. Used for the price per m² and to estimate service charge and insurance.',
         valor: 'Estimated true value', valorTip: 'What you think the flat is really worth. It is where the appreciation starts:\nbuy below value and the gain shows up from year one.\nLocked, it matches the offer, which is the prudent assumption.',
-        obraNueva: 'New build', obraNuevaTip: 'Second-hand homes pay ITP transfer tax, set by each autonomous community.\nNew builds pay VAT (IGIC in the Canaries) plus stamp duty (AJD).',
+        obraNueva: 'New build', obraNuevaTip: 'Second-hand homes pay ITP transfer tax, set by each autonomous community.\nNew builds pay VAT (IGIC in the Canaries) plus stamp duty (AJD).\nIn Ceuta and Melilla VAT does not apply but IPSI does, at each city\u2019s own rates (in Melilla, 4% general on the delivery of homes): the suggested rate uses VAT, so check it.',
         ccaa: 'Autonomous community', ccaaTip: 'Sets the ITP rate for second-hand homes and the AJD rate for new builds.',
         comision: 'Buying agent fee', comisionTip: 'Estate agent or buying agent fee, where you pay it.',
         ivaComision: 'VAT', ivaComisionTip: 'Tick it if the fee carries VAT (21%): it adds to the cost of the deal.',
@@ -1383,11 +1383,11 @@
         gastosCompra: 'Purchase costs', costeTotal: 'Total cost',
         finTitulo: 'Financing', finBadge: 'Debt',
         hipoteca: 'Mortgage', prestamo: 'Personal loan',
-        pctFinanciado: 'Loan to value', pctFinanciadoTip: "Share of the flat's price covered by the mortgage. Purchase costs are not financed.",
+        pctFinanciado: 'Loan to value', pctFinanciadoTip: "Share of the flat's value covered by the mortgage. That value is the purchase price, the appraisal or the lower of the two, depending on what you pick in \"Finance on\". Purchase costs are not financed.",
         importePrestamo: 'Amount', importePrestamoTip: 'Capped at whatever of the total cost the mortgage leaves uncovered.',
         plazo: 'Term', tipoInteres: 'Interest rate', aceleradaCorta: 'accelerated',
         apertura: 'Arrangement fee',
-        aperturaTip: 'Percentage of this debt\u2019s principal that the bank charges at signing. You pay it out of pocket, so it adds to the cash you put in.\n\nFor tax it is a financing expense, like interest: it is deducted in the first rental year, within the same cap as interest (financing and upkeep costs cannot exceed the year\u2019s rent): whatever does not fit is deducted over the next four years. It is not part of the flat\u2019s acquisition value.',
+        aperturaTip: 'What the bank charges at signing, as a % of this debt\u2019s principal or as a fixed amount in euros (the %/€ button switches mode). You pay it out of pocket, so it adds to the cash you put in.\n\nFor tax it is a financing expense, like interest: it is deducted in the first rental year, within the same cap as interest (financing and upkeep costs cannot exceed the year\u2019s rent): whatever does not fit is deducted over the next four years. It is not part of the flat\u2019s acquisition value.',
         aceleradaHipTip: 'Accelerated repayment. If ticked, each year the accumulated cash pays down mortgage principal instead of\nstaying in your pocket. It clears the debt far sooner.\n\nWith both accelerated, the money goes first to whichever debt carries the higher rate.',
         tasacion: 'Appraisal', tasacionTipSigue: 'Value the appraiser sets for the bank. Until you touch it, it equals the offer and follows it (hence the dimmed look). Type your own and it stays fixed; ♻️ links it back.',
         tasacionTipPropia: 'Value the appraiser sets for the bank. It is your own figure and no longer follows the offer; ♻️ links it back. It only matters if you finance on the appraisal or on the lower of the two values.',
@@ -1474,7 +1474,7 @@
         colPatrimonioReal: 'Net worth',
         colPatrimonioRealTip: 'In today\u2019s euros: the same net worth as the column before, divided by inflation compounded to that year.\nIt is what that money would buy if you held it right now.\n\nOver thirty years at 3%, a euro back then is 41 cents now: most of the growth in the\ncolumn next door is inflation itself, not new wealth.',
         colCajaAno: 'Cash this year', colCajaAnoTip: 'Net cash generated during the year. Rent received less running costs, instalments and tax; year one counts as a full year.',
-        colCajaAcum: 'Accumulated cash', colCajaAcumTip: 'Cash kept rather than spent. With accelerated repayment it empties whenever it pays down debt.',
+        colCajaAcum: 'Accumulated cash', colCajaAcumTip: 'Cash kept rather than spent. With accelerated repayment it drops whenever it pays down debt, and only empties if the debt absorbs all of it.',
         colNetoVenta: 'Net if you sell',
         colNetoVentaTip: 'What would land in your account if you sold at the end of that year: market price, less\nselling costs, less clearing the outstanding debt, less capital gains tax, plus whatever\ncash you had accumulated.\n\nMind the taxable gain: the depreciation you have been deducting each year comes off the\nacquisition value, so it is taxed again on sale.',
         colNetoVentaReal: 'Net if you sell',
@@ -1513,7 +1513,7 @@
         tipoGanancia: 'Rate on the gain',
         tipoGananciaTip: 'Capital gains tax. Locked, it applies the Spanish savings scale — 19% up to €6,000, 21% to\n€50,000, 23% to €200,000, 27% to €300,000 and 30% above — and the field shows the effective\nrate that comes out for the chosen year.\n\nThese are the bands in force as far as this model knows, not a tax source: unlock it and\nenter your own if your case differs.',
         tipoMarginal: 'Marginal income tax rate', tipoMarginalTip: 'Your marginal rate: the one applied to the last euro you earn.',
-        baseTributable: 'Share actually taxed', baseTributableTip: 'Share of net rental income that ends up taxed. Set to 50% out of the box: the general\nrelief for letting a home as a main residence is 50% (contracts signed from 26 May 2023).\nIt can be 60, 70 or 90%; see "How the model works".',
+        baseTributable: 'Share actually taxed', baseTributableTip: 'Share of net rental income that ends up taxed. Set to 50% out of the box, what is taxed\nwith the lowest relief for a new contract. Enter what is taxed, not the relief: with a 90%\nrelief enter 10 and with a 100% relief enter 0. The tiers and their conditions are in\n"How the model works".',
         pctConstruccion: 'Building share of price', pctConstruccionTip: 'The share of the price that is building rather than land.\nOnly the building is depreciated, and purchase costs are split\nthe same way as the price.',
         tasaAmortizacion: 'Depreciation rate', tasaAmortizacionTip: 'Annual deductible depreciation on the depreciable base\n(building + refurbishment). Purchase costs count in the\nbuilding share.',
         revalorizacion: 'Appreciation', revalorizacionTip: 'How much the flat gains in value each year. Locked, it tracks inflation, which is\nthe neutral assumption. Unlock it if you expect the area to run on its own.',
@@ -1526,9 +1526,9 @@
         ayudaTitulo: 'How the model works',
         ayuda1t: 'What it computes.', ayuda1: 'You buy a flat with a mortgage and, optionally, a personal loan; whatever they do not cover you put in yourself. The tool projects debt outstanding, property value, cash generated and the cumulative annualised return, year by year.',
         ayuda2t: 'The instalments.', ayuda2: 'Mortgage and loan are constant-instalment (French amortisation) and repay monthly. The balance shown each year is what remains after the twelve instalments. If you turn off \u201cCapital repayment\u201d on the loan it becomes interest-only: the balance does not fall and the principal is repaid in full at the end of the term (or on sale).',
-        ayuda3t: 'Accelerated repayment.', ayuda3: 'Switch it on and accumulated cash does not stay in your pocket: each year it comes off the outstanding principal and the cash counter resets. With both on, whichever debt carries the higher rate is paid first — usually the personal loan, but not necessarily: the rates you enter decide the order.',
+        ayuda3t: 'Accelerated repayment.', ayuda3: 'Switch it on and accumulated cash does not stay in your pocket: each year it comes off the outstanding principal, up to what the debt amounts to: if cash is left over once it is repaid, that remainder keeps accumulating. With both on, whichever debt carries the higher rate is paid first — usually the personal loan, but not necessarily: the rates you enter decide the order.',
         ayuda4t: 'The tax.', ayuda4: 'Costs, the interest paid that year on the loans and depreciation come off the annual rent. Your marginal rate applies to what is left, but only to the share that is actually taxed. Interest is the real figure for each year, not an even spread: on a constant instalment it weighs heavily at the start and lightly at the end.',
-        ayudaIrpft: 'The letting relief.', ayudaIrpf: 'The "share actually taxed" starts at 50%. Since Law 12/2023, for contracts signed from 26 May 2023, the general relief for letting a home as a main residence is 50% of net rental income. It can be 60% (if you carried out refurbishment works in the previous two years), 70% (tenant aged 18 to 35 in a stressed area, or social housing) or 90% (a new contract in a stressed area with a rent cut of more than 5% on the previous one). If another applies to you, change it in Parameters: with a 60% relief 40% is taxed, with 70% it is 30% and with 90% it is 10%.',
+        ayudaIrpft: 'The letting relief.', ayudaIrpf: 'The "share actually taxed" starts at 50%. The relief for letting a home as a main residence depends on the contract date (article 23.2 of the Spanish Personal Income Tax Law). For contracts signed from 1 December 2026 (Royal Decree-law 29/2026), if you let the home for the first time and are not a large landlord, the relief is 100% when the rent is below the reference price index cap; otherwise it is 95% in a stressed area with a tenant aged 18 to 35, 90% in a stressed area, 85% with a tenant aged 18 to 35 and 50% in all other cases. For a new contract on a home that was already let, it depends on the rent compared with the previous contract: 70 to 100% if you cut it by more than 5%, 50% if you don\'t raise it and 40 down to 15% if you raise it. There is also 70% for social rental through a public body or a non-profit, and 60% if the home was refurbished in the two years before signing; a large landlord can only get these two. Contracts signed between 26 May 2023 and 1 December 2026 keep the previous relief: 50% in general, with 60, 70 and 90% tiers. If another applies to you, change it in Parameters by entering what is taxed, not the relief: with a 90% relief 10% is taxed, and with 100% nothing is.',
         ayuda5t: 'Year 0 and year one.', ayuda5: 'Year 0 is the moment of purchase: you have just paid the taxes and costs, so the gain on capital invested starts negative by exactly that amount. Year one is a full year like the rest: twelve months of rent, instalments and appreciation.',
         ayuda6t: 'The gain on capital invested', ayuda6: 'compares what you would hold at the end of each year (property value less debt outstanding, plus accumulated cash) with the cash you put in. The annualised return turns that same comparison into a compound annual rate.',
         ayuda7t: 'This is not financial advice.', ayuda7: 'It is a simplified model: void months are an average spread evenly, and it excludes special levies and rate changes on variable mortgages. Selling is covered, in its two columns, with the costs and the tax on the gain.',
@@ -1577,18 +1577,18 @@
     // descripción en castellano (`escala`) y en inglés (`escalaEn`): es texto que se lee dentro de
     // una frase, y dejarlo en un solo idioma mezclaba los dos.
     //
-    // Los nombres van en castellano en los dos idiomas: son nombres propios y traducirlos sólo
+    // Los nombres van en castellano en los dos idiomas: son nombres propios y traducirlos solo
     // complica reconocerlos.
     const CCAA = {
       andalucia:      { nombre: 'Andalucía', itp: 7, ajd: 1.2 },
       aragon:         { nombre: 'Aragón', itp: 8, ajd: 1.5 },
-      asturias:       { nombre: 'Asturias', itp: 8, ajd: 1.2, escala: '8% / 9% / 10% por tramos de valor', escalaEn: '8% / 9% / 10% by value bands' },
-      baleares:       { nombre: 'Baleares', itp: 8, ajd: 1.2, escala: '8% hasta 400.000 €, luego 9%, 10%, 12% y 13%', escalaEn: '8% up to €400,000, then 9%, 10%, 12% and 13%' },
+      asturias:       { nombre: 'Asturias', itp: 8, ajd: 1.2, escala: '8 % / 9 % / 10 % por tramos de valor', escalaEn: '8% / 9% / 10% by value bands' },
+      baleares:       { nombre: 'Baleares', itp: 8, ajd: 1.2, escala: '8 % hasta 400.000 €, luego 9 %, 10 %, 12 % y 13 %', escalaEn: '8% up to €400,000, then 9%, 10%, 12% and 13%' },
       canarias:       { nombre: 'Canarias', itp: 6.5, ajd: 0.75, iva: 7 },
       cantabria:      { nombre: 'Cantabria', itp: 9, ajd: 1.5 },
       castillaLeon:   { nombre: 'Castilla y León', itp: 8, ajd: 1.5 },
       castillaMancha: { nombre: 'Castilla-La Mancha', itp: 9, ajd: 1.5 },
-      cataluna:       { nombre: 'Cataluña', itp: 10, ajd: 1.5, escala: '10% hasta 600.000 €, luego 11%, 12% y 13%', escalaEn: '10% up to €600,000, then 11%, 12% and 13%' },
+      cataluna:       { nombre: 'Cataluña', itp: 10, ajd: 1.5, escala: '10 % hasta 600.000 €, luego 11 %, 12 % y 13 %', escalaEn: '10% up to €600,000, then 11%, 12% and 13%' },
       ceutaMelilla:   { nombre: 'Ceuta y Melilla', itp: 6, ajd: 0.5 },
       extremadura:    { nombre: 'Extremadura', itp: 8, ajd: 1.5 },
       galicia:        { nombre: 'Galicia', itp: 8, ajd: 1.5 },
@@ -1597,7 +1597,7 @@
       navarra:        { nombre: 'Navarra', itp: 6, ajd: 0.5 },
       paisVasco:      { nombre: 'País Vasco', itp: 7, ajd: 0.5 },
       rioja:          { nombre: 'La Rioja', itp: 7, ajd: 1 },
-      valencia:       { nombre: 'Valencia', itp: 9, ajd: 1.5, escala: '9%, y 11% por encima de 1.000.000 €', escalaEn: '9%, and 11% above €1,000,000' }
+      valencia:       { nombre: 'Valencia', itp: 9, ajd: 1.5, escala: '9 %, y 11 % por encima de 1.000.000 €', escalaEn: '9%, and 11% above €1,000,000' }
     };
     // Preguntas frecuentes de finanzas. Van fuera del diccionario porque son párrafos con
     // formato, no etiquetas sueltas. La del apalancamiento deja un hueco que render() rellena
@@ -1618,27 +1618,27 @@
           <p>Porque miden cosas distintas y las dos tienen razón.</p>
           <p>La <strong>caja anual</strong> es lo que queda en el bolsillo una vez pagadas las cuotas. Más hipoteca son más cuotas, así que baja, y pasado cierto punto se vuelve negativa: el piso deja de pagarse solo y te pide dinero todos los meses.</p>
           <p>El <strong>ROCE</strong> y la <strong>rentabilidad anualizada</strong> miran además dos cosas que la caja ignora: la parte de cada cuota que amortiza principal, que es ahorro y no gasto, y la revalorización del piso entero, que es tuya aunque esté hipotecado. Y las dividen entre un dinero aportado que se hace cada vez más pequeño.</p>
-          <p>En el escenario de ejemplo, pasar del 0% al 70% de hipoteca hunde la caja de <strong>10.117 € a 2.671 €</strong> al año mientras el ROCE sin revalorización sube del <strong>3,7% al 6,4%</strong> y la anualizada del <strong>4,3% al 6,9%</strong>. Al 100% la caja ya son <strong>−575 €</strong> anuales y la anualizada marca un <strong>11,2%</strong>.</p>
+          <p>En el escenario de ejemplo, pasar del 0 % al 70 % de hipoteca hunde la caja de <strong>10.117 € a 2.671 €</strong> al año mientras el ROCE sin revalorización sube del <strong>3,7 % al 6,4 %</strong> y la anualizada del <strong>4,3 % al 6,9 %</strong>. Al 100 % la caja ya son <strong>−575 €</strong> anuales y la anualizada marca un <strong>11,2 %</strong>.</p>
           <p>Las dos cifras hay que leerlas juntas: la anualizada te dice cuánto ganas con el dinero que pusiste, y la caja, si puedes aguantar hasta cobrarlo.</p>` },
 
         { q: '¿Cuánta hipoteca conviene? ¿Se puede calcular la mezcla óptima?', a: `
           <p>La regla es corta: <strong>endeudarte sube la rentabilidad de tu dinero mientras el coste de la deuda, ya descontada la deducción de intereses, sea menor que lo que rinde el piso, las dos cosas después de impuestos.</strong></p>
           <div id="faqApalancamiento"></div>
-          <p>Cuando se cumple, el óptimo matemático no está en el medio: <strong>está en el extremo</strong>. Cuanta más deuda barata, mejor sale la rentabilidad sobre lo que pones, hasta el 100%. Por eso la pregunta útil no es cuál es el óptimo, sino dónde está el límite. Y el límite lo ponen tres cosas que esta herramienta no decide por ti:</p>
+          <p>Cuando se cumple, el óptimo matemático no está en el medio: <strong>está en el extremo</strong>. Cuanta más deuda barata, mejor sale la rentabilidad sobre lo que pones, hasta el 100 %. Por eso la pregunta útil no es cuál es el óptimo, sino dónde está el límite. Y el límite lo ponen tres cosas que esta herramienta no decide por ti:</p>
           <ul>
-            <li><strong>Lo que el banco preste.</strong> Rara vez pasa del 80% del precio, y nunca cubre los gastos de compra.</li>
-            <li><strong>La caja.</strong> Pasado cierto punto el alquiler no cubre las cuotas y tienes que poner dinero todos los meses. En el escenario de ejemplo eso ocurre justo por encima del 95%.</li>
-            <li><strong>El riesgo, que aquí no aparece por ningún lado.</strong> Un 100% de hipoteca maximiza la rentabilidad y también la probabilidad de arruinarte si el piso se queda vacío medio año o los tipos suben.</li>
+            <li><strong>Lo que el banco preste.</strong> Rara vez pasa del 80 % del precio, y nunca cubre los gastos de compra.</li>
+            <li><strong>La caja.</strong> Pasado cierto punto el alquiler no cubre las cuotas y tienes que poner dinero todos los meses. En el escenario de ejemplo eso ocurre justo por encima del 95 %.</li>
+            <li><strong>El riesgo, que aquí no aparece por ningún lado.</strong> Un 100 % de hipoteca maximiza la rentabilidad y también la probabilidad de arruinarte si el piso se queda vacío medio año o los tipos suben.</li>
           </ul>
           <p>Mueve el porcentaje financiado y mira las tres cifras a la vez: caja anual, ROCE y rentabilidad anualizada. El punto en que la caja anual cruza el cero es el límite práctico.</p>` },
 
         { q: '¿Por qué el préstamo personal casi nunca compensa?', a: `
           <p>Porque cruza la línea al revés. Un préstamo personal cuesta, ya deducido, bastante más de lo que rinde el piso, así que cada euro financiado así <strong>resta</strong> rentabilidad en vez de sumarla.</p>
           <p>Sirve para llegar a una operación que no podrías hacer de otro modo, no para mejorarla. Si lo activas, mira cómo la rentabilidad anualizada baja mientras la deuda dura, y cómo se recupera en cuanto se cancela.</p>
-          <p>Si desactivas «Amortización de capital» el préstamo es sólo de intereses: la cuota baja a ese interés y el principal no se mueve, pero se devuelve de golpe al acabar el plazo, de la caja de ese año. Suma más intereses en total, porque la deuda no baja mientras tanto; a cambio, hasta el final la cuota es más pequeña.</p>` },
+          <p>Si desactivas «Amortización de capital» el préstamo es solo de intereses: la cuota baja a ese interés y el principal no se mueve, pero se devuelve de golpe al acabar el plazo, de la caja de ese año. Suma más intereses en total, porque la deuda no baja mientras tanto; a cambio, hasta el final la cuota es más pequeña.</p>` },
 
         { q: '¿Por qué amortizar anticipadamente puede bajar la rentabilidad?', a: `
-          <p>Porque amortizar es invertir al tipo de tu hipoteca. Si la tienes al 2,8% y el piso rinde más que eso, cada euro que metes en amortizar renta un 2,2% en vez de lo que rentaría en cualquier otro sitio.</p>
+          <p>Porque amortizar es invertir al tipo de tu hipoteca. Si la tienes al 2,8 % y el piso rinde más que eso, cada euro que metes en amortizar renta un 2,2 % en vez de lo que rentaría en cualquier otro sitio.</p>
           <p>A cambio bajas la deuda y duermes mejor: es una decisión de riesgo, no de rentabilidad. Activa la amortización acelerada y verás las dos caras a la vez, la deuda cancelándose años antes y la rentabilidad anualizada cediendo.</p>` },
 
         { q: '¿Por qué se dice que la deuda a tipo fijo protege de la inflación?', a: `
@@ -1647,15 +1647,15 @@
 
         { q: '¿Qué pasa en los años en que el alquiler no cubre las cuotas?', a: `
           <p>Que los pagas tú. El déficit se cubre primero con la caja que hubieras acumulado de años buenos; si no llega, el resto sale de tu bolsillo y aparece en la columna <strong>aportación extra</strong>, con la fila marcada en rojo.</p>
-          <p>Al revés, cuando sobra caja y tienes activada alguna amortización acelerada, el dinero se destina a la deuda con el tipo más alto y sólo el sobrante a la otra. El orden lo deciden los tipos, no el tipo de préstamo: si pones una hipoteca al 8% y un préstamo al 3%, se amortiza antes la hipoteca.</p>
+          <p>Al revés, cuando sobra caja y tienes activada alguna amortización acelerada, el dinero se destina a la deuda con el tipo más alto y solo el sobrante a la otra. El orden lo deciden los tipos, no el tipo de préstamo: si pones una hipoteca al 8 % y un préstamo al 3 %, se amortiza antes la hipoteca.</p>
           <p>Ese dinero cuenta como capital invertido, así que baja la rentabilidad. Y cuenta <strong>en el año en que lo pones</strong>: la cifra que ves es una TIR, que descuenta cada aportación en su fecha. No es lo mismo meter 10.000 € el año 2 que el año 25, y una media simple no sabría distinguirlo.</p>
-          <p>Cuando la operación se paga sola desde el principio no hay ninguna aportación, la serie es sólo tu liquidez inicial y el patrimonio final, y la TIR coincide exactamente con la rentabilidad compuesta de toda la vida. Es la misma cifra de siempre, bien generalizada.</p>
+          <p>Cuando la operación se paga sola desde el principio no hay ninguna aportación, la serie es solo tu liquidez inicial y el patrimonio final, y la TIR coincide exactamente con la rentabilidad compuesta de toda la vida. Es la misma cifra de siempre, bien generalizada.</p>
           <p>Aquí es donde se ve el límite real del apalancamiento: sube el porcentaje financiado y mira cuándo empieza a pintarse de rojo la columna. Ese es el punto en que el piso deja de pagarse solo y empieza a pedirte dinero todos los años.</p>` },
 
         { q: '¿Cuándo compensa vender?', a: `
           <p>La tabla trae dos columnas que contestan a eso: lo que te quedaría en la cuenta si vendieras al acabar cada año, y la rentabilidad anualizada que habrías conseguido de verdad en ese caso.</p>
-          <p><strong>Vender pronto es ruinoso.</strong> En el escenario de ejemplo, vender el primer año deja una anualizada del <strong>−17,7%</strong>: has pagado los gastos de compra y encima pagas los de venta, sobre un piso que apenas ha subido. La cifra no se pone en positivo hasta el <strong>año 3</strong>, y hasta ahí lo que has hecho es financiar una mudanza cara.</p>
-          <p><strong>Y hay un óptimo, que no es el final.</strong> La anualizada vendiendo llega a su máximo sobre el <strong>año 12</strong> con un <strong>7,1%</strong>, y a partir de ahí baja despacio: es la misma curva de siempre, con los gastos de compra ya digeridos y el apalancamiento apagándose, sólo que además carga los gastos de venta.</p>
+          <p><strong>Vender pronto es ruinoso.</strong> En el escenario de ejemplo, vender el primer año deja una anualizada del <strong>−17,7 %</strong>: has pagado los gastos de compra y encima pagas los de venta, sobre un piso que apenas ha subido. La cifra no se pone en positivo hasta el <strong>año 3</strong>, y hasta ahí lo que has hecho es financiar una mudanza cara.</p>
+          <p><strong>Y hay un óptimo, que no es el final.</strong> La anualizada vendiendo llega a su máximo sobre el <strong>año 12</strong> con un <strong>7,1 %</strong>, y a partir de ahí baja despacio: es la misma curva de siempre, con los gastos de compra ya digeridos y el apalancamiento apagándose, solo que además carga los gastos de venta.</p>
           <p><strong>La diferencia con la columna de al lado es lo que se lleva vender.</strong> Empieza en 13 puntos el primer año y se va estrechando hasta menos de uno a los treinta, porque un coste fijo pesa cada vez menos repartido entre más años.</p>
           <p>Lo que más sorprende del cálculo es la amortización: cada año te has deducido una parte del valor del inmueble, y esa deducción <strong>resta del valor de adquisición</strong> al vender. Al cabo de treinta años la base de la que partes ha bajado de 272.290 € a 122.373 €, y la ganancia que tributa es esos 149.917 € mayor. No es un impuesto nuevo: es el que fuiste aplazando.</p>` },
 
@@ -1790,7 +1790,7 @@
     // Lo que se pega suele traer texto: «247.000 €», «1.250 euros», «1.250/mes», «€1.250», «$1,250.00»
     // o un menos tipográfico (U+2212). Se toma el PRIMER token numérico y se ignora todo lo demás: antes
     // se tiraba lo que no fuera cifra y se pegaba el resto, y «80 m2» salía 802, «1.250 € (IVA 21%)»
-    // 1,25021 y «2,5 % (cupón 3)» 2,53. El signo cuenta sólo si va pegado a la cifra y no a una letra
+    // 1,25021 y «2,5 % (cupón 3)» 2,53. El signo cuenta solo si va pegado a la cifra y no a una letra
     // («ref-12» es el 12). Los espacios separan miles únicamente entre grupos de tres cifras («1 250»).
     const TOKEN_NUMERICO = new RegExp(
       '(?:(?<![\\p{L}\\d])([-+]))?' +
@@ -1848,7 +1848,7 @@
     // Se reformatea al salir del campo y no mientras se teclea: hacerlo en cada pulsación
     // mueve el cursor de sitio y es imposible escribir.
     function formatearCampos(tambienActivo = false) {
-      // Todos los campos numéricos, no sólo los que declaran su formato: los que no lo declaran
+      // Todos los campos numéricos, no solo los que declaran su formato: los que no lo declaran
       // (porcentajes y plazos, las tasas de gastos, el descuento) se quedaban con el punto decimal
       // del HTML en español o con la coma del español en inglés.
       document.querySelectorAll('input[type="text"]').forEach(e => {
@@ -1870,7 +1870,7 @@
     // TIR de una serie de flujos anuales, por bisección. El flujo del año 0 va primero.
     //
     // Generaliza a la fórmula anterior sin romperla: cuando no hay aportaciones intermedias la
-    // serie es sólo -aportado hoy y +patrimonio al final, y la TIR de eso es exactamente la
+    // serie es solo -aportado hoy y +patrimonio al final, y la TIR de eso es exactamente la
     // rentabilidad compuesta de siempre. Con aportaciones, cada una se descuenta en su año, que
     // es lo que una media simple no sabe hacer.
     function tir(flujos) {
@@ -1951,7 +1951,7 @@
       if (!cb.checked) { el(campo).focus(); el(campo).select(); }
     }
 
-    // Sólo los gastos y los tipos de compra: el botón vive en la tarjeta de gastos y volver a
+    // Solo los gastos y los tipos de compra: el botón vive en la tarjeta de gastos y volver a
     // pegar la oferta al precio anunciado sin avisar sería tirar el escenario del usuario.
     function reestimarTodo() {
       [...GASTOS_ESTIMADOS, ...TIPOS_COMPRA].forEach(c => { el('auto' + capitalizar(c)).checked = true; pintarCandado(c); });
@@ -1977,7 +1977,7 @@
       else pintarBaseHipoteca();
     }
 
-    // «Amortización de capital» sólo cuenta con el préstamo vivo; sin ella, la acelerada del préstamo
+    // «Amortización de capital» solo cuenta con el préstamo vivo; sin ella, la acelerada del préstamo
     // no tiene sentido y se atenúa (conserva su marca, por si se vuelve a amortizar capital).
     function pintarAmortizacionPre() {
       const activa = el('usarPrestamo').checked, amortiza = el('amortizacionPre').checked;
@@ -1989,7 +1989,7 @@
     }
 
     // El conmutador de tres posiciones refleja el <select> oculto, que es el que guarda, comparte y
-    // restaura. Sólo la opción marcada entra en el orden del tabulador (la flecha mueve dentro).
+    // restaura. Solo la opción marcada entra en el orden del tabulador (la flecha mueve dentro).
     function pintarBaseHipoteca() {
       const base = el('baseHipoteca').value;
       el('segBaseHipoteca').querySelectorAll('[data-base]').forEach(b => {
@@ -2030,7 +2030,7 @@
     // en rojo, con su explicación en el title, un valor posible pero preocupante.
     //
     // Cada entrada: min, max, paso (el valor se redondea al múltiplo más cercano), dec (decimales
-    // con que se escribe el campo, y a la vez con que se enseña el rango), u (unidad, sólo para
+    // con que se escribe el campo, y a la vez con que se enseña el rango), u (unidad, solo para
     // contar el rango en el aviso) y avisaPaso (el redondeo al paso se anuncia: 0,3 meses → 0,5 es
     // una sorpresa; 1.250,6 € → 1.251 € no lo es).
     const MAX_IMPORTE = 20000000;
@@ -2126,7 +2126,7 @@
       return [e.hasAttribute('data-dec-max') ? +e.dataset.decMax : Math.max(min, LIMITES[id]?.dec ?? 0), min];
     }
 
-    // Las unidades de LIMITES que llevan palabras (no sólo %, € o m²) y por tanto se traducen.
+    // Las unidades de LIMITES que llevan palabras (no solo %, € o m²) y por tanto se traducen.
     const UNIDAD_TRADUCIDA = { '€/m²·mes': 'uM2Mes', '€/m²·año': 'uM2Ano', 'mensualid.': 'uMensualidades' };
 
     // Cómo se cuenta un extremo del rango, con su unidad.
@@ -2143,7 +2143,7 @@
 
     // El aviso fugaz de recorte, fijo y junto al campo (alineado a su borde derecho, que es donde
     // están todas las cajas). Se esconde solo. Al desplazar o cambiar de tamaño se RECOLOCA junto a su
-    // campo -una caja fija se quedaría colgada donde estaba-, y sólo se esconde si el campo se sale de
+    // campo -una caja fija se quedaría colgada donde estaba-, y solo se esconde si el campo se sale de
     // la pantalla: el Tab que lleva al campo siguiente desplaza la página, y esconderlo por eso lo
     // hacía desaparecer al instante, antes de poder leerlo.
     let avisoLimiteTimer = null, avisoLimiteCampo = null;
@@ -2156,7 +2156,7 @@
       caja.style.left = Math.max(8, Math.min(r.right - caja.offsetWidth, window.innerWidth - caja.offsetWidth - 8)) + 'px';
       const debajo = r.bottom + 6, arriba = r.top - caja.offsetHeight - 6;
       // El del foco prefiere ir arriba (no tapa lo que se escribe ni queda bajo el teclado del móvil);
-      // el fugaz, debajo, y arriba sólo si no cabe.
+      // el fugaz, debajo, y arriba solo si no cabe.
       const alto = avisoFoco ? (arriba >= 8 ? arriba : debajo) : (debajo + caja.offsetHeight > window.innerHeight - 8 ? Math.max(8, arriba) : debajo);
       caja.style.top = alto + 'px';
     }
@@ -2326,7 +2326,7 @@
     /* ---------- Motor ---------- */
 
     // Puebla el desplegable del año de referencia con los años que haya en la proyección y
-    // devuelve el elegido. Recorta al horizonte: quien mira el año 30 y luego proyecta sólo 10
+    // devuelve el elegido. Recorta al horizonte: quien mira el año 30 y luego proyecta solo 10
     // se quedaría apuntando a una fila que ya no existe.
     const ANO_REF_DEFECTO = 30;
     let anoRefElegido = null, anoRefPuesto = null;
@@ -2334,7 +2334,7 @@
       const sel = el('anoRef');
       // Se pide el año que eligió el usuario (o el de defecto), no el que haya quedado en el select
       // tras un recorte anterior: con horizonte 10 el select enseña 10, pero si luego sube a 30 el
-      // elegido sigue siendo 30. El recorte vale sólo para pintar.
+      // elegido sigue siendo 30. El recorte vale solo para pintar.
       // Si el select vale algo distinto de lo último que se le puso, lo ha cambiado alguien de fuera
       // (el usuario, un guardado restaurado) y eso es lo elegido.
       const actual = parseInt(sel.value, 10);
@@ -2504,14 +2504,14 @@
       const baseHipoteca = ['tasacion', 'menor'].includes(el('baseHipoteca').value) ? el('baseHipoteca').value : 'compra';
       const baseHipValor = baseHipoteca === 'tasacion' ? tasacion : baseHipoteca === 'menor' ? Math.min(oferta, tasacion) : oferta;
       const principalHip = Math.min(pctFinanciado / 100 * baseHipValor, costeTotal);
-      // Los plazos también se acotan aquí, no sólo en el campo: un «?h=1e6» de un enlace o una cifra a
+      // Los plazos también se acotan aquí, no solo en el campo: un «?h=1e6» de un enlace o una cifra a
       // medio escribir no pueden alargar los bucles de la proyección.
       const plazoHip = Math.min(Math.max(num('plazoHipoteca'), 1), LIMITES.plazoHipoteca.max);
       const tipoHip = num('tipoHipoteca') / 100;
       const cuotaHip = pmt(tipoHip / 12, plazoHip * 12, principalHip);
       const hipAcelerada = yes('hipotecaAcelerada');
 
-      // El préstamo personal sólo puede cubrir lo que la hipoteca deje sin financiar.
+      // El préstamo personal solo puede cubrir lo que la hipoteca deje sin financiar.
       const usarPrestamo = el('usarPrestamo').checked;
       const topePrestamo = Math.max(costeTotal - principalHip, 0);
       let principalPre = usarPrestamo ? Math.min(Math.max(num('importePrestamo'), 0), topePrestamo) : 0;
@@ -2526,7 +2526,7 @@
       }
       const plazoPre = Math.min(Math.max(num('plazoPrestamo'), 1), LIMITES.plazoPrestamo.max);
       const tipoPre = num('tipoPrestamo') / 100;
-      // Sin amortización de capital el préstamo es sólo de intereses: la cuota es el interés del mes,
+      // Sin amortización de capital el préstamo es solo de intereses: la cuota es el interés del mes,
       // el principal no baja y se devuelve de golpe al acabar el plazo. La acelerada no tiene
       // sentido ahí (no hay principal que ir bajando) y se ignora aunque la casilla siga marcada.
       const amortizaPre = el('amortizacionPre').checked;
@@ -2557,7 +2557,7 @@
       const alquiler = num('alquiler');
       const alquilerAnualBruto = alquiler * 12;
       // Un piso no está alquilado los doce meses: entre inquilinos hay semanas de pintura,
-      // visitas y papeleo. Sólo se cobra la parte ocupada; los gastos siguen corriendo enteros,
+      // visitas y papeleo. Solo se cobra la parte ocupada; los gastos siguen corriendo enteros,
       // que es justo lo que hace daño.
       const mesesVacios = Math.min(Math.max(num('mesesVacios'), 0), 12);
       const ocupacion = 1 - mesesVacios / 12;
@@ -2574,11 +2574,11 @@
 
       const pctConstruccion = num('pctConstruccion') / 100;
       const tasaAmortizacion = num('tasaAmortizacion') / 100;
-      // Fiscalmente sólo se amortiza la construcción, no el suelo. El precio ya entra en esa
+      // Fiscalmente solo se amortiza la construcción, no el suelo. El precio ya entra en esa
       // proporción, y los gastos de adquisición (impuestos, notaría, comisión) se reparten entre
       // suelo y construcción igual que el precio, así que van en la misma proporción. La reforma
       // es obra: entera. Al vender no hace falta repartir nada: ahí el valor de adquisición lleva
-      // los gastos enteros y sólo se le resta lo ya amortizado.
+      // los gastos enteros y solo se le resta lo ya amortizado.
       const baseAmortizable = (oferta + gastosCompra) * pctConstruccion + reforma;
       const amortizacion = tasaAmortizacion * baseAmortizable;
       const tipoEfectivo = (num('tipoMarginal') / 100) * (num('baseTributable') / 100);
@@ -2592,7 +2592,7 @@
       const inflacion = num('inflacion') / 100;
       // El piso puede correr a un ritmo distinto del de los precios. Cerrado, va a la par.
       const revalorizacion = sonda ? forzarReval : estimado('revalorizacion', num('inflacion'), 2) / 100;
-      // El tope no es sólo del campo: mientras se escribe (y antes de que el límite duro actúe al
+      // El tope no es solo del campo: mientras se escribe (y antes de que el límite duro actúe al
       // salir) un «300» o un «99999999» a medias no puede poner a proyectar siglos.
       const horizonte = Math.min(Math.max(Math.round(num('horizonte')), 1), LIMITES.horizonte.max);
       const indexar = yes('indexar');
@@ -2633,7 +2633,7 @@
       // Lo que pasa con una deuda durante un año: cuánto se paga, cuánto es interés y con qué
       // saldo se sale. Si el saldo sobrevive al año, son doce cuotas enteras y el interés sale por
       // diferencia (cuotas − lo que baja el saldo). Si la deuda se cancela dentro del año, no se
-      // cobran doce cuotas: se corre mes a mes y el último pago es sólo el saldo más su interés
+      // cobran doce cuotas: se corre mes a mes y el último pago es solo el saldo más su interés
       // del mes. Con doce cuotas y la diferencia tomada como interés, el año de cancelación se
       // cobraba de más y casi todo ese exceso aparecía como interés deducible.
       const tramoAno = (ini, tipo, cuota) => {
@@ -2651,7 +2651,7 @@
         return { fin: 0, cuotas, interes, principal: cuotas - interes };
       };
 
-      // Un año del préstamo personal. Con amortización de capital es el tramo de siempre. Sólo
+      // Un año del préstamo personal. Con amortización de capital es el tramo de siempre. Solo
       // intereses: cada mes del plazo se paga el interés sobre el principal entero, y en el año en
       // que acaba el plazo se devuelve el principal de una vez (va en las cuotas del año, así que
       // sale de la caja o, si no llega, de una aportación, como cualquier otra cuota). Antes de ese
@@ -2687,7 +2687,7 @@
       //
       // Un rendimiento neto negativo por los demás gastos (comunidad, IBI, seguros, amortización)
       // da impuesto 0 ese año y ya está: la herramienta no conoce otros ingresos tuyos, así que
-      // no hay base general contra la que compensarlo. Tampoco se arrastra: la ley sólo arrastra
+      // no hay base general contra la que compensarlo. Tampoco se arrastra: la ley solo arrastra
       // el exceso de financiación y conservación, no esa pérdida.
       const PLAZO_ARRASTRE = 4;
       const regimen = (interes, cuotas, n, comision = 0, lotes = []) => {
@@ -2778,7 +2778,7 @@
       const flujos = [-aportado];
       for (let n = 1; n <= horizonte; n++) {
         // La caja acumulada se reparte contra la deuda en un solo sentido: primero la más cara,
-        // y sólo lo que sobre contra la otra. Lo que no se gaste sigue acumulado.
+        // y solo lo que sobre contra la otra. Lo que no se gaste sigue acumulado.
         //
         // El orden sale de los tipos, no de suponer que el préstamo personal siempre es el caro:
         // con una hipoteca al 8% y un préstamo al 3%, amortizar el préstamo primero sería tirar
@@ -2828,7 +2828,7 @@
         // Lo que quedó sin gastar en amortizar sigue en caja, en vez de perderse al vaciarla.
         const cajaBase = sobrante;
 
-        // Un año en pérdidas se cubre primero con la caja que hubiera acumulada; sólo lo que
+        // Un año en pérdidas se cubre primero con la caja que hubiera acumulada; solo lo que
         // falte sale del bolsillo. Antes la caja se quedaba en negativo y se arrastraba gratis
         // hasta el final, sin coste ni aportación, que es dinero que aparecía de la nada.
         const disponible = cajaBase + cajaAno;
@@ -2836,7 +2836,7 @@
         const cajaAcum = Math.max(disponible, 0);
         aportadoAcum += aportacion;
 
-        // El flujo del año lleva la aportación; el patrimonio y la caja sólo se cobran al final,
+        // El flujo del año lleva la aportación; el patrimonio y la caja solo se cobran al final,
         // así que se suman al último flujo de la serie que se evalúa en cada año.
         flujos.push(-aportacion);
         // Sin guardas: tir() ya devuelve null cuando la serie no tiene un cambio de signo, que
@@ -2896,13 +2896,13 @@
       const anoRef = rellenarAnoRef(horizonte);
       const filaRef = filas[anoRef - 1];
       // Con el candado cerrado el campo enseña el tipo efectivo que sale de la escala para la
-      // ganancia del año elegido: una cifra que se puede leer y comparar, no sólo un resultado.
+      // ganancia del año elegido: una cifra que se puede leer y comparar, no solo un resultado.
       if (!tipoVentaManual && !sonda) {
         fijar('pctGananciaVenta', filaRef.gananciaFiscal > 0
           ? filaRef.impuestoVenta / filaRef.gananciaFiscal * 100 : 0, 2);
       }
 
-      // La rentabilidad del primer año sobre el dinero que has puesto, entera. Antes era sólo la
+      // La rentabilidad del primer año sobre el dinero que has puesto, entera. Antes era solo la
       // caja, que en una operación apalancada se queda cerca de cero y hacía parecer ruinosa una
       // compra que iba bien: lo que la cuota se lleva no desaparece, una parte amortiza principal
       // y es ahorro tuyo, y el piso entero se revaloriza aunque esté hipotecado.
@@ -2923,7 +2923,7 @@
       const sobre = (v) => capitalRoce > 0 ? v / capitalRoce : null;
 
       const sinDeuda = filas.find(f => f.hipFin <= 0 && f.preFin <= 0);
-      // Recuperar lo puesto se mide contra todo el capital aportado, no sólo el del día uno.
+      // Recuperar lo puesto se mide contra todo el capital aportado, no solo el del día uno.
       const payback = filas.find(f => f.cajaAcum >= f.aportadoAcum && f.aportadoAcum > 0);
       const ultima = filas[filas.length - 1];
       const aportacionesExtra = aportadoAcum - aportado;
@@ -2964,7 +2964,7 @@
     // si lo fuera hacía que marcar la casilla no cambiase ningún indicador. La parte que se va
     // a deuda no puede pasar del saldo que queda de las deudas aceleradas ni de la propia caja:
     // con una caja negativa no hay nada que adelantar y todo queda como estaba.
-    // No toca calcular(): el motor ya hace esto año a año; aquí sólo se lee para pintarlo. El
+    // No toca calcular(): el motor ya hace esto año a año; aquí solo se lee para pintarlo. El
     // ROCE sigue contando la caja generada, que es retorno aunque vaya a deuda.
     function cajaDelAno(d) {
       const generada = d.regimenInicial.caja;
@@ -3020,7 +3020,7 @@
       el('outTopePrestamo').textContent = fmt(d.topePrestamo);
       el('outCuotaPrestamo').textContent = d.principalPre > 0 ? fmt(d.cuotaPre) : t('sinPrestamo');
       el('outLiquidez').textContent = fmt(d.aportado);
-      // El importe de la comisión sólo se enseña cuando hay: a cero el campo no necesita explicación.
+      // El importe de la comisión solo se enseña cuando hay: a cero el campo no necesita explicación.
       // El paréntesis gris enseña lo que el campo no enseña: en modo % el importe, en modo € el %.
       const otroValor = (com, principal, eur) => com <= 0 ? '' : eur ? `(${fmtPct(principal > 0 ? com / principal : 0, 2)})` : `(${fmt(com)})`;
       el('outAperturaHip').textContent = otroValor(d.comisionHip, d.principalHip, el('aperturaHipEur').checked);
@@ -3089,13 +3089,13 @@
         ? tf(sufijo + 'Corto', ...(d.aportado > 0 ? [fmt(d.aportado), fmt(ap1)] : [fmt(ap1)])) : detalleRoce;
       el('kpiRoceDetalle').title = detalleRoce;
 
-      // Mismo mensaje en corto para la línea y entero para el globo: en la tarjeta sólo cabe un
+      // Mismo mensaje en corto para la línea y entero para el globo: en la tarjeta solo cabe un
       // renglón, y el matiz que se cae -de dónde sale ese dinero- merece seguir estando.
-      // «La caja va a amortizar deuda» sólo si todavía hay una deuda acelerada a la que se lleve: al
+      // «La caja va a amortizar deuda» solo si todavía hay una deuda acelerada a la que se lleve: al
       // empezar el último año del horizonte (si ya estaba saldada, la caja se acumula y lo que no cuadra
       // es otra cosa: que no llega a devolver lo aportado). Antes bastaba con haber tenido deuda.
       const acelera = (d.hipAcelerada && d.ultima.hipIni > 0) || (d.preAcelerado && d.ultima.preIni > 0);
-      // «Sin aportación» sólo si no se ha puesto ni un euro en todo el horizonte: el capital que se mete
+      // «Sin aportación» solo si no se ha puesto ni un euro en todo el horizonte: el capital que se mete
       // después también hay que recuperarlo.
       const [clave, args] = d.ultima.aportadoAcum <= 0 ? ['kpiSinAportacion', []]
         : d.payback ? ['kpiRecuperas', [fmt(d.ultima.aportadoAcum), d.payback.n]]
@@ -3232,12 +3232,12 @@
       confirmarCambio();
     }
 
-    // Número en el color normal del texto; rojo sólo si es negativo y gris si es cero. El verde de
+    // Número en el color normal del texto; rojo solo si es negativo y gris si es cero. El verde de
     // todo lo positivo (val-pos) se quedó fuera de esta tabla a propósito: ver .tbl-ano en el CSS.
     const signoTabla = (v) => v < 0 ? 'val-neg' : (v === 0 ? 'val-muted' : '');
 
     function renderProyeccion(d) {
-      // La aportación extra sólo se pinta si en el horizonte hay alguna: sin ella la columna es
+      // La aportación extra solo se pinta si en el horizonte hay alguna: sin ella la columna es
       // una fila de rayas que roba ancho, y en móvil cada columna cuenta.
       const hayAportacion = d.filas.some(f => f.aportacion > 0);
       // Cada columna lleva su cabecera y su celda juntas, para que una no pueda aparecer sin la
@@ -3286,7 +3286,7 @@
     }
 
     function renderRegimenes(d) {
-      // Las tres columnas son regímenes «tipo», sin la comisión de apertura (que sólo se paga el
+      // Las tres columnas son regímenes «tipo», sin la comisión de apertura (que solo se paga el
       // año 1 y está en el resumen y en la fila 1 de la proyección): con comisión, se dice.
       el('regimenesAyuda').textContent = t('regimenesAyuda') + (d.comisionApertura > 0 ? ' ' + t('regimenesSinApertura') : '');
       const fila = (etiqueta, sel, formato, titulo) => {
@@ -3329,6 +3329,12 @@
     const pasoBonito = (ideal) => ESCALONES.filter(p => p <= ideal).pop() || ESCALONES[0];
     const masCercano = (lista, v) => lista.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
 
+    // La columna (o fila) cuyo rango contiene el valor, o null si el valor queda fuera de la rejilla.
+    function enRango(lista, v, paso) {
+      const c = masCercano(lista, v);
+      return Math.abs(c - v) <= paso / 2 + 1e-9 ? c : null;
+    }
+
     function rejilla(centro, paso, antes, despues) {
       const base = Math.max(Math.round(centro / paso), 1) * paso;
       const valores = [];
@@ -3348,8 +3354,11 @@
     }
 
     function renderTablas(d) {
-      const alquileres = rejilla(d.alquiler, pasoBonito(Math.max(d.alquiler, 200) / 8), 5, 6);
-      const alqActual = masCercano(alquileres, d.alquiler);
+      const pasoAlq = pasoBonito(Math.max(d.alquiler, 200) / 8);
+      const alquileres = rejilla(d.alquiler, pasoAlq, 5, 6);
+      // «Tu celda» solo se marca si tu valor cae de verdad en el rango de esa columna (a menos de
+      // medio paso): con alquiler 0 la más cercana es la de 25 €, y marcarla diría algo falso.
+      const alqActual = enRango(alquileres, d.alquiler, pasoAlq);
       const cabecera = (esquina) => `<thead><tr class="text-brand-textMuted border-b border-brand-border">
         <th class="font-semibold">${esquina}</th>
         ${alquileres.map(a => `<th class="font-semibold">${fmtNum(a)} €</th>`).join('')}
@@ -3366,8 +3375,9 @@
       }
       el('tablaPrecios').innerHTML = h1 + '</tbody>';
 
-      const precios = rejilla(d.costeTotal, pasoBonito(Math.max(d.costeTotal, 40000) / 16), 7, 8);
-      const precioActual = masCercano(precios, d.costeTotal);
+      const pasoPrecio = pasoBonito(Math.max(d.costeTotal, 40000) / 16);
+      const precios = rejilla(d.costeTotal, pasoPrecio, 7, 8);
+      const precioActual = enRango(precios, d.costeTotal, pasoPrecio);
       let h2 = cabecera(t('colCosteTotal')) + '<tbody class="divide-y divide-brand-border">';
       for (const p of precios) {
         h2 += `<tr><th class="font-semibold text-brand-textMuted">${fmtNum(p / 1000)}k</th>`;
@@ -3392,7 +3402,7 @@
 
     // Escribe el porcentaje encima de cada porción. Chart.js no trae etiquetas sobre el gráfico
     // -eso es el plugin datalabels-, y bajar una dependencia más para cinco líneas no compensa.
-    // Se calla en las porciones estrechas, donde el número no cabría y sólo ensuciaría el dibujo.
+    // Se calla en las porciones estrechas, donde el número no cabría y solo ensuciaría el dibujo.
     const porcentajesEnPorciones = {
       id: 'porcentajesEnPorciones',
       afterDatasetsDraw(grafica) {
@@ -3449,7 +3459,7 @@
       };
     }
 
-    // Qué dibuja la gráfica de rentabilidad: sólo la financiación actual o una línea por opción
+    // Qué dibuja la gráfica de rentabilidad: solo la financiación actual o una línea por opción
     // comparada. Es una preferencia de quien mira (como el tema), no parte del escenario: va en
     // localStorage y no viaja en el enlace. Sin opciones el conmutador se esconde y se dibuja la actual.
     let MODO_GRAFICA = 'actual';
@@ -3525,8 +3535,8 @@
         order: 99
       }];
       if (todas) {
-        // Las opciones se calculan con la misma maquinaria que el comparador, y sólo con el modo activo:
-        // en el modo normal esto ni se toca. El año de referencia no importa, sólo las filas.
+        // Las opciones se calculan con la misma maquinaria que el comparador, y solo con el modo activo:
+        // en el modo normal esto ni se toca. El año de referencia no importa, solo las filas.
         const filasOpciones = conFinanciaciones(OPCIONES, o => o.filas);
         const colores = [colorVar('--brand-accent'), colorVar('--brand-amber'), colorVar('--brand-emerald'), colorVar('--brand-rose')];
         OPCIONES.forEach((o, i) => datasetsRent.push({
@@ -3731,14 +3741,14 @@
       const cambio = (id) => estado[id] !== undefined && limitarCampo(id, { silencio: true });
       // Si el estado trae la oferta, el descuento es DERIVADO de ella y no se recorta: una oferta por
       // encima del anunciado da un descuento negativo, y recortarlo a 0 pisaba la oferta (se perdía al
-      // recargar, al deshacer y al abrir un enlace). Sólo se recorta lo que teclea el usuario.
+      // recargar, al deshacer y al abrir un enlace). Solo se recorta lo que teclea el usuario.
       const ofertaManda = estado.oferta !== undefined;
       if (!ofertaManda) cambio('descuentoOferta');
       cambio('oferta'); cambio('precioAnunciado');
       CAMPOS.forEach(id => { if (id !== 'descuentoOferta' && id !== 'oferta' && id !== 'precioAnunciado') cambio(id); });
-      // Un estado parcial (un enlace que sólo trae el precio, uno de antes del descuento) no debe
+      // Un estado parcial (un enlace que solo trae el precio, uno de antes del descuento) no debe
       // dejar oferta y descuento incoherentes: el que falte sale del otro. Con oferta, el descuento
-      // se recalcula siempre desde ella; sólo si trae el descuento y no la oferta, ésta sale de aquél.
+      // se recalcula siempre desde ella; solo si trae el descuento y no la oferta, esta sale de aquél.
       if (ofertaManda || estado.descuentoOferta === undefined) descuentoDesdeOferta();
       else ofertaDesdeDescuento();
       // El descuento no tiene data-dec, así que formatearCampos() no lo toca: un «7.5» del enlace
@@ -3785,7 +3795,7 @@
         guardarTimer = null;
         escribirGuardado();
         if (avisoGuardado === 'datosReseteados') {
-          // El atajo sólo se nombra donde hay teclado: en un móvil mentiría. Y se deja más tiempo que
+          // El atajo solo se nombra donde hay teclado: en un móvil mentiría. Y se deja más tiempo que
           // el «Guardado» de siempre, para dar tiempo a verlo y pulsarlo.
           const teclado = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
           const atajo = /Mac|iPhone|iPad/.test(navigator.platform || '') ? t('deshacerAtajo').replace('Ctrl+Z', '⌘Z') : t('deshacerAtajo');
@@ -3903,7 +3913,7 @@
 
     /* ---------- Comparar financiación ---------- */
 
-    // Hasta cuatro financiaciones guardadas, A–D. Cada una es sólo el conjunto de campos de la
+    // Hasta cuatro financiaciones guardadas, A–D. Cada una es solo el conjunto de campos de la
     // tarjeta de Financiación: la compra y el alquiler se toman siempre de lo que haya puesto en
     // ese momento, así que cambiar el precio recalcula todas las opciones a la vez.
     const MAX_OPCIONES = 4;
@@ -3956,7 +3966,7 @@
     const hayPre = (f) => f.usarPrestamo && f.importePrestamo > 0;
     const claveFinanciacion = (f) => JSON.stringify([
       hayHip(f) ? [f.pctFinanciado, f.plazoHipoteca, f.tipoHipoteca, f.hipotecaAcelerada, f.aperturaHip, !!f.aperturaHipEur, f.baseHipoteca || 'compra'] : 0,
-      // La acelerada sólo cuenta si el préstamo amortiza capital: sin ello no hace nada.
+      // La acelerada solo cuenta si el préstamo amortiza capital: sin ello no hace nada.
       hayPre(f) ? [f.importePrestamo, f.plazoPrestamo, f.tipoPrestamo, f.prestamoAcelerado && f.amortizacionPre !== false, f.aperturaPre, !!f.aperturaPreEur, f.amortizacionPre !== false] : 0
     ]);
 
@@ -3968,7 +3978,7 @@
       const hip = hayHip(f), pre = hayPre(f);
       const piezas = [];
       if (hip) piezas.push(tf('compNomHip', fmtMax(f.pctFinanciado), fmtMax(f.plazoHipoteca), fmtNum(f.tipoHipoteca, 2)));
-      // La comisión de apertura sólo se nombra cuando existe, y justo detrás de su deuda.
+      // La comisión de apertura solo se nombra cuando existe, y justo detrás de su deuda.
       if (hip && f.baseHipoteca === 'tasacion') piezas.push(t('compNomBaseTasacion'));
       if (hip && f.baseHipoteca === 'menor') piezas.push(t('compNomBaseMenor'));
       if (hip && f.aperturaHip > 0) piezas.push(f.aperturaHipEur ? tf('compNomAperturaEur', fmt(f.aperturaHip)) : tf('compNomApertura', fmtMax4(f.aperturaHip)));
@@ -4045,7 +4055,7 @@
     const escapar = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const MAX_NOMBRE = 30;
     // Lo que se enseña como nombre: el que puso el usuario o «Opción N», con N = la posición en la
-    // lista. La letra es sólo el id interno: al quitar una opción las demás se renumeran solas,
+    // lista. La letra es solo el id interno: al quitar una opción las demás se renumeran solas,
     // porque el número no se guarda, se deduce de dónde está cada una. Las renombradas no cambian.
     const nombreOpcion = (o) => o.nombre || tf('compararOpcionN', OPCIONES.indexOf(o) + 1);
     const limpiarNombre = (v) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, MAX_NOMBRE) : '';
@@ -4090,7 +4100,7 @@
 
       const filas = FILAS_COMPARAR.filter(fila => !fila.solo || fila.solo(ms)).map(fila => {
         const vals = ms.map(m => fila.v(m));
-        // Sólo cuentan los valores que existen (un ROCE sin liquidez es null), y no se resalta nada
+        // Solo cuentan los valores que existen (un ROCE sin liquidez es null), y no se resalta nada
         // si todos se leen igual: no hay mejor donde no hay diferencia.
         const redondeados = vals.map(v => v === null || v === undefined || Number.isNaN(v) ? null : fila.r(v));
         const validos = redondeados.filter(v => v !== null);
@@ -4210,7 +4220,7 @@
 
     // Ratón y táctil con eventos de puntero. Con el ratón se arrastra desde cualquier punto de la
     // cabecera que no sea un botón ni el campo del nombre, tras un umbral de 5 px: así el clic y el
-    // doble clic de renombrar siguen siendo clic y doble clic. Con el dedo sólo desde el asa
+    // doble clic de renombrar siguen siendo clic y doble clic. Con el dedo solo desde el asa
     // (touch-action: none), que el resto de la cabecera tiene que dejar desplazar la tabla.
     let arrastre = null;
     function iniciarArrastre(ev) {
@@ -4281,7 +4291,7 @@
       if (OPCIONES.some(o => claveFinanciacion(o) === clave)) { avisarComparar(t('compararDup')); return; }
       const letra = LETRAS_OPCION.find(l => !OPCIONES.some(o => o.letra === l));
       // Siempre al final: el orden es el de creación, no el de la letra (si se quita la B y se
-      // añade otra, ésta recoge la letra B pero va la última).
+      // añade otra, esta recoge la letra B pero va la última).
       OPCIONES.push({ letra, nombre: '', ...f });
       avisarComparar(tf('compararAnadida', OPCIONES.length));
       confirmarCambio();
@@ -4300,7 +4310,7 @@
       confirmarCambio();
     }
 
-    // Lo guardado puede venir de otra versión o estar manipulado: sólo se admite lo que tiene la
+    // Lo guardado puede venir de otra versión o estar manipulado: solo se admite lo que tiene la
     // forma esperada, con las letras sin repetir y como mucho cuatro.
     function leerOpciones(crudo) {
       if (!Array.isArray(crudo)) return [];
@@ -4353,7 +4363,7 @@
       const modal = el(id);
       const estabaAbierto = modal.classList.contains('flex');
       modal.classList.add('hidden'); modal.classList.remove('flex');
-      // Sólo se devuelve el foco si el modal estaba abierto y quien lo abrió sigue en la página.
+      // Solo se devuelve el foco si el modal estaba abierto y quien lo abrió sigue en la página.
       const previo = FOCO_PREVIO[id];
       delete FOCO_PREVIO[id];
       if (estabaAbierto && previo && previo !== document.body && document.body.contains(previo)) previo.focus({ preventScroll: true });
@@ -4463,7 +4473,7 @@
     // las pisa, ni las que se añadan después (de una o dos letras).
     // El idioma («lang=es» o «lang=en») va igual: quien recibe el enlace lo ve en el idioma de quien lo envió.
     const CLAVE_TEMA = 'tema', CLAVE_OPCIONES = 'opc', CLAVE_IDIOMA = 'lang';
-    // Versión del enlace. Un enlace sólo lleva lo que difiere del escenario de ejemplo, así que
+    // Versión del enlace. Un enlace solo lleva lo que difiere del escenario de ejemplo, así que
     // cambiar un valor por defecto cambia lo que significa un enlace antiguo que lo omitía. «ver=2»
     // (la v a secas es el valor del piso) marca los enlaces hechos con los defectos actuales; sin
     // ella se leen con los de antes: IBI al 0,24 % del precio y mantenimiento al 5 % del alquiler
@@ -4473,17 +4483,17 @@
     // El modo de la apertura viaja como «chm=e» / «cpm=e» (euros); sin la clave, es porcentaje.
     const MODOS_EUR = ['aperturaHipEur', 'aperturaPreEur'];
     // Financiación de partida de una opción: la del escenario de ejemplo, que es la que tienen los
-    // campos al arrancar. Una opción viaja sólo con lo que difiere de ella.
+    // campos al arrancar. Una opción viaja solo con lo que difiere de ella.
     let FIN_BASE = {};
 
     // Codificación compacta de la comparación: opciones separadas por «*»; en cada una, campos
     // separados por «_»; cada campo es «clave-valor». La primera pieza es la letra (el id) y «N» el
-    // nombre, que sólo viaja si el usuario lo cambió. El resto sale de las claves de
+    // nombre, que solo viaja si el usuario lo cambió. El resto sale de las claves de
     // leerFinanciacion() con su clave corta, así que un campo nuevo de la financiación viaja sin
     // tocar nada aquí. Booleanos como 1 y 0. En los nombres se escapa lo que sirve de separador
     // con «-»: «--» es «-», «-u» es «_» y «-s» es «*».
     // (Las claves usadas son letras, y «*», «_» y «-» son de las pocas cosas que
-    // URLSearchParams no convierte en %xx: por eso éstos y no otros.)
+    // URLSearchParams no convierte en %xx: por eso estos y no otros.)
     const escaparNombre = (n) => n.replace(/-/g, '--').replace(/_/g, '-u').replace(/\*/g, '-s');
     const desescaparNombre = (n) => n.replace(/--|-u|-s/g, m => m === '--' ? '-' : m === '-u' ? '_' : '*');
     function codificarOpciones(lista) {
@@ -4638,7 +4648,7 @@
       // al salir del campo, y antes si ya hay cifras suficientes para ser un valor razonable.
       //
       // Salir del campo (change/blur) es cuando actúa el límite duro, antes de recalcular. El
-      // descuento sólo en change: su valor es derivado cuando la oferta supera el anunciado (sale
+      // descuento solo en change: su valor es derivado cuando la oferta supera el anunciado (sale
       // negativo), y recortarlo por mero paso del foco destruiría ese estado sin que nadie lo escribiera.
       // Escribir en la tasación la hace propia (deja de seguir a la oferta). Se marca ya en `input`
       // y no al confirmar: si no, el recálculo de media escritura la pisaría con la oferta.
@@ -4651,7 +4661,8 @@
         ev.preventDefault();
         const bs = [...el('segBaseHipoteca').querySelectorAll('[data-base]')];
         const actual = bs.findIndex(b => b === document.activeElement || b.dataset.base === el('baseHipoteca').value);
-        const nuevo = bs[Math.max(0, Math.min(bs.length - 1, actual + paso))];
+        // Da la vuelta en los extremos, como un grupo de radio nativo.
+        const nuevo = bs[(Math.max(actual, 0) + paso + bs.length) % bs.length];
         elegirBaseHipoteca(nuevo.dataset.base); nuevo.focus();
       });
       CAMPOS.forEach(id => {
@@ -4677,7 +4688,8 @@
         const paso = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
         if (!paso) return;
         ev.preventDefault();
-        const modo = paso > 0 ? 'todas' : 'actual';
+        // Solo hay dos: cualquier flecha pasa a la otra (da la vuelta, como un grupo de radio nativo).
+        const modo = MODO_GRAFICA === 'todas' ? 'actual' : 'todas';
         elegirModoGrafica(modo); el('segGraficaRent').querySelector(`[data-modo="${modo}"]`).focus();
       });
       el('comparar').addEventListener('pointerdown', iniciarArrastre);

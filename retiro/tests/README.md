@@ -64,6 +64,8 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `42-aplicar-comprar-guardar` | «Aplicar» pone las dos edades; una compra sin hipoteca se paga entera; una edad mal tecleada no mueve el retiro; lo escrito justo antes de recargar se guarda; ventas huérfanas; fichas nuevas limpias |
 | `43-graficas-y-ficha-del-anio` | Pulsar una gráfica anual abre la ficha de ese año y sus filas suman; cambio de gastos en euros al mes; amortizar acortando plazo o bajando cuota; «Aplicar de nuevo» quita solo lo suyo |
 | `44-el-dinero-no-aparece` | Conservación: sin rentabilidades, el patrimonio sólo cambia por lo que entra y sale (devoluciones, compras, ventas con pérdida); alquiler y cuotas en su mes; edad segura con diferencia de edad |
+| `45-cuentas-aparte` | Los motores contra cuentas hechas aparte: cuadro de cuotas mes a mes, art. 20, mínimo personal sobre el ahorro, plusvalías por titular y apiladas, tope del paro por hijos, indemnización de 12 mensualidades, base reguladora con subida propia, inflación hasta el cierre |
+| `46-pantalla-y-cambio-de-anio` | Detalle de la deuda tras amortizar, vista previa de venta, compras futuras en Activos y Pasivos, plan guardado el año anterior (edades, trabajo, decisiones y operaciones viejas) |
 
 ## Dos detalles que conviene saber
 

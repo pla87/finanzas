@@ -24,7 +24,7 @@ export default async function run({ open, assert, near }) {
       const a1 = parseInt(document.getElementById('p1_age').value);
       const a2 = parseInt(document.getElementById('p2_age').value);
       out.inflacion = numParam('inflationParam', 2.0) / 100;
-      out.tope = PARO_MONTHLY_CAP_TODAY;
+      out.tope = PARO_MONTHLY_CAPS_TODAY[2];
       out.edad = a1;
       const etapa = (o) => ({ type: 'employed', company: 'E', years: 3, salary: 18000, salaryIncCoupled: true, endType: 'layoff', layoffDays: 33, tenureBefore: 0, rsus: 0, benefits: 0, empPensionPct: 0, compPensionPct: 0, ...o });
       const celda = (year) => {

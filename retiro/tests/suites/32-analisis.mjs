@@ -373,11 +373,11 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       }
       // Art. 20: la reducción de 7.302 € se pierde con rentas distintas del trabajo > 6.500 € (alquiler + dividendos + ganancias).
       out.art20 = {
-        sola: getGeneralBaseBreakdown(15000, 0, 0, 0).workReduction,
-        conDividendos: getGeneralBaseBreakdown(15000, 0, 0, 7000).workReduction,
-        enElLimite: getGeneralBaseBreakdown(15000, 0, 0, 6500).workReduction,
-        alquilerMasDividendos: getGeneralBaseBreakdown(15000, 3000, 0, 3600).workReduction,
-        alquilerSolo: getGeneralBaseBreakdown(15000, 3000, 0, 0).workReduction
+        sola: getGeneralBaseBreakdown(14000, 0, 0, 0).workReduction,
+        conDividendos: getGeneralBaseBreakdown(14000, 0, 0, 7000).workReduction,
+        enElLimite: getGeneralBaseBreakdown(14000, 0, 0, 6500).workReduction,
+        alquilerMasDividendos: getGeneralBaseBreakdown(14000, 3000, 0, 3600).workReduction,
+        alquilerSolo: getGeneralBaseBreakdown(14000, 3000, 0, 0).workReduction
       };
       // En el motor: un sueldo de 17.000 € (neto 15.000) sin otras rentas lleva el art. 20 en la mini declaración;
       // con una cartera de dividendos grande, no.

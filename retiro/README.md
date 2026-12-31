@@ -39,7 +39,7 @@ entero >= 1 o `null`, `payments` 12 o 14, enumerados desconocidos al valor por d
 saneados y sin repetir. Sin pareja, las de `p2` no cuentan. El importe es el del año de inicio
 (o el de hoy si ya empezó) y desde ahí sigue su indexación; el año en curso se prorratea.
 Tributan en la base general con el resto del trabajo (arts. 19 y 20 incluidos), no cotizan ni dan
-derecho a pensión. Cuentan como renta pasiva para la edad FIRE sólo las vitalicias, netas del
+derecho a pensión. Cuentan como renta pasiva para la edad FIRE sólo las vitalicias, netas (como el alquiler) del
 IRPF que generan; las temporales no. En Monte Carlo y Robustez son deterministas, como la pública.
 
 ## El fichero: lo que Retiro no conoce

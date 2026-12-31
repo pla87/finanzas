@@ -56,6 +56,8 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `34-fiscalidad-hogar` | Contra un oráculo escrito en la suite (escalas y reducciones de la ley): educación indexada con el IPC; alquiler e intereses por titular; venta de inmueble por titular y apilada sobre los dividendos (y la vista previa del modal igual); primer año truncado anualizado y prorrateado; autónomo (5 % de difícil justificación con tope de 2.000 €, art. 32.2.3.º, sin arts. 19/20); Ceuta/Melilla (art. 65 y 60 %), Asturias y Canarias. |
 | `35-validacion` | Valores imposibles: 26 casos importados (gasto -500, edad 5/150, paro 99, deuda con fecha «basura», ppContribution 3000...) se corrigen con UN solo aviso, sin NaN en la proyección; un fichero sano no avisa; los deslizadores caben lo que produce Balance; teclear un negativo o fuera de rango corrige el campo al salir y el motor lo ve como 0. |
 | `36-columnas-cashflow` | «Div. e Intereses (Neto)» muestra el neto del IRPF del ahorro (el del motor) e «IRPF Total» coincide con el total de su detalle; el PDF rotula lo mismo. |
+| `37-fichas-y-reglas` | El ahorro de cada empleo llena primero el plan (8.500 €) y luego el seguro; rendimientos propios de un inmueble guardados y calculados; impuesto de la indemnización; base de la pensión con años sin cotizar; selector de mes; reordenar arrastrando, con flechas y con Escape; `P1 (Nombre)`; totales de deudas y gastos. |
+| `38-nada-cambia-solo` | Abrir y guardar una ficha sin tocar nada no cambia su rentabilidad; un fichero de Balance no pisa edades de retiro ni educación; escribir y pulsar Tab no pierde el foco; las opciones del sorteo se guardan; la compra de un inmueble recalcula con cada campo. |
 
 ## Dos detalles que conviene saber
 

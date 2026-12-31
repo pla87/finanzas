@@ -89,7 +89,9 @@ export default async function run({ open, assert }) {
       ];
       const reparto = {
         sinDestino: spreadPensionContributions(pens, {}, 1000, 500),
-        conDestinoP1: spreadPensionContributions(pens, { a: 300 }, 1000, 500)
+        conDestinoP1: spreadPensionContributions(pens, { a: 300 }, 0, 500),
+        // Empresa a un plan elegido y empleado en automático: lo del empleado también llega.
+        mixto: spreadPensionContributions(pens, { a: 300 }, 1000, 500)
       };
       const sinDestino = plan(s => {
         s.careers[1].stages = [{ type: 'employed', company: 'E', years: 30, salary: 90000, rsus: 0, salaryIncCoupled: true, benefits: 0, tenureBefore: 3, layoffDays: 33, endType: 'layoff', empPensionPct: 10, compPensionPct: 5, targetAssetId: '' }];
@@ -140,6 +142,7 @@ export default async function run({ open, assert }) {
     assert(r.amortNegativa.length === 0, `amortización negativa en el informe: ${r.amortNegativa.slice(0, 3).join(', ')}`);
     assert(r.reparto.sinDestino.a === 500 && r.reparto.sinDestino.b === 500 && r.reparto.sinDestino.c === 500 && r.reparto.sinDestino.d === undefined,
       `sin destino, la aportación debería repartirse entre los seguros del titular: ${JSON.stringify(r.reparto.sinDestino)}`);
+    assert(r.reparto.mixto.a === 800 && r.reparto.mixto.b === 500, `lo que no tiene destino se perdía si la otra parte sí lo tenía: ${JSON.stringify(r.reparto.mixto)}`);
     assert(r.reparto.conDestinoP1.a === 300 && r.reparto.conDestinoP1.b === undefined && r.reparto.conDestinoP1.c === 500,
       `con destino elegido no debe haber reparto de reserva para ese titular: ${JSON.stringify(r.reparto.conDestinoP1)}`);
     assert(r.pensAño1 > 40000, `las aportaciones sin destino no llegan a los seguros: ${Math.round(r.pensAño1)} €`);

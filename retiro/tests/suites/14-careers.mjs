@@ -16,7 +16,7 @@ export default async function run({ open, assert, near }) {
       const tipOf = (year) => { const tr = rows.find(t => t.querySelector('td')?.innerText.trim().startsWith(String(year))); return tr ? (tr.querySelectorAll('td')[2].getAttribute('title') || '') : ''; };
       const sevYear = [START_YEAR, START_YEAR + 1, START_YEAR + 2, START_YEAR + 3, START_YEAR + 4].find(y => /Indemnización por Despido/.test(tipOf(y)));
       // Sueldo base P1 de cada año (euros de hoy): año 0 a yearFrac0, dos enteros, el del despido a medias.
-      const salP1 = (year) => { const m = tipOf(year).match(/Tú \(P1\):[\s\S]*?Salario Base Dinerario: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; };
+      const salP1 = (year) => { const m = tipOf(year).match(/P1 \(Tú\):[\s\S]*?Salario Base Dinerario: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; };
       const inf = numParam('inflationParam', 2.0) / 100;
       const real = (year) => salP1(year) / Math.pow(1 + inf, year - START_YEAR);
       const paidYears = [0, 1, 2, 3].reduce((s, k) => s + real(START_YEAR + k) / 60000, 0);

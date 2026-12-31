@@ -10,6 +10,8 @@ export default {
   content: ['./index.html'],
   theme: {
     extend: {
+      // Un punto más que el 12 px de serie: se usa en escritorio, a la distancia de un monitor.
+      fontSize: { xs: ['0.8125rem', { lineHeight: '1.125rem' }] },
       colors: {
         brand: {
           bg: 'rgb(var(--brand-bg) / <alpha-value>)',

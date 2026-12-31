@@ -86,8 +86,11 @@ export default async function run({ open, assert, near, capturePdf, esperaDialog
         const edad = careers[1].age;
         const prueba = (stages, cotizados, paro) => {
           careers[1].stages = stages.map(([type, years, salary]) => ({ type, years, salary: salary || 0 }));
+          // Salida voluntaria al final: sin ella, el paro que sigue a la última etapa también cotiza.
+          careers[1].stages[stages.length - 1].endType = 'voluntary';
           careers[1].cotizados = cotizados; careers[1].paroInitMonths = paro;
-          return { anos: getParticipantContributedYears(1, edad + 10), sal: getParticipantAvgSalary(1, edad + 10) };
+          const d = pensionBaseDetails(1, edad + 10);
+          return { anos: getParticipantContributedYears(1, edad + 10), sal: d.base, ventana: d.windowYears, min: BASE_MIN_COTIZACION_ANUAL };
         };
         return {
           ocho: prueba(Array.from({ length: 8 }, () => ['employed', 0.25, 30000]), 0, 0),
@@ -101,8 +104,12 @@ export default async function run({ open, assert, near, capturePdf, esperaDialog
       // 2,25 trabajados devengan 0,7425 años de paro (0,33 por año): es lo que se cobra después.
       near(r.dosVeinticinco.anos, 2.25 + 0.33 * 2.25, 1e-9, '2,25 años trabajados + paro: 2,25 + el crédito devengado');
       near(r.soloParo.anos, 2, 1e-9, '2,25 años en paro con 24 meses devengados cuentan 2 (el tope)');
-      near(r.pesos.sal, (0.5 * 40000 + 1.5 * 20000) / 2, 1e-6, 'el salario medio pondera por la fracción de año');
-      near(r.ocho.sal, 30000, 1e-9, 'salario medio con etapas de un cuarto de año');
+      // Base reguladora: 2 años trabajados y el resto de la ventana (29 años, de los que quedan los mejores
+      // 27) sin cotizar: 4 a la base mínima y 21 a la mitad (art. 209.1 LGSS).
+      near(r.pesos.ventana, 29, 1e-9, 'ventana de 348 meses desde 2037');
+      const base = (cotizado) => (cotizado + 4 * r.pesos.min + 21 * r.pesos.min / 2) / 27;
+      near(r.pesos.sal, base(0.5 * 40000 + 1.5 * 20000), 1e-6, 'la base pondera por la fracción de año');
+      near(r.ocho.sal, base(2 * 30000), 1e-6, 'base con etapas de un cuarto de año');
       // Con años enteros nada cambia: 5 de partida + 3 + paro (1 + 0,99: 12 meses de partida más
       // 0,99 devengados trabajando) + 1.
       near(r.enteras.anos, 5 + 3 + 1 + 0.99 + 1, 1e-9, 'etapas enteras: igual que antes');

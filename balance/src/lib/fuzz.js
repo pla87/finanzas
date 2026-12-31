@@ -105,7 +105,10 @@ export function escenarioAleatorio(seed, { duro = 0.15 } = {}) {
       l.monthlyPayment = prob(0.3) ? 0 : Math.round(uni(0, 1500));
       l.durationMonths = ent(1, 240);
       l.initialPrincipal = prob(0.4) ? Math.round(l.value * uni(1, 3)) : l.value;
-      if (sub === 'family_loans' && prob(0.4)) l.noMonthlyPayment = true;
+      if (sub === 'family_loans' && prob(0.4)) {
+        l.noMonthlyPayment = true;
+        if (prob(0.5)) l.repayDate = `${ent(2024, 2060)}-${String(ent(1, 12)).padStart(2, '0')}`;
+      }
     }
     liabilities.push(l);
   }

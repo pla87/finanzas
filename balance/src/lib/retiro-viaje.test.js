@@ -21,7 +21,7 @@ const MACRO_RETIRO = {
   countPublicPension: true, rentInflation: '2', rentInflationCoupled: true, pensionGrowth: '2',
   reRentalYield: '3.8', reMaint: '0.6', reOpex: '15.0', reDeduction: '50.0', bufferMonths: '6',
   retireAgeP1: '55', retireAgeP2: '52', surplusDest: 'divStocks', deficitDest: 'stocks',
-  ccaa: 'madrid', eduGuarderia: 'publica', eduColegio: 'concertado', eduUniversidad: 'publica',
+  ccaa: 'madrid', eduMode: 'propio', eduGuarderia: 'publica', eduColegio: 'concertado', eduUniversidad: 'publica',
   chartHorizon: 'auto', ppContribution: '1500', elderCareMonthly: '500', elderCareAge: '80',
   childrenEmancipationAge: '25', robHorizonAge: '65'
 };

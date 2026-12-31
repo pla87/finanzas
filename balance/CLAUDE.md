@@ -25,7 +25,7 @@ no es que falle, es que no encuentra ni un fichero.
 
 ```bash
 npm run dev      # desarrollo
-npm test         # 398 pruebas (node:test, sin dependencias)
+npm test         # 403 pruebas (node:test, sin dependencias)
 npm run build    # compilar a dist/
 npm run informe  # comprobar que el PDF dice lo mismo que la pantalla (necesita build)
 FUZZ_N=50000 npm test   # apretar el barrido aleatorio antes de tocar el motor
@@ -175,6 +175,11 @@ La revalorización inmobiliaria se escribe como `macro.propertyInflation` **y** 
 ignora `propertyInflation` si no se le dice que está desacoplada. Va `true` solo cuando las
 dos cifras coinciden. Al importar, si el fichero trae la marca, manda ella: acoplada es la
 inflación, desacoplada es `propertyInflation`.
+
+Una deuda familiar sin cuota puede llevar `repayDate` («AAAA-MM», o vacío): el mes en que se
+devuelve entera. En Balance no mueve ninguna cifra; en Retiro sale el dinero ese mes. Y el gasto en
+educación (`familyExpenses.education`) lo usa Retiro repartido entre los hijos que estudian, salvo
+que allí se elija el cálculo por etapas (`macro.eduMode`, que aquí solo se conserva).
 
 Una **hipoteca con plazo 0** (escrito, no ausente) es una deuda sin cuadro, como una tarjeta:
 vale su saldo de hoy. Al exportar viaja con el saldo en `initialPrincipal`, el mes en curso en

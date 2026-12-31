@@ -1647,6 +1647,19 @@ test('un préstamo familiar sin cuota conserva su saldo y no paga nada', () => {
   assert.equal(r.noMonthlyPayment, true);
 });
 
+test('el mes de devolución viaja en el fichero y no mueve ninguna cifra', () => {
+  const l = { id: 'f', name: 'Familiar', subcategory: 'family_loans', currency: 'EUR', value: 5500, initialPrincipal: 5500, interestRatePct: 0, monthlyPayment: 0, noMonthlyPayment: true };
+  const conFecha = { ...l, repayDate: '2031-04' };
+  assert.deepEqual(resolveLiability(conFecha), resolveLiability(l));
+  const [f] = serializeLiabilities([conFecha], { baseCurrency: 'EUR' });
+  assert.equal(f.repayDate, '2031-04');
+  assert.equal(deserializeLiabilities([f])[0].repayDate, '2031-04');
+  assert.equal(serializeLiabilities([l], { baseCurrency: 'EUR' })[0].repayDate, '', 'sin fecha va vacío');
+  assert.equal(deserializeLiabilities([{ ...f, repayDate: 'pronto' }])[0].repayDate, '', 'una fecha ilegible se quita');
+  // A plazos o con hipoteca no hay devolución de golpe: el final lo pone el plazo.
+  assert.equal(serializeLiabilities([{ ...conFecha, noMonthlyPayment: false, monthlyPayment: 100, durationMonths: 55 }], { baseCurrency: 'EUR' })[0].repayDate, '');
+});
+
 test('sin la casilla, el préstamo familiar sigue pagando su cuota', () => {
   const r = resolveLiability({
     subcategory: 'family_loans', value: 5500, interestRatePct: 0, monthlyPayment: 458

@@ -212,7 +212,7 @@ function inPage({ seedFrom, n, doRound, dump }) {
       for (let k = 0; k < n; k++) {
         customYearlyRouting[START_YEAR + ri(0, Math.min(40, Math.max(1, HORIZON - 1)))] =
           pick(['divStocks', 'stocks', 'growthStocks', 'splitStocks', 'growth90_cash10', 'growth50_cash50',
-            'bonds', 'tips', 'gold', 'cash', 'debt', 'taxOptimized', 'pensions', 'pensionIns']);
+            'bonds', 'tips', 'gold', 'cash', 'debt', 'debtQuota', 'taxOptimized', 'pensions', 'pensionIns']);
       }
     }
 
@@ -228,7 +228,7 @@ function inPage({ seedFrom, n, doRound, dump }) {
       rentInflation: rf(0, 8).toFixed(2), rentInflationCoupled: chance(0.6),
       reRentalYield: rf(1, 8).toFixed(2), reMaint: rf(0, 3).toFixed(2), reOpex: ri(0, 40), reDeduction: ri(0, 90),
       bufferMonths: ri(3, 6), retireAgeP1, retireAgeP2,
-      surplusDest: pick(['divStocks', 'growthStocks', 'splitStocks', 'growth90_cash10', 'growth50_cash50', 'bonds', 'tips', 'gold', 'cash', 'debt']),
+      surplusDest: pick(['divStocks', 'growthStocks', 'splitStocks', 'growth90_cash10', 'growth50_cash50', 'bonds', 'tips', 'gold', 'cash', 'debt', 'debtQuota']),
       deficitDest: pick(['divStocks', 'stocks', 'bonds', 'tips', 'gold', 'cash', 'taxOptimized']),
       ccaa: pick(['madrid', 'andalucia', 'catalunya', 'galicia', 'pais_vasco', 'valencia', 'canarias', 'ceuta_melilla']),
       eduGuarderia: pick(['publica', 'privada']), eduColegio: pick(['publico', 'concertado', 'privado']),

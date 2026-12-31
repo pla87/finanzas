@@ -61,6 +61,9 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `39-educacion-y-prestamos` | El gasto en educación del fichero se usa (repartido entre los hijos que estudian, hasta los 23 años o la emancipación) y las etapas mandan si se eligen; un préstamo familiar con mes de devolución se paga entero ese mes, con sus intereses, y después no se debe; una fecha ya pasada se paga el mes que viene; los dos motores y el sorteo coinciden; las fichas. |
 | `40-retiro-seguro` | La edad segura es la primera que aguanta en el porcentaje pedido de 300 futuros: igual en el Worker que en el hilo principal; que el patrimonio baje es un aviso; nota la volatilidad; pedir más porcentaje la retrasa; el parámetro viaja en el fichero (sin él, 90); mientras calcula lo dice y solo vale el último cambio; el informe espera al cálculo |
 | `41-antiguedad-y-caja` | La antigüedad previa solo se pregunta y solo cuenta en el primer empleo; la caja rinde 0 % de fábrica y con un fichero sin el dato, y se respeta lo guardado |
+| `42-aplicar-comprar-guardar` | «Aplicar» pone las dos edades; una compra sin hipoteca se paga entera; una edad mal tecleada no mueve el retiro; lo escrito justo antes de recargar se guarda; ventas huérfanas; fichas nuevas limpias |
+| `43-graficas-y-ficha-del-anio` | Pulsar una gráfica anual abre la ficha de ese año y sus filas suman; cambio de gastos en euros al mes; amortizar acortando plazo o bajando cuota; «Aplicar de nuevo» quita solo lo suyo |
+| `44-el-dinero-no-aparece` | Conservación: sin rentabilidades, el patrimonio sólo cambia por lo que entra y sale (devoluciones, compras, ventas con pérdida); alquiler y cuotas en su mes; edad segura con diferencia de edad |
 
 ## Dos detalles que conviene saber
 

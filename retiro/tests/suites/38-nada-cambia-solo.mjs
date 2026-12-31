@@ -12,6 +12,11 @@ export default async function ({ open, assert, near }) {
       assetsData.map(a => a.id).forEach(id => { editAssetModal(id); document.getElementById('modalAssetName').form.requestSubmit(); });
       out.intacto = tasas() === antes; out.antes = antes; out.despues = tasas();
 
+      // Balance guarda el coste con otro nombre y manda el suyo: si se corrige aquí, se corrigen los dos.
+      const piso = assetsData.find(a => a.category === 'real_estate'); piso.acquisitionCost = piso.purchasePrice;
+      const guardar = (coste) => { editAssetModal(piso.id); if (coste) document.getElementById('modalAssetPurchasePrice').value = coste; document.getElementById('modalAssetName').form.requestSubmit(); return piso.acquisitionCost; };
+      const costeAntes = piso.purchasePrice; out.coste = [guardar() === costeAntes, guardar(123456)]; guardar(costeAntes);
+
       // Un fichero de Balance (sin empleos) no toca lo que es del plan.
       const val = (id) => document.getElementById(id).value;
       const IDS = ['retireAge', 'retireAgeP2', 'eduUniversidad', 'eduColegio', 'deficitDest', 'surplusDest', 'robHorizonInput'];
@@ -35,6 +40,7 @@ export default async function ({ open, assert, near }) {
       return out;
     });
     assert(r.intacto, `abrir y guardar cambia rentabilidades: ${r.antes} → ${r.despues}`);
+    assert(r.coste[0] && r.coste[1] === 123456, `el coste corregido no llega a Balance: ${r.coste}`);
     assert(r.plan[0] === r.plan[1], `importar de Balance cambia el plan: ${r.plan.join(' → ')}`);
     assert(r.ccaa === 'catalunya', `comunidad de Balance: ${r.ccaa}`);
     assert(r.especie.join() === '500,0', `beneficios: ${r.especie}`);

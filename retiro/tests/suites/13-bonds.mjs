@@ -78,7 +78,8 @@ export default async function run({ open, assert, near, capturePdf }) {
       const otherTipOk = /Oro y metales preciosos: /.test(otherTip) && /Bienes muebles: /.test(otherTip) && /Variación vs \d{4}: [+-]/.test(otherTip) && /\(\s*[+-][\d,.]+%\)/.test(otherTip);
       const A1 = 55, A2 = 52;
       const stag = buildStressPath(stressScenarioById('stagflation'), 0);
-      const at = (r) => (r.series.find(p => p.ageP1 >= 65) || r.series.at(-1)).realNW;
+      // A los 45, con la renta fija aún en cartera: más tarde la crisis se ha comido todo lo líquido y da igual.
+      const at = (r) => (r.series.find(p => p.ageP1 >= 45) || r.series.at(-1)).realNW;
       const withTips = at(evaluateRetirementSafety(A1, A2, { collect: true, rateOverrides: stag }));
       // Misma cantidad en renta fija normal en vez de ligada a inflación.
       assetsData.find(a => a.id === 'tips_t').category = 'bonds';

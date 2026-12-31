@@ -58,6 +58,7 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `36-columnas-cashflow` | «Div. e Intereses (Neto)» muestra el neto del IRPF del ahorro (el del motor) e «IRPF Total» coincide con el total de su detalle; el PDF rotula lo mismo. |
 | `37-fichas-y-reglas` | El ahorro de cada empleo llena primero el plan (8.500 €) y luego el seguro; rendimientos propios de un inmueble guardados y calculados; impuesto de la indemnización; base de la pensión con años sin cotizar; selector de mes; reordenar arrastrando, con flechas y con Escape; `P1 (Nombre)`; totales de deudas y gastos. |
 | `38-nada-cambia-solo` | Abrir y guardar una ficha sin tocar nada no cambia su rentabilidad; un fichero de Balance no pisa edades de retiro ni educación; escribir y pulsar Tab no pierde el foco; las opciones del sorteo se guardan; la compra de un inmueble recalcula con cada campo. |
+| `39-educacion-y-prestamos` | El gasto en educación del fichero se usa (repartido entre los hijos que estudian, hasta los 23 años o la emancipación) y las etapas mandan si se eligen; un préstamo familiar con mes de devolución se paga entero ese mes, con sus intereses, y después no se debe; una fecha ya pasada se paga el mes que viene; los dos motores y el sorteo coinciden; las fichas. |
 
 ## Dos detalles que conviene saber
 

@@ -362,7 +362,8 @@
     .mes-anio button { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
     .mes-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
     .mes-rejilla button { padding: .5rem 0; text-transform: capitalize; }
-    .mes-anio button:hover, .mes-rejilla button:hover { background: rgb(var(--brand-accent) / .15); }
+    .mes-rejilla button:disabled { opacity: .35; cursor: not-allowed; }
+    .mes-anio button:hover, .mes-rejilla button:hover:not(:disabled) { background: rgb(var(--brand-accent) / .15); }
     .mes-rejilla button[aria-pressed="true"] { background: rgb(var(--brand-accent)); color: #ffffff; font-weight: 700; }
     html[data-theme="light"] .mes-boton { background: #ffffff; border-color: #94a3b8; color: #0f172a; }
 
@@ -1263,8 +1264,22 @@
         <div id="childrenAgesContainer" class="pt-3 border-t border-brand-border grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
 
         <div class="pt-4 border-t border-brand-border space-y-3 text-xs">
-          <h5 class="font-bold text-slate-200 uppercase text-[13px] tracking-wider">Opciones de Etapas Educativas (Por Hijo)</h5>
+          <h5 class="font-bold text-slate-200 uppercase text-[13px] tracking-wider">Educación de los hijos</h5>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-brand-textMuted mb-1 tooltip-help" for="eduMode" title="Mi gasto anual: lo que pagas hoy por todos los hijos. Se reparte entre los que&#10;están en edad de estudiar y cada parte termina cuando ese hijo cumple 24 años&#10;o se independiza. Sube con la inflación.&#10;&#10;Por etapas: precios orientativos de guardería, colegio y universidad para cada hijo.">Cómo se calcula ⓘ</label>
+              <select id="eduMode" class="w-full bg-brand-bg border border-brand-border rounded p-2 text-white" onchange="runSimulation()">
+                <option value="etapas" selected>Por etapas, con precios orientativos</option>
+                <option value="propio">Con mi gasto anual</option>
+              </select>
+            </div>
+            <div id="eduPropioField" class="hidden">
+              <label class="block text-brand-textMuted mb-1" for="exp_education">Educación y colegios (€/año, todos los hijos)</label>
+              <input type="number" min="0" step="100" id="exp_education" class="w-full bg-brand-bg border border-brand-border rounded p-2 text-white font-mono" oninput="saveExpensesDebounced()">
+            </div>
+            <p id="eduPropioNota" class="hidden text-[12px] text-brand-textMuted self-end"></p>
+          </div>
+          <div id="eduEtapasFields" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-brand-textMuted mb-1">Guardería (0 - 3 años)</label>
               <select id="eduGuarderia" class="w-full bg-brand-bg border border-brand-border rounded p-2 text-white" onchange="runSimulation()">
@@ -1680,6 +1695,8 @@
               <li>El rescate de planes y seguros se estima a un tipo marginal aproximado; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
               <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC.</li>
               <li>Los gastos se mantienen constantes en términos reales durante toda la vida, salvo los hijos (que dejan de contar al emanciparse) y los cuidados de mayores (que se activan a la edad que fijes).</li>
+              <li>La educación se calcula con precios orientativos por etapa o, si lo eliges, con tu gasto anual: en ese caso es el mismo importe (más inflación) para cada hijo hasta los 23 años, sin encarecerse al llegar a la universidad.</li>
+              <li>Un préstamo familiar sin pago mensual se debe entero hasta el mes en que digas que lo devuelves; ese año el dinero sale de tus ahorros. Sin fecha, no se devuelve nunca.</li>
               <li>No se modelan herencias, donaciones ni ingresos extraordinarios.</li>
             </ul>
           </div>
@@ -1935,12 +1952,24 @@
               <option value="HKD">HKD ($)</option>
             </select>
           </div>
-		  <div id="noPaymentField" class="hidden">
+        </div>
+
+        <div id="noPaymentField" class="hidden space-y-3">
           <label class="flex items-center gap-2 text-brand-textMuted cursor-pointer">
             <input type="checkbox" id="modalDebtNoPayment" class="w-4 h-4 rounded border-brand-border bg-brand-bg text-brand-accent" onchange="toggleNoPaymentUI()">
             <span class="text-white font-medium">Sin pago mensual (la deuda no amortiza y capitaliza intereses)</span>
           </label>
-        </div>
+          <div id="modalDebtRepayField" class="hidden">
+            <label class="block text-brand-textMuted mb-1 tooltip-help" id="modalDebtRepayLabel" for="modalDebtRepayBtn" title="El mes en que devuelves todo de una vez. Ese año la proyección saca el dinero&#10;de tus ahorros, y desde el mes siguiente ya no lo debes.&#10;Sin fecha, la deuda se queda como está y no se devuelve nunca.">Mes en que la devuelves entera (opcional) ⓘ</label>
+            <div class="flex gap-2">
+              <div class="mes flex-1" data-mes="modalDebtRepay" data-vacio="Sin fecha de devolución" data-futuro>
+                <input type="hidden" id="modalDebtRepay">
+                <button type="button" id="modalDebtRepayBtn" class="mes-boton" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="modalDebtRepayLabel modalDebtRepayBtn"></button>
+                <div class="mes-panel" role="dialog" aria-label="Elige mes y año" hidden></div>
+              </div>
+              <button type="button" id="modalDebtRepayClear" class="px-3 rounded-lg border border-brand-border text-brand-textMuted hover:text-white" onclick="setMonthField('modalDebtRepay', ''); updateDebtModalCalc(); document.getElementById('modalDebtRepayBtn').focus()">Quitar</button>
+            </div>
+          </div>
         </div>
 
         <div id="mortgageFields" class="space-y-3">
@@ -2868,7 +2897,7 @@ function populateReSellSelect(targetYear) {
       // Hipoteca vinculada estimada
       let mortBal = 0;
       liabilitiesData.filter(l => l.propertyLink === assetId).map(l => loanForEngine(l)).forEach(l => {
-        const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, yr, 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment);
+        const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, yr, 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment, l.repayDate);
         mortBal += amort.balance;
       });
 
@@ -3774,6 +3803,7 @@ let familyExpenses = {
       const gEl = document.getElementById('eduGuarderia');
       const cEl = document.getElementById('eduColegio');
       const uEl = document.getElementById('eduUniversidad');
+      const childrenEmancipationAge = parseInt(document.getElementById('exp_childrenEmancipationAge')?.value) || 25;
       return {
         p1Age: parseInt(document.getElementById('p1_age')?.value) || Number(careers[1]?.age) || 38,
         p2Age: parseInt(document.getElementById('p2_age')?.value) || Number(careers[2]?.age) || 35,
@@ -3800,7 +3830,7 @@ let familyExpenses = {
         surplusDest: document.getElementById('surplusDest')?.value || 'divStocks',
         deficitDest: document.getElementById('deficitDest')?.value || 'divStocks',
         ccaa: document.getElementById('selCCAAParam')?.value || 'madrid',
-        childrenEmancipationAge: parseInt(document.getElementById('exp_childrenEmancipationAge')?.value) || 25,
+        childrenEmancipationAge,
         // numParam y no `parseFloat(x) ?? defecto`: un campo vacío da NaN, no null, así que el
         // `??` nunca saltaba y toda la proyección salía NaN (y el autoguardado lo escribía).
         ppContribution: Math.max(0, Math.min(1500, numParam('param_ppContribution', 1500))),
@@ -3809,7 +3839,8 @@ let familyExpenses = {
         bufferMonths: Math.min(6, Math.max(3, parseInt(document.getElementById('bufferMonthsParam')?.value) || 6)),
         pensionGrowth: numParam('pensionGrowthParam', 2.0) / 100,
         expenseChangeFactor: getExpenseChangeFactor(),
-        edu: { g: gEl ? gEl.value : 'publica', c: cEl ? cEl.value : 'concertado', u: uEl ? uEl.value : 'prestigio' }
+        edu: { g: gEl ? gEl.value : 'publica', c: cEl ? cEl.value : 'concertado', u: uEl ? uEl.value : 'prestigio',
+          propio: document.getElementById('eduMode')?.value === 'propio' ? ownEducationPerChild(childrenEmancipationAge) : null }
       };
     }
     // --- BIENES MUEBLES: amortización lineal sobre el precio de compra ---------------------
@@ -4207,7 +4238,7 @@ let familyExpenses = {
 // ignora esa fecha, o se da por hecho que `initialPrincipal` es el importe de origen, los saldos
 // importados se desviarán sin que nada avise. Ver normalizeLiability(), que mantiene la fecha de
 // las deudas sin cuadro real puesta a hoy para que las dos herramientas digan lo mismo.
-function calculateLoanAmortizationExact(P, annualRatePct, nMonths, startDateStr, targetYear, targetMonth = 1, explicitPayment = null, currency = 'EUR', noMonthlyPayment = false) {
+function calculateLoanAmortizationExact(P, annualRatePct, nMonths, startDateStr, targetYear, targetMonth = 1, explicitPayment = null, currency = 'EUR', noMonthlyPayment = false, repayDate = '') {
   const principal = Math.max(0, toEUR(P, currency));
   const rate = Math.max(0, Number(annualRatePct) || 0) / 100 / 12;
   // Un plazo de 0 (o vacío, o absurdo) no es un préstamo a un mes. Antes `Number(nMonths) || 1`
@@ -4227,6 +4258,12 @@ function calculateLoanAmortizationExact(P, annualRatePct, nMonths, startDateStr,
   // saldo, capitalizando el interés si lo tiene. Es el criterio conservador y el mismo que aplica
   // balance ante un plazo inutilizable: sin calendario no se sabe cuándo se paga, pero sí que se debe.
   if (noMonthlyPayment || (!hasTerm && explicitPaymentEUR === null)) {
+    // Con mes de devolución, la deuda sigue entera hasta ese mes y desaparece al siguiente. Lo que se
+    // paga entonces lo da lumpRepaymentEUR().
+    if (noMonthlyPayment && repayDate) {
+      const [rYear, rMonth] = String(repayDate).split('-').map(Number);
+      if ((targetYear - rYear) * 12 + (targetMonth - rMonth) > 0) return { monthlyPayment: 0, balance: 0, monthsRemaining: 0 };
+    }
     const compoundBalance = rate > 0 ? (principal * Math.pow(1 + rate, monthsElapsed)) : principal;
     return {
       monthlyPayment: 0,
@@ -4587,11 +4624,21 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       };
     }
 
+    // El gasto anual declarado es de todos los hijos juntos: a cada uno le toca su parte, y así el
+    // gasto baja según van terminando en vez de cortarse de golpe con el último. Quien ya no
+    // estudia hoy (24 años, o independizado) no cuenta en el reparto.
+    const EDU_LAST_AGE = 23;
+    function ownEducationPerChild(emancipationAge) {
+      const estudian = childrenAges.filter(a => a <= EDU_LAST_AGE && a < emancipationAge).length;
+      return estudian ? Math.max(0, Number(familyExpenses.education) || 0) / estudian : 0;
+    }
+
     // Costes educativos actualizados
     // `edu` es opcional: quien ya tiene las opciones leídas (el motor optimizador, a través de
     // readSimParams) las pasa y no se toca el DOM; el resto sigue leyéndolas como siempre.
     function getAnnualEducationCost(childAge, emancipationAge, edu) {
       if (emancipationAge !== undefined && childAge >= emancipationAge) return 0;
+      if (edu && edu.propio !== null && edu.propio !== undefined) return childAge <= EDU_LAST_AGE ? edu.propio : 0;
       const gEl = edu ? null : document.getElementById('eduGuarderia');
       const cEl = edu ? null : document.getElementById('eduColegio');
       const uEl = edu ? null : document.getElementById('eduUniversidad');
@@ -4808,13 +4855,15 @@ function handleUseTypeChange(byUser = false) {
 // ---- Selector de mes -------------------------------------------------------------------------
     // El valor vive en un campo oculto con el formato del fichero (AAAA-MM); lo demás es presentación.
     const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    // «jun 2028»
+    const mesCorto = (ym) => { const [y, m] = String(ym).split('-').map(Number); return `${MESES[m - 1].slice(0, 3)} ${y}`; };
     const MES_ICONO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
     function setMonthField(id, value) {
       const input = document.getElementById(id);
       const box = input.closest('.mes');
       input.value = value;
       const [y, m] = String(value || '').split('-').map(Number);
-      box.querySelector('.mes-boton').innerHTML = `<span>${m ? `${MESES[m - 1]} de ${y}` : 'Elige el mes'}</span>${MES_ICONO}`;
+      box.querySelector('.mes-boton').innerHTML = `<span>${m ? `${MESES[m - 1]} de ${y}` : (box.dataset.vacio || 'Elige el mes')}</span>${MES_ICONO}`;
       closeMonthPanel(box);
     }
     function closeMonthPanel(box) {
@@ -4822,7 +4871,10 @@ function handleUseTypeChange(byUser = false) {
       box.querySelector('.mes-boton').setAttribute('aria-expanded', 'false');
     }
     function renderMonthPanel(box, year) {
-      const [y, m] = String(box.querySelector('input[type=hidden]').value || CURRENT_START_DATE).split('-').map(Number);
+      const elegido = box.querySelector('input[type=hidden]').value;
+      const [y, m] = String(elegido || (box.dataset.futuro === undefined ? CURRENT_START_DATE : '')).split('-').map(Number);
+      // Un campo de fecha futura no deja elegir el mes en curso ni los anteriores.
+      const pasado = (i) => box.dataset.futuro !== undefined && `${year}-${String(i + 1).padStart(2, '0')}` <= CURRENT_START_DATE;
       const panel = box.querySelector('.mes-panel');
       panel.innerHTML = `
         <div class="mes-anio">
@@ -4830,7 +4882,7 @@ function handleUseTypeChange(byUser = false) {
           <input type="number" min="1950" max="2100" step="1" value="${year}" aria-label="Año">
           <button type="button" data-paso="1" aria-label="Año siguiente">›</button>
         </div>
-        <div class="mes-rejilla">${MESES.map((n, i) => `<button type="button" data-elige="${i + 1}" aria-label="${n}" aria-pressed="${year === y && i + 1 === m}">${n.slice(0, 3)}</button>`).join('')}</div>`;
+        <div class="mes-rejilla">${MESES.map((n, i) => `<button type="button" data-elige="${i + 1}" aria-label="${n}" aria-pressed="${year === y && i + 1 === m}"${pasado(i) ? ' disabled' : ''}>${n.slice(0, 3)}</button>`).join('')}</div>`;
       panel.dataset.year = year;
     }
     document.addEventListener('click', (e) => {
@@ -4840,7 +4892,7 @@ function handleUseTypeChange(byUser = false) {
       const panel = box.querySelector('.mes-panel');
       if (e.target.closest('.mes-boton')) {
         if (!panel.hidden) { closeMonthPanel(box); return; }
-        renderMonthPanel(box, Number(String(box.querySelector('input[type=hidden]').value || CURRENT_START_DATE).slice(0, 4)));
+        renderMonthPanel(box, Number(String(box.querySelector('input[type=hidden]').value || (box.dataset.futuro === undefined ? CURRENT_START_DATE : nextMonthOf(CURRENT_START_DATE))).slice(0, 4)));
         panel.hidden = false;
         box.querySelector('.mes-boton').setAttribute('aria-expanded', 'true');
         (panel.querySelector('[aria-pressed="true"]') || panel.querySelector('.mes-anio input')).focus();
@@ -5214,6 +5266,12 @@ function handleUseTypeChange(byUser = false) {
       return Math.max(0, e + (Number(l.spreadPct) || 0));
     }
 
+    // «AAAA-MM» del mes siguiente.
+    function nextMonthOf(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+    }
+
     // Lo que los dos motores, las tablas y el informe ven de una deuda. El fichero guarda lo que
     // el usuario declaró -y es lo que lee balance-; de ahí se deriva aquí lo que hace falta para
     // correr el cuadro:
@@ -5226,6 +5284,9 @@ function handleUseTypeChange(byUser = false) {
     function loanForEngine(l, euriborPct = DEFAULT_EURIBOR_12M_PCT) {
       let out = l;
       if (l.rateType === 'variable') out = { ...out, interestRatePct: variableRatePct(l, euriborPct) };
+      // Un mes de devolución que ya ha pasado, o que está terminando, se paga el mes que viene: la deuda
+      // sigue en la lista, así que se debe. Sin esto el motor la daría por devuelta sin cobrarla.
+      if (l.noMonthlyPayment && l.repayDate && l.repayDate <= CURRENT_START_DATE) out = { ...out, repayDate: nextMonthOf(CURRENT_START_DATE) };
       const ancla = Number(l.balanceOverride);
       if (l.subcategory === 'mortgages' && Number.isFinite(ancla) && ancla > 0 && !l.noMonthlyPayment) {
         const [y, m] = CURRENT_START_DATE.split('-').map(Number);
@@ -5277,6 +5338,15 @@ function handleUseTypeChange(byUser = false) {
       const explicit = Number(loan.monthlyPayment) || 0;
       if (explicit > 0) return explicit;
       return annuityPayment(Math.max(0, Number(loan.initialPrincipal) || 0), loan.interestRatePct, loan.durationMonths);
+    }
+
+    // Lo que se devuelve de golpe en `year` de una deuda sin cuota con mes de devolución: el saldo de ese
+    // mes, con los intereses capitalizados hasta entonces. Cero si no toca ese año.
+    function lumpRepaymentEUR(loan, principal, year, fromMonth) {
+      if (!loan.noMonthlyPayment || !loan.repayDate) return 0;
+      const [rYear, rMonth] = String(loan.repayDate).split('-').map(Number);
+      if (rYear !== year || rMonth < fromMonth) return 0;
+      return calculateLoanAmortizationExact(principal, loan.interestRatePct, loan.durationMonths, loan.startDate, rYear, rMonth, null, loan.currency, true, loan.repayDate).balance;
     }
 
     // Amortizar `payEUR` al cierre del año `year` equivale a haber pedido prestado
@@ -5523,7 +5593,7 @@ function evaluateRetirementSafety(testAgeP1, testAgeP2, opts = {}) {
 
 let nonMortgageInit = 0, mortgageInit = 0;
   activeLiabs.forEach(l => {
-    const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment);
+    const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment, l.repayDate);
     if (l.subcategory === 'mortgages') mortgageInit += amort.balance;
     else nonMortgageInit += amort.balance;
   });
@@ -5725,7 +5795,7 @@ let capitalGainsTaxPaid = 0;
     });
 
     // --- 2. DEUDAS Y AMORTIZACIONES EN EL OPTIMIZADOR ---
-    let yearDebt = 0, yearDebtService = 0;
+    let yearDebt = 0, yearDebtService = 0, yearLumpRepaid = 0;
     // Intereses de hipoteca deducibles, por inmueble alquilado (la deducción es por inmueble y
     // el reparto entre cónyuges, por titular: ver rentalBaseByOwner).
     const interestByAsset = {};
@@ -5736,7 +5806,7 @@ let capitalGainsTaxPaid = 0;
       const prePaidPrev = evalLoanExtraPrepayments[loan.id] || 0;
       const effectivePrincipal = Math.max(0, loan.initialPrincipal - prePaidPrev);
       const loanPmt = loanMonthlyPaymentOwnCurrency(loan);
-      const startAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, currentSimYear, simMonth, loanPmt, loan.currency, !!loan.noMonthlyPayment);
+      const startAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, currentSimYear, simMonth, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
 
       // Subida del euríbor: una deuda variable revisa su cuota cada año con el euríbor de ese
       // año, como las hipotecas españolas (que lo hacen cada seis o doce meses). Con un tipo que
@@ -5770,7 +5840,7 @@ let capitalGainsTaxPaid = 0;
         st.bal = balEnd;
         st.monthsLeft = Math.max(0, st.monthsLeft - mm);
       } else {
-        const endAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, currentSimYear + 1, 1, loanPmt, loan.currency, !!loan.noMonthlyPayment);
+        const endAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, currentSimYear + 1, 1, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
         balStart = startAmort.balance;
         balEnd = endAmort.balance;
         principalPaid = Math.max(0, balStart - balEnd);
@@ -5784,6 +5854,8 @@ let capitalGainsTaxPaid = 0;
           annualPmt = mPayEUR > 0 ? Math.min(mPayEUR * 12 * yearFrac, balStart * (1 + ((Number(loan.interestRatePct)||0)/100) * yearFrac)) : 0;
           interestPaid = (annualPmt > principalPaid) ? (annualPmt - principalPaid) : 0;
         }
+        const devuelto = lumpRepaymentEUR(loan, effectivePrincipal, currentSimYear, simMonth);
+        if (devuelto > 0) { interestPaid = Math.max(0, devuelto - principalPaid); yearLumpRepaid += devuelto; }
       }
 
       yearDebt += balEnd;
@@ -6161,7 +6233,8 @@ const hasHabitualHome = evalAssets.some(a => a.category === 'real_estate' && a.u
 
     // Cálculo del coste anual completo (12 meses) no distorsionado por el prorrateo del primer año
     const fullYearLiving = (curPersonCostAnnual + flexHomeAnnual + imputedRentAnnual + flexFixedAnnuals + elderCareAnnual + (eduTotal / (yearFrac || 1))) * infFactor + (totalRealEstateMaintAnnual / (yearFrac || 1)) + chattelMaintAnnualEval;
-    const fullYearDebt = yearDebtService / (yearFrac || 1);
+    // El colchón cubre meses corrientes: una devolución de golpe no se repite, así que no lo agranda.
+    const fullYearDebt = (yearDebtService - yearLumpRepaid) / (yearFrac || 1);
     const fullYearPP = totalPPContrib / (yearFrac || 1);
     // Colchón del año. Sin defensa vale siempre lo mismo y el cálculo es idéntico al de antes.
     // La defensa de desapalancamiento lo hace subir en línea recta hasta el objetivo el año
@@ -7178,7 +7251,7 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
 const MC_WORKER_CONSTANTS = () => ({
   START_YEAR, LEGAL_PENSION_AGE, DEFAULT_LEGAL_PENSION_AGE, LEGAL_PENSION_AGE_MIN, LEGAL_PENSION_AGE_MAX, DELAYED_RETIREMENT_BONUS_PER_YEAR, RE_BUY_COST_PCT, RE_SELL_COST_PCT,
   AUTONOMO_ANNUAL_QUOTA_TODAY, EMPLOYER_PREMIUM_IMPUTATION_CAP, EMPLOYMENT_PLAN_CAP, PARO_MONTHLY_CAP_TODAY,
-  CHATTEL_DEFAULT_LIFE_YEARS, CHATTEL_DEFAULT_MAINT_PCT,
+  CHATTEL_DEFAULT_LIFE_YEARS, CHATTEL_DEFAULT_MAINT_PCT, EDU_LAST_AGE,
   BASE_MAX_COTIZACION_ANUAL, BASE_MIN_COTIZACION_ANUAL, PENSION_MAXIMA_INICIAL, DEFAULT_EXCHANGE_RATES,
   DEFAULT_EURIBOR_12M_PCT, CURRENT_START_DATE,
   MC_T_DF, MC_SHOCK_CLAMP, MC_SIGMA_PROPERTY, MC_RHO_PROPERTY, MC_RENT_BETA, MC_SIGMA_GOLD, MC_CHUNK
@@ -7197,7 +7270,7 @@ const MC_WORKER_FUNCTIONS = () => [
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
   contributionTimeline, pensionBaseDetails, taxableSeverance, wasEmployedAtRetirement, stageAtYear, stageWorksNextYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
   loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, settleAfterReturn, surplusDestFor,
-  variableRatePct, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
+  variableRatePct, nextMonthOf, lumpRepaymentEUR, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
   makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll
 ];
 
@@ -8109,7 +8182,7 @@ function renderRobustnessTab() {
 const currentMonth = new Date().getMonth() + 1;
 
 	activeLiabs.forEach(l => {
-        const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, currentMonth, l.monthlyPayment, l.currency, !!l.noMonthlyPayment);
+        const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, currentMonth, l.monthlyPayment, l.currency, !!l.noMonthlyPayment, l.repayDate);
         const bal = amort.balance;
 
         if (l.subcategory === 'mortgages') {
@@ -8182,7 +8255,7 @@ let individualPensions = assetsData
       const p1CashShare = shareByOwner(assetsData.filter(a => a.category === 'cash' && enPlan(a)).map(a => ({ owner: a.owner, value: toEUR(a.value, a.currency) })))[0];
 
 	let activeLoans = activeLiabs.map(m => {
-        const amort = calculateLoanAmortizationExact(m.initialPrincipal, m.interestRatePct, m.durationMonths, m.startDate, START_YEAR, currentMonth, m.monthlyPayment, m.currency, !!m.noMonthlyPayment);
+        const amort = calculateLoanAmortizationExact(m.initialPrincipal, m.interestRatePct, m.durationMonths, m.startDate, START_YEAR, currentMonth, m.monthlyPayment, m.currency, !!m.noMonthlyPayment, m.repayDate);
         return {
           ...m,
           curBalEUR: amort.balance,
@@ -8257,6 +8330,13 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       if (boxTotalHomeCost) boxTotalHomeCost.innerText = `${fmt(homeCostMonthly)} / mes`;
       const boxTotalFixedMonthly = document.getElementById('boxTotalFixedMonthly');
       if (boxTotalFixedMonthly) boxTotalFixedMonthly.innerText = `${fmt(fixedAnnuals / 12)} / mes`;
+      const eduPropio = P.edu.propio !== null;
+      document.getElementById('eduPropioField').classList.toggle('hidden', !eduPropio);
+      document.getElementById('eduEtapasFields').classList.toggle('hidden', eduPropio);
+      const eduNota = document.getElementById('eduPropioNota');
+      eduNota.classList.toggle('hidden', !eduPropio);
+      eduNota.innerText = P.edu.propio > 0 ? `${fmt(P.edu.propio)} al año por hijo, hasta los ${Math.min(EDU_LAST_AGE, P.childrenEmancipationAge - 1)} años.`
+        : childrenAges.some(a => a <= EDU_LAST_AGE && a < P.childrenEmancipationAge) ? 'Sin gasto en educación.' : 'No se cuenta: no hay hijos en edad de estudiar.';
 
 	  let paroMonthsAvailable = { 1: careers[1].paroInitMonths, 2: careers[2].paroInitMonths };
       let consecutiveUnemployedMonths = { 1: 0, 2: 0 };
@@ -8439,7 +8519,7 @@ reEventBadges.push(`
         const startGoldVal = cGold;
         const startRealEstateVal = cRealEstate;
         // 1. Deudas con prorrateo de año actual
-        let yearDebt = 0, yearDebtService = 0;
+        let yearDebt = 0, yearDebtService = 0, yearLumpRepaid = 0;
         // Intereses deducibles por inmueble alquilado (ver rentalBaseByOwner).
         const interestByAsset = {};
         let bankDebtRemaining = 0;
@@ -8451,8 +8531,8 @@ activeLoans.forEach(loan => {
           const effectivePrincipal = Math.max(0, loan.initialPrincipal - prePaidPrev);
 
           const loanPmt = loanMonthlyPaymentOwnCurrency(loan);
-          const startAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, year, simMonth, loanPmt, loan.currency, !!loan.noMonthlyPayment);
-          const endAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, year + 1, 1, loanPmt, loan.currency, !!loan.noMonthlyPayment);
+          const startAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, year, simMonth, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
+          const endAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, year + 1, 1, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
 
           const balStart = startAmort.balance;
           const balEnd = endAmort.balance;
@@ -8470,6 +8550,8 @@ activeLoans.forEach(loan => {
             annualPmt = mPayEUR > 0 ? Math.min(mPayEUR * 12 * yearFrac, balStart * (1 + loan.rate * yearFrac)) : 0;
             interestPaid = (annualPmt > principalPaid) ? (annualPmt - principalPaid) : 0;
           }
+          const devuelto = lumpRepaymentEUR(loan, effectivePrincipal, year, simMonth);
+          if (devuelto > 0) { interestPaid = Math.max(0, devuelto - principalPaid); yearLumpRepaid += devuelto; }
 
           loan.curBalEUR = balEnd;
           yearDebt += balEnd;
@@ -9062,7 +9144,8 @@ let eduTotal = 0;
 
     // Gastos y servicio de deuda extrapolados a 12 meses completos
     const fullYearLiving = (curPersonCostAnnual + homeCostAnnual + imputedRentAnnual + fixedAnnuals + elderCareAnnual + (eduTotal / (yearFrac || 1))) * infFactor + (totalRealEstateMaintAnnual / (yearFrac || 1)) + chattelMaintAnnual;
-    const fullYearDebt = yearDebtService / (yearFrac || 1);
+    // El colchón cubre meses corrientes: una devolución de golpe no se repite, así que no lo agranda.
+    const fullYearDebt = (yearDebtService - yearLumpRepaid) / (yearFrac || 1);
     const fullYearPP = totalPPContrib / (yearFrac || 1);
     const minCashRequired = Math.round((fullYearLiving + fullYearDebt + fullYearPP) * (bufferMonths / 12));
 
@@ -9124,7 +9207,7 @@ const totalInflowsTooltipText = [
 
 const expensesTooltipText = [
           `RESUMEN TOTAL DE SALIDAS Y COMPROMISOS:`,
-          ...(yearDebtService > 0 ? [`DEUDAS`, `(-) Hipotecas y préstamos: -${fmt(yearDebtService)}`, `Total deudas: -${fmt(yearDebtService)}`, ` `] : [`DEUDAS: sin cuotas este año`, ` `]),
+          ...(yearDebtService > 0 ? [`DEUDAS`, ...(yearDebtService - yearLumpRepaid > 0.5 ? [`(-) Hipotecas y préstamos: -${fmt(yearDebtService - yearLumpRepaid)}`] : []), ...(yearLumpRepaid > 0 ? [`(-) Préstamos devueltos de una vez: -${fmt(yearLumpRepaid)}`] : []), `Total deudas: -${fmt(yearDebtService)}`, ` `] : [`DEUDAS: sin cuotas este año`, ` `]),
           `GASTOS`,
           curPersonCost > 0 ? `(-) Gastos Personales (${curFamilyMembers} miembros): -${fmt(curPersonCost)}` : '',
           curHomeCost > 0 ? `(-) Gastos del Hogar (Suministros y Apps): -${fmt(curHomeCost)}${imputedRentMonthly > 0 ? ` (Incluye Alquiler: ${fmt(imputedRentAnnual * infFactor * yearFrac)})` : ''}` : '',
@@ -10273,7 +10356,7 @@ function updateSafetyMetricsUI(safety) {
         let annualMortPrincipalAmortized = 0;
 
         linkedMortgages.forEach(m => {
-          const amort = calculateLoanAmortizationExact(m.initialPrincipal, m.interestRatePct, m.durationMonths, m.startDate, START_YEAR, new Date().getMonth() + 1, m.monthlyPayment, m.currency, !!m.noMonthlyPayment);
+          const amort = calculateLoanAmortizationExact(m.initialPrincipal, m.interestRatePct, m.durationMonths, m.startDate, START_YEAR, new Date().getMonth() + 1, m.monthlyPayment, m.currency, !!m.noMonthlyPayment, m.repayDate);
           const bal = amort.balance;
           const pmtMonth = m.noMonthlyPayment ? 0 : amort.monthlyPayment;
           mortBal += bal;
@@ -11569,7 +11652,7 @@ const liabSections = [
       if (liabContainer) {
 		liabContainer.innerHTML = liabSections.map(sec => {
           const saldoDe = (lista) => lista.map(l => loanForEngine(l)).reduce((s, l) => {
-            const a = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, new Date().getMonth() + 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment);
+            const a = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, new Date().getMonth() + 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment, l.repayDate);
             return s + a.balance;
           }, 0);
           // Mismo criterio que los activos: sin pareja, la hipoteca de un inmueble de P2 no cuenta y la
@@ -11612,7 +11695,7 @@ const liabSections = [
                       const linkedProp = assetsData.find(a => a.id === l.propertyLink);
                       // Lo que ve el motor: euríbor de hoy en las variables y saldo real si lo hay.
                       const le = loanForEngine(l);
-                      const amort = calculateLoanAmortizationExact(le.initialPrincipal, le.interestRatePct, le.durationMonths, le.startDate, START_YEAR, new Date().getMonth() + 1, le.monthlyPayment, le.currency, !!le.noMonthlyPayment);
+                      const amort = calculateLoanAmortizationExact(le.initialPrincipal, le.interestRatePct, le.durationMonths, le.startDate, START_YEAR, new Date().getMonth() + 1, le.monthlyPayment, le.currency, !!le.noMonthlyPayment, le.repayDate);
                       // Una cuota que no llega a cubrir el interés del mes deja el saldo creciendo
                       // para siempre: cada mes se debe más que el anterior y el préstamo no se
                       // amortiza nunca. Suele ser una errata (una cuota mal tecleada, un tipo de
@@ -11632,7 +11715,7 @@ const liabSections = [
                             ${linkedProp && linkedProp.isSold ? `<span class="block text-[12px] text-amber-400 font-bold">⚠️ Cancelada por venta en año ${linkedProp.soldYear}</span>` : ''}
                             ${cuotaCorta ? `<span class="block text-[12px] text-amber-400 font-bold" title="El interés de este mes (${fmt(interesMensual)}) es mayor que la cuota (${fmt(amort.monthlyPayment)}), así que el saldo sube en vez de bajar y la deuda no se acaba nunca. Revisa la cuota, el tipo o el plazo: si son correctos, la proyección los da por buenos y arrastrará esta deuda creciendo hasta el final.">⚠️ La cuota no cubre los intereses (${fmt(interesMensual)}/mes): el saldo crece</span>` : ''}
                           </td>
-                          ${sec.isFamily ? `<td class="p-2.5 text-slate-300 font-sans">${l.noMonthlyPayment ? '<span class="text-amber-400 font-semibold">Sin pago mensual</span>' : `${l.durationMonths || 12} meses`}</td>` : ''}
+                          ${sec.isFamily ? `<td class="p-2.5 text-slate-300 font-sans">${l.noMonthlyPayment ? '<span class="text-amber-400 font-semibold">Sin pago mensual</span>' + (l.repayDate ? `<span class="block text-[12px] text-brand-textMuted">Se devuelve en ${mesCorto(le.repayDate)}</span>` : '') : `${l.durationMonths || 12} meses`}</td>` : ''}
                           ${sec.isRemaining ? `<td class="p-2.5 text-slate-300 font-sans">${Number.isFinite(amort.monthsRemaining) ? `${amort.monthsRemaining} meses` : '—'}</td>` : ''}
                           ${sec.isAmortizable ? `
                             <td class="p-2.5 text-right text-slate-300">${fmt(toEUR(l.initialPrincipal, l.currency))}</td>
@@ -12165,6 +12248,7 @@ function readDebtModal() {
   const meses = Math.max(1, parseInt(document.getElementById('modalDebtMonths').value) || 1);
   const noMonthlyPayment = sub === 'family_loans' && document.getElementById('modalDebtNoPayment').checked;
   const ancla = Math.max(0, numParam('modalDebtOverride', 0));
+  const repayDate = noMonthlyPayment ? document.getElementById('modalDebtRepay').value : '';
 
   let durationMonths = meses, monthlyPayment = 0;
   if (sub === 'short_term') {
@@ -12180,7 +12264,7 @@ function readDebtModal() {
     currency: document.getElementById('modalDebtCurrency').value || 'EUR',
     initialPrincipal: principal,
     startDate: esHipoteca ? (document.getElementById('modalDebtStart').value || CURRENT_START_DATE) : CURRENT_START_DATE,
-    durationMonths, interestRatePct, monthlyPayment, noMonthlyPayment,
+    durationMonths, interestRatePct, monthlyPayment, noMonthlyPayment, repayDate,
     rateType, spreadPct,
     balanceOverride: esHipoteca ? ancla : 0
   };
@@ -12214,7 +12298,7 @@ function updateDebtModalCalc() {
   const d = readDebtModal();
   const le = loanForEngine(d);
   const [y, m] = CURRENT_START_DATE.split('-').map(Number);
-  const a = calculateLoanAmortizationExact(le.initialPrincipal, le.interestRatePct, le.durationMonths, le.startDate, y, m, le.monthlyPayment, 'EUR', !!le.noMonthlyPayment);
+  const a = calculateLoanAmortizationExact(le.initialPrincipal, le.interestRatePct, le.durationMonths, le.startDate, y, m, le.monthlyPayment, 'EUR', !!le.noMonthlyPayment, le.repayDate);
   const cur = d.currency === 'EUR' ? '€' : d.currency;
   const f = (v) => `${fmtNumber(v, 2)} ${cur}`;
   let txt = '';
@@ -12228,7 +12312,10 @@ function updateDebtModalCalc() {
       : d.durationMonths > 0 ? `Con esa cuota se salda en ${d.durationMonths} meses.`
       : '⚠️ La cuota no cubre los intereses: el saldo crece y la deuda no se acaba nunca.';
   } else if (d.subcategory === 'family_loans') {
-    txt = d.noMonthlyPayment ? 'Sin pago mensual: se debe entera y, si tiene interés, lo capitaliza.' : `Cuota: ${f(d.monthlyPayment)}/mes durante ${d.durationMonths} meses`;
+    const devuelve = d.repayDate ? { ...le, currency: 'EUR' } : null;
+    const [ry, rm] = devuelve ? devuelve.repayDate.split('-').map(Number) : [];
+    txt = devuelve ? `Devuelves ${f(lumpRepaymentEUR(devuelve, devuelve.initialPrincipal, ry, rm))} de una vez en ${MESES[rm - 1]} de ${ry}.${d.repayDate <= CURRENT_START_DATE ? ' El mes elegido ya ha pasado: se cuenta el que viene.' : ''}`
+      : d.noMonthlyPayment ? 'Sin pago mensual: se debe entera y, si tiene interés, lo capitaliza.' : `Cuota: ${f(d.monthlyPayment)}/mes durante ${d.durationMonths} meses`;
   }
   out.innerText = txt;
 }
@@ -12256,6 +12343,7 @@ function openAddDebtModal(forcedSubcategory) {
   document.getElementById('modalDebtPayment').value = base.pago;
   document.getElementById('modalDebtOverride').value = '';
   document.getElementById('modalDebtNoPayment').checked = (sub === 'family_loans');
+  setMonthField('modalDebtRepay', '');
   toggleDebtModalFields();
   document.getElementById('debtModal').classList.remove('hidden');
   document.getElementById('debtModal').classList.add('flex');
@@ -12284,6 +12372,7 @@ function editDebtModal(id) {
   document.getElementById('modalDebtPayment').value = cuota;
   document.getElementById('modalDebtOverride').value = Number(l.balanceOverride) > 0 ? l.balanceOverride : '';
   document.getElementById('modalDebtNoPayment').checked = !!l.noMonthlyPayment;
+  setMonthField('modalDebtRepay', l.repayDate || '');
   toggleDebtModalFields();
   document.getElementById('debtModal').classList.remove('hidden');
   document.getElementById('debtModal').classList.add('flex');
@@ -12298,6 +12387,7 @@ function closeDebtModal() {
 
 function toggleNoPaymentUI() {
   const isNoPayment = document.getElementById('modalDebtNoPayment')?.checked;
+  document.getElementById('modalDebtRepayField').classList.toggle('hidden', !isNoPayment);
   ['modalDebtPayment', 'modalDebtMonths'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -12420,6 +12510,8 @@ let expDebounceTimer = null;
       familyExpenses.vacations = getNum('exp_vacations');
       familyExpenses.vehicle = getNum('exp_vehicle');
       familyExpenses.otherFixed = getNum('exp_otherFixed');
+      // Solo si se está usando: con las etapas, el campo está escondido y no dice nada.
+      if (document.getElementById('eduMode')?.value === 'propio') familyExpenses.education = getNum('exp_education');
 
       clearTimeout(expDebounceTimer);
       expDebounceTimer = setTimeout(() => {
@@ -12441,6 +12533,7 @@ let expDebounceTimer = null;
       setNum('exp_vacations', familyExpenses.vacations);
       setNum('exp_vehicle', familyExpenses.vehicle);
       setNum('exp_otherFixed', familyExpenses.otherFixed);
+      setNum('exp_education', Number(familyExpenses.education) || 0);
       updateChildrenAgesUI();
     }
 
@@ -12452,7 +12545,7 @@ let expDebounceTimer = null;
 const MACRO_KNOWN_KEYS = ['stockGrowth', 'divYield', 'cashYield', 'bondYield', 'tipsRealYield', 'goldRealReturn', 'goldPricePerGram',
   'inflation', 'propertyInflation', 'propertyInflationCoupled', 'pensionGrowthCoupled', 'expenseChange', 'expenseReduction',
   'countPublicPension', 'legalPensionAge', 'rentInflation', 'rentInflationCoupled', 'pensionGrowth', 'reRentalYield', 'reMaint',
-  'reOpex', 'reDeduction', 'bufferMonths', 'retireAgeP1', 'retireAgeP2', 'surplusDest', 'deficitDest', 'ccaa', 'eduGuarderia',
+  'reOpex', 'reDeduction', 'bufferMonths', 'retireAgeP1', 'retireAgeP2', 'surplusDest', 'deficitDest', 'ccaa', 'eduMode', 'eduGuarderia',
   'eduColegio', 'eduUniversidad', 'chartHorizon', 'ppContribution', 'elderCareMonthly', 'elderCareAge', 'childrenEmancipationAge',
   'robHorizonAge', 'mcSigma', 'mcMeanRev'];
 const TOP_KNOWN_KEYS = ['version', 'exportDate', 'otherPensions', 'careers', 'familyExpenses', 'hasPartner', 'childrenAges', 'familyMembers',
@@ -12562,6 +12655,7 @@ function buildStateObject() {
       surplusDest: getVal('surplusDest'),
       deficitDest: getVal('deficitDest'),
       ccaa: getVal('selCCAAParam'),
+      eduMode: getVal('eduMode'),
       eduGuarderia: getVal('eduGuarderia'),
       eduColegio: getVal('eduColegio'),
       eduUniversidad: getVal('eduUniversidad'),
@@ -12725,7 +12819,7 @@ function sanearEstado(parsed) {
   if (esObj(parsed.familyExpenses)) {
     const nombres = { food: 'comida', clothes: 'ropa y calzado', supplies_p: 'salud y cuidado personal', transport: 'transporte', other_p: 'ocio y otros',
       supplies_h: 'suministros', subs: 'internet y suscripciones', otherHouse: 'mantenimiento del hogar', rent_imputed: 'alquiler de la vivienda',
-      housekeeper: 'empleado del hogar', vacations: 'vacaciones y viajes', vehicle: 'vehículos y reparaciones', otherFixed: 'otros gastos anuales fijos' };
+      housekeeper: 'empleado del hogar', vacations: 'vacaciones y viajes', vehicle: 'vehículos y reparaciones', otherFixed: 'otros gastos anuales fijos', education: 'educación' };
     for (const k of Object.keys(parsed.familyExpenses)) importe(parsed.familyExpenses, k, `gasto en ${nombres[k] || k}`);
   }
   if (Array.isArray(parsed.childrenAges)) {
@@ -12778,6 +12872,13 @@ function sanearEstado(parsed) {
         cambios.push(`${e}: fecha de inicio «${s.slice(0, 20)}» no válida, se usa la de hoy (${CURRENT_START_DATE})`);
         l.startDate = CURRENT_START_DATE;
       } else if (s.length !== 7) l.startDate = s.slice(0, 7);
+    }
+    // El mes de devolución solo vale en una deuda sin cuota. Uno ilegible se quita y se dice.
+    if (l.repayDate !== undefined) {
+      const s = String(l.repayDate ?? '');
+      const m = FECHA_MES_RE.exec(s);
+      if (s && (!m || Number(m[1]) < 1900 || Number(m[1]) > 2100)) cambios.push(`${e}: mes de devolución «${s.slice(0, 20)}» no válido, se deja sin fecha`);
+      l.repayDate = l.noMonthlyPayment && m && Number(m[1]) >= 1900 && Number(m[1]) <= 2100 ? s.slice(0, 7) : '';
     }
   });
 
@@ -12859,6 +12960,13 @@ function applyStateObject(parsed) {
   const rentDelFichero = parsed.familyExpenses ? parsed.familyExpenses.rent_imputed : undefined;
   const rentAusente = !(rentDelFichero !== '' && rentDelFichero !== null && rentDelFichero !== undefined && Number.isFinite(Number(rentDelFichero)));
   if (rentAusente) familyExpenses.rent_imputed = rentPrevio;
+  // Balance escribe lo que se paga en educación y nada más. Un fichero sin la elección guardada usa ese
+  // gasto si lo trae, y si no, las etapas.
+  const eduGuardado = parsed.macro && parsed.macro.eduMode;
+  if (['etapas', 'propio'].includes(eduGuardado) || parsed.familyExpenses) {
+    document.getElementById('eduMode').value = ['etapas', 'propio'].includes(eduGuardado) ? eduGuardado
+      : (Number(familyExpenses.education) > 0 ? 'propio' : 'etapas');
+  }
 
   // 3. Estado de Pareja e Hijos
   // Balance guarda el hogar como un número (`familyMembers`) y no sabe de parejas ni de edades; este
@@ -13098,6 +13206,8 @@ function applyStateObject(parsed) {
   if (avisoEdadesHijos) avisos.push('El fichero solo trae el número de personas del hogar, no las edades de los hijos: revisa las edades de los hijos en el apartado de gastos familiares.');
   if (avisoPensionesRecortadas) avisos.push(`El fichero trae ${avisoPensionesRecortadas} otras pensiones y se admiten ${OTHER_PENSIONS_MAX} por fichero: se han conservado las ${OTHER_PENSIONS_MAX} primeras.`);
   if (rentAusente && !assetsData.some(a => a.category === 'real_estate' && a.useType === 'habitual' && enPlan(a))) avisos.push('Revisa el alquiler de tu vivienda en Familia y Gastos: el fichero no lo trae y no tienes vivienda habitual en propiedad, así que se cuenta el que había (' + fmtNumber(familyExpenses.rent_imputed, 0) + ' €/mes).');
+  if (document.getElementById('eduMode').value === 'etapas' && Number(familyExpenses.education) > 0) avisos.push(`El fichero trae ${fmtNumber(familyExpenses.education, 0)} € al año en educación, pero tienes elegido el cálculo por etapas. Para usar tu gasto, cámbialo en Familia y Gastos.`);
+  if (document.getElementById('eduMode').value === 'propio' && Number(familyExpenses.education) > 0 && !childrenAges.length) avisos.push('El gasto en educación del fichero no se cuenta: no hay hijos en Familia y Gastos.');
   if (avisoHogarRecortado) avisos.push(`El fichero indica ${avisoHogarRecortado} personas en el hogar y este simulador admite como máximo pareja y 5 hijos (7 personas): el hogar se ha recortado.`);
   return avisos.join('\n\n');
 }
@@ -13589,7 +13699,7 @@ function generatePDFReport() {
     let sumWeightedRate = 0;
 
     const liabRowsHtml = activeLiabs.map(l => {
-      const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, new Date().getMonth() + 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment);
+      const amort = calculateLoanAmortizationExact(l.initialPrincipal, l.interestRatePct, l.durationMonths, l.startDate, START_YEAR, new Date().getMonth() + 1, l.monthlyPayment, l.currency, !!l.noMonthlyPayment, l.repayDate);
       totalPasivosHoy += amort.balance;
       const cuota = l.noMonthlyPayment ? 0 : amort.monthlyPayment;
       cuotaTotalMensual += cuota;
@@ -13605,7 +13715,7 @@ function generatePDFReport() {
           <td style="text-align: center; color: #64748b;">${l.currency || 'EUR'}</td>
           <td style="color: #e11d48; font-weight: 700;">${fmt(amort.balance)}</td>
           <td>${fmtNumber(l.interestRatePct || 0, 2)}%</td>
-          <td style="color: #e11d48; font-weight: 600;">${l.noMonthlyPayment ? '0 €/m' : `-${fmt(cuota)}/m`}</td>
+          <td style="color: #e11d48; font-weight: 600;">${l.noMonthlyPayment ? (l.repayDate ? `Se devuelve en ${mesCorto(l.repayDate)}` : '0 €/m') : `-${fmt(cuota)}/m`}</td>
         </tr>
       `;
     }).join('');
@@ -13661,6 +13771,7 @@ function generatePDFReport() {
       ['Colchón de seguridad', pdfTxt('valBufferMonthsParam', '6m')],
       ['Caja mínima', pdfTxt('valMinCashParam', '0')],
       ['Aport. plan pensiones', `${fmt(Number(pdfVal('param_ppContribution', 1500)) || 0)}/año`],
+      ['Educación', pdfVal('eduMode', 'etapas') === 'propio' ? `${fmt(Number(familyExpenses.education) || 0)}/año` : 'Por etapas'],
       ['Edad de emancipación', `${pdfVal('exp_childrenEmancipationAge', 25)} años`],
       ['Cuidados mayores', `${fmt(Number(pdfVal('exp_elderCareMonthly', 500)) || 0)}/mes desde ${pdfVal('exp_elderCareAge', 80)} a.`],
       ['Destino excedente', pdfSel('surplusDest', '—')],

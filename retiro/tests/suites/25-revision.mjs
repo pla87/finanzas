@@ -568,9 +568,8 @@ export default async function run({ open, assert, near, capturePdf }) {
     const { browser, page } = await open();
     try {
       const r = await page.evaluate(() => {
-        // getGeneralBaseBreakdown recibe el bruto: se le suman los 2.000 € de gastos deducibles
-        // para entrar con el rendimiento neto que se quiere.
-        const red = (rn) => getGeneralBaseBreakdown(rn + 2000).workReduction;
+        // El rendimiento de los tramos es el de antes de los 2.000 € de otros gastos (art. 19.2.f).
+        const red = (rn) => getGeneralBaseBreakdown(rn).workReduction;
         return {
           r1: red(10000), r2: red(14852), r3: red(16000), r4: red(17673.52), r5: red(18000), r6: red(19747.5), r7: red(25000),
           ss: calculateWorkerSocialSecurity(34000), ssTope: calculateWorkerSocialSecurity(100000),

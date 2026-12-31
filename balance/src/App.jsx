@@ -929,7 +929,8 @@ const applyCountryPreset = () => {
   // un bono que hereda el 6% de revalorización de la bolsa no significa nada.
   const changeStockClass = (stockClass) => {
     const era = isEquityClass(editingAsset);
-    let next = { ...editingAsset, stockClass };
+    // La rentabilidad propia era del tipo anterior: un ETF al 6,5 % pasado a oro no rinde un 6,5 %.
+    let next = { ...editingAsset, stockClass, cashReturnCoupled: undefined, capitalReturnCoupled: undefined };
     if (stockClass === 'bonds') {
       next = { ...next, stockType: 'fund', cashReturnPct: Number(macroParams.bondYieldPct) || 0, capitalReturnPct: 0 };
     } else if (stockClass === 'tips' || stockClass === 'gold') {
@@ -4057,7 +4058,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_subcategory}</label>
                     <select
                       value={editingAsset.subcategory}
-                      onChange={e => setEditingAsset({ ...editingAsset, subcategory: e.target.value })}
+                      onChange={e => setEditingAsset({ ...editingAsset, subcategory: e.target.value, cashReturnCoupled: undefined, capitalReturnCoupled: undefined })}
                       className={`w-full border rounded-lg p-2.5 outline-none ${themeClasses.input}`}
                     >
                       {['cash', 'stocks', 'real_estate', 'pensions', 'tangibles'].map(k => (
@@ -4455,7 +4456,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </label>
                           <select
                             value={editingAsset.useType || 'habitual'}
-                            onChange={e => setEditingAsset({ ...editingAsset, useType: e.target.value })}
+                            onChange={e => setEditingAsset({ ...editingAsset, useType: e.target.value, cashReturnCoupled: undefined })}
                             className={`w-full h-10 border rounded-lg p-2.5 outline-none ${themeClasses.input}`}
                           >
                             <option value="habitual">{t.use_habitual}</option>
@@ -4768,7 +4769,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       />
                     </div>
                     <div>
-                      <label className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end whitespace-nowrap`}>
+                      <label className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end`}>
                         {editingLiability.rateType === 'variable' ? t.field_spread : t.field_interest_rate}
                       </label>
                       <div className="relative flex items-center">
@@ -4897,7 +4898,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       />
                     </div>
                     <div className="col-span-2">
-                      <label className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end whitespace-nowrap`}>{t.field_interest_rate}</label>
+                      <label className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end`}>{t.field_interest_rate}</label>
                       <div className="relative flex items-center">
                         <FormattedNumberInput
                           value={editingLiability.interestRatePct || 0}

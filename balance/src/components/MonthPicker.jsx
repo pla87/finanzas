@@ -30,11 +30,19 @@ export function MonthPicker({ id, value, onChange, lang, labels, labelledBy, min
   useEffect(() => {
     if (!open) return undefined;
     const fuera = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    // Escape cierra el panel, no la ficha entera. Se escucha arriba del todo porque al pulsar un hueco o
+    // un mes apagado el foco se va del panel, y la tecla ya no pasaba por aquí.
+    const escape = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      setOpen(false); button.current?.focus();
+    };
     document.addEventListener('pointerdown', fuera);
+    window.addEventListener('keydown', escape, true);
     // La ficha se desplaza por dentro: abierto abajo del todo, el panel quedaba cortado.
     box.current?.querySelector('.mes-panel')?.scrollIntoView({ block: 'nearest' });
     (box.current?.querySelector('[aria-pressed="true"]') || box.current?.querySelector('.mes-anio input'))?.focus();
-    return () => document.removeEventListener('pointerdown', fuera);
+    return () => { document.removeEventListener('pointerdown', fuera); window.removeEventListener('keydown', escape, true); };
   }, [open]);
 
   const nombre = (i, month) => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { month }).format(new Date(2024, i, 1));
@@ -48,9 +56,8 @@ export function MonthPicker({ id, value, onChange, lang, labels, labelledBy, min
       ref={box}
       onKeyDown={(e) => {
         if (!open) return;
-        // Escape cierra el panel, no la ficha entera; y Enter en el año no la guarda.
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); cerrar(); }
-        else if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+        // Enter en el año no guarda la ficha.
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
       }}
     >
       <button

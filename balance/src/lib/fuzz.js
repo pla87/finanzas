@@ -55,7 +55,9 @@ export function escenarioAleatorio(seed, { duro = 0.15 } = {}) {
       value: raro() ? elige([0, 0.01, 1e9]) : Math.round(uni(500, 900000)),
       cashReturnPct: raro() ? elige([0, 100]) : Math.round(uni(0, 8) * 100) / 100,
       useReturnPct: 0,
-      capitalReturnPct: raro() ? elige([-20, 0, 50]) : Math.round(uni(-2, 9) * 100) / 100,
+      // El azar se consume igual con el efectivo, para no mover las semillas clavadas; pero se guarda a 0,
+      // como hace su ficha.
+      capitalReturnPct: (raro() ? elige([-20, 0, 50]) : Math.round(uni(-2, 9) * 100) / 100) * (sub === 'cash' ? 0 : 1),
       monthlyRent: 0,
       useType: 'habitual'
     };

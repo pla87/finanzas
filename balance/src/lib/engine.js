@@ -28,7 +28,7 @@ import {
   assetClassOf,
   pensionTypeOf,
   numeroOr,
-  hayViviendaHabitual
+  gastoMensual
 } from './finance.js';
 import { COUNTRY_PRESETS } from './presets.js';
 import { wealthTaxDue } from './wealthTax.js';
@@ -55,10 +55,6 @@ export function computeBalance({
   let cashRetBase = 0;
 
   let primaryHomeAssetVal = 0;
-  // Qué activos son la vivienda habitual, para saber qué hipotecas pesan
-  // sobre ella cuando el fichero trae el vínculo (`propertyLink`, que escribe
-  // Retiro) y para repartir la deuda a prorrata cuando no lo trae.
-  const primaryHomeIds = new Set();
   let rentalCashflowMonthly = 0;
   let dividendCashflowMonthly = 0;
   let interestCashflowMonthly = 0;
@@ -96,7 +92,6 @@ export function computeBalance({
 
     if (a.subcategory === 'real_estate' && a.useType === 'habitual') {
       primaryHomeAssetVal += valBase;
-      if (a.id !== undefined && a.id !== null) primaryHomeIds.add(String(a.id));
     }
 
     let itemCapPct = Number(a.capitalReturnPct) || 0;
@@ -160,9 +155,10 @@ export function computeBalance({
   let debtInterestBase = 0;
   let monthlyDebtPayments = 0;
   let debtCancellationCost = 0;
-  let mortgageDebtBase = 0;
   let mortgageDebtOnPrimaryHome = 0;
-  let algunaHipotecaVinculada = false;
+  let hipotecaSinVinculo = 0;
+  const inmueblesConVinculo = new Set();
+  const inmuebles = assets.filter(a => a.subcategory === 'real_estate');
 
   const liabilityCategoryTotals = { short_term: 0, personal_loans: 0, family_loans: 0, mortgages: 0 };
 
@@ -187,23 +183,28 @@ export function computeBalance({
     );
 
     if (l.subcategory === 'mortgages') {
-      mortgageDebtBase += valBase;
-      if (l.propertyLink) {
-        algunaHipotecaVinculada = true;
-        if (primaryHomeIds.has(String(l.propertyLink))) mortgageDebtOnPrimaryHome += valBase;
+      // Un vínculo a un inmueble que ya no está no dice nada: esa hipoteca se reparte como las demás.
+      const inmueble = l.propertyLink && inmuebles.find(a => String(a.id) === String(l.propertyLink));
+      if (inmueble) {
+        inmueblesConVinculo.add(inmueble);
+        if (inmueble.useType === 'habitual') mortgageDebtOnPrimaryHome += valBase;
+      } else {
+        hipotecaSinVinculo += valBase;
       }
     }
   });
 
-  // Cuánta hipoteca pesa sobre la vivienda habitual. Si alguna deuda trae el
-  // vínculo al inmueble, mandan los vínculos y punto. Si no —las fichas de
-  // aquí no piden ese dato—, se reparte la deuda hipotecaria entre los
-  // inmuebles a prorrata de su valor: con una casa y una hipoteca, que es el
-  // caso corriente, sale exacto.
-  const realEstateBase = assetCategoryTotals.real_estate;
-  const primaryHomeDebt = algunaHipotecaVinculada
-    ? mortgageDebtOnPrimaryHome
-    : (realEstateBase > 0 ? mortgageDebtBase * (primaryHomeAssetVal / realEstateBase) : 0);
+  // Cuánta hipoteca pesa sobre la vivienda habitual. Manda el vínculo al
+  // inmueble en las que lo traen (lo escribe Retiro; las fichas de aquí no lo
+  // piden). Las demás se reparten a prorrata del valor entre los inmuebles que
+  // no tengan ya la suya: con una casa y una hipoteca, que es el caso
+  // corriente, sale exacto.
+  const sinHipoteca = inmuebles.filter(a => !inmueblesConVinculo.has(a));
+  const candidatos = sinHipoteca.length > 0 ? sinHipoteca : inmuebles;
+  const valorDe = (lista) => lista.reduce((sum, a) => sum + toBase(a.value, a.currency), 0);
+  const valorCandidatos = valorDe(candidatos);
+  const primaryHomeDebt = mortgageDebtOnPrimaryHome + (valorCandidatos > 0
+    ? hipotecaSinVinculo * (valorDe(candidatos.filter(a => a.useType === 'habitual')) / valorCandidatos) : 0);
 
   // Lo que de verdad quedaría en la cuenta al final de todo.
   const liquidationValue = grossLiquidation - capitalGainsTax - debtCancellationCost;
@@ -250,19 +251,10 @@ export function computeBalance({
   const roeFinancial = netWorth > 0 ? (netFinancialReturnBase / netWorth) * 100 : 0;
 
   // Gastos
-  const sumPersonMonthly = Object.values(expenses.person_monthly || {}).reduce((acc, v) => acc + Number(v), 0);
-  // El alquiler de tu vivienda es un gasto solo si no tienes una en propiedad:
-  // con vivienda habitual no se paga, y contarlo sería sumar un coste que no
-  // existe. La ficha lo enseña apagado en ese caso; aquí es donde se decide.
-  const alquilerIntroducido = Math.max(0, Number((expenses.household_monthly || {}).rent) || 0);
-  const alquilerCuenta = !hayViviendaHabitual(assets);
-  const alquilerMensual = alquilerCuenta ? alquilerIntroducido : 0;
-  const sumHouseholdMonthly = Object.entries(expenses.household_monthly || {})
-    .reduce((acc, [k, v]) => acc + (k === 'rent' ? alquilerMensual : Number(v)), 0);
-  const sumFamilyAnnual = Object.values(expenses.family_annual || {}).reduce((acc, v) => acc + Number(v), 0);
-
-  const validFamilyMembers = Math.max(1, Number(familyMembers) || 1);
-  const totalMonthlyExpenses = (sumPersonMonthly * validFamilyMembers) + sumHouseholdMonthly + (sumFamilyAnnual / 12);
+  const {
+    miembros: validFamilyMembers, persona: sumPersonMonthly, hogar: sumHouseholdMonthly, anual: sumFamilyAnnual,
+    alquilerCuenta, alquilerMensual, total: totalMonthlyExpenses
+  } = gastoMensual(expenses, familyMembers, assets);
   const totalAnnualExpenses = totalMonthlyExpenses * 12;
 
   const leanMonthlyExpenses = totalMonthlyExpenses * 0.60;

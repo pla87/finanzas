@@ -4,6 +4,7 @@ import {
   calculateLoanAmortization,
   paymentForBalance,
   calculateFamilyLoanPayment,
+  recalcularPrestamoFamiliar,
   calculateFamilyLoanMonths,
   rendimientosDeInmueble,
   alEditarActivo,
@@ -336,6 +337,7 @@ function App() {
     // identidad, así que una marca que no llegue a usarse no puede tragarse un
     // cambio posterior.
     const omitirSincroniaMacro = useRef(null);
+    const enganche = useRef(null);
     useEffect(() => {
       const antes = macroAnterior.current;
       macroAnterior.current = macroParams;
@@ -344,7 +346,15 @@ function App() {
         return;
       }
       if (omitirSincroniaMacro.current === macroParams) return;
-      setAssets(prev => syncAssetRatesToMacro(prev, macroParams, antes));
+      // Se sincroniza en cada tecla, y al escribir «8,5» se pasa por el 8: un fondo con un 8 propio se quedaba
+      // enganchado. Siguen a la bolsa solo los que la seguían al empezar a escribir en ese campo.
+      const campo = document.activeElement;
+      if (enganche.current?.campo !== campo || campo === document.body) {
+        const bolsa = numeroOr(antes?.stockGrowthPct, DEFAULT_MACRO_PARAMS.stockGrowthPct);
+        enganche.current = { campo, ids: new Set(assets.filter(a => Number(a.capitalReturnPct) === bolsa).map(a => a.id)) };
+      }
+      const { ids } = enganche.current;
+      setAssets(prev => syncAssetRatesToMacro(prev, macroParams, antes, ids));
     }, [macroParams]);
 
   // Lo guardado en este navegador puede venir de cuando se admitían diez
@@ -530,6 +540,8 @@ function App() {
 
   const handleClearSampleData = () => {
     if (!window.confirm(t.confirm_clear_samples)) return;
+    // «Deshacer» un borrado de antes traía de vuelta los ejemplos que se acaban de vaciar.
+    setPendingUndo(null);
     setAssets(prev => prev.filter(a => !String(a.name || '').includes('(EJEMPLO)')));
     setLiabilities(prev => prev.filter(l => !String(l.name || '').includes('(EJEMPLO)')));
   };
@@ -812,7 +824,8 @@ const applyImportPreview = () => {
       omitirSincroniaMacro.current = next.macroParams;
       setMacroParams(next.macroParams);
     }
-    if (next.assets) setAssets(next.assets);
+    // El fichero trae el precio del día en que se guardó: se pone al de hoy, como al abrir la página.
+    if (next.assets) setAssets(marketDataMeta && !isOfflineRates ? refreshHoldingsFromMarket(next.assets, tickersDb).assets : next.assets);
     if (next.liabilities) setLiabilities(next.liabilities);
     // Un fichero guardado con otra divisa base trae los gastos en esa
     // divisa. Los activos llevan la suya y se convierten solos, pero los
@@ -1083,6 +1096,10 @@ if (liabilityToSave.subcategory === 'personal_loans') {
         // lugar de amortizarla en un mes y borrarla del balance.
         liabilityToSave.value = p;
         liabilityToSave.monthlyPayment = 0;
+      } else {
+        // Sin importe no hay deuda, salvo el saldo real que se haya escrito. Quedaban los 50.000 € de partida.
+        liabilityToSave.value = Number(liabilityToSave.balanceOverride) || 0;
+        liabilityToSave.monthlyPayment = 0;
       }
     } else if (liabilityToSave.subcategory === 'family_loans') {
       // Aquí el valor es el saldo que queda hoy: no hay cuadro de
@@ -1090,7 +1107,6 @@ if (liabilityToSave.subcategory === 'personal_loans') {
       liabilityToSave.value = Number(liabilityToSave.value) || 0;
       if (liabilityToSave.noMonthlyPayment) {
         liabilityToSave.monthlyPayment = 0;
-        delete liabilityToSave.durationMonths;
       } else {
         liabilityToSave.monthlyPayment = Number(liabilityToSave.monthlyPayment) || 0;
         // Una cuota que no cubre los intereses no acaba nunca: «infinito» no es un plazo que guardar.
@@ -1169,6 +1185,7 @@ if (liabilityToSave.subcategory === 'personal_loans') {
         .replace('{count}', String(d.detail.productiveCount))
         .replace('{fx}', formatNumber(d.detail.foreignCurrencyPct, 1));
     }
+    if (d.id === 'solvency' && d.unit === 'currency') return t.audit_read_solvency_abs.replace('{value}', v);
     return t[`audit_read_${d.id}`].replace('{value}', v);
   };
 
@@ -1180,6 +1197,8 @@ if (liabilityToSave.subcategory === 'personal_loans') {
 
     switch (a.id) {
       case 'grow_net_worth':
+        // Sin gastos el objetivo está en euros: leído como años salían «100.000 años de gastos».
+        if (d.unit === 'currency') return t.audit_do_grow_net_worth_abs.replace('{amount}', amount || '').replace('{target}', formatCurrency(a.value));
         return t.audit_do_grow_net_worth
           .replace('{amount}', amount || '')
           .replace('{target}', formatYears(a.value, 0));
@@ -4867,7 +4886,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {(() => {
                     // Misma función que usa el balance, para que lo que se
                     // ve aquí sea exactamente lo que se va a guardar.
-                    const c = resolveLiability(editingLiability, new Date(), { euriborPct });
+                    const c = resolveLiability(Number(editingLiability.initialPrincipal) > 0 ? editingLiability : { ...editingLiability, value: 0, monthlyPayment: 0 }, new Date(), { euriborPct });
                     return (
                       <div className={`p-2.5 rounded-lg border space-y-1 text-[13px] ${themeClasses.cardInner}`}>
                         <div className="flex justify-between font-sans">
@@ -4902,15 +4921,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <FormattedNumberInput
                         value={editingLiability.value || 0}
                         range={[0, MAX_IMPORTE]}
-                        onChange={v => {
-                          const months = Number(editingLiability.durationMonths) || 1;
-                          const rate = Number(editingLiability.interestRatePct) || 0;
-                          setEditingLiability({
-                            ...editingLiability,
-                            value: v,
-                            monthlyPayment: calculateFamilyLoanPayment(v, rate, months)
-                          });
-                        }}
+                        onChange={v => setEditingLiability(recalcularPrestamoFamiliar(editingLiability, { value: v }))}
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
                       />
@@ -4923,15 +4934,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         range={LIMITE_TIPO_DEUDA}
                           decimals={2}
                           min={0}
-                          onChange={newRate => {
-                            const principal = Number(editingLiability.value) || 0;
-                            const months = Number(editingLiability.durationMonths) || 1;
-                            setEditingLiability({
-                              ...editingLiability,
-                              interestRatePct: newRate,
-                              monthlyPayment: calculateFamilyLoanPayment(principal, newRate, months)
-                            });
-                          }}
+                          onChange={newRate => setEditingLiability(recalcularPrestamoFamiliar(editingLiability, { interestRatePct: newRate }))}
                           className={`w-full border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
                         />
                         <span className="absolute right-2.5 text-xs text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
@@ -4947,20 +4950,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <input
                       type="checkbox"
                       checked={!!editingLiability.noMonthlyPayment}
-                      onChange={e => setEditingLiability({
-                        ...editingLiability,
-                        noMonthlyPayment: e.target.checked,
-                        // Al marcarla la cuota se va a cero; al desmarcarla
-                        // se recalcula con el plazo que hubiera, para no
-                        // dejar una deuda a plazos sin cuota.
-                        monthlyPayment: e.target.checked
-                          ? 0
-                          : calculateFamilyLoanPayment(
-                              Number(editingLiability.value) || 0,
-                              Number(editingLiability.interestRatePct) || 0,
-                              Number(editingLiability.durationMonths) || 1
-                            )
-                      })}
+                      // Al marcarla la cuota se va a cero; al desmarcarla se recalcula con el
+                      // plazo que hubiera, para no dejar una deuda a plazos sin cuota.
+                      onChange={e => setEditingLiability(recalcularPrestamoFamiliar(editingLiability, { noMonthlyPayment: e.target.checked }))}
                       className="w-4 h-4 mt-0.5 rounded border-brand-border bg-brand-bg accent-[color:var(--color-brand-accent)] flex-shrink-0"
                     />
                     <span className={`${themeClasses.textTitle} font-medium leading-snug`}>{t.field_no_monthly_payment}</span>

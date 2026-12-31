@@ -207,7 +207,7 @@ const SUBTIPO_DE_LA_CATEGORIA_RETIRO = { stocks: 'growth', divStocks: 'dividend'
 // anterior: si el usuario le puso la suya (un ETF al 6,5 % con la bolsa al 6),
 // es un dato de la posición y cambiar otro ajuste no se la puede pisar. Sin
 // `anteriores` no hay forma de saber quién seguía a quién y no se toca a nadie.
-export function syncAssetRatesToMacro(assets, macroParams, anteriores) {
+export function syncAssetRatesToMacro(assets, macroParams, anteriores, enganchados = null) {
   const inflacion = numeroOr(macroParams?.inflationPct, DEFAULT_MACRO_PARAMS.inflationPct);
   return (assets || []).map(a => {
     if (a.subcategory === 'real_estate') {
@@ -228,7 +228,7 @@ export function syncAssetRatesToMacro(assets, macroParams, anteriores) {
     // reparte, que es como lo modela Retiro, y no se le pisa con la bolsa entera.
     if (clase === 'growth' && a.stockType === 'fund' && anteriores) {
       const antes = numeroOr(anteriores.stockGrowthPct, DEFAULT_MACRO_PARAMS.stockGrowthPct);
-      if (Number(a.capitalReturnPct) === antes) {
+      if (Number(a.capitalReturnPct) === antes && (!enganchados || enganchados.has(a.id))) {
         return { ...a, capitalReturnPct: numeroOr(macroParams?.stockGrowthPct, 0) };
       }
     }
@@ -326,6 +326,20 @@ function tipoSinRecortar(liability, euriborPct) {
   return euribor + (Number(liability.spreadPct) || 0);
 }
 
+// La cuota de un préstamo familiar cuando cambia el importe, el tipo o la casilla «sin pago mensual».
+// Manda el plazo. Si no lo hay —la cuota no cubría los intereses, o se guardó sin cuota—, se conserva la
+// cuota escrita, y a falta de las dos se proponen tres años: con «un mes» la deuda entera era la cuota.
+export function recalcularPrestamoFamiliar(l, cambios) {
+  const next = { ...l, ...cambios };
+  if (next.noMonthlyPayment) return { ...next, monthlyPayment: 0 };
+  const plazo = Number(next.durationMonths);
+  if (!(Number.isFinite(plazo) && plazo >= 1) && Number(next.monthlyPayment) > 0) {
+    return { ...next, durationMonths: calculateFamilyLoanMonths(next.value, next.interestRatePct, next.monthlyPayment) };
+  }
+  const durationMonths = Number.isFinite(plazo) && plazo >= 1 ? plazo : 36;
+  return { ...next, durationMonths, monthlyPayment: calculateFamilyLoanPayment(next.value, next.interestRatePct, durationMonths) };
+}
+
 export function calculateFamilyLoanPayment(principal, annualRatePct, months) {
   const P = Math.max(0, Number(principal) || 0);
   const r = Math.max(0, Number(annualRatePct) || 0) / 100 / 12;
@@ -344,9 +358,8 @@ export function calculateFamilyLoanMonths(principal, annualRatePct, payment) {
   if (r <= 0.00001) return Math.max(1, Math.ceil(P / pmt));
   if (pmt <= P * r) return Infinity;
   const denominator = pmt - P * r;
-  if (denominator <= 0) return 360;
   const n = Math.log(pmt / denominator) / Math.log(1 + r);
-  return isNaN(n) || !isFinite(n) ? 360 : Math.min(360, Math.max(1, Math.ceil(n)));
+  return Math.min(MAX_PLAZO_MESES, Math.max(1, Math.ceil(n)));
 }
 
 // Rendimiento de uso de la vivienda habitual cuando no se ha escrito un alquiler imputado: un 3,5 %
@@ -605,7 +618,8 @@ export function resolveLiability(l, now = new Date(), { euriborPct } = {}) {
       };
     }
 
-    return { value: calc.currentBalance, monthlyPayment: calc.monthlyPayment, ratePct, isAnchored: false, noMonthlyPayment: false };
+    // Acabado el plazo, la cuota también se acaba: se seguía cobrando para siempre sobre un saldo de cero.
+    return { value: calc.currentBalance, monthlyPayment: calc.monthsRemaining > 0 ? calc.monthlyPayment : 0, ratePct, isAnchored: false, noMonthlyPayment: false };
   }
 
   // Sin plazo utilizable no hay cuadro que correr y se conserva lo guardado
@@ -1869,6 +1883,24 @@ export function parseLocaleNumber(text, locale = 'es-ES', decimals = 0, miles = 
   return decimals === 0 ? Math.round(num) : num;
 }
 
+// --- GASTO MENSUAL DEL HOGAR ---
+
+// Única definición: la usan el motor y la vista previa de una carga.
+export function gastoMensual(expenses, familyMembers, assets) {
+  const suma = (grupo) => Object.values(grupo || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  const e = expenses || {};
+  const miembros = Math.max(1, Number(familyMembers) || 1);
+  // El alquiler de tu vivienda es un gasto solo si no tienes una en propiedad:
+  // con vivienda habitual no se paga, y contarlo sería sumar un coste que no
+  // existe. La ficha lo enseña apagado en ese caso; aquí es donde se decide.
+  const alquilerIntroducido = Math.max(0, Number(e.household_monthly?.rent) || 0);
+  const alquilerCuenta = !hayViviendaHabitual(assets);
+  const alquilerMensual = alquilerCuenta ? alquilerIntroducido : 0;
+  const persona = suma(e.person_monthly), anual = suma(e.family_annual);
+  const hogar = suma({ ...e.household_monthly, rent: alquilerMensual });
+  return { miembros, persona, hogar, anual, alquilerCuenta, alquilerMensual, total: persona * miembros + hogar + anual / 12 };
+}
+
 // --- RESUMEN DE UNA COPIA ANTES DE CARGARLA ---
 
 // Cargar una copia reemplaza todo el balance. Este resumen es lo que se
@@ -1879,11 +1911,9 @@ export function summarizeImport(next, current, baseCurrency, exchangeRates) {
   const sum = (items) => (items || []).reduce(
     (acc, i) => acc + convertToBase(i.value, i.currency, baseCurrency, exchangeRates), 0
   );
-  const monthly = (e) => {
-    if (!e) return null;
-    const g = (o) => Object.values(o || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-    return g(e.person_monthly) + g(e.household_monthly) + g(e.family_annual) / 12;
-  };
+  // La misma cifra que enseña Gastos: por miembros y sin el alquiler si hay vivienda habitual.
+  const assetsTrasCargar = next.assets || current.assets || [];
+  const miembrosTrasCargar = next.familyMembers ?? current.familyMembers;
 
   return {
     // Lo que el fichero no trae se queda como está, y así se cuenta.
@@ -1893,7 +1923,10 @@ export function summarizeImport(next, current, baseCurrency, exchangeRates) {
     liabilityValue:  { from: sum(current.liabilities), to: next.liabilities ? sum(next.liabilities) : sum(current.liabilities) },
     // Los gastos solo cambian si el archivo los trae.
     expenses: next.expenses
-      ? { from: monthly(current.expenses), to: monthly(next.expenses) }
+      ? {
+          from: gastoMensual(current.expenses, current.familyMembers, current.assets || []).total,
+          to: gastoMensual(convertExpensesToBase(next.expenses, next.baseCurrency, baseCurrency, exchangeRates), miembrosTrasCargar, assetsTrasCargar).total
+        }
       : null,
     baseCurrency: next.baseCurrency && next.baseCurrency !== baseCurrency
       ? { from: baseCurrency, to: next.baseCurrency }

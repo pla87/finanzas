@@ -550,3 +550,14 @@ test('diversificación: el oro también es una clase', () => {
   }).dimensions.find(x => x.id === 'diversification');
   assert.equal(d.detail.productiveCount, 3);
 });
+
+test('P2.3: la ganancia prometida en eficiencia es la que se obtiene, también con la nota en cero', () => {
+  for (const n of [1, 4, 12]) {
+    const d = dim(buildAudit({ ...BASE, expensiveDebt: Array.from({ length: n }, (_, i) => ({ name: `Deuda ${i}` })), lowYieldPensions: [{ name: 'A' }], excessExpenses: [{ name: 'X' }, { name: 'Y' }, { name: 'Z' }], liquidCash: 120000 }), 'efficiency');
+    if (n === 12) assert.equal(d.points, 0);
+    assert.ok(d.points + d.action.gain <= d.max + 1e-9);
+    const quitada = d.penalties.find(p => `clear_${p.id}` === d.action.id);
+    const total = d.penalties.reduce((s, p) => s + p.cost, 0);
+    assert.ok(Math.abs(d.action.gain - (Math.max(0, 20 - (total - quitada.cost)) - Math.max(0, 20 - total))) < 0.11, `${n}: promete ${d.action.gain}`);
+  }
+});

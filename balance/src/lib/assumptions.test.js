@@ -105,3 +105,8 @@ test('supuestos: sin argumentos no revienta', () => {
   assert.ok(secciones.length > 10);
   assert.ok(secciones.every(s => s.body_es && s.body_en));
 });
+
+test('supuestos: el impuesto sobre el patrimonio cita lo ajustado a mano, no la tabla', () => {
+  const s = buildAssumptions({ macroParams: { ...DEFAULT_MACRO_PARAMS, wealthTaxExemption: 1500000, wealthTaxBonificationPct: 40 }, formatNumber: (v) => String(v) }).find(x => x.id === 'patrimonio');
+  for (const texto of [s.body_es, s.body_en]) { assert.match(texto, /1500000 €/); assert.match(texto, /40%/); }
+});

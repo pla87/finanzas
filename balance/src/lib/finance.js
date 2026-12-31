@@ -460,6 +460,12 @@ export function alEditarActivo(antes, despues) {
   if (!antes) return despues;
   const out = { ...despues };
   const otroTipo = antes.subcategory !== out.subcategory || antes.stockClass !== out.stockClass;
+  // Retiro calcula el valor del oro con los gramos: si aquí se cambia el valor, cambian con él, o allí
+  // volvería a salir el de antes.
+  if (Number(out.grams) > 0 && (otroTipo || antes.currency !== out.currency || Number(antes.value) !== Number(out.value))) {
+    if (otroTipo || antes.currency !== out.currency || !(Number(antes.value) > 0) || !(Number(out.value) > 0)) delete out.grams;
+    else out.grams = Math.round(Number(out.grams) * Number(out.value) / Number(antes.value) * 1000) / 1000;
+  }
   const enCapital = CUPON_EN_CAPITAL_EN_RETIRO.includes(out.stockClass);
   if (otroTipo || Number(antes.cashReturnPct) !== Number(out.cashReturnPct)) delete out[enCapital ? 'capitalReturnCoupled' : 'cashReturnCoupled'];
   if (otroTipo || Number(antes.capitalReturnPct) !== Number(out.capitalReturnPct)) delete out[enCapital ? 'cashReturnCoupled' : 'capitalReturnCoupled'];
@@ -474,6 +480,22 @@ export function conRendimientosCalculados(a, macroParams) {
   if (a.subcategory !== 'real_estate') return a;
   const r = rendimientosDeInmueble(a, macroParams);
   return { ...a, cashReturnPct: r.cashReturnPct, useReturnPct: r.useReturnPct, capitalReturnPct: r.capitalReturnPct };
+}
+
+// Pasar una deuda de un tipo a otro no cambia lo que se debe: el saldo de hoy manda, y cada tipo se queda
+// solo con los datos que usa. Antes se cambiaba la etiqueta y nada más: una tarjeta de 6.000 € se convertía
+// en un préstamo por el importe que tuviera guardado de otra época.
+export function cambiarTipoDeDeuda(l, tipo, now = new Date(), { euriborPct } = {}) {
+  if (l.subcategory === tipo) return l;
+  const { value, monthlyPayment, ratePct } = resolveLiability(l, now, { euriborPct });
+  const out = { ...l, subcategory: tipo, value, initialPrincipal: value, monthlyPayment, interestRatePct: ratePct, startDate: mesActual(now), rateType: 'fixed' };
+  delete out.balanceOverride; delete out.spreadPct;
+  if (tipo !== 'family_loans') { delete out.noMonthlyPayment; delete out.repayDate; }
+  if (l.subcategory === 'mortgages' && numeroOr(l.durationMonths, 0) >= 1) {
+    out.durationMonths = Math.max(1, calculateLoanAmortization(Number(l.initialPrincipal) || 0, ratePct, l.durationMonths, l.startDate, now).monthsRemaining);
+  }
+  if (!Number.isFinite(out.durationMonths) || out.durationMonths < 1) out.durationMonths = tipo === 'mortgages' ? 300 : tipo === 'personal_loans' ? 48 : 36;
+  return out;
 }
 
 export function syncLiabilitiesAmortization(items, { euriborPct } = {}) {
@@ -850,6 +872,23 @@ export function convertExpensesToBase(expenses, fromCurrency, baseCurrency, exch
   };
 }
 
+const cotizacionDe = (a, tickersDb) => {
+  const buscado = String(a.ticker || '').trim().toLowerCase();
+  return buscado ? ((tickersDb && tickersDb[a.market]) || []).find(item => String(item.ticker).trim().toLowerCase() === buscado) : undefined;
+};
+
+// Un dividendo escrito a mano, distinto del de mercado, es una decisión: la revaluación diaria pone al día el
+// precio y lo respeta. Volver a escribir el de mercado lo devuelve a seguirlo.
+export function marcarDividendoPropio(antes, a, tickersDb) {
+  const cot = a.subcategory === 'stocks' && a.stockType === 'shares' ? cotizacionDe(a, tickersDb) : undefined;
+  const out = { ...a };
+  delete out.dividendoPropio;
+  if (!cot || Math.abs((Number(a.cashReturnPct) || 0) - (Number(cot.divYield) || 0)) <= 0.0001) return out;
+  const mismoValor = antes && antes.ticker === a.ticker && antes.market === a.market;
+  if (mismoValor && !antes.dividendoPropio && Number(antes.cashReturnPct) === Number(a.cashReturnPct)) return out;
+  return { ...out, dividendoPropio: true };
+}
+
 export function refreshHoldingsFromMarket(assets, tickersDb) {
   const changes = [];
   const notFound = [];
@@ -858,9 +897,7 @@ export function refreshHoldingsFromMarket(assets, tickersDb) {
     if (a.subcategory !== 'stocks' || a.stockType !== 'shares') return a;
     if (!a.market || !a.ticker) return a;
 
-    const list = (tickersDb && tickersDb[a.market]) || [];
-    const wanted = String(a.ticker).trim().toLowerCase();
-    const quote = list.find(item => String(item.ticker).trim().toLowerCase() === wanted);
+    const quote = cotizacionDe(a, tickersDb);
 
     if (!quote) {
       notFound.push({ name: a.name, ticker: a.ticker, market: a.market });
@@ -870,7 +907,7 @@ export function refreshHoldingsFromMarket(assets, tickersDb) {
     const shares = Number(a.sharesCount) || 0;
     const newPrice = Number(quote.price) || 0;
     const newValue = Math.round(shares * newPrice * 100) / 100;
-    const newYield = Number(quote.divYield) || 0;
+    const newYield = a.dividendoPropio ? Number(a.cashReturnPct) || 0 : Number(quote.divYield) || 0;
     const newCurrency = quote.currency || a.currency;
 
     const priceChanged = Math.abs(newPrice - (Number(a.sharePrice) || 0)) > 0.0001;
@@ -1257,11 +1294,11 @@ export function serializeAssets(assets, { baseCurrency, macroParams, exchangeRat
 // `opexPct` son los gastos del alquiler propios de un inmueble (ver rendimientosDeInmueble) y
 // `hasMaint`, si un vacío paga mantenimiento, que Balance no usa pero devuelve tal cual:
 // derivarlos del macro al exportar cambiaba la proyección de Retiro.
-const CAMPOS_SOLO_DE_RETIRO = ['owner', 'isActivePP', 'purchaseDate', 'grams', 'cashReturnCoupled', 'capitalReturnCoupled', 'opexPct', 'hasMaint'];
+const CAMPOS_SOLO_DE_RETIRO = ['owner', 'isActivePP', 'purchaseDate', 'grams', 'cashReturnCoupled', 'capitalReturnCoupled', 'opexPct', 'hasMaint', 'dividendoPropio'];
 
 // Lo que pick() copia sin mirar, aquí se mira: un opex negativo o ilegible, o
 // un mantenimiento que no es sí/no, no entran (y Retiro usará su valor).
-const CAMPOS_A_SANEAR = ['opexPct', 'hasMaint'];
+const CAMPOS_A_SANEAR = ['opexPct', 'hasMaint', 'dividendoPropio'];
 function opexYMantenimientoSaneados(a, macro) {
   const out = { opexPct: undefined };
   const opex = numeroOr(a.opexPct, null);
@@ -1270,6 +1307,7 @@ function opexYMantenimientoSaneados(a, macro) {
   if (opex !== null && opex !== numeroOr(macro?.rentalOperatingCostsPct, null)) out.opexPct = Math.min(100, Math.max(0, opex));
   if (out.opexPct === undefined) delete out.opexPct;
   if (typeof a.hasMaint === 'boolean') out.hasMaint = a.hasMaint;
+  if (a.dividendoPropio === true) out.dividendoPropio = true;
   return out;
 }
 
@@ -1523,14 +1561,15 @@ export function deserializeLiabilities(rawLiabs) {
     .map(l => (l.subcategory === 'mortgages' || l.subcategory === 'personal_loans') && l.noMonthlyPayment
       ? { ...l, noMonthlyPayment: resolveLiability(l).noMonthlyPayment } : l)
     .map((l, idx) => {
-      // Las deudas sin cuadro —tarjeta, préstamo personal, familiar— se
-      // convierten al modelo de aquí: aquí el saldo es lo que se debe HOY, y
-      // fuera puede venir descrito como «tanto, desde tal fecha, en tantos
-      // meses». Se corre ese cuadro hasta hoy y lo que queda es lo que se
-      // guarda. Un fichero escrito por esta herramienta trae la fecha de hoy,
-      // así que no se mueve nada; uno de Retiro trae la del alta, y sin esto
-      // una Visa de 1.500 € abierta en 2023 y ya devuelta entraba debiendo los
-      // 1.500 otra vez.
+      // El préstamo personal se declara por lo que se debe HOY, y un fichero
+      // puede venir descrito como «tanto, desde tal fecha, en tantos meses»:
+      // se corre ese cuadro hasta hoy y lo que queda es lo que se guarda.
+      //
+      // La tarjeta y la deuda familiar no tienen cuadro, ni aquí ni en Retiro:
+      // su saldo es el que se escribió, hasta que se cambie a mano. Correrlas
+      // con un plazo que ninguna ficha enseña bajaba 42 € una tarjeta por
+      // cargar en enero la copia de diciembre, y Retiro, con el mismo fichero,
+      // seguía diciendo lo de antes.
       //
       // La hipoteca no pasa por aquí: su modelo ES el cuadro, y de correrlo se
       // encarga resolveLiability cada vez que hace falta.
@@ -1541,6 +1580,9 @@ export function deserializeLiabilities(rawLiabs) {
         // después le da a Retiro el mismo saldo (él capitaliza desde el inicio).
         const saldo = importe(l.value, importe(l.initialPrincipal));
         l = { ...l, value: saldo, initialPrincipal: saldo, startDate: mesActual(ahora), durationMonths: 0 };
+      } else if (['short_term', 'family_loans'].includes(l.subcategory)) {
+        const saldo = importe(l.value, importe(l.initialPrincipal));
+        l = { ...l, value: saldo, initialPrincipal: saldo };
       } else if (l.subcategory !== 'mortgages') {
         const principal = Number(l.initialPrincipal) || Number(l.value) || 0;
         const plazo = Number(l.durationMonths) || 0;
@@ -1780,7 +1822,7 @@ export function localeSeparators(locale) {
 // contradicen ni a medias de teclear (antes: escribir 250 de mantenimiento
 // dejaba 250 en pantalla y 100 en el cálculo).
 export function evaluarEntrada(text, locale, decimals, [lo, hi]) {
-  const num = parseLocaleNumber(text, locale, decimals);
+  const num = parseLocaleNumber(text, locale, decimals, hi > 1e6);
   if (num === null) return { estado: 'vacio', num: null, recortado: null };
   const recortado = Math.min(hi, Math.max(lo, num));
   return { estado: recortado === num ? 'ok' : 'fuera', num, recortado };
@@ -1791,7 +1833,9 @@ export function evaluarEntrada(text, locale, decimals, [lo, hi]) {
 //   - Si solo aparece uno, es decimal cuando el idioma lo dice así, o cuando
 //     el campo admite decimales; en otro caso se trata como separador de miles.
 // Devuelve null si el texto todavía no es un número (por ejemplo "-" o "1,").
-export function parseLocaleNumber(text, locale = 'es-ES', decimals = 0) {
+//   - En un campo de cantidades (`miles`), «1.234» en español son mil doscientos treinta y cuatro aunque
+//     admita decimales: es como lo escribe el propio campo. En un porcentaje no, que ahí es un 1,234.
+export function parseLocaleNumber(text, locale = 'es-ES', decimals = 0, miles = false) {
   if (typeof text !== 'string') return null;
   const raw = text.replace(/\s/g, '');
   if (raw === '' || raw === '-' || raw === '.' || raw === ',') return null;
@@ -1804,7 +1848,7 @@ export function parseLocaleNumber(text, locale = 'es-ES', decimals = 0) {
   if (lastDot !== -1 && lastComma !== -1) {
     decimalSep = lastDot > lastComma ? '.' : ',';
   } else if (lastDot !== -1) {
-    decimalSep = (decimal === '.' || decimals > 0) ? '.' : null;
+    decimalSep = (decimal === '.' || (decimals > 0 && !(miles && /^-?[1-9]\d{0,2}\.\d{3}$/.test(raw)))) ? '.' : null;
   } else if (lastComma !== -1) {
     decimalSep = (decimal === ',' || decimals > 0) ? ',' : null;
   }

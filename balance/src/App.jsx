@@ -7,6 +7,8 @@ import {
   calculateFamilyLoanMonths,
   rendimientosDeInmueble,
   alEditarActivo,
+  cambiarTipoDeDeuda,
+  marcarDividendoPropio,
   USO_VIVIENDA_HABITUAL_PCT,
   assetAnnualCashflow,
   resolveLiability,
@@ -731,7 +733,8 @@ const handleExportPDF = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    const dateStr = new Date().toISOString().slice(0, 10);
+    // La fecha del reloj de aquí, no la UTC: pasada la medianoche salía la de ayer. El sueco escribe AAAA-MM-DD.
+    const dateStr = new Date().toLocaleDateString('sv-SE');
     link.download = `balance-${dateStr}.txt`;
     document.body.appendChild(link);
     link.click();
@@ -794,6 +797,8 @@ const handleExportPDF = () => {
 const applyImportPreview = () => {
     if (!importPreview) return;
     const next = importPreview.next;
+    // «Deshacer» un borrado de antes mezclaría el balance viejo con el que se acaba de cargar.
+    setPendingUndo(null);
 
     if (next.selectedCountry) setSelectedCountry(next.selectedCountry);
     if (next.familyMembers !== undefined) {
@@ -943,6 +948,22 @@ const applyCountryPreset = () => {
     setEditingAsset(next);
   };
 
+  // Solo donde hay plusvalía que tributar al vender: bolsa e inmuebles. La caja no gana nada y el
+  // rescate de un plan va por otra vía.
+  const campoDeCoste = () => (
+    <div>
+      <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_acquisition_cost}</label>
+      <FormattedNumberInput
+        value={editingAsset.acquisitionCost || 0}
+        range={[0, MAX_IMPORTE]}
+        onChange={v => setEditingAsset({ ...editingAsset, acquisitionCost: v })}
+        min={0}
+        className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
+      />
+      <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_acquisition_cost_hint}</p>
+    </div>
+  );
+
   const handleSaveAsset = (e) => {
     e.preventDefault();
     if (!editingAsset.name.trim()) return;
@@ -1003,6 +1024,8 @@ const applyCountryPreset = () => {
       assetToSave.useReturnPct = returns.useReturnPct;
       assetToSave.capitalReturnPct = returns.capitalReturnPct;
     }
+
+    assetToSave = marcarDividendoPropio(assets.find(a => a.id === assetToSave.id), assetToSave, tickersDb);
 
     if (isNewAsset) {
       setAssets([...assets, { ...assetToSave, id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) }]);
@@ -1070,6 +1093,8 @@ if (liabilityToSave.subcategory === 'personal_loans') {
         delete liabilityToSave.durationMonths;
       } else {
         liabilityToSave.monthlyPayment = Number(liabilityToSave.monthlyPayment) || 0;
+        // Una cuota que no cubre los intereses no acaba nunca: «infinito» no es un plazo que guardar.
+        if (!Number.isFinite(liabilityToSave.durationMonths)) delete liabilityToSave.durationMonths;
       }
     }
 
@@ -2052,7 +2077,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                         onClick={() => { setEditingLiability(l); setIsNewLiability(false); }}
                                         className="p-2.5 text-right text-rose-700 dark:text-rose-400 font-mono font-bold whitespace-nowrap px-3 cursor-pointer"
                                       >
-                                        {formatNumber(l.interestRatePct)}%
+                                        {formatNumber(effectiveInterestRatePct(l, euriborPct))}%
                                       </td>
                                       <td 
                                         onClick={() => { setEditingLiability(l); setIsNewLiability(false); }}
@@ -3485,7 +3510,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               <div className="flex justify-between items-center font-sans">
                 <span className={`font-bold text-xs ${style.titleText}`}><span aria-hidden="true" className="mr-1">{style.mark}</span><span className="sr-only">{style.markLabel}: </span>{t.m_l0_title}</span>
                 <span className={`font-mono font-bold text-xs ${style.metricText}`}>
-                  {calculations.runwayNetMonths === Infinity ? t.buffer_opt : `${formatNumber(calculations.runwayNetMonths, 1)} / 6 ${t.kpi_months}`}
+                  {calculations.runwayNetMonths === Infinity ? t.buffer_opt : `${formatNumber(Math.floor(calculations.runwayNetMonths * 10 + 1e-9) / 10, 1)} / 6 ${t.kpi_months}`}
                 </span>
               </div>
               <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l0_desc}</p>
@@ -3842,13 +3867,13 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <tr><td colSpan="5" className="text-center italic py-1.5">{t.col_no_items}</td></tr>
                       ) : (
                         liabilities.map(l => {
-                          const { value: currentVal, monthlyPayment: currentMonthly } = resolveLiability(l, new Date(), { euriborPct });
+                          const { value: currentVal, monthlyPayment: currentMonthly, ratePct } = resolveLiability(l, new Date(), { euriborPct });
                           return (
                             <tr key={l.id}>
                               <td className="font-medium">{l.name}</td>
                               <td className="text-center font-mono">{l.currency}</td>
                               <td className="text-right font-mono font-bold pdf-rose">{formatCurrency(currentVal, l.currency)}</td>
-                              <td className="text-right font-mono">{formatNumber(l.interestRatePct)}%</td>
+                              <td className="text-right font-mono">{formatNumber(ratePct)}%</td>
                               <td className="text-right font-mono pdf-rose">{formatCost(currentMonthly, l.currency)}/m</td>
                             </tr>
                           );
@@ -4403,6 +4428,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       })()}
                     </>
                   )}
+                  {campoDeCoste()}
                 </>
               ) : (
                 <>
@@ -4431,21 +4457,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     </div>
                   </div>
 
-                  {/* Solo donde hay plusvalía que tributar al vender. La caja no
-                      gana nada y el rescate de un plan va por otra vía. */}
-                  {(editingAsset.subcategory === 'stocks' || editingAsset.subcategory === 'real_estate') && (
-                    <div>
-                      <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_acquisition_cost}</label>
-                      <FormattedNumberInput
-                        value={editingAsset.acquisitionCost || 0}
-                        range={[0, MAX_IMPORTE]}
-                        onChange={v => setEditingAsset({ ...editingAsset, acquisitionCost: v })}
-                        min={0}
-                        className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
-                      />
-                      <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_acquisition_cost_hint}</p>
-                    </div>
-                  )}
+                  {editingAsset.subcategory === 'real_estate' && campoDeCoste()}
 
                   {editingAsset.subcategory === 'real_estate' && (
                     <>
@@ -4684,7 +4696,13 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   <label className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_subcategory}</label>
                   <select
                     value={editingLiability.subcategory}
-                    onChange={e => setEditingLiability({ ...editingLiability, subcategory: e.target.value })}
+                    onChange={e => {
+                      const original = liabilities.find(l => l.id === editingLiability.id);
+                      // Volver al tipo de partida es deshacer el cambio, no hacer otro.
+                      setEditingLiability(original?.subcategory === e.target.value
+                        ? { ...original, name: editingLiability.name }
+                        : cambiarTipoDeDeuda(editingLiability, e.target.value, new Date(), { euriborPct }));
+                    }}
                     className={`w-full border rounded-lg p-2.5 outline-none ${themeClasses.input}`}
                   >
                     {['short_term', 'personal_loans', 'family_loans', 'mortgages'].map(k => (
@@ -4980,7 +4998,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <div>
                       <label className={`block text-xs ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-bold font-sans`}>{t.field_family_months}</label>
                       <FormattedNumberInput
-                        value={editingLiability.durationMonths ?? 1}
+                        value={editingLiability.durationMonths ?? calculateFamilyLoanMonths(editingLiability.value, editingLiability.interestRatePct, editingLiability.monthlyPayment)}
                         range={[1, MAX_PLAZO_MESES]}
                         min={1}
                         onChange={m => {

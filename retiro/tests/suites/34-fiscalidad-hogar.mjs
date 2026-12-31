@@ -98,7 +98,8 @@ export default async function run({ open, assert, near }) {
         const d = p.find(x => x.y === y0 + 4);
         return { cap: d.capTaxesPaid, vendido: d.endRE === 0 };
       }, [partner, owner, divAnual, y0]);
-      const gananciaVenta = (V0, pp) => { const venta = V0 * Math.pow(1.02, 4); return Math.max(0, venta - pp - pp * 0.10 - venta * 0.03); };
+      // Se vende a precio de cierre: cuatro años y la fracción del año en curso (0,31, fija en el arnés).
+      const gananciaVenta = (V0, pp) => { const venta = V0 * Math.pow(1.02, 4.31); return Math.max(0, venta - pp - pp * 0.10 - venta * 0.03); };
       const g = gananciaVenta(300000, 100000);
       const a = await venta(false, 'p1', 0);
       const b = await venta(true, 'joint', 0);

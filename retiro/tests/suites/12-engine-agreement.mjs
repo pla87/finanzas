@@ -69,11 +69,9 @@ export default async function run({ open, assert }) {
       const r = await page.evaluate((fnSrc) => {
         (new Function('return ' + fnSrc))()();
         runSimulation();
-        const solvText = document.getElementById('valCritSolvency').textContent;
-        const yearMatch = solvText.match(/\b(20\d\d)\b/);
         const projection = {
-          solvent: document.getElementById('badgeCritSolvency').textContent.includes('Solvente'),
-          failYear: yearMatch ? Number(yearMatch[1]) : null
+          solvent: safeCurrentCheck.solvency.pass,
+          failYear: safeCurrentCheck.solvency.failYear || null
         };
         const rA = parseInt(document.getElementById('retireAge').value);
         const rB = parseInt(document.getElementById('retireAgeP2').value);

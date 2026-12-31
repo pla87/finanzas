@@ -457,7 +457,7 @@
 		<button onclick="toggleTheme()" id="themeToggleBtn" class="flex-1 basis-0 min-w-0 h-11 sm:flex-none sm:h-9 sm:w-9 text-base sm:text-sm flex items-center justify-center rounded-lg border transition bg-brand-card border-brand-border hover:bg-slate-800" title="Cambiar a modo claro">
 		  <span id="themeToggleIcon">☀️</span>
 		</button>
-		<button onclick="generatePDFReport()" class="flex-1 basis-0 min-w-0 h-11 sm:flex-none sm:h-9 sm:w-9 text-base sm:text-sm flex items-center justify-center rounded-lg border transition bg-brand-card border-brand-border hover:bg-slate-800" title="Exportar informe completo en PDF">
+		<button onclick="pedirInforme()" class="flex-1 basis-0 min-w-0 h-11 sm:flex-none sm:h-9 sm:w-9 text-base sm:text-sm flex items-center justify-center rounded-lg border transition bg-brand-card border-brand-border hover:bg-slate-800" title="Exportar informe completo en PDF">
 		  <span>📄</span>
 		</button>
       <button onclick="exportData()" class="flex-1 basis-0 min-w-0 h-11 sm:flex-none sm:h-9 sm:w-9 text-base sm:text-sm flex items-center justify-center rounded-lg border transition bg-brand-card border-brand-border hover:bg-slate-800" title="Guardar todo el modelo en archivo .txt">
@@ -527,11 +527,14 @@
 
 <div class="col-span-2 lg:col-span-4 bg-brand-card border-2 border-brand-accent/40 rounded-xl p-4 shadow-sm flex flex-col justify-between">
       <div>
-<div class="text-[13px] font-semibold text-brand-accent tooltip-help" id="simulRetireKpiTitle" title="Edad mínima de retiro que garantiza que todos los años tras la&#10;jubilación el patrimonio neto real (deflactado) crece o se&#10;mantiene (Crecimiento Real ≥ 0% anual) y la liquidez cubre el&#10;100% de los gastos.&#10;&#10;Si te sale la edad de hoy, cuenta con cobrar ahora la indemnización&#10;y el paro del empleo actual, si su ficha dice que acaba en despido.">
+<div class="text-[13px] font-semibold text-brand-accent tooltip-help" id="simulRetireKpiTitle" title="La edad más temprana a la que el dinero no se acaba, hasta que el&#10;miembro más joven cumple 100 años, en al menos el porcentaje de&#10;futuros que pides en Parámetros (90 % de serie). Se prueban 300, con&#10;años buenos y malos de bolsa, vivienda y oro.&#10;&#10;Si te sale la edad de hoy, cuenta con cobrar ahora la indemnización&#10;y el paro del empleo actual, si su ficha dice que acaba en despido.">
           Retiro conjunto seguro ⓘ
         </div>
         <div class="flex items-center justify-between gap-2 mt-1.5">
-          <div class="text-base sm:text-lg font-bold truncate" id="kpiSimulRetireAge">-- / --</div>
+          <div class="flex items-baseline flex-wrap gap-x-2 min-w-0">
+            <div class="text-base sm:text-lg font-bold truncate" id="kpiSimulRetireAge">-- / --</div>
+            <span class="text-[13px] text-brand-textMuted whitespace-nowrap" id="kpiSimulSuccess"></span>
+          </div>
           <button id="btnApplySafeRetire" onclick="applySafeRetirement()" class="hidden px-2 py-0.5 bg-brand-accent hover:bg-blue-600 text-white text-[13px] font-bold rounded shadow transition shrink-0">
             Aplicar
           </button>
@@ -623,29 +626,29 @@
               <span id="badgeOverallSafety" class="text-[12px] font-bold px-2 py-0.5 rounded uppercase">--</span>
             </div>
             <p class="text-[12px] text-brand-textMuted leading-tight pb-1">
-              Comprueba la solvencia y el crecimiento real del patrimonio en <strong class="text-slate-200">todos</strong> los años tras la jubilación, hasta que el miembro más joven cumple 100 años:
+              Con las edades de arriba, hasta que el miembro más joven cumple 100 años:
             </p>
-
-            <div class="text-[13px] flex items-center justify-between gap-2 p-1.5 rounded bg-brand-card/70 border border-brand-border/60">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span id="iconCritRealGrowth" class="text-xs">⚪</span>
-                <div class="min-w-0">
-                  <span class="text-slate-200 font-semibold block tooltip-help" title="El patrimonio deflactado debe crecer o mantenerse (≥ 0%) todos&#10;los años posteriores a la jubilación, hasta que el miembro más joven cumple 100 años, sea cual sea&#10;el horizonte elegido en el gráfico.">1. Crecimiento Real Anual (≥ 0%) ⓘ</span>
-                  <span id="valCritRealGrowth" class="text-[12px] text-brand-textMuted font-mono">--</span>
-                </div>
-              </div>
-              <span id="badgeCritRealGrowth" class="text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0">--</span>
-            </div>
 
             <div class="text-[13px] flex items-center justify-between gap-2 p-1.5 rounded bg-brand-card/70 border border-brand-border/60">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span id="iconCritSolvency" class="text-xs">⚪</span>
                 <div class="min-w-0">
-                  <span class="text-slate-200 font-semibold block tooltip-help" title="La cartera líquida (caja + acciones) nunca llega a cero ni quiebra durante el retiro.">2. Solvencia de Cartera Líquida ⓘ</span>
+                  <span class="text-slate-200 font-semibold block tooltip-help" title="Se prueban 300 futuros con años buenos y malos de bolsa, vivienda y&#10;oro, y se cuenta en cuántos el dinero llega hasta el final. El&#10;porcentaje que se pide se elige en Parámetros.">1. El dinero no se acaba ⓘ</span>
                   <span id="valCritSolvency" class="text-[12px] text-brand-textMuted font-mono">--</span>
                 </div>
               </div>
               <span id="badgeCritSolvency" class="text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0">--</span>
+            </div>
+
+            <div class="text-[13px] flex items-center justify-between gap-2 p-1.5 rounded bg-brand-card/70 border border-brand-border/60">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="iconCritRealGrowth" class="text-xs">⚪</span>
+                <div class="min-w-0">
+                  <span class="text-slate-200 font-semibold block tooltip-help" title="Solo es un aviso, no cuenta para la edad segura. Mira si, con una&#10;bolsa sin altibajos, el patrimonio en euros de hoy se mantiene o&#10;crece todos los años tras la jubilación. Si baja, vas gastando lo&#10;ahorrado y dejas menos herencia.">2. El patrimonio no baja (aviso) ⓘ</span>
+                  <span id="valCritRealGrowth" class="text-[12px] text-brand-textMuted font-mono">--</span>
+                </div>
+              </div>
+              <span id="badgeCritRealGrowth" class="text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0">--</span>
             </div>
           </div>
         </div>
@@ -960,13 +963,13 @@
             <span class="text-sm font-bold text-brand-accent" id="mcSigmaLabel">18%</span>
           </div>
           <input type="range" id="mcSigma" min="6" max="35" step="1" value="18"
-                 class="w-full accent-blue-500 cursor-pointer" oninput="this.dataset.touched='1'; onMcSigmaInput(); autosaveDebounced()">
+                 class="w-full accent-blue-500 cursor-pointer" oninput="this.dataset.touched='1'; onMcSigmaInput(); queueSafeAges(); autosaveDebounced()">
           <div class="flex justify-between text-[11px] text-brand-textMuted mt-0.5">
             <span>6% · muy tranquila</span><span>20% · bolsa global</span><span>35% · extrema</span>
           </div>
           <p class="text-[12px] text-brand-textMuted mt-2" id="mcSigmaHelp"></p>
           <label class="flex items-start gap-2 mt-2 text-[12px] text-brand-textMuted cursor-pointer">
-            <input type="checkbox" id="mcMeanRev" class="accent-blue-500 mt-0.5 shrink-0" onchange="onMcSigmaInput(); autosaveDebounced()">
+            <input type="checkbox" id="mcMeanRev" class="accent-blue-500 mt-0.5 shrink-0" onchange="onMcSigmaInput(); queueSafeAges(); autosaveDebounced()">
             <span><b>Reversión a la media.</b> Sin marcar, cada año es independiente del anterior. Marcado, a un mal año
               le sigue con algo más de probabilidad uno bueno, y al revés, como en las series largas de bolsa: la
               dispersión a 20 años baja a dos tercios. La rentabilidad típica y la volatilidad anual no cambian.</span>
@@ -1052,7 +1055,7 @@
           <li>La crisis golpea la <b>cartera financiera</b> siempre, y los <b>inmuebles y alquileres</b> sólo en los escenarios que lo dicen (2008 y estanflación). Sueldos y tipos del efectivo siguen su trayectoria normal. La deuda no se toca nunca, y eso es a propósito: la hipoteca sigue entera mientras el piso vale menos.</li>
           <li>Durante la caída se <b>sigue cobrando el dividendo</b>: lo que se hunde es el precio. Es lo que ocurre de verdad, los recortes de dividendo llegan tarde y son parciales.</li>
           <li>Estos escenarios son <b>deterministas</b>: una secuencia concreta de años, no una probabilidad. Dicen "si pasa esto, ocurre aquello", no "hay un X% de que salga bien".</li>
-          <li>En esta pestaña <b>aguantar significa no quedarse sin dinero</b>. Es un listón más bajo que el de la pestaña principal, que además exige que el patrimonio real no decaiga: un desplome deliberado incumple eso por definición y marcaría fallo en todos los escenarios.</li>
+          <li>En esta pestaña <b>aguantar significa no quedarse sin dinero</b>. El patrimonio puede bajar, y mucho, sin que el plan falle.</li>
           <li>En el sorteo de trayectorias son aleatorias la <b>renta variable</b>, la <b>vivienda</b> y el <b>oro</b>: la vivienda con un 6% de volatilidad anual, una correlación de 0,4 con la bolsa, y el alquiler siguiéndola un año después con la mitad de fuerza; el oro con un 15% y sacudidas propias, sin ir de la mano de la bolsa. La renta fija, también la ligada a inflación, no se sacude. La inflación tampoco: tiene su propio escenario, la estanflación, donde la renta fija ligada a inflación la sigue y el oro hace la mitad de lo que hizo en los años 70. Las sacudidas anuales se reparten según una t de Student de colas gruesas, recortada a ±4 desviaciones, porque sin recorte salían años de −96% que ninguna bolsa ha dado nunca.</li>
           <li>Las defensas se valoran con <b>parámetros fijos y declarados</b>, no optimizados: recortar un 10% el gasto tras un año de bolsa peor del −10%, un colchón de 24 meses, de golpe o alcanzado el año del retiro, y un traspaso del 40% de las acciones a renta fija en los diez años previos. Sirven para comparar entre sí, no como recomendación.</li>
           <li>El <b>desapalancamiento progresivo</b> tiene dos versiones: un colchón de caja que crece hasta el retiro, y un traspaso en línea recta del 40% de las acciones a <b>renta fija</b> en los diez años previos, pagando la plusvalía de cada venta. La renta fija rinde el tipo de Parámetros sin sacudidas -no se modela el riesgo de precio de los bonos ante subidas de tipos-, así que la segunda defensa mide exactamente lo que cuesta cambiar rentabilidad por estabilidad, no el azar de otro activo.</li>
@@ -1543,6 +1546,15 @@
               <input type="number" id="legalPensionAgeParam" min="63" max="70" step="1" value="67" class="w-20 bg-brand-bg border border-brand-border rounded p-1.5 font-mono text-white text-center" oninput="runSimulationDebounced()">
             </div>
             <p class="text-[12px] text-brand-textMuted leading-tight mt-1">Con 38 años y 6 meses cotizados la edad ordinaria es 65; si no, 67 (art. 205 LGSS). Orientativo.</p>
+          </div>
+
+          <div class="flex justify-between items-center gap-3 text-xs">
+            <label for="safeSuccessParam" class="text-brand-textMuted font-semibold tooltip-help" title="En cuántos de los futuros probados tiene que llegar el dinero hasta&#10;el final para dar una edad de retiro por segura. Cuanto más alto,&#10;más tarde sale la edad.">Retiro seguro si aguanta en el ⓘ</label>
+            <select id="safeSuccessParam" class="w-20 bg-brand-bg border border-brand-border rounded p-1.5 text-white text-center" onchange="runSimulation()">
+              <option value="85">85 %</option>
+              <option value="90" selected>90 %</option>
+              <option value="95">95 %</option>
+            </select>
           </div>
 
           <div>
@@ -2060,7 +2072,7 @@
           <span class="font-bold text-brand-emerald">1.</span>
           <div class="space-y-1">
             <p class="font-bold text-white">Las ideas</p>
-            <p class="text-balance">Un retiro es seguro si, hasta que el miembro más joven del hogar cumple 100 años, tu patrimonio real no se encoge y nunca te quedas sin liquidez.</p>
+            <p class="text-balance">Un retiro es seguro si, hasta que el miembro más joven del hogar cumple 100 años, no te quedas sin dinero en al menos 9 de cada 10 futuros posibles, con años buenos y malos de bolsa.</p>
           </div>
         </div>
         <div class="flex gap-2.5 items-start text-slate-200">
@@ -2124,7 +2136,7 @@
             <span class="text-brand-emerald transition group-open:rotate-180">▼</span>
           </summary>
           <div class="pt-2 text-brand-textMuted leading-relaxed border-t border-brand-border/60 mt-2 space-y-1">
-            <p>Es la edad mínima a la que puedes jubilarte garantizando que el patrimonio neto real (deflactado) nunca decrece tras el retiro (tasa de crecimiento real &ge; 0% anual) y que la cartera líquida nunca sufre quiebra o descubierto ante imprevistos.</p>
+            <p>Es la edad más temprana a la que el dinero llega hasta que el miembro más joven cumple 100 años en al menos el 90 % de 300 futuros, con años buenos y malos de bolsa, vivienda y oro. El porcentaje se cambia en Parámetros. No es una garantía: dice en cuántos de esos futuros aguanta. Que el patrimonio vaya bajando tras el retiro es solo un aviso.</p>
           </div>
         </details>
 
@@ -3119,7 +3131,6 @@ function deleteReEvent(id) {
       });
 
       closeChattelModal();
-      calculateSimultaneousRetirement();
       runSimulation();
     }
 
@@ -3130,7 +3141,6 @@ function deleteReEvent(id) {
         renderChattelsForYear(modalYr);
         updateChattelEstimate();
       }
-      calculateSimultaneousRetirement();
       runSimulation();
     }
 
@@ -6546,7 +6556,6 @@ if (totalInvestableAvailable >= 0) {
   const passSolvency = !insolventYear;
 
   return {
-    passAll: passRealGrowth && passSolvency,
     realGrowth: {
       pass: passRealGrowth,
       minRate: minGrowthRateSeen !== Infinity ? minGrowthRateSeen : 0,
@@ -6556,11 +6565,10 @@ if (totalInvestableAvailable >= 0) {
       pass: passSolvency,
       failYear: insolventYear
     },
-    // Criterio de RUINA, exclusivo de la pestaña Robustez. El criterio de arriba exige que el
-    // patrimonio real no entre en declive sostenido, algo que un desplome deliberado incumple
-    // por definición: bajo un escenario de crisis marcaría fallo siempre y no distinguiría un
-    // plan que aguanta de uno que no. Aquí "fallar" es quedarse sin dinero: un déficit que
-    // ninguna fuente cubre.
+    // Criterio de RUINA, el que decide la edad segura y la pestaña Robustez: "fallar" es quedarse
+    // sin dinero, un déficit que ninguna fuente cubre. Que el patrimonio real decaiga (arriba) es
+    // solo un aviso: una crisis lo incumple por definición y no distinguiría un plan que aguanta
+    // de uno que no.
     ruin: {
       pass: !insolventYear,
       failYear: insolventYear
@@ -6578,83 +6586,213 @@ if (totalInvestableAvailable >= 0) {
   };
 }
 
-// `opts` solo lo usa la pestaña Robustez: la trayectoria de tipos que se pasa al motor y, con
-// opts.ruinCriterion, el cambio de criterio de "el patrimonio real no decae" a "no me quedo sin
-// dinero". Sin opts el comportamiento es el de siempre.
-function calculateSimultaneousRetirement(opts = {}) {
+// ==============================================================================================
+// RETIRO SEGURO — la primera edad que aguanta en la mayoría de los futuros
+// ==============================================================================================
+// Antes se probaba un único futuro, con la bolsa subiendo lo mismo cada año, y se exigía que el
+// patrimonio real no bajara nunca. Eso falla por los dos lados: no ve una caída justo al jubilarse,
+// que es lo que de verdad arruina un retiro, y suspende un plan que gasta con calma lo ahorrado.
+// Ahora cada edad se prueba en los mismos SAFE_PATHS futuros del sorteo de Robustez, y es segura si
+// el dinero llega hasta el final en al menos el porcentaje pedido en Parámetros.
+//
+// 300 futuros dan ±1,7 puntos de error alrededor del 90 %, y todas las edades usan los mismos, así
+// que la comparación entre ellas es bastante más fina que eso.
+const SAFE_PATHS = 300;
+const SAFE_SUCCESS_OPTIONS = [85, 90, 95];
+const SAFE_SUCCESS_DEFAULT = 90;
+
+// Lo que no sea una de las tres opciones (un fichero antiguo o de Balance, sin la clave) es el 90 %.
+function normalizeSafeSuccess(v) {
+  const n = Number(v);
+  return SAFE_SUCCESS_OPTIONS.includes(n) ? n : SAFE_SUCCESS_DEFAULT;
+}
+const safeSuccessTarget = () => normalizeSafeSuccess(document.getElementById('safeSuccessParam')?.value);
+
+function buildSafeAgesJob(overrides = {}) {
   const p1InitAge = parseInt(document.getElementById('p1_age')?.value) || Number(careers[1]?.age) || 38;
   const p2InitAge = hasPartner ? (parseInt(document.getElementById('p2_age')?.value) || Number(careers[2]?.age) || 35) : 0;
-  const ageDiff = p1InitAge - p2InitAge;
+  const { a1, a2 } = robustnessAges();
+  // La volatilidad de Robustez si se ha elegido una; si no, la que propone la cartera (redondeada
+  // como en su deslizador, para que las dos pantallas partan de lo mismo).
+  const elegida = document.getElementById('mcSigma')?.dataset.touched === '1';
+  return {
+    kind: 'safe', p1InitAge, p2InitAge, a1, a2,
+    sigma: elegida ? mcSigmaFromSlider() : Math.round(mcPortfolioSigma().sigma * 100) / 100,
+    phi: mcMeanReversionPhi(), nPaths: SAFE_PATHS, targetPct: safeSuccessTarget(), seed: MC_SEED,
+    nYears: simulationYears(p1InitAge, p2InitAge || 35, hasPartner),
+    params: readSimParams(), data: mcSnapshotData(), ...overrides
+  };
+}
 
-  // La seguridad es monótona en la edad de retiro: trabajar más años nunca empeora el plan. Eso
-  // permite una búsqueda binaria en vez del barrido exhaustivo de 31x34 combinaciones que hacía
-  // ~1.087 simulaciones completas de 60 años en CADA runSimulation() (dos veces por cada cambio
-  // en un desplegable de la tabla). El memo evita repetir cualquier par ya evaluado.
+// Corre en el Worker o en el hilo principal. Manda cada cifra en cuanto la tiene (`tick` con un
+// parcial): primero el porcentaje de las edades elegidas y luego la edad segura.
+async function safeAgesComputeAll(job, tick, isCancelled = () => false) {
+  const { p1InitAge, p2InitAge, sigma, nPaths, targetPct, nYears, seed, params } = job;
+  const shocks = mcMeanRevert(mcStandardShocks(nPaths, nYears, seed), job.phi || 0);
+  const propShocks = mcPropertyShocks(shocks, nYears, seed + 7919);
+  const goldShocks = mcStandardShocks(nPaths, nYears, seed + 104729);
+  const futures = shocks.map((s, k) => mcPathOverrides(s, sigma, nYears, propShocks[k], goldShocks[k]));
+  const maxFails = nPaths - Math.ceil(nPaths * targetPct / 100 - 1e-9);
+
+  // El futuro sin altibajos es la primera criba: si ahí ya falta dinero, no hace falta sortear.
+  const solvent = (a1, a2) => evaluateRetirementSafety(a1, a2, { params }).ruin.pass;
+  // Porcentaje de futuros en los que aguanta, redondeado hacia abajo para que un 89,7 % no se lea
+  // como el 90 % que no alcanza. Con `exact` se cuentan todos; si no, se deja en cuanto los fallos
+  // ya impiden llegar (null): en las edades malas eso ahorra casi todo el trabajo.
+  const successPct = async (a1, a2, exact = false) => {
+    let ok = 0, fails = 0;
+    for (let k = 0; k < nPaths; k++) {
+      if (evaluateRetirementSafety(a1, a2, { params, rateOverrides: futures[k] }).ruin.pass) ok++;
+      else if (++fails > maxFails && !exact) return null;
+      if ((k + 1) % MC_CHUNK === 0) { await tick(MC_CHUNK); if (isCancelled()) return null; }
+    }
+    return Math.floor(100 * ok / nPaths + 1e-9);
+  };
   const memo = new Map();
-  const useRuin = !!opts.ruinCriterion;
-  // opts.pathFor permite anclar la crisis al AÑO DE RETIRO de cada candidata en vez de a un año
-  // del calendario. Es lo que hace falta para responder "¿cuánto ayuda retrasar el retiro?" sin
-  // hacer trampa: si el desplome se quedara en un año fijo, jubilarse más tarde ganaría solo por
-  // esquivarlo, y nadie sabe de antemano cuándo llega.
-  const passes = (a1, a2) => {
+  const safePct = async (a1, a2) => {
     const key = a1 + 'x' + a2;
     if (!memo.has(key)) {
-      const overrides = opts.pathFor ? opts.pathFor(a1, a2) : opts.rateOverrides;
-      const r = evaluateRetirementSafety(a1, a2, { rateOverrides: overrides });
-      memo.set(key, useRuin ? r.ruin.pass : r.passAll);
+      const pct = solvent(a1, a2) ? await successPct(a1, a2) : null;
+      memo.set(key, pct !== null && pct >= targetPct ? pct : null);
     }
     return memo.get(key);
   };
 
-  // 1. Retiro simultáneo: la MENOR edad de P1 que cumple, por barrido completo.
-  //
-  //    Aquí había una bisección, que daba por hecha la monotonía: que trabajar más años nunca
-  //    empeora el plan. Casi siempre se cumple, pero no es un teorema. Si el patrimonio está
-  //    sobre todo en planes de pensiones, el reloj que los desbloquea -dos años seguidos sin
-  //    trabajar, o los 67- empieza el día que dejas de trabajar: retrasar el retiro puede
-  //    retrasar el desbloqueo más de lo que alarga el dinero líquido y abrir una ventana sin
-  //    nada que rescatar. En un plan así el mapa de edades que cumplen llega a invertirse, y la
-  //    bisección devolvía una edad que no era la mínima, sin que nada lo delatara.
-  //
-  //    El barrido no supone nada: mira todas las edades, así que la que anuncia es la mínima
-  //    por construcción, y de paso deja el mapa entero, con lo que el aviso de "jubilarse más
-  //    tarde también falla" sale exacto en vez de por sondeo de dos en dos. Son como mucho 33
-  //    evaluaciones, la mayoría ya memoizadas por la búsqueda no simultánea de abajo, frente a
-  //    las ~1.087 del barrido de PARES que había antes de la bisección. Nadie le pasa pathFor
-  //    ni rateOverrides -las pestañas de Robustez calculan sus propias edades-, así que esto
-  //    corre una vez por runSimulation() y cuesta una fracción de ella.
-  let bestSimul = null;
-  let laterFails = null;
-  for (let a1 = p1InitAge; a1 <= 70; a1++) {
+  const out = { targetPct, currentPct: await successPct(job.a1, job.a2, true) };
+  if (isCancelled()) return null;
+  await tick(0, { ...out });
+
+  // 1. Retiro simultáneo: la menor edad que cumple, mirándolas una a una. No vale una bisección:
+  //    trabajar más años casi nunca empeora el plan, pero si el dinero está sobre todo en planes de
+  //    pensiones, retrasar el retiro retrasa también su desbloqueo por paro y puede abrir una
+  //    ventana sin nada que rescatar.
+  const ageDiff = p1InitAge - p2InitAge;
+  const lastAge = Math.max(70, p1InitAge);
+  out.simul = null;
+  for (let a1 = p1InitAge; a1 <= lastAge && !out.simul; a1++) {
     const a2 = hasPartner ? a1 - ageDiff : 0;
-    if (passes(a1, a2)) {
-      if (!bestSimul) bestSimul = { ageP1: a1, ageP2: a2, year: START_YEAR + (a1 - p1InitAge) };
-    } else if (bestSimul && !laterFails) {
-      laterFails = { ageP1: a1, ageP2: a2 };
-    }
+    const pct = await safePct(a1, a2);
+    if (isCancelled()) return null;
+    if (pct !== null) out.simul = { ageP1: a1, ageP2: a2, year: START_YEAR + (a1 - p1InitAge), pct };
   }
 
-  // 2. Retiro no simultáneo que minimiza la suma de edades. La edad mínima válida de P2 solo
-  //    puede bajar según sube la de P1, así que un doble puntero recorre ambas en una pasada.
-  let bestNonSimul = null;
-  if (hasPartner) {
-    let minAgeSum = bestSimul ? (bestSimul.ageP1 + bestSimul.ageP2) : Infinity;
-    let a2 = 68;
-    for (let a1 = p1InitAge; a1 <= 68; a1++) {
-      if (a1 + p2InitAge >= minAgeSum) break; // ni en el mejor caso mejora la suma
-      while (a2 > p2InitAge && passes(a1, a2 - 1)) a2--;
-      if (!passes(a1, a2)) continue;
-      if ((a1 + a2) < minAgeSum) {
-        minAgeSum = a1 + a2;
-        bestNonSimul = { ageP1: a1, ageP2: a2, year: START_YEAR + Math.max(a1 - p1InitAge, a2 - p2InitAge) };
-      }
+  // Por eso mismo se avisa si una edad POSTERIOR falla. Aquí basta el futuro sin altibajos: sortear
+  // todas las que quedan costaría más que todo lo demás junto.
+  out.laterFails = null;
+  for (let a1 = out.simul ? out.simul.ageP1 + 1 : Infinity; a1 <= lastAge && !out.laterFails; a1++) {
+    const a2 = hasPartner ? a1 - ageDiff : 0;
+    if (!solvent(a1, a2)) out.laterFails = { ageP1: a1, ageP2: a2 };
+  }
+  await tick(0, { ...out });
+
+  // 2. Retiro no simultáneo que baja la suma de edades. Para cada edad de P1 se prueba la de P2 que
+  //    mejoraría la suma en un año, y se insiste mientras cumpla.
+  out.nonSimul = null;
+  if (hasPartner && out.simul) {
+    const topP2 = Math.max(70, p2InitAge);
+    let sum = out.simul.ageP1 + out.simul.ageP2;
+    for (let a1 = p1InitAge; a1 <= lastAge && a1 + p2InitAge < sum;) {
+      const a2 = Math.min(topP2, sum - 1 - a1);
+      const pct = await safePct(a1, a2);
+      if (isCancelled()) return null;
+      if (pct === null) { a1++; continue; }
+      sum = a1 + a2;
+      out.nonSimul = { ageP1: a1, ageP2: a2, year: START_YEAR + Math.max(a1 - p1InitAge, a2 - p2InitAge), pct };
     }
   }
+  return out;
+}
 
-  // `laterFails` sale del barrido de arriba: es la primera edad POR ENCIMA de la segura que no
-  // cumple. La caja de retiro seguro lo usa para avisar de que en este plan jubilarse más tarde
-  // no siempre es más seguro.
-  return { simul: bestSimul, nonSimul: bestNonSimul, laterFails, evaluations: memo.size };
+// ---- Cuándo se calcula ------------------------------------------------------------------------
+// Cuesta segundos, así que no va dentro de runSimulation(): cada recálculo cancela lo que hubiera
+// en marcha, espera a que dejes de mover cosas y lo lanza en segundo plano. Mientras tanto la
+// tarjeta dice que está calculando, nunca una edad de los datos de antes.
+let safeToken = 0;
+let safeTimer = null;
+let safeActiveWorker = null;
+let safeLastResult = null;
+let safeCurrentCheck = null;
+let safeWaiters = [];
+
+// Se resuelve cuando no queda ningún cálculo pendiente. Lo usan el informe y las pruebas.
+function safeAgesIdle() {
+  return safeTimer === null && !safeActiveWorker && safeLastResult ? Promise.resolve(safeLastResult)
+    : new Promise(resolve => safeWaiters.push(resolve));
+}
+
+// `check` es el examen de las edades elegidas que acaba de hacer runSimulation(). Sin él (al mover
+// la volatilidad en Robustez) vale el último.
+function queueSafeAges(check = safeCurrentCheck) {
+  if (!check) return;
+  safeCurrentCheck = check;
+  safeToken++;
+  clearTimeout(safeTimer);
+  if (safeActiveWorker) safeActiveWorker.__cancel();
+  safeLastResult = null;
+  renderSafeAges({});
+  safeTimer = setTimeout(runSafeAges, 350);
+}
+
+async function runSafeAges() {
+  const token = safeToken;
+  const cancelled = () => token !== safeToken;
+  const paint = (partial) => { if (partial && !cancelled()) renderSafeAges(partial); };
+  const job = buildSafeAgesJob();
+  let raw;
+  try {
+    raw = await mcRunInWorker(job, (_, partial) => paint(partial),
+      (w, prev) => { if (w || safeActiveWorker === prev) safeActiveWorker = w; });
+  } catch (e) {
+    console.warn('Retiro seguro: el Worker no está disponible, se calcula en el hilo principal.', e);
+    if (!cancelled()) raw = await safeAgesComputeAll(job, async (_, partial) => { paint(partial); await mcYield(); }, cancelled);
+  }
+  if (cancelled() || !raw) return;
+  safeTimer = null;
+  safeLastResult = raw;
+  renderSafeAges(raw);
+  safeWaiters.splice(0).forEach(resolve => resolve(raw));
+}
+
+// `r` puede venir a medias: lo que falta (undefined) sale como «Calculando…».
+function renderSafeAges(r) {
+  updateSafetyMetricsUI(safeCurrentCheck, r.currentPct);
+
+  const elAge = document.getElementById('kpiSimulRetireAge');
+  const elPct = document.getElementById('kpiSimulSuccess');
+  const btnApply = document.getElementById('btnApplySafeRetire');
+  const elMin = document.getElementById('kpiMinNonSimulRetire');
+  const elLater = document.getElementById('kpiLaterWarning');
+  const s = r.simul;
+  const pair = (x) => hasPartner ? `${x.ageP1} / ${x.ageP2}` : `${x.ageP1}`;
+
+  optimalSafeRetireAges = s ? { p1: s.ageP1, p2: s.ageP2 } : null;
+  btnApply?.classList.toggle('hidden', !s);
+  elPct.innerText = s ? `aguanta en el ${s.pct} %` : '';
+  if (s) {
+    elAge.innerText = `${pair(s)} (${s.year})`;
+    elAge.className = `text-base sm:text-lg font-bold whitespace-nowrap ${getAgeColorClass(s.ageP1)}`;
+  } else if (s === undefined) {
+    elAge.innerText = 'Calculando…';
+    elAge.className = 'text-base sm:text-lg font-bold text-brand-textMuted';
+  } else {
+    elAge.innerText = '70+ años (requiere más ahorro)';
+    elAge.className = 'text-base sm:text-lg font-bold text-rose-400';
+  }
+
+  elMin.classList.toggle('hidden', !(hasPartner && s && r.nonSimul !== undefined));
+  elMin.innerText = r.nonSimul ? `Edad de retiro mínima ${r.nonSimul.ageP1}/${r.nonSimul.ageP2}` : 'Coincide con la edad de retiro mínima';
+
+  // Aviso cuando trabajar más años NO es más seguro. La caja da una edad mínima y se lee como "de
+  // aquí en adelante, tranquilo": si eso no se cumple hay que decirlo, porque la decisión prudente
+  // -aguantar unos años más- sería justo la que rompe el plan.
+  const lf = r.laterFails;
+  elLater.classList.toggle('hidden', !lf);
+  if (lf) {
+    elLater.innerText = '⚠️ Jubilarte más tarde no siempre es más seguro aquí';
+    elLater.title = `Este plan cumple a los ${pair(s)}, pero NO a los ${pair(lf)}.\nSuele pasar cuando el patrimonio está sobre todo en planes y seguros de\njubilación: solo se pueden rescatar a los 67 o tras dos años seguidos sin\ntrabajar, y ese reloj empieza el día que dejas de trabajar. Retrasar el retiro\nretrasa el rescate más de lo que alarga el dinero líquido, y queda una ventana\nsin nada que vender. Comprueba a mano las edades que estés considerando.`;
+  }
+
+  updateRobustnessIndicator(s || null);
 }
 
 // ==============================================================================================
@@ -7271,7 +7409,7 @@ const MC_WORKER_FUNCTIONS = () => [
   contributionTimeline, pensionBaseDetails, taxableSeverance, wasEmployedAtRetirement, stageAtYear, stageWorksNextYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
   loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, settleAfterReturn, surplusDestFor,
   variableRatePct, nextMonthOf, lumpRepaymentEUR, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
-  makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll
+  makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll, safeAgesComputeAll
 ];
 
 function buildMcWorkerSource() {
@@ -7283,9 +7421,9 @@ onmessage = async (e) => {
   const job = e.data;
   ${MC_WORKER_DATA.map(k => `${k} = job.data.${k};`).join('\n  ')}
   let done = 0;
-  const tick = async (n) => { done += n; postMessage({ type: 'progress', done }); };
+  const tick = async (n, partial) => { done += n; postMessage({ type: 'progress', done, partial }); };
   try {
-    const result = await mcComputeAll(job, tick);
+    const result = await (job.kind === 'safe' ? safeAgesComputeAll : mcComputeAll)(job, tick);
     postMessage({ type: 'done', result });
   } catch (err) {
     postMessage({ type: 'error', message: String((err && err.stack) || err) });
@@ -7306,17 +7444,19 @@ function mcSnapshotData() {
 }
 
 // Resuelve con el resultado, con null si se canceló, o rechaza si el Worker no arranca o falla.
-function mcRunInWorker(job, onProgress) {
+// `setActive(nuevo, anterior)` apunta quién está corriendo: el sorteo de Robustez y el de la edad
+// segura van en Workers distintos y cancelar uno no puede parar el otro.
+function mcRunInWorker(job, onProgress, setActive = (w, prev) => { if (w || mcActiveWorker === prev) mcActiveWorker = w; }) {
   return new Promise((resolve, reject) => {
     let worker;
     try {
       worker = new Worker(URL.createObjectURL(new Blob([buildMcWorkerSource()], { type: 'application/javascript' })));
     } catch (e) { reject(e); return; }
-    mcActiveWorker = worker;
-    const finish = (fn) => { if (mcActiveWorker === worker) mcActiveWorker = null; worker.terminate(); fn(); };
+    setActive(worker, null);
+    const finish = (fn) => { setActive(null, worker); worker.terminate(); fn(); };
     worker.onmessage = (e) => {
       const m = e.data;
-      if (m.type === 'progress') onProgress(m.done);
+      if (m.type === 'progress') onProgress(m.done, m.partial);
       else if (m.type === 'done') finish(() => resolve(m.result));
       else if (m.type === 'error') finish(() => reject(new Error(m.message)));
     };
@@ -7679,10 +7819,8 @@ function openRobustnessTab() {
 // No es una puntuación inventada: se meten las crisis de la pestaña Robustez el año en que la
 // caja dice que ya puedes jubilarte y se informa de la peor. Son seis -cinco de mercado y la
 // subida del euríbor, que solo cuenta si hay deudas variables-. Se prueban todas y no solo
-// un desplome porque el criterio de esta caja -que el patrimonio real no decaiga ningún año- es
-// mucho más exigente que quedarse sin dinero: un plan que lo cumple casi nunca se arruina por un
-// golpe seco, así que un único escenario saldría verde siempre y no diría nada. La estanflación,
-// que erosiona durante cinco años en vez de golpear una vez, sí distingue unos planes de otros.
+// un desplome porque cada una hace daño de una manera: la estanflación, que erosiona durante cinco
+// años en vez de golpear una vez, distingue planes que un golpe seco no distingue.
 function updateRobustnessIndicator(simul) {
   const link = document.getElementById('kpiRobustnessLink');
   const txt = document.getElementById('kpiRobustnessText');
@@ -7715,7 +7853,7 @@ function updateRobustnessIndicator(simul) {
   if (ruined.length) {
     // La que se rompe antes es la que hay que nombrar.
     const worst = ruined.reduce((a, b) => (a.out.failYear <= b.out.failYear ? a : b));
-    dot = '🔴'; cls = 'text-rose-400'; label = 'Baja resistencia a crisis';
+    dot = '🔴'; cls = 'text-rose-400'; label = `No aguanta ${ruined.length} de las ${runs.length} crisis`;
     detail = ruined.length === 1
       ? `«${worst.s.name}» dejaría este plan sin dinero en ${worst.out.failYear}.`
       : `${ruined.length} de las ${runs.length} crisis dejarían este plan sin dinero; la primera, en ${worst.out.failYear}.`;
@@ -9960,7 +10098,7 @@ if (ageP1 <= chartMaxAge) {
         let selectOptions = '';
         if (isPos) {
           selectOptions = `
-            <select class="bg-brand-bg border border-brand-border text-emerald-400 text-[13px] rounded px-1.5 py-1 w-auto max-w-[270px] truncate cursor-pointer outline-none" onchange="customYearlyRouting[${year}]=this.value; calculateSimultaneousRetirement(); runSimulation();">
+            <select class="bg-brand-bg border border-brand-border text-emerald-400 text-[13px] rounded px-1.5 py-1 w-auto max-w-[270px] truncate cursor-pointer outline-none" onchange="customYearlyRouting[${year}]=this.value; runSimulation();">
               <option value="divStocks" ${(yearChoice==='divStocks')?'selected':''}>➜ Acciones Dividendo</option>
               <option value="stocks" ${(yearChoice==='stocks'||yearChoice==='growthStocks')?'selected':''}>➜ Acciones Crecimiento</option>
               <option value="splitStocks" ${(yearChoice==='splitStocks')?'selected':''}>➜ 50% Crec. / 50% Div.</option>
@@ -9990,7 +10128,7 @@ if (ageP1 <= chartMaxAge) {
           }
         } else {
           selectOptions = `
-            <select title="De dónde sale el dinero para cubrir el déficit de este año.&#10;Los planes y seguros de jubilación solo se pueden rescatar a partir de&#10;los 67 años del titular o tras dos años seguidos sin trabajar." class="bg-brand-bg border border-rose-500/40 text-rose-400 text-[13px] rounded px-1.5 py-1 w-auto max-w-[270px] truncate cursor-pointer outline-none" onchange="customYearlyRouting[${year}]=this.value; calculateSimultaneousRetirement(); runSimulation();">
+            <select title="De dónde sale el dinero para cubrir el déficit de este año.&#10;Los planes y seguros de jubilación solo se pueden rescatar a partir de&#10;los 67 años del titular o tras dos años seguidos sin trabajar." class="bg-brand-bg border border-rose-500/40 text-rose-400 text-[13px] rounded px-1.5 py-1 w-auto max-w-[270px] truncate cursor-pointer outline-none" onchange="customYearlyRouting[${year}]=this.value; runSimulation();">
               <option value="divStocks" ${(yearChoice==='divStocks')?'selected':''}>${labelOptDiv}</option>
               <option value="stocks" ${(yearChoice==='stocks'||yearChoice==='growthStocks')?'selected':''}>${labelOptGrowth}</option>
               ${cBonds > 50 || yearChoice === 'bonds' ? `<option value="bonds" ${(yearChoice==='bonds')?'selected':''}>${labelOptBonds}</option>` : ''}
@@ -10143,7 +10281,6 @@ let minGrowthRateSeen = Infinity;
       const passSolvency = !firstInsolvencyYear;
 
       const curSafety = {
-        passAll: passRealGrowth && passSolvency,
         realGrowth: {
           pass: passRealGrowth,
           minRate: minGrowthRateSeen !== Infinity ? minGrowthRateSeen : 0,
@@ -10155,56 +10292,7 @@ let minGrowthRateSeen = Infinity;
         }
       };
 
-      updateSafetyMetricsUI(curSafety);
-
-const retireResults = calculateSimultaneousRetirement();
-      const elSimulAge = document.getElementById('kpiSimulRetireAge');
-      const btnApply = document.getElementById('btnApplySafeRetire');
-      const elMinNonSimul = document.getElementById('kpiMinNonSimulRetire');
-
-if (retireResults.simul) {
-        optimalSafeRetireAges = { p1: retireResults.simul.ageP1, p2: retireResults.simul.ageP2 };
-        const agesText = hasPartner ? `${retireResults.simul.ageP1} / ${retireResults.simul.ageP2}` : `${retireResults.simul.ageP1}`;
-        elSimulAge.innerText = `${agesText} (${retireResults.simul.year})`;
-        elSimulAge.className = `text-base sm:text-lg font-bold whitespace-nowrap ${getAgeColorClass(retireResults.simul.ageP1)}`;
-        if (btnApply) btnApply.classList.remove('hidden');
-      } else {
-        optimalSafeRetireAges = null;
-        elSimulAge.innerText = '100+ años (Requiere más ahorro)';
-        elSimulAge.className = 'text-base sm:text-lg font-bold text-rose-400';
-        if (btnApply) btnApply.classList.add('hidden');
-      }
-
-if (hasPartner && retireResults.simul && elMinNonSimul) {
-        const simulSum = retireResults.simul.ageP1 + retireResults.simul.ageP2;
-        const nonSimulSum = retireResults.nonSimul ? (retireResults.nonSimul.ageP1 + retireResults.nonSimul.ageP2) : Infinity;
-
-        if (retireResults.nonSimul && nonSimulSum < simulSum) {
-          elMinNonSimul.innerText = `Edad de retiro mínima ${retireResults.nonSimul.ageP1}/${retireResults.nonSimul.ageP2}`;
-        } else {
-          elMinNonSimul.innerText = 'Coincide con la edad de retiro mínima';
-        }
-        elMinNonSimul.classList.remove('hidden');
-      } else if (elMinNonSimul) {
-        elMinNonSimul.classList.add('hidden');
-      }
-
-      // Aviso cuando trabajar más años NO es más seguro (ver calculateSimultaneousRetirement).
-      // La caja da una edad mínima y se lee como "de aquí en adelante, tranquilo": si eso no se
-      // cumple hay que decirlo, porque la decisión prudente -aguantar unos años más- sería justo
-      // la que rompe el plan.
-      const elLater = document.getElementById('kpiLaterWarning');
-      if (elLater) {
-        const lf = retireResults.laterFails;
-        elLater.classList.toggle('hidden', !lf);
-        if (lf) {
-          const edad = hasPartner ? `${lf.ageP1}/${lf.ageP2}` : `${lf.ageP1}`;
-          elLater.innerText = `⚠️ Jubilarte más tarde no siempre es más seguro aquí`;
-          elLater.title = `Este plan cumple a los ${hasPartner ? `${retireResults.simul.ageP1}/${retireResults.simul.ageP2}` : retireResults.simul.ageP1}, pero NO a los ${edad}.\nSuele pasar cuando el patrimonio está sobre todo en planes y seguros de\njubilación: solo se pueden rescatar a los 67 o tras dos años seguidos sin\ntrabajar, y ese reloj empieza el día que dejas de trabajar. Retrasar el retiro\nretrasa el rescate más de lo que alarga el dinero líquido, y queda una ventana\nsin nada que vender. Comprueba a mano las edades que estés considerando.`;
-        }
-      }
-
-      updateRobustnessIndicator(retireResults.simul);
+      queueSafeAges(curSafety);
 
       
       // Mismo estado para las dos tablas: si un año está en quiebra de liquidez, en quiebra
@@ -10280,51 +10368,42 @@ renderCharts(
       autosaveDebounced();
     }
 
-function updateSafetyMetricsUI(safety) {
-  const badgeOverall = document.getElementById('badgeOverallSafety');
-  if (safety.passAll) {
-    badgeOverall.className = 'text-[12px] font-bold px-2 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-    badgeOverall.innerText = '✓ Seguro';
-  } else {
-    badgeOverall.className = 'text-[12px] font-bold px-2 py-0.5 rounded uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30';
-    badgeOverall.innerText = '✕ En Riesgo';
-  }
+// La caja del criterio, para las edades de los deslizadores. `pct` llega del cálculo en segundo
+// plano: mientras no esté, se dice que se está calculando.
+function updateSafetyMetricsUI(safety, pct) {
+  const set = (id, tone, text) => {
+    const el = document.getElementById(id);
+    el.className = el.className.replace(/\s*(?:bg-(?:emerald|amber|rose)-500\/20|text-(?:emerald|rose)-400|text-brand-(?:amber|textMuted)|border(?:-(?:emerald|rose)-500\/30)?)(?=\s|$)/g, '');
+    el.classList.add(...({
+      ok: ['bg-emerald-500/20', 'text-emerald-400'], warn: ['bg-amber-500/20', 'text-brand-amber'],
+      bad: ['bg-rose-500/20', 'text-rose-400'], wait: ['text-brand-textMuted']
+    })[tone]);
+    el.innerText = text;
+  };
+  const target = safeSuccessTarget();
+  const broke = !safety.solvency.pass;
+  const waiting = !broke && pct === undefined;
+  const ok = !broke && !waiting && pct >= target;
 
-  // Criterio 1: Crecimiento Real Anual (≥ 0%)
-  const iconGrowth = document.getElementById('iconCritRealGrowth');
-  const valGrowth = document.getElementById('valCritRealGrowth');
-  const badgeGrowth = document.getElementById('badgeCritRealGrowth');
-  if (safety.realGrowth.pass) {
-    // El signo lo pone el número: un mínimo de −0,06 % (tolerado) salía como «+-0,06 %».
-    const minRate = safety.realGrowth.minRate;
-    valGrowth.innerText = `Crecimiento real mínimo tras retiro: ${minRate >= 0 ? '+' : ''}${fmtNumber(minRate, 2)}%/año`;
-    iconGrowth.innerText = '🟢';
-    badgeGrowth.className = 'text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/20 text-emerald-400';
-    badgeGrowth.innerText = 'Cumple';
-  } else {
-    valGrowth.innerText = `Cae un ${fmtNumber(Math.abs(safety.realGrowth.minRate), 2)}% en el año ${safety.realGrowth.failYear || '--'}`;
-    iconGrowth.innerText = '🔴';
-    badgeGrowth.className = 'text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0 bg-rose-500/20 text-rose-400';
-    badgeGrowth.innerText = 'No Cumple';
-  }
+  set('badgeOverallSafety', waiting ? 'wait' : ok ? 'ok' : 'bad', waiting ? 'Calculando…' : ok ? '✓ Seguro' : '✕ En Riesgo');
 
-  // Criterio 2: Solvencia Cartera Líquida
-  const iconSolv = document.getElementById('iconCritSolvency');
-  const valSolv = document.getElementById('valCritSolvency');
-  const badgeSolv = document.getElementById('badgeCritSolvency');
-  if (safety.solvency.pass) {
-    valSolv.innerText = `Liquidez positiva 100% garantizada`;
-    iconSolv.innerText = '🟢';
-    badgeSolv.className = 'text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/20 text-emerald-400';
-    badgeSolv.innerText = 'Solvente';
-  } else {
-    valSolv.innerText = `Déficit de liquidez descubierto en ${safety.solvency.failYear || '--'}`;
-    iconSolv.innerText = '🔴';
-    badgeSolv.className = 'text-[12px] font-bold px-1.5 py-0.5 rounded shrink-0 bg-rose-500/20 text-rose-400';
-    badgeSolv.innerText = 'Quiebra';
-  }
+  // 1. El que decide: el dinero llega hasta el final.
+  document.getElementById('iconCritSolvency').innerText = waiting ? '⚪' : ok ? '🟢' : '🔴';
+  document.getElementById('valCritSolvency').innerText = broke ? `Falta dinero en ${safety.solvency.failYear || '--'}, incluso sin caídas de bolsa`
+    : waiting ? 'Calculando…'
+    : `Aguanta en el ${pct} % de los futuros${ok ? '' : ` (pides el ${target} %)`}`;
+  set('badgeCritSolvency', waiting ? 'wait' : ok ? 'ok' : 'bad', waiting ? '--' : ok ? 'Cumple' : 'No Cumple');
+
+  // 2. Solo un aviso: con la bolsa sin altibajos, el patrimonio en euros de hoy no baja.
+  const g = safety.realGrowth;
+  document.getElementById('iconCritRealGrowth').innerText = g.pass ? '🟢' : '🟡';
+  // El signo lo pone el número: un mínimo de −0,06 % (tolerado) salía como «+-0,06 %».
+  document.getElementById('valCritRealGrowth').innerText = g.pass
+    ? `Crecimiento real mínimo tras retiro: ${g.minRate >= 0 ? '+' : ''}${fmtNumber(g.minRate, 2)}%/año`
+    : `Empieza a bajar en ${g.failYear || '--'}`;
+  set('badgeCritRealGrowth', g.pass ? 'ok' : 'warn', g.pass ? 'Cumple' : 'Aviso');
 }
-	
+
     function renderRealEstateTab(reMaintPct, reOpexDefault) {
       const tbody = document.getElementById('realEstateTableBody');
       if (!tbody) return;
@@ -12544,7 +12623,7 @@ let expDebounceTimer = null;
 // de buildStateObject. Sin esto, cargar un fichero de Balance y volver a guardarlo se los dejaba.
 const MACRO_KNOWN_KEYS = ['stockGrowth', 'divYield', 'cashYield', 'bondYield', 'tipsRealYield', 'goldRealReturn', 'goldPricePerGram',
   'inflation', 'propertyInflation', 'propertyInflationCoupled', 'pensionGrowthCoupled', 'expenseChange', 'expenseReduction',
-  'countPublicPension', 'legalPensionAge', 'rentInflation', 'rentInflationCoupled', 'pensionGrowth', 'reRentalYield', 'reMaint',
+  'countPublicPension', 'legalPensionAge', 'safeSuccess', 'rentInflation', 'rentInflationCoupled', 'pensionGrowth', 'reRentalYield', 'reMaint',
   'reOpex', 'reDeduction', 'bufferMonths', 'retireAgeP1', 'retireAgeP2', 'surplusDest', 'deficitDest', 'ccaa', 'eduMode', 'eduGuarderia',
   'eduColegio', 'eduUniversidad', 'chartHorizon', 'ppContribution', 'elderCareMonthly', 'elderCareAge', 'childrenEmancipationAge',
   'robHorizonAge', 'mcSigma', 'mcMeanRev'];
@@ -12642,6 +12721,7 @@ function buildStateObject() {
       countPublicPension: document.getElementById('countPublicPension')?.checked !== false,
       // Edad de jubilación legal (63-70). Sin la clave, 67: los ficheros antiguos y los de Balance.
       legalPensionAge: normalizeLegalPensionAge(getVal('legalPensionAgeParam')),
+      safeSuccess: safeSuccessTarget(),
       rentInflation: getVal('rentInflationParam'),
       rentInflationCoupled: document.getElementById('rentInflationCoupled')?.checked !== false,
       pensionGrowth: getVal('pensionGrowthParam'),
@@ -13122,6 +13202,7 @@ function applyStateObject(parsed) {
     const pubPensBox = document.getElementById('countPublicPension');
     if (pubPensBox) pubPensBox.checked = parsed.macro.countPublicPension !== false;
     setVal('legalPensionAgeParam', normalizeLegalPensionAge(parsed.macro.legalPensionAge));
+    setVal('safeSuccessParam', normalizeSafeSuccess(parsed.macro.safeSuccess));
     // Migración de signo. Los ficheros y autoguardados anteriores traen expenseReduction, donde
     // 20 significaba GASTAR UN 20% MENOS. Con el criterio nuevo ese mismo 20 significaría gastar
     // un 20% MÁS, así que un plan guardado se invertiría en silencio: se carga cambiado de signo.
@@ -13496,6 +13577,14 @@ function importData(e) {
       }
     }
 	
+// El informe lleva la edad segura, que se calcula en segundo plano: si está a medias se espera un
+// poco. No más de cuatro segundos, porque pasados cinco del clic el navegador toma la ventana del
+// informe por publicidad y la bloquea.
+async function pedirInforme() {
+  await Promise.race([safeAgesIdle(), new Promise(r => setTimeout(r, 4000))]);
+  generatePDFReport();
+}
+
 function generatePDFReport() {
   try {
     const p1Name = careers[1]?.name || 'Tú';
@@ -13512,6 +13601,7 @@ function generatePDFReport() {
     const kpiDebtFreeAge = document.getElementById('kpiDebtFreeAge')?.innerText || '--';
     const kpiDebtFreeYear = document.getElementById('kpiDebtFreeYear')?.innerText || '--';
     const kpiSimulRetireAge = document.getElementById('kpiSimulRetireAge')?.innerText || '--';
+    const kpiSimulSuccess = document.getElementById('kpiSimulSuccess')?.innerText || `Se pide el ${safeSuccessTarget()} %`;
 
     // 1. Captura de Gráficas de Página 1
     const nwImg = nwChartInstance ? nwChartInstance.toBase64Image() : '';
@@ -13764,6 +13854,7 @@ function generatePDFReport() {
       ['Caja y depósitos', pdfTxt('valCashYieldParam', '1.5%')],
       ['Crecim. pensión pública', pdfTxt('valPensionGrowthParam', '2.0%') + pdfLinked('pensionGrowthCoupled')],
       ['Edad jubilación legal', `${normalizeLegalPensionAge(document.getElementById('legalPensionAgeParam')?.value)} años`],
+      ['Retiro seguro si aguanta en', `${safeSuccessTarget()} % de los casos`],
       ['Rdto. efectivo alquileres', valReRent],
       ['Mantenimiento inmueble', `${pdfVal('param_reMaint', '0.6')}%`],
       ['Gastos operativos alquiler', `${pdfVal('param_reOpex', '15.0')}%`],
@@ -13961,8 +14052,7 @@ function generatePDFReport() {
           <strong>Cómo leer esta página:</strong> son escenarios deterministas, una secuencia concreta de años, no una
           probabilidad: dicen "si pasa esto, ocurre aquello", no "hay un X% de que salga bien". La crisis golpea la
           cartera financiera siempre, y los inmuebles y alquileres sólo en los escenarios que lo dicen; sueldos y tipos del
-          efectivo siguen su trayectoria normal, y la deuda no se toca nunca. Aquí "aguantar" significa no quedarse sin dinero, un listón más bajo que el de la
-          edad de retiro seguro del resto del informe, que además exige que el patrimonio real no decaiga. En las filas
+          efectivo siguen su trayectoria normal, y la deuda no se toca nunca. Aquí "aguantar" significa no quedarse sin dinero, aunque el patrimonio baje. En las filas
           donde el plan se agota, el coste se queda corto: el patrimonio no baja de cero.
         </div>
 
@@ -14067,7 +14157,7 @@ function generatePDFReport() {
           <div class="kpi-card blue">
             <div class="kpi-title">Retiro Conjunto Seguro</div>
             <div class="kpi-val" style="color: #2563eb;">${kpiSimulRetireAge}</div>
-            <div class="kpi-sub">Crecimiento real &ge; 0%</div>
+            <div class="kpi-sub">${kpiSimulSuccess}</div>
           </div>
         </div>
 

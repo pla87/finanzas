@@ -4,7 +4,9 @@
 export default async function run({ open, assert, near }) {
   const { browser, page, errors } = await open();
   try {
-    const r = await page.evaluate(() => {
+    const r = await page.evaluate(async () => {
+      // Con 100 futuros en vez de 300: aquí importa que la edad se mueva hacia donde debe.
+      const safeAge = async () => (await safeAgesComputeAll(buildSafeAgesJob({ nPaths: 100 }), async () => {})).simul?.ageP1 ?? null;
       const sl = document.getElementById('expenseChangeParam');
       const out = { min: sl.min, max: sl.max, factors: {}, labels: {} };
       for (const v of [-50, 0, 50]) {
@@ -12,9 +14,9 @@ export default async function run({ open, assert, near }) {
         out.factors[v] = getExpenseChangeFactor();
         out.labels[v] = document.getElementById('valExpenseChange').innerText;
       }
-      const safeAt = (v) => { sl.value = String(v); syncParamSliders('expenseChangeParam'); runSimulation();
-        const s = calculateSimultaneousRetirement(); return s.simul ? s.simul.ageP1 : null; };
-      out.safeMinus50 = safeAt(-50); out.safe0 = safeAt(0);
+      const safeAt = async (v) => { sl.value = String(v); syncParamSliders('expenseChangeParam'); runSimulation();
+        return safeAge(); };
+      out.safeMinus50 = await safeAt(-50); out.safe0 = await safeAt(0);
       sl.value = '30'; syncParamSliders('expenseChangeParam');
       const nuevo = JSON.parse(JSON.stringify(buildStateObject()));
       sl.value = '0'; applyStateObject(nuevo); out.reloadNew = sl.value;
@@ -33,12 +35,12 @@ export default async function run({ open, assert, near }) {
       const pensionTipAt67 = () => { const tr = [...document.querySelectorAll('#cashflowTableBody tr')].find(t => t.querySelector('td')?.innerText.trim().startsWith(String(y67))); return tr ? (tr.querySelectorAll('td')[3].getAttribute('title') || '') : ''; };
       const pensionOf = (tip) => { const m = tip.match(/Pensión 67a: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; };
       const before = JSON.stringify(annualReportsData);
-      const safeWith = calculateSimultaneousRetirement().simul?.ageP1 ?? null;
+      const safeWith = await safeAge();
       const evalWith = evaluateRetirementSafety(62, 59, { collect: true }).series.at(-1).realNW;
       out.pensionWith = pensionOf(pensionTipAt67());
       box.checked = false; runSimulation();
       out.pensionWithout = pensionOf(pensionTipAt67());
-      out.safeWithout = calculateSimultaneousRetirement().simul?.ageP1 ?? null; out.safeWith = safeWith;
+      out.safeWithout = await safeAge(); out.safeWith = safeWith;
       out.evalWithout = evaluateRetirementSafety(62, 59, { collect: true }).series.at(-1).realNW; out.evalWith = evalWith;
       out.savedUnchecked = buildStateObject().macro.countPublicPension;
       box.checked = true; runSimulation();

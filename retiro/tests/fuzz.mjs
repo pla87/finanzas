@@ -56,7 +56,7 @@ async function openPage() {
 // --- Lo que corre DENTRO de la página ---------------------------------------------------------
 function inPage({ seedFrom, n, doRound, dump }) {
   const mul = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const out = { fails: [], stats: { insolvent: 0, ruin: 0, noSafeAge: 0, forcedSale: 0 } };
+  const out = { fails: [], stats: { insolvent: 0, ruin: 0, forcedSale: 0 } };
 
   for (let k = 0; k < n; k++) {
     const seed = seedFrom + k;
@@ -247,8 +247,8 @@ function inPage({ seedFrom, n, doRound, dump }) {
         state,
         reports: Object.values(annualReportsData).map(d => Object.fromEntries(Object.entries(d).filter(([k, v]) => typeof v === 'number').map(([k, v]) => [k, Math.round(v * 100) / 100]))),
         cf: [...document.querySelectorAll('#cashflowTableBody tr')].map(tr => [...tr.querySelectorAll('td')].map(x => x.innerText.replace(/\s+/g, ' ').trim()).slice(0, 11).join(' | ')),
-        solv: document.getElementById('valCritSolvency').textContent + ' / ' + document.getElementById('badgeCritSolvency').textContent,
-        opt: (() => { const o = evaluateRetirementSafety(state.macro.retireAgeP1, state.macro.retireAgeP2, { collect: true }); return { pass: o.passAll, solv: o.solvency, ruin: o.ruin, series: o.series.map(p => ({ y: p.year, nw: Math.round(p.realNW) })) }; })()
+        solv: safeCurrentCheck.solvency,
+        opt: (() => { const o = evaluateRetirementSafety(state.macro.retireAgeP1, state.macro.retireAgeP2, { collect: true }); return { pass: o.solvency.pass, solv: o.solvency, ruin: o.ruin, series: o.series.map(p => ({ y: p.year, nw: Math.round(p.realNW) })) }; })()
       } };
     }
 
@@ -300,9 +300,7 @@ function inPage({ seedFrom, n, doRound, dump }) {
     if (badCols) fail('COLUMNAS', `${badCols} filas del balance con distinto número de columnas que la cabecera (${headCols})`);
 
     // 7. Los dos motores, mismo veredicto de solvencia y mismo año de quiebra.
-    const solvText = document.getElementById('valCritSolvency').textContent;
-    const ym = solvText.match(/\b(2[01]\d\d)\b/);
-    const proj = { solvent: document.getElementById('badgeCritSolvency').textContent.includes('Solvente'), failYear: ym ? Number(ym[1]) : null };
+    const proj = { solvent: safeCurrentCheck.solvency.pass, failYear: safeCurrentCheck.solvency.failYear || null };
     const o = evaluateRetirementSafety(retireAgeP1, retireAgeP2);
     const opt = { solvent: o.solvency.pass, failYear: o.solvency.failYear || null };
     if (proj.solvent !== opt.solvent || proj.failYear !== opt.failYear) {
@@ -358,12 +356,12 @@ function inPage({ seedFrom, n, doRound, dump }) {
       + buildStateObject().liabilitiesData.filter(l => String(l.id).startsWith('mort_re_buy_')).length;
     if (colados) fail('COMPRA_DUPLICADA', `${colados} activos o hipotecas de compra simulada se cuelan en el fichero exportado`);
 
-    // 11. Monotonía: trabajar más años nunca puede empeorar el veredicto (la edad segura se
-    //     busca por bisección y da por hecho justo esto).
+    // 11. Monotonía: trabajar más años nunca puede empeorar el veredicto (hay excepciones
+    //     legítimas, ver la suite 16).
     const a1 = retireAgeP1, a2 = retireAgeP2;
     if (seed % 2 === 0 && a1 + 3 <= 70 && a2 + 3 <= 70) {
-      const now = evaluateRetirementSafety(a1, a2).passAll;
-      const later = evaluateRetirementSafety(a1 + 3, a2 + 3).passAll;
+      const now = evaluateRetirementSafety(a1, a2).ruin.pass;
+      const later = evaluateRetirementSafety(a1 + 3, a2 + 3).ruin.pass;
       if (now && !later) fail('MONOTONÍA', `pasa a ${a1}/${a2} pero no a ${a1 + 3}/${a2 + 3}`);
     }
 
@@ -379,7 +377,6 @@ function inPage({ seedFrom, n, doRound, dump }) {
       }
     }
 
-    if (document.getElementById('kpiSimulRetireAge').innerText.includes('--')) out.stats.noSafeAge++;
     if (document.getElementById('cashflowTableBody').innerText.includes('Necesaria Venta')) out.stats.forcedSale++;
   }
   return out;
@@ -401,7 +398,7 @@ const t0 = Date.now();
 const perPage = Math.ceil(total / nPages);
 const results = await Promise.all(Array.from({ length: nPages }, async (_, p) => {
   const { browser, page } = await openPage();
-  const fails = [], stats = { insolvent: 0, ruin: 0, noSafeAge: 0, forcedSale: 0 };
+  const fails = [], stats = { insolvent: 0, ruin: 0, forcedSale: 0 };
   let done = 0;
   const from = seed0 + p * perPage;
   try {

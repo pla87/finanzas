@@ -106,9 +106,7 @@ export default async function run({ open, assert }) {
       });
       applyStateObject(sinDestino); runSimulation();
       const pensAño1 = annualReportsData[START_YEAR + 1].endPens;
-      const solvText2 = document.getElementById('valCritSolvency').textContent;
-      const m2 = solvText2.match(/\b(2[01]\d\d)\b/);
-      const proyecta = { solvente: document.getElementById('badgeCritSolvency').textContent.includes('Solvente'), año: m2 ? Number(m2[1]) : null };
+      const proyecta = { solvente: safeCurrentCheck.solvency.pass, año: safeCurrentCheck.solvency.failYear || null };
       const oo = evaluateRetirementSafety(Number(sinDestino.macro.retireAgeP1), Number(sinDestino.macro.retireAgeP2));
       const optimiza = { solvente: oo.solvency.pass, año: oo.solvency.failYear || null };
       const motoresDeAcuerdo = proyecta.solvente === optimiza.solvente && proyecta.año === optimiza.año;

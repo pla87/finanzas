@@ -489,27 +489,30 @@
     </div>
   </header>
 
-  <!-- KPI Cards Superiores. En escritorio, doce columnas: dos por cada tarjeta de cifra y
-       cuatro para la de retiro seguro, que lleva texto y así no queda el doble de alta. -->
-  <section class="max-w-[100rem] mx-auto grid grid-cols-2 lg:grid-cols-12 gap-3.5 mb-6">
-    <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-xl p-4 shadow-sm">
-      <div class="text-[13px] font-semibold text-brand-textMuted tooltip-help" title="Patrimonio neto actual consolidado en EUR a fecha de hoy.">
+  <!-- KPI Cards Superiores. En pantalla ancha, una fila: la del retiro lleva dos cifras en la misma
+       línea y la de retiro seguro, texto, así que son más anchas. -->
+  <section class="max-w-[100rem] mx-auto grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1fr_1.25fr_1fr_1fr_1.75fr] gap-2.5 sm:gap-3.5 mb-6">
+    <div class="bg-brand-card border border-brand-border rounded-xl px-2.5 sm:px-4 py-4 shadow-sm">
+      <div class="text-[13px] font-semibold text-brand-textMuted whitespace-nowrap tooltip-help" title="Patrimonio neto actual consolidado en EUR a fecha de hoy.">
         Patrimonio neto hoy ⓘ
       </div>
       <div class="text-xl font-bold text-white mt-1.5" id="kpiStartingNW">€0</div>
       <div class="text-[13px] text-brand-emerald mt-0.5" id="kpiAssetDebtSummary">€0 Activos / €0 Deuda</div>
     </div>
 
-    <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-xl p-4 shadow-sm">
-      <div class="text-[13px] font-semibold text-brand-textMuted tooltip-help" title="Patrimonio neto al cierre del año en que se jubila el último de los dos&#10;(con una sola persona, el de su edad de retiro).">
+    <div class="bg-brand-card border border-brand-border rounded-xl px-2.5 sm:px-4 py-4 shadow-sm">
+      <div class="text-[13px] font-semibold text-brand-textMuted whitespace-nowrap tooltip-help" title="Patrimonio neto al cierre del año en que se jubila el último de los dos&#10;(con una sola persona, el de su edad de retiro). «Real» es lo mismo en&#10;euros de hoy. Debajo, los activos y la deuda de ese día, sin descontar&#10;la inflación: restados dan la cifra grande.">
         Al retiro (<span id="kpiRetireAgeText">45</span>) ⓘ
       </div>
-      <div class="text-xl font-bold text-brand-accent mt-1.5" id="kpiRetireNW">€0</div>
-      <div class="text-[13px] text-brand-textMuted mt-0.5" id="kpiRetireRealNW">Real: €0</div>
+      <div class="flex flex-wrap items-baseline gap-x-1 sm:gap-x-2 mt-1.5">
+        <span class="text-lg sm:text-xl tracking-tight sm:tracking-normal font-bold text-brand-accent whitespace-nowrap" id="kpiRetireNW">€0</span>
+        <span class="text-[12px] text-brand-textMuted whitespace-nowrap" id="kpiRetireRealNW">Real: €0</span>
+      </div>
+      <div class="text-[13px] text-brand-emerald mt-0.5" id="kpiRetireAssetDebt">€0 Activos / €0 Deuda</div>
     </div>
 
-    <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-xl p-4 shadow-sm">
-      <div class="text-[13px] font-semibold text-brand-textMuted tooltip-help" title="Edad a partir de la cual los ingresos pasivos netos superan el 100% de los gastos y deudas.&#10;De las pensiones y rentas que no son de jubilación cuentan solo las vitalicias: una temporal se acaba.&#10;Si hay temporales, debajo se indica aparte el periodo en que, mientras las cobras, sí llegarías (y sin ellas no).">
+    <div class="bg-brand-card border border-brand-border rounded-xl px-2.5 sm:px-4 py-4 shadow-sm">
+      <div class="text-[13px] font-semibold text-brand-textMuted whitespace-nowrap tooltip-help" title="Edad a partir de la cual los ingresos pasivos netos superan el 100% de los gastos y deudas.&#10;De las pensiones y rentas que no son de jubilación cuentan solo las vitalicias: una temporal se acaba.&#10;Si hay temporales, debajo se indica aparte el periodo en que, mientras las cobras, sí llegarías (y sin ellas no).">
         Edad de retiro FIRE ⓘ
       </div>
       <div class="text-xl font-bold mt-1.5" id="kpiFireAge">-- años</div>
@@ -517,15 +520,15 @@
       <div class="text-[13px] text-emerald-400 mt-1 hidden" id="kpiFireTemp"></div>
     </div>
 
-    <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-xl p-4 shadow-sm">
-      <div class="text-[13px] font-semibold text-brand-textMuted tooltip-help" title="Año y edad en la que se cancela el 100% de la deuda bancaria&#10;(hipotecas y préstamos personales), excluyendo deuda familiar.">
-        Fin de la deuda bancaria ⓘ
+    <div class="bg-brand-card border border-brand-border rounded-xl px-2.5 sm:px-4 py-4 shadow-sm">
+      <div class="text-[13px] font-semibold text-brand-textMuted whitespace-nowrap tooltip-help" title="Año y edad en la que se cancela el 100% de la deuda bancaria&#10;(hipotecas y préstamos personales), excluyendo deuda familiar.">
+        Fin deuda bancaria ⓘ
       </div>
       <div class="text-xl font-bold text-brand-amber mt-1.5" id="kpiDebtFreeAge">-- años</div>
       <div class="text-[13px] text-brand-textMuted mt-0.5" id="kpiDebtFreeYear">Año: --</div>
     </div>
 
-<div class="col-span-2 lg:col-span-4 bg-brand-card border-2 border-brand-accent/40 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div class="col-span-2 lg:col-span-4 xl:col-span-1 bg-brand-card border-2 border-brand-accent/40 rounded-xl p-4 shadow-sm flex flex-col justify-between">
       <div>
 <div class="text-[13px] font-semibold text-brand-accent tooltip-help" id="simulRetireKpiTitle" title="La edad más temprana a la que el dinero no se acaba, hasta que el&#10;miembro más joven cumple 100 años, en al menos el porcentaje de&#10;futuros que pides en Parámetros (90 % de serie). Se prueban 300, con&#10;años buenos y malos de bolsa, vivienda y oro.&#10;&#10;Si te sale la edad de hoy, cuenta con cobrar ahora la indemnización&#10;y el paro del empleo actual, si su ficha dice que acaba en despido.">
           Retiro conjunto seguro ⓘ
@@ -578,7 +581,7 @@
           </div>
 
 <div>
-            <label class="block text-xs text-brand-textMuted font-medium mb-1 tooltip-help" title="Solo aplica a los años con superávit (excedente positivo).&#10;Para años con déficit, ver 'Origen Cobertura de Déficit'&#10;abajo.">Destino Excedente Anual Por Defecto: ⓘ</label>
+            <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-xs text-brand-textMuted font-medium tooltip-help" title="Solo aplica a los años con superávit (excedente positivo).&#10;Para años con déficit, ver «Origen del déficit»,&#10;abajo.&#10;&#10;Al amortizar se empieza por la deuda más cara. Bajar la cuota deja el&#10;mismo plazo y pagas menos cada mes; acortar el plazo deja la misma&#10;cuota y ahorra más intereses.">Destino del excedente por defecto ⓘ</label><button type="button" id="reaplicar_surplusDest" onclick="reapplyDefaultRouting('surplusDest')" class="shrink-0 text-xs text-brand-accent hover:text-white disabled:text-brand-textMuted disabled:opacity-60 disabled:cursor-default transition">Aplicar de nuevo</button></div>
 			<select id="surplusDest" class="w-full bg-brand-card border border-brand-border rounded-lg p-2 text-xs text-white font-medium focus:border-brand-accent outline-none cursor-pointer" onchange="clearYearlyRoutingOverrides(this)">
 			  <option value="divStocks">➜ 100% Acciones con dividendo</option>
 			  <option value="growthStocks">➜ 100% Acciones Crecimiento</option>
@@ -589,12 +592,13 @@
 			  <option value="tips">➜ Renta Fija ligada a inflación</option>
 			  <option value="gold">➜ Oro y metales preciosos</option>
 			  <option value="cash">➜ Caja y Depósitos</option>
-			  <option value="debt">➜ Amortizar Deuda (Más cara primero)</option>
+			  <option value="debtQuota">➜ Amortizar deuda: bajar la cuota</option>
+			  <option value="debt">➜ Amortizar deuda: acortar el plazo</option>
 			</select>
           </div>
 
           <div>
-           <label class="block text-xs text-brand-textMuted font-medium mb-1 tooltip-help" title="Solo aplica a los años con déficit. Para años con superávit, ver 'Destino Excedente' arriba.">Origen Cobertura de Déficit Por Defecto: ⓘ</label>
+           <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-xs text-brand-textMuted font-medium tooltip-help" title="Solo aplica a los años con déficit. Para años con superávit, ver «Destino del excedente», arriba.">Origen del déficit por defecto ⓘ</label><button type="button" id="reaplicar_deficitDest" onclick="reapplyDefaultRouting('deficitDest')" class="shrink-0 text-xs text-brand-accent hover:text-white disabled:text-brand-textMuted disabled:opacity-60 disabled:cursor-default transition">Aplicar de nuevo</button></div>
             <select id="deficitDest" class="w-full bg-brand-card border border-brand-border rounded-lg p-2 text-xs text-white font-medium focus:border-brand-accent outline-none cursor-pointer" onchange="clearYearlyRoutingOverrides(this)">
               <option value="divStocks">➜ Acciones Dividendo</option>
               <option value="stocks" selected>➜ Acciones Crecimiento</option>
@@ -626,7 +630,7 @@
               <span id="badgeOverallSafety" class="text-[12px] font-bold px-2 py-0.5 rounded uppercase">--</span>
             </div>
             <p class="text-[12px] text-brand-textMuted leading-tight pb-1">
-              Con las edades de arriba, hasta que el miembro más joven cumple 100 años:
+              Con las edades de arriba, hasta que <span id="safeHorizonWho">el miembro más joven cumple</span> 100 años:
             </p>
 
             <div class="text-[13px] flex items-center justify-between gap-2 p-1.5 rounded bg-brand-card/70 border border-brand-border/60">
@@ -673,7 +677,7 @@
                 <option value="100">100 años</option>
               </select>
             </h2>
-            <p class="text-[13px] text-brand-textMuted">Líneas discontinuas marcan el año de retiro de cada participante</p>
+            <p class="text-[13px] text-brand-textMuted">Las líneas discontinuas son el retiro de cada uno. Haz clic en un año para ver todos sus datos.</p>
           </div>
 <div class="flex items-center gap-3 text-xs flex-wrap">
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Nominal</span>
@@ -1664,7 +1668,7 @@
               <li>El oro rinde la inflación más su tipo real (cero por defecto): conserva el poder de compra pero no genera renta. En Monte Carlo se mueve con sacudidas propias del 15% anual, independientes de la bolsa; en cada crisis histórica hace lo que hizo entonces. No se modelan costes de custodia ni el diferencial de compra-venta del metal físico.</li>
               <li>Convención de medio año: lo aportado o retirado dentro de un año rinde la mitad del tipo anual (r/2), no se compone desde una fecha exacta.</li>
               <li>Cuando conviven posiciones con rentabilidades distintas dentro de una misma categoría, se aplica al conjunto la media ponderada por valor.</li>
-              <li>Las plusvalías siguen FIFO (se venden primero las participaciones más antiguas) y tributan en la base del ahorro junto con dividendos e intereses. El coste de adquisición de cada posición inicial lo fijas tú; en blanco se asume una plusvalía latente del 15% (crecimiento) o del 10% (dividendo).</li>
+              <li>Las plusvalías siguen FIFO (se venden primero las participaciones más antiguas) y tributan en la base del ahorro junto con dividendos e intereses. El coste de adquisición de cada posición inicial lo fijas tú; en blanco se asume una plusvalía latente del 15% (crecimiento), del 10% (dividendo) o del 5% (renta fija).</li>
             </ul>
           </div>
 
@@ -1781,8 +1785,8 @@
         </div>
 
         <div id="stockCostField" class="hidden">
-          <label class="block text-brand-textMuted mb-1 tooltip-help" title="Lo que te costó esta posición. Se usa para calcular la&#10;plusvalía cuando haya que vender: en España se aplica FIFO,&#10;así que se venden primero las participaciones más antiguas. Si&#10;lo dejas en blanco se asume una plusvalía latente del 15%&#10;(crecimiento) o del 10% (dividendo).">Coste de Adquisición (€) ⓘ</label>
-          <input type="number" step="any" min="0" id="modalAssetPurchaseCost" class="w-full bg-brand-bg border border-brand-border rounded-lg p-2.5 text-white font-mono outline-none" placeholder="En blanco: 85% / 90% del valor">
+          <label class="block text-brand-textMuted mb-1 tooltip-help" title="Lo que te costó esta posición. Se usa para calcular la&#10;plusvalía cuando haya que vender: en España se aplica FIFO,&#10;así que se venden primero las participaciones más antiguas. Si&#10;lo dejas en blanco se asume una plusvalía latente del 15%&#10;(crecimiento), del 10% (dividendo) o del 5% (renta fija).">Coste de Adquisición (€) ⓘ</label>
+          <input type="number" step="any" min="0" id="modalAssetPurchaseCost" class="w-full bg-brand-bg border border-brand-border rounded-lg p-2.5 text-white font-mono outline-none" placeholder="En blanco: 85, 90 o 95 % del valor">
         </div>
 
 <div id="reFields" class="grid grid-cols-2 gap-3 hidden">
@@ -1827,7 +1831,7 @@
             <input type="number" step="any" min="-100" max="1000" id="modalAssetCashReturn" class="w-full bg-brand-bg border border-brand-border rounded-lg p-2 text-white font-mono outline-none">
           </div>
           <div id="boxAssetUseReturn">
-            <label class="block text-brand-textMuted mb-1 tooltip-help" title="Informativo: la simulación no lo usa. El beneficio de vivir en&#10;tu propia vivienda ya está modelado como el alquiler que te&#10;ahorras (ver 'Alquiler Imputado' en Gastos).">% Uso ⓘ</label>
+            <label class="block text-brand-textMuted mb-1 tooltip-help" title="Informativo: la simulación no lo usa. El beneficio de vivir en&#10;tu propia vivienda ya está modelado como el alquiler que te&#10;ahorras («Alquiler de tu vivienda», en Familia y Gastos).">% Uso ⓘ</label>
             <input type="number" step="any" min="-100" max="1000" id="modalAssetUseReturn" class="w-full bg-brand-bg border border-brand-border rounded-lg p-2 text-white font-mono outline-none">
           </div>
 		<div id="boxAssetCapReturn">
@@ -2291,7 +2295,7 @@
 <div class="bg-brand-card border border-brand-border rounded-2xl p-6 max-w-2xl w-full space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">      <div class="flex justify-between items-center border-b border-brand-border pb-3">
         <div>
           <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span>📊</span> Informe Económico y Cierre de Balance: <span id="repYearTitle" class="text-brand-accent">2026</span>
+            <span>📊</span> Informe Económico y Cierre de Balance: <button id="repYearPrev" type="button" class="px-2 rounded border border-brand-border hover:bg-slate-800 disabled:opacity-30" aria-label="Año anterior">‹</button><span id="repYearTitle" class="text-brand-accent">2026</span><button id="repYearNext" type="button" class="px-2 rounded border border-brand-border hover:bg-slate-800 disabled:opacity-30" aria-label="Año siguiente">›</button>
           </h3>
           <p class="text-xs text-brand-textMuted" id="repYearSubtitle">Detalle de PyG, Cash Flow y Variación Patrimonial</p>
         </div>
@@ -2611,6 +2615,17 @@ function getRemainingYearFraction() {
       return Math.max(0.0833, Math.min(1.0, remainingMs / totalMs));
     }
 
+    // Mes por el que empieza un año de la proyección: enero, o el mes en curso en el primero. Redondeando
+    // la fracción, a partir del día 15 salía el mes siguiente y se perdonaba una cuota de cada deuda.
+    function firstSimMonth(yearFrac) {
+      const dias = Math.round((new Date(START_YEAR + 1, 0, 1) - new Date(START_YEAR, 0, 1)) / 864e5);
+      return new Date(START_YEAR, 0, 1 + Math.floor((1 - yearFrac) * dias + 0.001)).getMonth() + 1;
+    }
+
+    // La edad de retiro más alta que se puede elegir: 70, o la de quien ya está jubilado (ver
+    // syncRetireSliderBounds). Pasarse devolvía al trabajo a alguien de 75 años.
+    function lastRetireAge(edadHoy) { return edadHoy > 70 ? edadHoy - 1 : 70; }
+
     function getAgeColorClass(age) {
       if (age === null || age === undefined || age >= 70) return 'text-rose-400';
       if (age >= 55) return 'text-amber-400';
@@ -2645,32 +2660,48 @@ let annualReportsData = {};
         if (el) lastRoutingSelectValues[id] = el.value;
       });
     }
+    // Años que has decidido a mano en la tabla y no siguen el valor por defecto. Cada desplegable manda
+    // solo en los suyos: el de excedente, en los años con superávit; el de déficit, en los demás.
+    function manualRoutingYears(selectId, valor = document.getElementById(selectId).value) {
+      const mismo = (a) => a === 'growthStocks' ? 'stocks' : a;
+      return Object.keys(customYearlyRouting).filter(y => {
+        const d = annualReportsData[y];
+        if (d && (d.investableAvailable >= 0) !== (selectId === 'surplusDest')) return false;
+        return mismo(customYearlyRouting[y]) !== mismo(valor);
+      });
+    }
+    function reapplyDefaultRouting(selectId) {
+      manualRoutingYears(selectId, null).forEach(y => { delete customYearlyRouting[y]; });
+      runSimulation();
+    }
+    function pintarReaplicar() {
+      ['surplusDest', 'deficitDest'].forEach(id => {
+        const anios = manualRoutingYears(id), b = document.getElementById('reaplicar_' + id);
+        b.disabled = anios.length === 0;
+        b.innerText = `Aplicar de nuevo${anios.length ? ` (${anios.length} ${anios.length === 1 ? 'año' : 'años'})` : ''}`;
+        b.title = anios.length ? `Quita lo que has elegido a mano en la tabla de cash flow y usa este valor.\nAños: ${anios.join(', ')}.` : 'Todos los años siguen ya este valor: no hay ninguno cambiado a mano.';
+      });
+    }
     function clearYearlyRoutingOverrides(selectEl) {
-      const overrides = Object.keys(customYearlyRouting).length;
-      if (overrides > 0) {
-        const msg = `Has fijado manualmente el destino de ${overrides} ${overrides === 1 ? 'año' : 'años'} en la tabla de cash flow.\n\nCambiar el valor por defecto los descartará. ¿Continuar?`;
+      const anios = manualRoutingYears(selectEl.id);
+      if (anios.length > 0) {
+        const msg = `Has fijado a mano ${anios.length === 1 ? 'el año' : 'los años'} ${anios.join(', ')} en la tabla de cash flow.\n\nCambiar el valor por defecto ${anios.length === 1 ? 'lo descartará' : 'los descartará'}. ¿Continuar?`;
         if (!confirm(msg)) {
-          if (selectEl && lastRoutingSelectValues[selectEl.id] !== undefined) selectEl.value = lastRoutingSelectValues[selectEl.id];
+          if (lastRoutingSelectValues[selectEl.id] !== undefined) selectEl.value = lastRoutingSelectValues[selectEl.id];
           return;
         }
       }
-      customYearlyRouting = {};
-      if (selectEl) lastRoutingSelectValues[selectEl.id] = selectEl.value;
-      runSimulation();
+      lastRoutingSelectValues[selectEl.id] = selectEl.value;
+      reapplyDefaultRouting(selectEl.id);
     }
 
     function applySafeRetirement() {
       if (!optimalSafeRetireAges) return;
-      const p1Slider = document.getElementById('retireAge');
-      const p2Slider = document.getElementById('retireAgeP2');
-      if (p1Slider) {
-        p1Slider.value = optimalSafeRetireAges.p1;
-        updateRetireAgeUI();
-      }
-      if (p2Slider && hasPartner) {
-        p2Slider.value = optimalSafeRetireAges.p2;
-        updateRetireAgeP2UI();
-      }
+      // Las dos edades a la vez y un solo cálculo: el primero que se lanza borra la propuesta, y con una
+      // detrás de otra la segunda se quedaba sin aplicar.
+      const { p1, p2 } = optimalSafeRetireAges;
+      ponerEdadRetiro('retireAge', p1);
+      if (hasPartner) ponerEdadRetiro('retireAgeP2', p2);
       runSimulation();
     }
 function openReEventModal(year) {
@@ -2756,9 +2787,9 @@ function updateReBuyNominalEstimate() {
       const priceFactor = Math.pow(1 + (suelo ? getCpiRate() : getPropertyInflationRate()), elapsed);
 
       const priceToday = numParam('reBuyPriceToday', 0) * priceFactor / infFactor;
-      const downPct = numParam('reBuyDownPct', 20);
       const expPct = numParam('reBuyExpPct', 10);
       const hasMort = document.getElementById('reBuyHasMortgage')?.value === 'yes';
+      const downPct = hasMort ? numParam('reBuyDownPct', 20) : 100;
 
       const nominal = priceToday * infFactor;
       const lbl = document.getElementById('lblReBuyNominalEst');
@@ -2785,7 +2816,7 @@ function updateReBuyNominalEstimate() {
       const lblAvail = document.getElementById('lblReBuyAvailToday');
       if (lblAvail) lblAvail.innerText = fmt(investableToday);
       const lblReq = document.getElementById('lblReBuyRequiredToday');
-      if (lblReq) lblReq.innerText = `-${fmt(requiredToday)} (${fmt(requiredToday * infFactor)} nom.)`;
+      if (lblReq) lblReq.innerText = `${fmtMenos(requiredToday)} (${fmt(requiredToday * infFactor)} nom.)`;
       const lblMort = document.getElementById('lblReBuyNewMortgage');
       if (lblMort) lblMort.innerText = fmt(newMortgageToday * infFactor);
       
@@ -2804,8 +2835,8 @@ function updateReBuyNominalEstimate() {
 
       if (balAssetEl) balAssetEl.innerText = `+${fmt(nominal)}`;
       if (balDebtEl) balDebtEl.innerText = `+${fmt(newMortgageToday * infFactor)}`;
-      if (balExpEl) balExpEl.innerText = `-${fmt(expCostNominal)}`;
-      if (balNetEl) balNetEl.innerText = `-${fmt(expCostNominal)}`;
+      if (balExpEl) balExpEl.innerText = `${fmtMenos(expCostNominal)}`;
+      if (balNetEl) balNetEl.innerText = `${fmtMenos(expCostNominal)}`;
 
       if (investableNominal <= 0 || residualToday < 0) {
         if (resValEl) resValEl.className = 'text-rose-400 font-bold';
@@ -2837,6 +2868,11 @@ function updateReBuyNominalEstimate() {
       const hasMort = document.getElementById('reBuyHasMortgage').value === 'yes';
       document.getElementById('reBuyMortRate').disabled = !hasMort;
       document.getElementById('reBuyMortYears').disabled = !hasMort;
+      // Sin hipoteca se paga entero: el % de entrada no pinta nada.
+      const entrada = document.getElementById('reBuyDownPct');
+      if (!hasMort && !entrada.disabled) { entrada.dataset.antes = entrada.value; entrada.value = 100; }
+      if (hasMort && entrada.disabled) entrada.value = entrada.dataset.antes || 20;
+      entrada.disabled = !hasMort;
     }
 
 function populateReSellSelect(targetYear) {
@@ -2925,8 +2961,8 @@ const buyExp = basePrice * 0.10;
       const net = Math.max(0, curVal - sellExp - mortBal - tax);
 
       document.getElementById('lblSellValEst').innerText = fmt(curVal);
-      document.getElementById('lblSellMortCancelEst').innerText = `-${fmt(mortBal)}`;
-      document.getElementById('lblSellTaxEst').innerText = `-${fmt(tax)}`;
+      document.getElementById('lblSellMortCancelEst').innerText = `${fmtMenos(mortBal)}`;
+      document.getElementById('lblSellTaxEst').innerText = `${fmtMenos(tax)}`;
       document.getElementById('lblSellNetLiquidityEst').innerText = `+${fmt(net)}`;
     }
 
@@ -2939,9 +2975,9 @@ const buyExp = basePrice * 0.10;
       const priceTodayEUR = numParam('reBuyPriceToday', 180000);
       const rentTodayEUR = (useType === 'rented') ? (numParam('reBuyRentToday', 0)) : 0;
       const opexPct = numParam('reBuyOpexPct', 15);
-      const downPct = numParam('reBuyDownPct', 20);
       const expPct = numParam('reBuyExpPct', 10);
       const hasMort = document.getElementById('reBuyHasMortgage').value === 'yes';
+      const downPct = hasMort ? numParam('reBuyDownPct', 20) : 100;
       const mortRate = hasMort ? (numParam('reBuyMortRate', 2.5)) : 0;
       const mortYears = hasMort ? (parseInt(document.getElementById('reBuyMortYears').value) || 25) : 0;
 
@@ -3090,9 +3126,9 @@ function deleteReEvent(id) {
 
       document.getElementById('lblChattelNominalEst').innerText = `${fmt(price)} en ${year}`;
       document.getElementById('lblChattelAvail').innerText = avail === null ? 'n/d' : fmt(avail);
-      document.getElementById('lblChattelCost').innerText = `-${fmt(price)}`;
-      document.getElementById('lblChattelDeprec').innerText = `-${fmt(price / life)} (${(100 / life).toFixed(1)}%/año)`;
-      document.getElementById('lblChattelMaint').innerText = `-${fmt(price * (chattelMaintPct(draft) / 100) * (1 + cpi))}`;
+      document.getElementById('lblChattelCost').innerText = `${fmtMenos(price)}`;
+      document.getElementById('lblChattelDeprec').innerText = `${fmtMenos(price / life)} (${(100 / life).toFixed(1)}%/año)`;
+      document.getElementById('lblChattelMaint').innerText = `${fmtMenos(price * (chattelMaintPct(draft) / 100) * (1 + cpi))}`;
 
       const residual = avail === null ? null : avail - price;
       const residualEl = document.getElementById('lblChattelResidual');
@@ -3171,6 +3207,13 @@ function deleteReEvent(id) {
       document.getElementById('repYearSubtitle').innerText = `Periodo: ${d.durationMonths} meses simulados`;
 
       const totalVariacionPatrimonial = d.endNW - d.prevNW;
+      const vecino = (id, y) => { const b = document.getElementById(id); b.disabled = !annualReportsData[y]; b.onclick = () => openYearReport(y); };
+      vecino('repYearPrev', year - 1); vecino('repYearNext', year + 1);
+
+      const masMenos = (v) => `${Math.round(v) > 0 ? '+' : ''}${fmt(v)}`;
+      const fila = (nombre, v) => Math.round(v || 0) === 0 ? '' : `
+            <div class="text-slate-400 pl-2">• ${nombre}:</div>
+            <div class="text-right ${v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${masMenos(v)}</div>`;
 
       const html = `
         <!-- 1. Pérdidas y Ganancias (Cash Flow) -->
@@ -3179,7 +3222,7 @@ function deleteReEvent(id) {
             <h4 class="font-bold text-emerald-400 text-[13px] uppercase tracking-wider">1. Cuenta de Pérdidas y Ganancias (Cash Flow Anual)</h4>
             <span class="text-[12px] text-brand-textMuted">Flujo de Caja Líquido</span>
           </div>
-          <div class="grid grid-cols-2 gap-y-1.5 text-[13px]">
+          <div data-rep-tabla class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[13px]">
             <div class="text-slate-300">(+) Salarios, Paro y Pensiones Netos:</div>
             <div class="text-right text-emerald-400 font-bold">${fmt(d.netLabor)}</div>
 
@@ -3194,20 +3237,25 @@ function deleteReEvent(id) {
             <div class="text-slate-300">(+) Dividendos e Intereses Netos (Ahorro):</div>
             <div class="text-right text-emerald-400 font-bold">${fmt(d.netDivInterests)}</div>
 
+            ${d.unpaidGeneralTax > 0.5 ? `
+              <div class="text-slate-300" data-rep="irpf-general">(-) IRPF de alquileres y otras rentas sin retención:</div>
+              <div class="text-right text-rose-400">${fmtMenos(d.unpaidGeneralTax)}</div>
+            ` : ''}
+
             <div class="text-white font-bold border-t border-brand-border/60 pt-1">(=) Total Entradas Líquidas:</div>
             <div class="text-right text-emerald-400 font-bold border-t border-brand-border/60 pt-1">${fmt(d.totalInflows)}</div>
 
             <div class="text-slate-300 pt-1.5">(-) Gastos Familiares, Ocio y Educación:</div>
-            <div class="text-right text-rose-400 pt-1.5">-${fmt(d.livingExpenses)}</div>
+            <div class="text-right text-rose-400 pt-1.5">${fmtMenos(d.livingExpenses)}</div>
 
             <div class="text-slate-300">(-) Servicio Deuda (Capital + Intereses):</div>
-            <div class="text-right text-rose-400">-${fmt(d.debtService)}</div>
+            <div class="text-right text-rose-400">${fmtMenos(d.debtService)}</div>
 
             <div class="text-slate-300">(-) Aportación Plan Pensiones Individual:</div>
-            <div class="text-right text-rose-400">-${fmt(d.ppContrib)}</div>
+            <div class="text-right text-rose-400">${fmtMenos(d.ppContrib)}</div>
 
             <div class="text-white font-bold border-t border-brand-border/60 pt-1">(=) Total Salidas y Compromisos:</div>
-            <div class="text-right text-rose-400 font-bold border-t border-brand-border/60 pt-1">-${fmt(d.totalOutflows)}</div>
+            <div class="text-right text-rose-400 font-bold border-t border-brand-border/60 pt-1">${fmtMenos(d.totalOutflows)}</div>
 
             <div class="text-slate-200 font-bold border-t border-brand-border pt-1.5">(=) EXCEDENTE NETO DEL EJERCICIO:</div>
             <div class="text-right font-bold border-t border-brand-border pt-1.5 ${d.netSurplus >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmt(d.netSurplus)}</div>
@@ -3216,9 +3264,21 @@ function deleteReEvent(id) {
               <div class="text-slate-300">(+) Rebalanceo Exceso Colchón de Caja:</div>
               <div class="text-right text-sky-400 font-bold">+${fmt(d.releasedCash)}</div>
             ` : ''}
+            ${d.cashToBuffer > 0.5 ? `
+              <div class="text-slate-300">(-) Reposición del Colchón de Caja:</div>
+              <div class="text-right text-rose-400">${fmtMenos(d.cashToBuffer)}</div>
+            ` : ''}
+            ${Math.abs(d.saleProceeds) > 0.5 ? `
+              <div class="text-slate-300">(+) Venta de Inmuebles, neta de hipoteca e impuestos:</div>
+              <div class="text-right ${d.saleProceeds >= 0 ? 'text-sky-400' : 'text-rose-400'} font-bold">${masMenos(d.saleProceeds)}</div>
+            ` : ''}
+            ${d.purchases > 0.5 ? `
+              <div class="text-slate-300">(-) Compras de Inmuebles y Bienes Muebles:</div>
+              <div class="text-right text-rose-400">${fmtMenos(d.purchases)}</div>
+            ` : ''}
 
             <div class="text-sky-300 font-bold border-t border-brand-border/60 pt-1">➜ TOTAL DISPONIBLE PARA INVERTIR:</div>
-            <div class="text-right font-bold text-sky-400 border-t border-brand-border/60 pt-1">${fmt(d.netSurplus >= 0 ? d.netSurplus + d.releasedCash : d.netSurplus)}</div>
+            <div class="text-right font-bold ${d.investableAvailable >= 0 ? 'text-sky-400' : 'text-rose-400'} border-t border-brand-border/60 pt-1" data-rep="disponible">${fmt(d.investableAvailable)}</div>
           </div>
         </div>
 
@@ -3229,21 +3289,22 @@ function deleteReEvent(id) {
             <span class="text-[12px] text-brand-textMuted">Variación de Activos y Pasivos</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-y-1 text-[13px]">
+          <div data-rep-tabla class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-[13px]">
             <div class="text-slate-300 font-bold">Patrimonio Neto al Inicio del Año:</div>
             <div class="text-right font-bold text-white">${fmt(d.prevNW)}</div>
 
             <div class="text-slate-400 pl-2">• Variación Colchón de Caja:</div>
             <div class="text-right ${d.diffCash >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d.diffCash >= 0 ? '+' : ''}${fmt(d.diffCash)}</div>
 
-            <div class="text-slate-400 pl-2">• Acciones Crecimiento (Aport. ${fmt(d.growthAdded)} | Rentab. +${fmt(d.growthReval)}):</div>
+            <div class="text-slate-400 pl-2">• Acciones Crecimiento (Aport. ${fmt(d.growthAdded)} | Rentab. ${masMenos(d.growthReval)}):</div>
             <div class="text-right ${d.diffGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d.diffGrowth >= 0 ? '+' : ''}${fmt(d.diffGrowth)}</div>
 
-            <div class="text-slate-400 pl-2">• Acciones Dividendo (Aport. ${fmt(d.divAdded)} | Rentab. +${fmt(d.divReval)}):</div>
+            <div class="text-slate-400 pl-2">• Acciones Dividendo (Aport. ${fmt(d.divAdded)} | Rentab. ${masMenos(d.divReval)}):</div>
             <div class="text-right ${d.diffDiv >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d.diffDiv >= 0 ? '+' : ''}${fmt(d.diffDiv)}</div>
 
             <div class="text-slate-400 pl-2">• Planes de Pensiones y Seguros (Aport. + Revalorización):</div>
-            <div class="text-right text-purple-400">+${fmt(d.diffPens)}</div>
+            <div class="text-right ${d.diffPens >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${masMenos(d.diffPens)}</div>
+            ${fila('Renta Fija', d.diffBonds)}${fila('Renta Fija ligada a inflación', d.diffTips)}${fila('Oro', d.diffGold)}${fila('Bienes Muebles', d.diffTangibles)}
 
 			<div class="text-slate-400 pl-2">• Inmobiliario (Revalorización neta y compras/ventas):</div>
             <div class="text-right ${d.diffRE >= 0 ? 'text-blue-400' : 'text-rose-400'}">${d.diffRE >= 0 ? '+' : ''}${fmt(d.diffRE)}</div>
@@ -3297,6 +3358,10 @@ function deleteReEvent(id) {
                 <span class="text-slate-400 block">Inmuebles</span>
                 <strong class="text-white">${fmt(d.endRE)}</strong>
               </div>
+              ${(d.endTangibles || 0) > 0 ? `<div class="bg-brand-card p-1.5 rounded border border-brand-border">
+                <span class="text-slate-400 block">Bienes Muebles</span>
+                <strong class="text-pink-400">${fmt(d.endTangibles)}</strong>
+              </div>` : ''}
               <div class="bg-brand-card p-1.5 rounded border border-brand-border">
                 <span class="text-slate-400 block">Deuda Pendiente</span>
                 <strong class="text-rose-400">${fmt(d.endDebt)}</strong>
@@ -3412,6 +3477,28 @@ let familyExpenses = {
       }
       return new Chart(target, config);
     }
+    // Las gráficas del plan van por años: al pasar el ratón se ven las cifras del año que hay debajo, sin
+    // tener que acertar en la línea, y al pulsar se abre su ficha.
+    function makeYearChart(target, config) {
+      const o = config.options;
+      const anio = (chart, ev) => {
+        const x = chart.scales.x, a = chart.chartArea;
+        if (!a || ev.x < a.left || ev.x > a.right) return null;
+        return Number(chart.data.labels[x.getValueForPixel(ev.x)]) || null;
+      };
+      o.interaction = { mode: 'index', intersect: false };
+      o.onClick = (ev, _, chart) => { const y = anio(chart, ev); if (y) openYearReport(y); };
+      o.onHover = (ev, _, chart) => { chart.canvas.style.cursor = anio(chart, ev) ? 'pointer' : 'default'; };
+      const tooltip = o.plugins.tooltip = o.plugins.tooltip || {};
+      const cb = tooltip.callbacks = tooltip.callbacks || {};
+      if (!cb.label) cb.label = (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y)}`;
+      if (!cb.title) cb.title = (items) => {
+        const y = Number(items[0]?.label), d = annualReportsData[y];
+        return d ? `${y} · ${d.ageStr} años` : String(items[0]?.label || '');
+      };
+      if (!cb.footer) cb.footer = () => 'Clic: todos los datos del año';
+      return makeChart(target, config);
+    }
 	let nwChartInstance = null;
     let cfChartInstance = null;
     let deflatedAssetsChartInstance = null;
@@ -3442,6 +3529,10 @@ let familyExpenses = {
     // «5.119 €» y no «5119 €»: por defecto el español no separa los miles con cuatro cifras, y en una
     // columna de importes bailaba la vista.
     const fmt = (v) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }).format(Math.round(Number(v)) || 0);
+    // Si no cabe en una línea, se parte por la barra y no por mitad de una cifra.
+    const activosYDeuda = (a, d) => `<span class="whitespace-nowrap">${fmtCompact(a)} Activos</span> / <span class="whitespace-nowrap">${fmtCompact(d)} Deuda</span>`;
+    // Un importe que se resta. Cuando no hay nada que restar, «0 €» y no «-0 €».
+    const fmtMenos = (v) => (Math.round(Number(v)) ? '-' : '') + fmt(v);
     const fmtNumber = (v, decimals = 0) => new Intl.NumberFormat('es-ES', { useGrouping: 'always', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(v) || 0);
     const fmtCompact = (v) => {
       const num = Number(v) || 0;
@@ -3747,6 +3838,17 @@ let familyExpenses = {
     //
     // Negativo = apretarse el cinturón, positivo = vivir mejor. Antes el deslizador solo
     // permitía recortar y el signo iba al revés, de ahí la migración al cargar planes antiguos.
+    // El cambio de gastos, también en euros al mes: el mismo gasto que mueve el motor (por persona, del
+    // hogar y anual prorrateado) con el hogar de hoy y a precios de hoy.
+    function pintarCambioDeGastos() {
+      const pct = numParam('expenseChangeParam', 0), g = familyExpenses;
+      const suma = (...ks) => ks.reduce((s, k) => s + (Number(g[k]) || 0), 0);
+      const personas = (hasPartner ? 2 : 1) + childrenAges.length;
+      const mes = suma('food', 'clothes', 'supplies_p', 'transport', 'other_p') * personas
+        + suma('supplies_h', 'subs', 'otherHouse') + suma('housekeeper', 'vacations', 'vehicle', 'otherFixed') / 12;
+      const signo = pct > 0 ? '+' : '';
+      document.getElementById('valExpenseChange').innerText = pct === 0 ? 'Sin cambio' : `${signo}${pct}% (${signo}${fmt(mes * pct / 100)}/mes)`;
+    }
     function getExpenseChangeFactor() {
       return 1 + (numParam('expenseChangeParam', 0) / 100);
     }
@@ -4734,9 +4836,7 @@ function syncParamSliders(sliderId, triggerSimulation = true) {
         if (readout && slider) readout.innerText = (parseFloat(slider.value) || 0).toFixed(1) + '%';
       });
 
-      const cutPct = numParam('expenseChangeParam', 0);
-      const elCut = document.getElementById('valExpenseChange');
-      if (elCut) elCut.innerText = cutPct === 0 ? 'Sin cambio' : `${cutPct > 0 ? '+' : ''}${cutPct}%`;
+      pintarCambioDeGastos();
 
 	if (sliderId === 'inflationParam') {
         const inf = numParam('inflationParam', 2.0);
@@ -4790,6 +4890,12 @@ function handleUseTypeChange(byUser = false) {
     // Los mínimos de los sliders estaban fijados a 38/35, las edades de los participantes de
     // ejemplo: alguien de 30 no podía modelar jubilarse antes de los 38 y alguien de 55 podía
     // arrastrar el slider a un año ya pasado.
+    function ponerEdadRetiro(id, edad) {
+      const slider = document.getElementById(id);
+      slider.value = edad;
+      delete slider.dataset.elegida;
+    }
+
     function syncRetireSliderBounds() {
       [['retireAge', 1, 'valRetireAge'], ['retireAgeP2', 2, 'valRetireAgeP2']].forEach(([id, pId, readoutId]) => {
         const slider = document.getElementById(id);
@@ -4805,6 +4911,10 @@ function handleUseTypeChange(byUser = false) {
         // vez de en 70, que para alguien de 75 era una edad de retiro anterior a hoy sin explicación.
         // Con exactamente 70 años el retiro de este año sigue siendo una opción (mín = máx = 70).
         const alreadyRetired = currentAge > maxAge;
+        // Teclear mal la edad (75 por 38) mueve el retiro; al corregirla vuelve el que se había elegido.
+        const puesta = slider.value;
+        if (slider.dataset.elegida && slider.dataset.movida !== puesta) delete slider.dataset.elegida;
+        const elegida = parseInt(slider.dataset.elegida || puesta) || 0;
         slider.disabled = alreadyRetired || currentAge >= maxAge;
         slider.classList.toggle('opacity-50', slider.disabled);
         slider.classList.toggle('cursor-not-allowed', slider.disabled);
@@ -4816,10 +4926,13 @@ function handleUseTypeChange(byUser = false) {
         } else {
           slider.max = String(maxAge);
           slider.min = String(Math.min(currentAge, maxAge));
+          slider.value = String(elegida);
           if (currentAge >= maxAge) slider.value = String(maxAge);
           else if ((parseInt(slider.value) || 0) < currentAge) slider.value = String(currentAge);
           slider.removeAttribute('title');
         }
+        if (Number(slider.value) !== elegida) { slider.dataset.elegida = String(elegida); slider.dataset.movida = slider.value; }
+        else delete slider.dataset.elegida;
         // El rótulo «edad (año)» se rehace aquí, y no sólo al mover el deslizador: runSimulation
         // pasa por esta función en cada cálculo, así que al cambiar la edad actual -que mueve el
         // año de verdad- el rótulo ya no se queda con el de antes.
@@ -4932,7 +5045,8 @@ function handleUseTypeChange(byUser = false) {
     });
     // Con el panel abierto, Escape cierra el panel y no la ficha; y Enter en el año no la guarda.
     document.addEventListener('keydown', (e) => {
-      const box = e.target.closest?.('.mes');
+      // Al pulsar un hueco o un mes apagado el foco se va del panel: Escape tiene que cerrarlo igual.
+      const box = e.target.closest?.('.mes') || (e.key === 'Escape' && document.querySelector('.mes-panel:not([hidden])')?.closest('.mes'));
       if (!box || box.querySelector('.mes-panel').hidden) return;
       if (e.key === 'Escape') { e.stopPropagation(); closeMonthPanel(box); box.querySelector('.mes-boton').focus(); }
       else if (e.key === 'Enter' && e.target.matches('.mes-anio input')) e.preventDefault();
@@ -5328,7 +5442,7 @@ function handleUseTypeChange(byUser = false) {
     // una sola vez, antes de repartir y antes de pintar el desplegable.
     function surplusDestFor(override, fallback) {
       const valid = ['divStocks', 'stocks', 'growthStocks', 'splitStocks', 'growth90_cash10',
-                     'growth50_cash50', 'bonds', 'tips', 'gold', 'cash', 'debt'];
+                     'growth50_cash50', 'bonds', 'tips', 'gold', 'cash', 'debtQuota', 'debt'];
       if (valid.includes(override)) return override;
       return valid.includes(fallback) ? fallback : 'stocks';
     }
@@ -5359,6 +5473,49 @@ function handleUseTypeChange(byUser = false) {
       const [rYear, rMonth] = String(loan.repayDate).split('-').map(Number);
       if (rYear !== year || rMonth < fromMonth) return 0;
       return calculateLoanAmortizationExact(principal, loan.interestRatePct, loan.durationMonths, loan.startDate, rYear, rMonth, null, loan.currency, true, loan.repayDate).balance;
+    }
+
+    function plazoTexto(meses) {
+      const a = Math.floor(meses / 12), m = meses % 12, partes = [];
+      if (a) partes.push(`${a} ${a === 1 ? 'año' : 'años'}`);
+      if (m) partes.push(`${m} ${m === 1 ? 'mes' : 'meses'}`);
+      return partes.join(' y ');
+    }
+
+    // Bajo el desplegable del año: qué ha pasado con las deudas que recorta el excedente.
+    function notaAmortizacion(deudas, bajaCuota) {
+      if (!deudas.length) return '';
+      const saldadas = deudas.filter(d => d.saldada).length, baja = deudas.reduce((s, d) => s + d.baja, 0), m = deudas[0].meses;
+      const texto = bajaCuota && baja >= 1 ? `pagas ${fmt(baja)} menos al mes`
+        : saldadas ? (saldadas === 1 ? 'una deuda saldada' : `${saldadas} deudas saldadas`)
+        : m > 0 && isFinite(m) ? `misma cuota, acaba ${plazoTexto(m)} antes` : 'debes menos';
+      const como = bajaCuota ? 'La deuda acaba cuando iba a acabar, pero desde el año que viene la cuota&#10;es más baja.'
+        : 'La cuota no baja: se acorta el plazo. Los pagos siguen igual hasta que el&#10;préstamo se acaba, y se acaba antes.';
+      return `<div class="text-[12px] text-slate-400 mt-0.5 whitespace-nowrap tooltip-help" title="${como}&#10;Se empieza por la deuda más cara.&#10;${deudas.map(d => `&#10;• ${escHtml(d.name)}: ${d.que}`).join('')}">${texto} ⓘ</div>`;
+    }
+
+    // Lo que llevan amortizado de más los préstamos de una proyección. Acortar plazo se resta del principal
+    // (ver prepaymentAtOrigin). Bajar la cuota es otra cosa: el mismo plazo con menos saldo y menos cuota, o
+    // sea el mismo cuadro a escala, porque el saldo es proporcional a principal y cuota a la vez.
+    // `loan` puede venir envuelto por el optimizador, así que el principal y la cuota salen siempre de aquí.
+    function loanAfterPrepayments(loan, pre, escala) {
+      const k = escala[loan.id] ?? 1;
+      return { principal: Math.max(0, loan.initialPrincipal * k - (pre[loan.id] || 0)), cuota: loanMonthlyPaymentOwnCurrency(loan) * k };
+    }
+    function recordPrepayment(loan, pay, saldoAntes, year, bajaCuota, pre, escala) {
+      if (bajaCuota && !loan.noMonthlyPayment) {
+        const queda = Math.max(0, 1 - pay / saldoAntes);
+        escala[loan.id] = (escala[loan.id] ?? 1) * queda;
+        pre[loan.id] = (pre[loan.id] || 0) * queda;
+      } else pre[loan.id] = (pre[loan.id] || 0) + prepaymentAtOrigin(loan, pay, year);
+    }
+
+    // Meses que tarda en pagarse un saldo con una cuota. Infinito si no tiene cuota o no la cubre.
+    function mesesQueQuedan(loan, saldoEUR, cuotaPropia) {
+      const cuota = cuotaPropia / (exchangeRates[loan.currency] || 1);
+      const rM = Math.max(0, Number(loan.interestRatePct) || 0) / 1200;
+      if (!(cuota > saldoEUR * rM)) return Infinity;
+      return Math.ceil((rM > 0 ? -Math.log(1 - saldoEUR * rM / cuota) / Math.log(1 + rM) : saldoEUR / cuota) - 1e-6);
     }
 
     // Amortizar `payEUR` al cierre del año `year` equivale a haber pedido prestado
@@ -5664,6 +5821,7 @@ let nonMortgageInit = 0, mortgageInit = 0;
   let tipsLots = buildInitialLots('tips');
   let goldLots = buildInitialLots('gold');
   let evalLoanExtraPrepayments = {};
+  const evalLoanScale = {};
   // Saldo y meses que quedan de cada deuda variable mientras dura una subida del euríbor (ver
   // más abajo). Vacío sin ese escenario.
   const evalVariableLoans = {};
@@ -5756,7 +5914,8 @@ let capitalGainsTaxPaid = 0;
       const buySh = soloShare(b);
       const nominalPrice = b.priceTodayEUR * (isLand(b) ? landFactor(i) : propFactor(i)) * buySh;
       const nominalRent = b.rentTodayEUR * rentFactor(i) * buySh;
-      const downAmount = nominalPrice * (b.downPct / 100);
+      // Sin hipoteca se paga entera: cobrar solo la entrada regalaba el resto del piso.
+      const downAmount = nominalPrice * (b.hasMort ? b.downPct : 100) / 100;
       const expAmount = nominalPrice * (b.expPct / 100);
       reExtraPurchaseOutflow += (downAmount + expAmount);
 
@@ -5811,13 +5970,11 @@ let capitalGainsTaxPaid = 0;
     // Intereses de hipoteca deducibles, por inmueble alquilado (la deducción es por inmueble y
     // el reparto entre cónyuges, por titular: ver rentalBaseByOwner).
     const interestByAsset = {};
-    const simMonth = 1 + Math.round((1 - yearFrac) * 12);
+    const simMonth = firstSimMonth(yearFrac);
     let evalLoans = [];
 
     activeLiabs.forEach(loan => {
-      const prePaidPrev = evalLoanExtraPrepayments[loan.id] || 0;
-      const effectivePrincipal = Math.max(0, loan.initialPrincipal - prePaidPrev);
-      const loanPmt = loanMonthlyPaymentOwnCurrency(loan);
+      const { principal: effectivePrincipal, cuota: loanPmt } = loanAfterPrepayments(loan, evalLoanExtraPrepayments, evalLoanScale);
       const startAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, currentSimYear, simMonth, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
 
       // Subida del euríbor: una deuda variable revisa su cuota cada año con el euríbor de ese
@@ -5897,11 +6054,15 @@ let capitalGainsTaxPaid = 0;
         // Se vende por lo que vale en balance: el mercado (con lo que le haga el escenario) y, si tiene
         // revalorización propia, su diferencia. Antes se usaba el % guardado en el activo, que no
         // seguía a Parámetros: subir la revalorización cambiaba el balance pero no el precio de venta.
-        const yearsSinceStart = (asset.purchaseSimYear !== undefined) ? (currentSimYear - asset.purchaseSimYear) : i;
+        // Se vende en diciembre (ese año aún se cobra su alquiler y se pagan sus cuotas), así que vale lo del
+        // cierre: con el valor de enero, vender costaba un año de revalorización.
+        const comprado = asset.purchaseSimYear !== undefined;
+        const yearsSinceStart = comprado ? (currentSimYear - asset.purchaseSimYear) : (i + yearFrac0);
         const startVal = (asset.purchaseSimYear !== undefined) ? asset.purchasePrice : toEUR(asset.value, asset.currency);
         const fromIdx = (asset.purchaseSimYear !== undefined) ? (asset.purchaseSimYear - START_YEAR) : 0;
         const land = isLand(asset);
-        const currentSaleVal = startVal * (land ? landFactor : propFactor)(yearsSinceStart, fromIdx) * propertySpread(asset, land ? inflationRate : propertyInflationRate, yearsSinceStart);
+        const factor = comprado ? (land ? landFactor : propFactor)(yearsSinceStart, fromIdx) : (land ? landFactorFromTodayAtClose : propFactorFromTodayAtClose)(i);
+        const currentSaleVal = startVal * factor * propertySpread(asset, land ? inflationRate : propertyInflationRate, yearsSinceStart);
 
         const origCost = realEstateAcquisitionCost(asset);
         const buyExp = origCost * RE_BUY_COST_PCT;
@@ -6057,8 +6218,8 @@ let capitalGainsTaxPaid = 0;
     const res1 = getLaborSim(1, careers[1], ageP1, testAgeP1);
     const res2 = hasPartner ? getLaborSim(2, careers[2], ageP2, testAgeP2) : { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, ssWorker: 0 };
 
-    const ppContribP1 = Math.min(ppAnnualContribution * yearFrac, res1.taxableLabor + (res1.activityIncome || 0));
-    const ppContribP2 = hasPartner ? Math.min(ppAnnualContribution * yearFrac, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
+    const ppContribP1 = Math.min(evalIndividualPensions.some(p => p.category === 'pensions' && p.owner === 'p1') ? ppAnnualContribution * yearFrac : 0, res1.taxableLabor + (res1.activityIncome || 0));
+    const ppContribP2 = hasPartner ? Math.min(evalIndividualPensions.some(p => p.category === 'pensions' && p.owner === 'p2') ? ppAnnualContribution * yearFrac : 0, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
     const totalPPContrib = ppContribP1 + ppContribP2;
 
     const publicPensionP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP1, ageP1) : 0;
@@ -6144,7 +6305,8 @@ let capitalGainsTaxPaid = 0;
           + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2)) : 0);
         acum1 = n1; acum2 = n2;
         capitalGainsTaxPaid += tax;
-        reExtraInvestableInflow += Math.max(0, v.preNet - tax);
+        // Si la hipoteca vale más que el piso, la diferencia se paga: borrarla subía el patrimonio.
+        reExtraInvestableInflow += v.preNet - tax;
       });
     }
     // Base del ahorro del año, ya anualizada en el primer año, para apilar encima las ventas de fondos.
@@ -6222,7 +6384,7 @@ let capitalGainsTaxPaid = 0;
     const elderCareCount = (ageP1 >= elderCareAge ? 1 : 0) + ((hasPartner && ageP2 >= elderCareAge) ? 1 : 0);
     const elderCareAnnual = elderCareMonthly * 12 * elderCareCount;
 
-const hasHabitualHome = evalAssets.some(a => a.category === 'real_estate' && a.useType === 'habitual' && (!a.isSold || a.soldYear > currentSimYear));
+const hasHabitualHome = evalAssets.some(a => a.category === 'real_estate' && a.useType === 'habitual' && (!a.isSold || a.soldYear >= currentSimYear) && a.purchaseSimYear !== currentSimYear);
     const imputedRentMonthly = (!hasHabitualHome) ? (Number(familyExpenses.rent_imputed) || 0) : 0;
     const imputedRentAnnual = imputedRentMonthly * 12;
 
@@ -6345,15 +6507,15 @@ if (totalInvestableAvailable >= 0) {
         cGold += totalInvestable; goldLots.push(makeLot(totalInvestable, totalInvestable)); goldSurplusAdded = totalInvestable;
       } else if (yearChoice === 'cash') {
         cCash += totalInvestable;
-      } else if (yearChoice === 'debt') {
+      } else if (yearChoice === 'debt' || yearChoice === 'debtQuota') {
         let rem = totalInvestable;
         const sortedLoans = [...evalLoans].sort((a, b) => b.rate - a.rate);
         for (let l of sortedLoans) {
           if (l.curBalEUR > 0) {
             const pay = Math.min(l.curBalEUR, rem);
+            recordPrepayment(l.loan, pay, l.curBalEUR, currentSimYear, yearChoice === 'debtQuota', evalLoanExtraPrepayments, evalLoanScale);
             l.curBalEUR -= pay;
             yearDebt -= pay;
-            evalLoanExtraPrepayments[l.id] = (evalLoanExtraPrepayments[l.id] || 0) + prepaymentAtOrigin(l.loan, pay, currentSimYear);
             if (evalVariableLoans[l.id]) evalVariableLoans[l.id].bal = Math.max(0, evalVariableLoans[l.id].bal - pay);
             rem -= pay;
             if (rem <= 0) break;
@@ -6366,6 +6528,10 @@ if (totalInvestableAvailable >= 0) {
       }
     } else {
       let neededNet = Math.abs(totalInvestableAvailable);
+      // El disponible ya trae sumado el exceso del colchón (o restada su reposición): la caja se mueve por
+      // eso aquí. Sin este paso, un año en déficit gastaba dos veces la misma caja y el resto del gasto salía gratis.
+      if (releasedCashFromBuffer > 0) cCash = minCashRequired;
+      else if (requiredCashToBuffer > 0) cCash += requiredCashToBuffer;
       // La plusvalía se apila sobre la base del ahorro ya generada por dividendos, intereses y
       // ventas de inmuebles (savingsBaseThisYear, calculada arriba).
       const marginalRate = pensionRedemptionRate(tax1 + tax2, taxableIncome1 + taxableIncome2);
@@ -6668,21 +6834,26 @@ async function safeAgesComputeAll(job, tick, isCancelled = () => false) {
   //    trabajar más años casi nunca empeora el plan, pero si el dinero está sobre todo en planes de
   //    pensiones, retrasar el retiro retrasa también su desbloqueo por paro y puede abrir una
   //    ventana sin nada que rescatar.
-  const ageDiff = p1InitAge - p2InitAge;
-  const lastAge = Math.max(70, p1InitAge);
+  //    Se avanza por años, no por la edad de P1: con diferencia de edad, quien llega antes a su tope se
+  //    queda en él y el otro sigue.
+  const hi1 = lastRetireAge(p1InitAge), lo1 = Math.min(p1InitAge, hi1);
+  const hi2 = lastRetireAge(p2InitAge), lo2 = Math.min(p2InitAge, hi2);
+  const span = Math.max(hi1 - lo1, hasPartner ? hi2 - lo2 : 0);
+  const at = (d) => [Math.min(hi1, lo1 + d), hasPartner ? Math.min(hi2, lo2 + d) : 0];
   out.simul = null;
-  for (let a1 = p1InitAge; a1 <= lastAge && !out.simul; a1++) {
-    const a2 = hasPartner ? a1 - ageDiff : 0;
+  let dSafe = Infinity;
+  for (let d = 0; d <= span && !out.simul; d++) {
+    const [a1, a2] = at(d);
     const pct = await safePct(a1, a2);
     if (isCancelled()) return null;
-    if (pct !== null) out.simul = { ageP1: a1, ageP2: a2, year: START_YEAR + (a1 - p1InitAge), pct };
+    if (pct !== null) { out.simul = { ageP1: a1, ageP2: a2, year: START_YEAR + d, pct }; dSafe = d; }
   }
 
   // Por eso mismo se avisa si una edad POSTERIOR falla. Aquí basta el futuro sin altibajos: sortear
   // todas las que quedan costaría más que todo lo demás junto.
   out.laterFails = null;
-  for (let a1 = out.simul ? out.simul.ageP1 + 1 : Infinity; a1 <= lastAge && !out.laterFails; a1++) {
-    const a2 = hasPartner ? a1 - ageDiff : 0;
+  for (let d = dSafe + 1; d <= span && !out.laterFails; d++) {
+    const [a1, a2] = at(d);
     if (!solvent(a1, a2)) out.laterFails = { ageP1: a1, ageP2: a2 };
   }
   await tick(0, { ...out });
@@ -6691,15 +6862,14 @@ async function safeAgesComputeAll(job, tick, isCancelled = () => false) {
   //    mejoraría la suma en un año, y se insiste mientras cumpla.
   out.nonSimul = null;
   if (hasPartner && out.simul) {
-    const topP2 = Math.max(70, p2InitAge);
     let sum = out.simul.ageP1 + out.simul.ageP2;
-    for (let a1 = p1InitAge; a1 <= lastAge && a1 + p2InitAge < sum;) {
-      const a2 = Math.min(topP2, sum - 1 - a1);
+    for (let a1 = lo1; a1 <= hi1 && a1 + lo2 < sum;) {
+      const a2 = Math.min(hi2, sum - 1 - a1);
       const pct = await safePct(a1, a2);
       if (isCancelled()) return null;
       if (pct === null) { a1++; continue; }
       sum = a1 + a2;
-      out.nonSimul = { ageP1: a1, ageP2: a2, year: START_YEAR + Math.max(a1 - p1InitAge, a2 - p2InitAge), pct };
+      out.nonSimul = { ageP1: a1, ageP2: a2, year: START_YEAR + Math.max(0, a1 - p1InitAge, a2 - p2InitAge), pct };
     }
   }
   return out;
@@ -6767,6 +6937,8 @@ function renderSafeAges(r) {
   const s = r.simul;
   const pair = (x) => hasPartner ? `${x.ageP1} / ${x.ageP2}` : `${x.ageP1}`;
 
+  document.getElementById('simulRetireKpiTitle').innerText = hasPartner ? 'Retiro conjunto seguro ⓘ' : 'Retiro seguro ⓘ';
+  document.getElementById('safeHorizonWho').innerText = hasPartner ? 'el miembro más joven cumple' : 'cumplas';
   optimalSafeRetireAges = s ? { p1: s.ageP1, p2: s.ageP2 } : null;
   btnApply?.classList.toggle('hidden', !s);
   elPct.innerText = s ? `aguanta en el ${s.pct} % ⓘ` : '';
@@ -7334,7 +7506,7 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
   // resultado -lo que pasa en el 10% de trayectorias peores- sigue diciendo mucho.
   const matrix = [];
   for (const age of matrixAges) {
-    const partnerAge = hasPartner ? (a2 + (age - a1)) : 0;
+    const partnerAge = hasPartner ? Math.min(lastRetireAge(careers[2].age), a2 + (age - a1)) : 0;
     const row = { age, partnerAge, cells: [] };
     for (const sg of sigmas) {
       if (isCancelled()) return null;
@@ -7399,7 +7571,7 @@ const MC_WORKER_CONSTANTS = () => ({
 const MC_WORKER_DATA = ['hasPartner', 'assetsData', 'liabilitiesData', 'careers', 'familyExpenses',
   'childrenAges', 'realEstateEvents', 'chattelEvents', 'customYearlyRouting', 'exchangeRates', 'otherPensions'];
 const MC_WORKER_FUNCTIONS = () => [
-  evaluateRetirementSafety,
+  evaluateRetirementSafety, firstSimMonth, lastRetireAge,
   repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost,
   chattelLifeYears, chattelMaintPct, chattelNominalPrice, chattelBookValueAt, chattelMaintCostAt,
   chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, pensionRedemptionRate,
@@ -7409,7 +7581,7 @@ const MC_WORKER_FUNCTIONS = () => [
   simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
   contributionTimeline, pensionBaseDetails, taxableSeverance, wasEmployedAtRetirement, stageAtYear, stageWorksNextYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
-  loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, settleAfterReturn, surplusDestFor,
+  loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor,
   variableRatePct, nextMonthOf, lumpRepaymentEUR, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
   makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll, safeAgesComputeAll
 ];
@@ -7996,7 +8168,7 @@ function renderRobustnessTab() {
   const rowCache = new Map();
   const rowFor = (age) => {
     if (!rowCache.has(age)) {
-      const partnerAge = hasPartner ? (a2 + (age - a1)) : 0;
+      const partnerAge = hasPartner ? Math.min(lastRetireAge(careers[2].age), a2 + (age - a1)) : 0;
       const idx = Math.max(0, age - p1InitAge);
       const b = stressOutcome(age, partnerAge, null);
       const c = stressOutcome(age, partnerAge, buildStressPath(sc, idx));
@@ -8337,7 +8509,7 @@ const currentMonth = new Date().getMonth() + 1;
       let startingNW = totalInitialAssets - totalInitialDebt;
 
       document.getElementById('kpiStartingNW').innerText = fmtCompact(startingNW);
-      document.getElementById('kpiAssetDebtSummary').innerText = `${fmtCompact(totalInitialAssets)} Activos / ${fmtCompact(totalInitialDebt)} Deuda`;
+      document.getElementById('kpiAssetDebtSummary').innerHTML = activosYDeuda(totalInitialAssets, totalInitialDebt);
 
 	 let cCash = catSums.cash;
       let cGrowth = catSums.stocks;
@@ -8415,7 +8587,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       // de P2 no cuentan): para quien no las usa la tabla se queda como estaba.
       const hasOtherPensionsCol = otherPensions.some(p => enPlan(p) && otherPensionBaseAnnual(p) > 0);
       document.getElementById('cfThOtherPens')?.classList.toggle('hidden', !hasOtherPensionsCol);
-		let retireNW = 0, retireRealNW = 0;
+		let retireNW = 0, retireRealNW = 0, retireAssets = 0, retireDebt = 0;
       let fireAgeAchieved = null;
       // Años en que las rentas pasivas SOLO cubren los gastos gracias a una pensión temporal (ver
       // más abajo). Es una lectura aparte: no toca la edad FIRE ni nada de lo que alimenta a los motores.
@@ -8462,6 +8634,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       const fixedAnnuals = ((Number(familyExpenses.housekeeper)||0) + (Number(familyExpenses.vacations)||0) + (Number(familyExpenses.vehicle)||0) + (Number(familyExpenses.otherFixed)||0)) * expenseCut;
 
       // Subtotales de tarjetas de gastos
+      pintarCambioDeGastos();
       const lblExpMembers = document.getElementById('lblExpMembersCount');
       if (lblExpMembers) lblExpMembers.innerText = totalFamilyMembers;
       const boxTotalPersonCost = document.getElementById('boxTotalPersonCost');
@@ -8539,8 +8712,10 @@ const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
       let prevGold = cGold;
       let prevPensions = cPensions + cPensionIns;
       let prevRealEstate = cRealEstate;
+      let prevTangibles = cTangibles;
       let prevDebt = totalInitialDebt;
 	  let loanExtraPrepayments = {};
+      const loanScale = {};
 
       // Se determina UNA VEZ (no año a año) si cada participante llega a su edad de retiro
       // estando empleado (⇒ da derecho a paro) o ya desempleado (⇒ no da derecho a paro).
@@ -8577,7 +8752,7 @@ for (let i = 0; i < totalSimulationYears; i++) {
           const buySh = soloShare(b);
           const nominalPrice = b.priceTodayEUR * Math.pow(1 + (isLand(b) ? inflationRate : propertyInflationRate), i);
           const nominalRent = b.rentTodayEUR * Math.pow(1 + rentInflationRate, i);
-          const downAmount = nominalPrice * (b.downPct / 100);
+          const downAmount = nominalPrice * (b.hasMort ? b.downPct : 100) / 100;
           const expAmount = nominalPrice * (b.expPct / 100);
           const totalOutflow = (downAmount + expAmount) * buySh;
           reExtraPurchaseOutflow += totalOutflow;
@@ -8645,11 +8820,11 @@ if (b.hasMort && b.downPct < 100) {
 
 reEventBadges.push(`
             <span class="text-[11px] text-emerald-400 font-bold flex items-center justify-between gap-1 bg-emerald-950/40 border border-emerald-500/30 px-1 py-0.5 rounded mt-0.5">
-              <span>🏠 Compra ${escHtml(b.name)} (-${fmt(totalOutflow)})</span>
+              <span>🏠 Compra ${escHtml(b.name)} (${fmtMenos(totalOutflow)})</span>
               <button onclick="deleteReEvent('${b.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar compra">✕</button>
             </span>
           `);
-          reEventReportLines.push(`• Adquisición Inmueble: ${b.name} (Coste total: ${fmt(nominalPrice)} | Desembolso líquido inicial: -${fmt(totalOutflow)})`);
+          reEventReportLines.push(`• Adquisición Inmueble: ${b.name} (Coste total: ${fmt(nominalPrice)} | Desembolso líquido inicial: ${fmtMenos(totalOutflow)})`);
         });
 
         const startGrowthVal = cGrowth;
@@ -8665,12 +8840,9 @@ reEventBadges.push(`
         let bankDebtRemaining = 0;
         let mortgageDebtLines = [];
 
-const simMonth = 1 + Math.round((1 - yearFrac) * 12);
+const simMonth = firstSimMonth(yearFrac);
 activeLoans.forEach(loan => {
-          const prePaidPrev = loanExtraPrepayments[loan.id] || 0;
-          const effectivePrincipal = Math.max(0, loan.initialPrincipal - prePaidPrev);
-
-          const loanPmt = loanMonthlyPaymentOwnCurrency(loan);
+          const { principal: effectivePrincipal, cuota: loanPmt } = loanAfterPrepayments(loan, loanExtraPrepayments, loanScale);
           const startAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, year, simMonth, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
           const endAmort = calculateLoanAmortizationExact(effectivePrincipal, loan.interestRatePct, loan.durationMonths, loan.startDate, year + 1, 1, loanPmt, loan.currency, !!loan.noMonthlyPayment, loan.repayDate);
 
@@ -8721,7 +8893,7 @@ if (loan.propertyLink) {
           const asset = assetsData.find(a => a.id === s.assetId);
           if (asset && enPlan(asset) && (!asset.isSold || asset.soldYear >= year)) {
             const reCapGrowth = propertyGrowthRate(asset, isLand(asset) ? inflationRate : propertyInflationRate); // ver el optimizador
-            const yearsSinceStart = (asset.purchaseSimYear !== undefined) ? (year - asset.purchaseSimYear) : i;
+            const yearsSinceStart = (asset.purchaseSimYear !== undefined) ? (year - asset.purchaseSimYear) : (i + yearFrac0);
             // Sin pareja, de un inmueble conjunto se vende (y se cancela, y tributa) sólo la mitad.
             const saleSh = soloShare(asset);
             const currentSaleVal = (asset.purchaseSimYear !== undefined ? asset.purchasePrice : toEUR(asset.value, asset.currency)) * Math.pow(1 + reCapGrowth, yearsSinceStart) * saleSh;
@@ -8758,7 +8930,7 @@ if (loan.propertyLink) {
             bankDebtRemaining += loan.curBalEUR;
           }
           if (loan.curBalEUR > 0) {
-            const pmtStr = loan.monthlyEUR > 0 ? ` (Cuota: -${fmt(loan.monthlyEUR)}/mes)` : '';
+            const pmtStr = loan.monthlyEUR > 0 ? ` (Cuota: ${fmtMenos(loan.monthlyEUR)}/mes)` : '';
             mortgageDebtLines.push(`• ${loan.name}: ${fmt(loan.curBalEUR)}${pmtStr}`);
           }
         });
@@ -8955,8 +9127,8 @@ return {
         const res1 = getLaborAndParo(1, careers[1], ageP1, retireAgeP1);
         const res2 = hasPartner ? getLaborAndParo(2, careers[2], ageP2, retireAgeP2) : { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, benefits: 0 };
 
-		const ppContribP1 = Math.min(ppAnnualContribution * yearFrac, res1.taxableLabor + (res1.activityIncome || 0));
-        const ppContribP2 = hasPartner ? Math.min(ppAnnualContribution * yearFrac, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
+		const ppContribP1 = Math.min(individualPensions.some(p => p.category === 'pensions' && p.owner === 'p1') ? ppAnnualContribution * yearFrac : 0, res1.taxableLabor + (res1.activityIncome || 0));
+        const ppContribP2 = hasPartner ? Math.min(individualPensions.some(p => p.category === 'pensions' && p.owner === 'p2') ? ppAnnualContribution * yearFrac : 0, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
         const totalPPContrib = ppContribP1 + ppContribP2;
 
         const p1TotalLaborAndSev = res1.grossLabor + (res1.isSev ? res1.sevAmount : 0);
@@ -9059,15 +9231,15 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
               + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2)) : 0);
             acum1 = n1; acum2 = n2;
             capitalGainsTaxPaid += plusvaliaTax;
-            const netFromSale = Math.max(0, v.preNet - plusvaliaTax);
+            const netFromSale = v.preNet - plusvaliaTax;
             reExtraInvestableInflow += netFromSale;
             reEventBadges.push(`
               <span class="text-[11px] text-amber-400 font-bold flex items-center justify-between gap-1 bg-amber-950/40 border border-amber-500/30 px-1 py-0.5 rounded mt-0.5">
-                <span>🏷️ Venta ${escHtml(v.asset.name)} (+${fmt(netFromSale)})</span>
+                <span>🏷️ Venta ${escHtml(v.asset.name)} (${netFromSale >= 0 ? '+' : ''}${fmt(netFromSale)})</span>
                 <button onclick="deleteReEvent('${v.s.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar venta">✕</button>
               </span>
             `);
-            reEventReportLines.push(`• Desinversión Inmueble: ${v.asset.name} (Venta: ${fmt(v.currentSaleVal)} | Hipoteca cancelada: -${fmt(v.mortCancelled)} | IRPF Plusvalía: -${fmt(plusvaliaTax)} ➜ Neto inyectado: +${fmt(netFromSale)})`);
+            reEventReportLines.push(`• Desinversión Inmueble: ${v.asset.name} (Venta: ${fmt(v.currentSaleVal)} | Hipoteca cancelada: ${fmtMenos(v.mortCancelled)} | IRPF Plusvalía: ${fmtMenos(plusvaliaTax)} ➜ Neto inyectado: +${fmt(netFromSale)})`);
           });
         }
 
@@ -9191,7 +9363,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           if (k > 1) lines.push(`  (año en curso: cifras anualizadas; la cuota se prorratea ×${fmtNumber(yearFrac, 2)})`);
           lines.push(`  (+) Rendimientos del trabajo: ${fmt(totalTrabajo)}`);
           if (sevEx > 0) lines.push(`      (de ellos, indemnización no exenta tras la reducción: ${fmt(sevEx)})`);
-          if (act > 0) lines.push(`  (+) Actividad económica (autónomo): ${fmt(act * k)}${bd.activityExpenses > 0 ? ` (-${fmt(bd.activityExpenses)} difícil justificación${bd.activityReduction > 0 ? `, -${fmt(bd.activityReduction)} art. 32.2.3º` : ''})` : ''}`);
+          if (act > 0) lines.push(`  (+) Actividad económica (autónomo): ${fmt(act * k)}${bd.activityExpenses > 0 ? ` (${fmtMenos(bd.activityExpenses)} difícil justificación${bd.activityReduction > 0 ? `, ${fmtMenos(bd.activityReduction)} art. 32.2.3º` : ''})` : ''}`);
           if (rentBase > 0) lines.push(`  (+) Capital inmobiliario (neto): ${fmt(rentBase * k)}`);
           const deducciones = [
             res.empContribution > 0 ? `seguro empleo ${fmt(res.empContribution * k)}` : '',
@@ -9201,7 +9373,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           ].filter(Boolean);
           if (deducciones.length) {
             const totalDed = (res.empContribution + ppContrib) * k + bd.deductibleExpenses + bd.workReduction;
-            lines.push(`  (-) Reducciones y gastos: -${fmt(totalDed)}`);
+            lines.push(`  (-) Reducciones y gastos: ${fmtMenos(totalDed)}`);
             lines.push(`      (${deducciones.join(' · ')})`);
           }
           lines.push(`  (=) Base liquidable general: ${fmt(bd.base)}`);
@@ -9232,14 +9404,14 @@ const irpfTooltipText = [
           `• Intereses Cuentas/Depósitos: +${fmt(grossCashYield)}`,
           `----------------------------`,
           `Total Bruto Ahorro: ${fmt(totalGrossSavings)}`,
-          `IRPF Ahorro (Retenido): -${fmt(savingsTaxTotal)}`,
+          `IRPF Ahorro (Retenido): ${fmtMenos(savingsTaxTotal)}`,
           `Total Neto Disponible: ${fmt(totalNetDivAndInterests)}`
         ].filter(Boolean).join('\n');
 
         const reTooltipText = [
           `DESGLOSE RENDIMIENTO INMOBILIARIO OPERATIVO (EBIT):`,
           `(+) Renta Bruta Cobrada: +${fmt(totalGrossRentAnnual)}`,
-          `(-) Gastos Operativos (OPEX): -${fmt(totalOpexAnnual)}`,
+          `(-) Gastos Operativos (OPEX): ${fmtMenos(totalOpexAnnual)}`,
           `----------------------------`,
           `Detalle por inmueble:`,
           ...reBreakdownLines,
@@ -9261,8 +9433,9 @@ let eduTotal = 0;
         const elderCareCount = (ageP1 >= elderCareAge ? 1 : 0) + ((hasPartner && ageP2 >= elderCareAge) ? 1 : 0);
         const elderCareAnnual = elderCareMonthly * 12 * elderCareCount;
 
-// Verificar si este año se posee vivienda habitual propia en cartera (no vendida)
-        const hasHabitualHome = assetsData.some(a => a.category === 'real_estate' && enPlan(a) && a.useType === 'habitual' && (!a.isSold || a.soldYear > year));
+        // ¿Hay vivienda propia este año? Comprar y vender son cosas de diciembre: el año en que se compra aún
+        // se paga alquiler, y el año en que se vende, no.
+        const hasHabitualHome = assetsData.some(a => a.category === 'real_estate' && enPlan(a) && a.useType === 'habitual' && (!a.isSold || a.soldYear >= year) && a.purchaseSimYear !== year);
         const imputedRentMonthly = (!hasHabitualHome) ? (Number(familyExpenses.rent_imputed) || 0) : 0;
         const imputedRentAnnual = imputedRentMonthly * 12;
 
@@ -9326,11 +9499,11 @@ const totalInflows = totalDirectInflows;
           }
           reEventBadges.push(`
             <span class="text-[11px] ${fits ? 'text-pink-300 bg-pink-950/40 border-pink-500/30' : 'text-amber-300 bg-amber-950/40 border-amber-500/40'} font-bold flex items-center justify-between gap-1 border px-1 py-0.5 rounded mt-0.5" title="${fits ? `Se paga con el excedente de ${year}. Pierde ${(100 / chattelLifeYears(ev)).toFixed(1)}% de su valor de compra&#10;cada año durante ${chattelLifeYears(ev)} años y cuesta un ${chattelMaintPct(ev)}% anual de mantenimiento.` : `No cabe en el excedente de ${year}: harían falta ${fmt(price)} y sólo hay&#10;${fmt(Math.max(0, chattelBudgetByYear[year]))}. La compra no se ha realizado.`}">
-              <span>${fits ? '🚗' : '⚠️'} ${escHtml(ev.name || 'Bien mueble')} (${fits ? `-${fmt(price)}` : 'no cabe'})</span>
+              <span>${fits ? '🚗' : '⚠️'} ${escHtml(ev.name || 'Bien mueble')} (${fits ? `${fmtMenos(price)}` : 'no cabe'})</span>
               <button onclick="deleteChattelEvent('${ev.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar compra">✕</button>
             </span>
           `);
-          if (fits) reEventReportLines.push(`• Compra de Bien Mueble: ${ev.name || 'Bien mueble'} (Desembolso: -${fmt(price)} | Vida útil: ${chattelLifeYears(ev)} años)`);
+          if (fits) reEventReportLines.push(`• Compra de Bien Mueble: ${ev.name || 'Bien mueble'} (Desembolso: ${fmtMenos(price)} | Vida útil: ${chattelLifeYears(ev)} años)`);
           else reEventReportLines.push(`• Compra de Bien Mueble NO realizada: ${ev.name || 'Bien mueble'} (Faltan ${fmt(price - Math.max(0, chattelBudgetByYear[year]))})`);
         });
 
@@ -9347,25 +9520,25 @@ const totalInflowsTooltipText = [
 
 const expensesTooltipText = [
           `RESUMEN TOTAL DE SALIDAS Y COMPROMISOS:`,
-          ...(yearDebtService > 0 ? [`DEUDAS`, ...(yearDebtService - yearLumpRepaid > 0.5 ? [`(-) Hipotecas y préstamos: -${fmt(yearDebtService - yearLumpRepaid)}`] : []), ...(yearLumpRepaid > 0 ? [`(-) Préstamos devueltos de una vez: -${fmt(yearLumpRepaid)}`] : []), `Total deudas: -${fmt(yearDebtService)}`, ` `] : [`DEUDAS: sin cuotas este año`, ` `]),
+          ...(yearDebtService > 0 ? [`DEUDAS`, ...(yearDebtService - yearLumpRepaid > 0.5 ? [`(-) Hipotecas y préstamos: ${fmtMenos(yearDebtService - yearLumpRepaid)}`] : []), ...(yearLumpRepaid > 0 ? [`(-) Préstamos devueltos de una vez: ${fmtMenos(yearLumpRepaid)}`] : []), `Total deudas: ${fmtMenos(yearDebtService)}`, ` `] : [`DEUDAS: sin cuotas este año`, ` `]),
           `GASTOS`,
-          curPersonCost > 0 ? `(-) Gastos Personales (${curFamilyMembers} miembros): -${fmt(curPersonCost)}` : '',
-          curHomeCost > 0 ? `(-) Gastos del Hogar (Suministros y Apps): -${fmt(curHomeCost)}${imputedRentMonthly > 0 ? ` (Incluye Alquiler: ${fmt(imputedRentAnnual * infFactor * yearFrac)})` : ''}` : '',
-          curFixedAnnuals > 0 ? `(-) Fijos Familiares (Servicio, Viajes, Coche): -${fmt(curFixedAnnuals)}` : '',
-          curEduCost > 0 ? `(-) Educación de los Hijos: -${fmt(curEduCost)}` : '',
-          curReMaint > 0 ? `(-) Mantenimiento Inmuebles (Vivienda/Vacíos): -${fmt(curReMaint)}` : '',
-          curChattelMaint > 0 ? `(-) Mantenimiento Bienes Muebles: -${fmt(curChattelMaint)}` : '',
-          curElderCare > 0 ? `(-) Cuidados de Mayores (${elderCareCount} ${elderCareCount === 1 ? 'persona' : 'personas'}): -${fmt(curElderCare)}` : '',
-          totalPPContrib > 0 ? `(-) Aportación Voluntaria Planes Pensiones: -${fmt(totalPPContrib)}` : '',
-          `Total gastos: -${fmt(totalOutflows - yearDebtService)}`,
+          curPersonCost > 0 ? `(-) Gastos Personales (${curFamilyMembers} miembros): ${fmtMenos(curPersonCost)}` : '',
+          curHomeCost > 0 ? `(-) Gastos del Hogar (Suministros y Apps): ${fmtMenos(curHomeCost)}${imputedRentMonthly > 0 ? ` (Incluye Alquiler: ${fmt(imputedRentAnnual * infFactor * yearFrac)})` : ''}` : '',
+          curFixedAnnuals > 0 ? `(-) Fijos Familiares (Servicio, Viajes, Coche): ${fmtMenos(curFixedAnnuals)}` : '',
+          curEduCost > 0 ? `(-) Educación de los Hijos: ${fmtMenos(curEduCost)}` : '',
+          curReMaint > 0 ? `(-) Mantenimiento Inmuebles (Vivienda/Vacíos): ${fmtMenos(curReMaint)}` : '',
+          curChattelMaint > 0 ? `(-) Mantenimiento Bienes Muebles: ${fmtMenos(curChattelMaint)}` : '',
+          curElderCare > 0 ? `(-) Cuidados de Mayores (${elderCareCount} ${elderCareCount === 1 ? 'persona' : 'personas'}): ${fmtMenos(curElderCare)}` : '',
+          totalPPContrib > 0 ? `(-) Aportación Voluntaria Planes Pensiones: ${fmtMenos(totalPPContrib)}` : '',
+          `Total gastos: ${fmtMenos(totalOutflows - yearDebtService)}`,
           `----------------------------`,
-          `Total Salidas del Ejercicio: -${fmt(totalOutflows)}`
+          `Total Salidas del Ejercicio: ${fmtMenos(totalOutflows)}`
         ].filter(Boolean).join('\n');
 
 const netSurplusTooltipText = [
           `RESULTADO NETO DEL EJERCICIO:`,
           `(+) Total Entradas Líquidas: +${fmt(totalInflows)}`,
-          `(-) Total Salidas y Deuda: -${fmt(totalOutflows)}`,
+          `(-) Total Salidas y Deuda: ${fmtMenos(totalOutflows)}`,
           `----------------------------`,
           `Excedente Neto: ${fmt(operatingNetSurplus)}`
         ].join('\n');
@@ -9374,10 +9547,10 @@ const netSurplusTooltipText = [
           `DISPONIBLE PARA INVERTIR:`,
           `(+) Excedente Neto Operativo: ${fmt(operatingNetSurplus)}`,
           releasedCashFromBuffer > 0 ? `(+) Exceso Colchón de Caja Previo (>${bufferMonths}m): +${fmt(releasedCashFromBuffer)}` : '',
-          requiredCashToBuffer > 0 ? `(-) Reposición Colchón de Seguridad (${bufferMonths}m): -${fmt(requiredCashToBuffer)}` : '',
+          requiredCashToBuffer > 0 ? `(-) Reposición Colchón de Seguridad (${bufferMonths}m): ${fmtMenos(requiredCashToBuffer)}` : '',
           reExtraInvestableInflow > 0 ? `(+) Venta Inmuebles Neta: +${fmt(reExtraInvestableInflow)}` : '',
-          reExtraPurchaseOutflow > 0 ? `(-) Desembolso Compra Inmueble: -${fmt(reExtraPurchaseOutflow)}` : '',
-          chattelPurchaseOutflow > 0 ? `(-) Compra de Bienes Muebles: -${fmt(chattelPurchaseOutflow)}` : '',
+          reExtraPurchaseOutflow > 0 ? `(-) Desembolso Compra Inmueble: ${fmtMenos(reExtraPurchaseOutflow)}` : '',
+          chattelPurchaseOutflow > 0 ? `(-) Compra de Bienes Muebles: ${fmtMenos(chattelPurchaseOutflow)}` : '',
           `----------------------------`,
           `Total Neto Disponible para Asignar: ${fmt(totalInvestableAvailable)}`
         ].filter(Boolean).join('\n');
@@ -9470,6 +9643,7 @@ const netSurplusTooltipText = [
         // Gestión de Excedente o Rescate por Déficit
 let actualSourcesNote = '';
         let debtFullyRepaidNote = false;
+        const amortizado = [];   // deudas que recorta el excedente de este año, para contarlo bajo el desplegable
         let labelOptDiv = 'Acciones Dividendo';
         let labelOptGrowth = 'Acciones Crecimiento';
         let labelOptCash = 'Caja y Depósitos';
@@ -9530,15 +9704,21 @@ if (totalInvestableAvailable >= 0) {
             goldSurplusAdded = totalInvestable;
           } else if (yearChoice === 'cash') {
             cCash += totalInvestable;
-} else if (yearChoice === 'debt') {
+} else if (yearChoice === 'debt' || yearChoice === 'debtQuota') {
             let rem = totalInvestable;
+            const cuotaDe = (l) => l.noMonthlyPayment ? 0 : loanAfterPrepayments(l, loanExtraPrepayments, loanScale).cuota;
             const sortedLoans = [...activeLoans].sort((a, b) => (Number(b.interestRatePct) || 0) - (Number(a.interestRatePct) || 0));
             for (let l of sortedLoans) {
               if (l.curBalEUR > 0) {
                 const pay = Math.min(l.curBalEUR, rem);
+                const cuotaAntes = cuotaDe(l), antes = mesesQueQuedan(l, l.curBalEUR, cuotaAntes);
+                recordPrepayment(l, pay, l.curBalEUR, year, yearChoice === 'debtQuota', loanExtraPrepayments, loanScale);
                 l.curBalEUR -= pay;
+                const fx = exchangeRates[l.currency] || 1, saldada = l.curBalEUR < 1;
+                const meses = antes - mesesQueQuedan(l, l.curBalEUR, cuotaDe(l));
+                amortizado.push({ name: l.name, saldada, que: `${fmt(pay)}${saldada ? ', saldada' : !(cuotaAntes > 0) ? ', no tiene cuota' : yearChoice === 'debtQuota' ? `, la cuota pasa de ${fmt(cuotaAntes / fx)} a ${fmt(cuotaDe(l) / fx)} al mes` : meses > 0 && isFinite(meses) ? `, acaba ${plazoTexto(meses)} antes` : ''}`,
+                  baja: (cuotaAntes - (saldada ? 0 : cuotaDe(l))) / fx, meses });
                 yearDebt -= pay;
-                loanExtraPrepayments[l.id] = (loanExtraPrepayments[l.id] || 0) + prepaymentAtOrigin(l, pay, year);
                 rem -= pay;
                 if (rem <= 0) break;
               }
@@ -9557,6 +9737,10 @@ if (totalInvestableAvailable >= 0) {
           }
 } else {
           let neededNet = Math.abs(totalInvestableAvailable);
+          // El disponible ya trae sumado el exceso del colchón (o restada su reposición): la caja se mueve por
+          // eso aquí. Sin este paso, un año en déficit gastaba dos veces la misma caja y el resto del gasto salía gratis.
+          if (releasedCashFromBuffer > 0) cCash = minCashRequired;
+          else if (requiredCashToBuffer > 0) cCash += requiredCashToBuffer;
           let preferredChoice = customYearlyRouting[year] || defaultDeficitDest;
 
           const netCapDiv = cDiv * (1 - dynamicTaxRateDiv);
@@ -9705,7 +9889,7 @@ if (totalInvestableAvailable >= 0) {
           const preferredKey = yearChoice === 'growthStocks' ? 'stocks' : yearChoice;
           const unexpected = usedSources.filter(k => k !== preferredKey);
           actualSourcesNote = unexpected.length
-            ? `<div class="text-[12px] text-amber-300/90 mt-0.5 whitespace-nowrap" title="Tu elección no tenía saldo suficiente este año, así que el déficit se&#10;cubrió con las siguientes fuentes en el orden de la cascada.">➜ usado: ${unexpected.map(k => SOURCE_NAMES[k]).join(' + ')}</div>`
+            ? `<div class="text-[12px] text-amber-300 mt-0.5 whitespace-nowrap" title="Tu elección no tenía saldo suficiente este año, así que el déficit se&#10;cubrió con las siguientes fuentes en el orden de la cascada.">➜ usado: ${unexpected.map(k => SOURCE_NAMES[k]).join(' + ')}</div>`
             : '';
 
           labelOptPensIns = sourceLabel('Seguro Jubilación', { balance: cPensionInsAvail, taxPct: pctTaxPens, used: withdrawnAmountsBySource.pensionIns, locked: !isPensionAccessible });
@@ -9793,7 +9977,7 @@ let totalREAtYearEnd = 0;
           Math.abs(diffPens) >= 1 ? `  - Pensiones y Seguros: ${diffPens >= 0 ? '+' : ''}${fmt(diffPens)}` : '',
           Math.abs(diffRE) >= 1 ? `  - Inmobiliario: ${diffRE >= 0 ? '+' : ''}${fmt(diffRE)}` : '',
           Math.abs(diffDebt) >= 1 ? `  - Deuda: ${diffDebt <= 0 ? '-' : '+'}${fmt(Math.abs(diffDebt))} (Amortización)` : '',
-          capitalGainsTaxPaid > 0 ? `  - IRPF Plusvalías Desinversión: -${fmt(capitalGainsTaxPaid)}` : '',
+          capitalGainsTaxPaid > 0 ? `  - IRPF Plusvalías Desinversión: ${fmtMenos(capitalGainsTaxPaid)}` : '',
           `----------------------------`,
           `Patrimonio Neto al Cierre de ${year}: ${fmt(nominalNW)}`
         ].filter(Boolean).join('\n');
@@ -9846,6 +10030,9 @@ diffDiv: diffDiv,
           goldAdded: goldSurplusAdded, goldWithdrawn: goldWithdrawn, goldReval: goldReval, diffGold: diffGold,
           diffPens: diffPens,
           diffRE: (cRealEstate - prevRealEstate),
+          diffTangibles: cTangibles - prevTangibles,
+          unpaidGeneralTax, cashToBuffer: requiredCashToBuffer, saleProceeds: reExtraInvestableInflow,
+          purchases: reExtraPurchaseOutflow + chattelPurchaseOutflow,
           debtAmortized: prevDebt - yearDebt,
 capTaxesPaid: capitalGainsTaxPaid,
           totalOutflowsWithTaxes: totalOutflows + capitalGainsTaxPaid,
@@ -9873,6 +10060,7 @@ capTaxesPaid: capitalGainsTaxPaid,
         prevGold = cGold;
         prevPensions = totalPensions;
         prevRealEstate = cRealEstate;
+        prevTangibles = cTangibles;
         prevDebt = yearDebt;
 
         // Renta pasiva = lo que llega sin trabajar y sin vender. Las pensiones vitalicias que no son de
@@ -9912,6 +10100,8 @@ capTaxesPaid: capitalGainsTaxPaid,
         if (i === retireYearIdx) {
           retireNW = nominalNW;
           retireRealNW = deflatedNW;
+          retireAssets = totalAssets;
+          retireDebt = yearDebt;
         }
 
 fullDeflatedNWData.push(deflatedNW);
@@ -9959,7 +10149,7 @@ if (ageP1 <= chartMaxAge) {
           `• Saldo al Cierre de ${exactPrevYearStr}: ${fmt(startGrowthVal)}`,
           totalNetRSU > 0 ? `(+) Nuevas RSUs Netas Recibidas: +${fmt(totalNetRSU)}` : '',
           growthSurplusAdded > 0 ? `(+) Reinversión de Excedente: +${fmt(growthSurplusAdded)}` : '',
-          growthWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): -${fmt(growthWithdrawn)}` : '',
+          growthWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): ${fmtMenos(growthWithdrawn)}` : '',
           `(+) Revalorización Capital (+${(effRates.stockGrowth * 100).toFixed(1)}% | Mid-Year): +${fmt(growthReval)}`,
           `----------------------------`,
           `Saldo Final Acciones Crecimiento: ${fmt(cGrowth)}`
@@ -9970,7 +10160,7 @@ if (ageP1 <= chartMaxAge) {
           `EVOLUCIÓN CARTERA DIVIDENDOS:`,
           `• Saldo al Cierre de ${exactPrevYearStr}: ${fmt(startDivVal)}`,
           divSurplusAdded > 0 ? `(+) Asignación por Excedente Neto: +${fmt(divSurplusAdded)}` : '',
-          divWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): -${fmt(divWithdrawn)}` : '',
+          divWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): ${fmtMenos(divWithdrawn)}` : '',
           `(+) Revalorización Capital (+${(effRates.divFundGrowth * 100).toFixed(1)}% | Mid-Year): +${fmt(divReval)}`,
           `----------------------------`,
           `Saldo Final Cartera Dividendo: ${fmt(cDiv)}`
@@ -9980,7 +10170,7 @@ if (ageP1 <= chartMaxAge) {
           `EVOLUCIÓN RENTA FIJA:`,
           `• Saldo al Cierre de ${exactPrevYearStr}: ${fmt(startBondVal)}`,
           bondSurplusAdded > 0 ? `(+) Asignación por Excedente Neto: +${fmt(bondSurplusAdded)}` : '',
-          bondWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): -${fmt(bondWithdrawn)}` : '',
+          bondWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): ${fmtMenos(bondWithdrawn)}` : '',
           `(+) Rendimiento (+${(effRates.bondYield * 100).toFixed(1)}% | Mid-Year): +${fmt(bondReval)}`,
           `----------------------------`,
           `Saldo Final Renta Fija: ${fmt(cBonds)}`
@@ -9990,7 +10180,7 @@ if (ageP1 <= chartMaxAge) {
           `RENTA FIJA LIGADA A INFLACIÓN:`,
           `• Saldo al Cierre de ${exactPrevYearStr}: ${fmt(startTipsVal)}`,
           tipsSurplusAdded > 0 ? `(+) Asignación por Excedente Neto: +${fmt(tipsSurplusAdded)}` : '',
-          tipsWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): -${fmt(tipsWithdrawn)}` : '',
+          tipsWithdrawn > 0 ? `(-) Desinversión por Déficit (Bruto): ${fmtMenos(tipsWithdrawn)}` : '',
           `(+) Inflación + tipo real (+${(effRates.tips * 100).toFixed(1)}% | Mid-Year): +${fmt(tipsReval)}`,
           `Saldo Final: ${fmt(cTips)}`
         ].filter(Boolean).join('\n') : '';
@@ -10002,7 +10192,7 @@ if (ageP1 <= chartMaxAge) {
           // Si luego hubo que vaciar un plan para cubrir el déficit, se dice, o el desglose no
           // cuadraría con el total.
           pensionRescuedThisYear > 0 ? `----------------------------` : '',
-          pensionRescuedThisYear > 0 ? `(-) Rescatado para cubrir el déficit del año: -${fmt(pensionRescuedThisYear)}` : '',
+          pensionRescuedThisYear > 0 ? `(-) Rescatado para cubrir el déficit del año: ${fmtMenos(pensionRescuedThisYear)}` : '',
           `----------------------------`,
           `Total Pensiones y Seguros Acumulado: ${fmt(totalPensions)}`
         ].filter(Boolean).join('\n');
@@ -10013,7 +10203,7 @@ if (ageP1 <= chartMaxAge) {
           `• Valoración al Cierre de ${exactPrevYearStr}: ${fmt(startRealEstateVal)}`,
           `(+) Revalorización por Inflación (+${(inflationRate * 100).toFixed(1)}%${i === 0 ? ` x ${Math.round(yearFrac0 * 12)}m` : ''}): +${fmt(reReval)}`,
           totalBoughtValueThisYear > 0 ? `(+) Nuevas Adquisiciones: +${fmt(totalBoughtValueThisYear)}` : '',
-          totalSoldValueThisYear > 0 ? `(-) Desinversión por Venta: -${fmt(totalSoldValueThisYear)}` : '',
+          totalSoldValueThisYear > 0 ? `(-) Desinversión por Venta: ${fmtMenos(totalSoldValueThisYear)}` : '',
           `----------------------------`,
           `Valor de Mercado Total Inmuebles al Cierre: ${fmt(cRealEstate)}`
         ].filter(Boolean).join('\n');
@@ -10032,7 +10222,7 @@ if (ageP1 <= chartMaxAge) {
           (cGold > 0 || startGoldVal > 0) ? `• Oro y metales preciosos: ${fmt(cGold)}` : '',
           (cGold > 0 || startGoldVal > 0) ? `    Cierre de ${exactPrevYearStr}: ${fmt(startGoldVal)}` : '',
           goldSurplusAdded > 0 ? `    (+) Asignación por Excedente Neto: +${fmt(goldSurplusAdded)}` : '',
-          goldWithdrawn > 0 ? `    (-) Desinversión por Déficit (Bruto): -${fmt(goldWithdrawn)}` : '',
+          goldWithdrawn > 0 ? `    (-) Desinversión por Déficit (Bruto): ${fmtMenos(goldWithdrawn)}` : '',
           (cGold > 0 || startGoldVal > 0) ? `    (+) Inflación + tipo real (+${(effRates.gold * 100).toFixed(1)}% | Mid-Year): +${fmt(goldReval)}` : '',
           `• Bienes muebles: ${fmt(cTangibles)}`,
           `    Activos iniciales revalorizados al IPC: ${fmt(tangiblesAtYear(i))}`,
@@ -10110,9 +10300,11 @@ if (ageP1 <= chartMaxAge) {
               <option value="tips" ${(yearChoice==='tips')?'selected':''}>➜ RF ligada a inflación</option>
               <option value="gold" ${(yearChoice==='gold')?'selected':''}>➜ Oro</option>
               <option value="cash" ${(yearChoice==='cash')?'selected':''}>➜ Caja y Depósitos</option>
-              <option value="debt" ${(yearChoice==='debt')?'selected':''}>➜ Amortizar Deuda</option>
+              <option value="debtQuota" ${(yearChoice==='debtQuota')?'selected':''}>➜ Amortizar: bajar cuota</option>
+              <option value="debt" ${(yearChoice==='debt')?'selected':''}>➜ Amortizar: acortar plazo</option>
             </select>
-            ${debtFullyRepaidNote ? `<div class="text-[12px] text-amber-300/90 mt-0.5 whitespace-nowrap" title="Ya no queda deuda que amortizar, así que el excedente de este año&#10;se ha invertido en acciones de crecimiento.">➜ sin deuda: a Acciones Crecimiento</div>` : ''}
+            ${notaAmortizacion(amortizado, yearChoice === 'debtQuota')}
+            ${debtFullyRepaidNote ? `<div class="text-[12px] text-amber-300 mt-0.5 whitespace-nowrap" title="Ya no queda deuda que amortizar, así que el excedente de este año&#10;se ha invertido en acciones de crecimiento.">➜ sin deuda: a Acciones Crecimiento</div>` : ''}
           `;
         } else if (allLiquidDepleted || isBankruptRow) {
           if (hasRealEstateAvailable) {
@@ -10176,9 +10368,9 @@ cashflowRows.push({
             ${hasOtherPensionsCol ? `<td class="p-2.5 text-right text-violet-300 hover-tip" data-col="otras-pensiones" title="${escHtml(otherPensionsTooltipText)}">${fmt(otherPen.total)}</td>` : ''}
             <td class="p-2.5 text-right hover-tip" title="${escHtml(reTooltipText)}">${fmt(netRentalDirect)}</td>
             <td class="p-2.5 text-right hover-tip" title="${escHtml(netDivAndInterestTooltipText)}">${fmt(totalNetDivAndInterests)}</td>
-            <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(irpfTooltipText)}">-${fmt(totalConsolidatedIRPF + capitalGainsTaxPaid)}</td>
+            <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(irpfTooltipText)}">${fmtMenos(totalConsolidatedIRPF + capitalGainsTaxPaid)}</td>
             <td class="p-2.5 text-right text-emerald-400 font-bold hover-tip" title="${escHtml(totalInflowsTooltipText)}">${fmt(totalInflows)}</td>
-            <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(expensesTooltipText)}">-${fmt(totalOutflows)}</td>
+            <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(expensesTooltipText)}">${fmtMenos(totalOutflows)}</td>
             <td class="p-2.5 text-right font-bold ${operatingNetSurplus >= 0 ? 'text-emerald-400' : 'text-rose-400'} hover-tip" title="${escHtml(netSurplusTooltipText)}">${fmt(operatingNetSurplus)}</td>
             <td class="p-2.5 text-right font-bold ${totalInvestableAvailable >= 0 ? 'text-sky-400' : 'text-rose-400'} hover-tip" title="${escHtml(disponibleInvertirTooltipText)}">${fmt(totalInvestableAvailable)}</td>
             <td class="p-2.5 text-center font-sans">${selectOptions}</td>
@@ -10190,6 +10382,8 @@ cashflowRows.push({
       document.getElementById('kpiRetireNW').innerText = fmtCompact(retireNW || nominalNWData[nominalNWData.length - 1]);
       document.getElementById('kpiRetireRealNW').innerText = `Real: ${fmtCompact(retireRealNW || deflatedNWData[deflatedNWData.length - 1])}`;
       
+      document.getElementById('kpiRetireAssetDebt').innerHTML = activosYDeuda(retireAssets, retireDebt);
+
       const elFireAge = document.getElementById('kpiFireAge');
       if (fireAgeAchieved) {
         // Con pareja la edad es la del Participante 1 (el motor la mide con ageP1): se dice, para que
@@ -10367,6 +10561,7 @@ renderCharts(
         try { renderRobustnessTab(); } catch (err) { console.error('Robustez:', err); }
       }
 
+      pintarReaplicar();
       autosaveDebounced();
     }
 
@@ -10472,9 +10667,9 @@ function updateSafetyMetricsUI(safety, pct) {
         const returnEurTooltip = [
           `Cálculo de Rentabilidad Anual en €:`,
           `• Renta Bruta Anual: +${fmt(grossRentAnnual)}`,
-          `• OPEX / Mantenimiento: -${fmt(totalCosts)}`,
-          `• Intereses Hipoteca (Coste financiero): -${fmt(annualMortInterest)}`,
-          `• Amortización Contable Inmueble (3% constr.): -${fmt(constrAmortizationAnnual)}`,
+          `• OPEX / Mantenimiento: ${fmtMenos(totalCosts)}`,
+          `• Intereses Hipoteca (Coste financiero): ${fmtMenos(annualMortInterest)}`,
+          `• Amortización Contable Inmueble (3% constr.): ${fmtMenos(constrAmortizationAnnual)}`,
           `----------------------------`,
           `Rentabilidad Económica Neta: ${fmt(netReturnEUR)}`
         ].join('\n');
@@ -10482,8 +10677,8 @@ function updateSafetyMetricsUI(safety, pct) {
         const cashFlowTooltip = [
           `Cálculo de Cash Flow Neto Anual:`,
           `• Renta Bruta Anual: +${fmt(grossRentAnnual)}`,
-          `• Costes Totales (OPEX / Mantenimiento): -${fmt(totalCosts)}`,
-          `• Cuota Total Hipoteca (Principal + Intereses): -${fmt(annualMortPayment)}`,
+          `• Costes Totales (OPEX / Mantenimiento): ${fmtMenos(totalCosts)}`,
+          `• Cuota Total Hipoteca (Principal + Intereses): ${fmtMenos(annualMortPayment)}`,
           `----------------------------`,
           `Flujo de Caja Neto Disponible: ${fmt(netCF)}`
         ].join('\n');
@@ -10506,8 +10701,8 @@ const buyDateStr = re.purchaseDate || (re.purchaseSimYear ? `Dic ${re.purchaseSi
             <td class="p-3 text-right font-bold text-white">${fmt(valEUR)}</td>
             <td class="p-3 text-right">${isRented ? fmt(monthlyRent) + '/m' : '--'}</td>
             <td class="p-3 text-right font-bold ${grossRentAnnual > 0 ? 'text-emerald-400' : 'text-slate-500'}">${fmt(grossRentAnnual)}</td>
-            <td class="p-3 text-right text-rose-400">-${fmt(totalCosts)}</td>
-            <td class="p-3 text-right text-rose-400">${mortBal > 0 ? `${fmt(mortBal)} <span class="text-[12px] text-slate-400 block">(-${fmt(mortMonthly)}/m)</span>` : '--'}</td>
+            <td class="p-3 text-right text-rose-400">${fmtMenos(totalCosts)}</td>
+            <td class="p-3 text-right text-rose-400">${mortBal > 0 ? `${fmt(mortBal)} <span class="text-[12px] text-slate-400 block">(${fmtMenos(mortMonthly)}/m)</span>` : '--'}</td>
             <td class="p-3 text-right font-bold hover-tip ${netReturnEUR >= 0 ? 'text-sky-400' : 'text-rose-400'}" title="${escHtml(returnEurTooltip)}">${fmt(netReturnEUR)}</td>
             <td class="p-3 text-right font-bold hover-tip ${netCF >= 0 ? 'text-emerald-400' : 'text-rose-400'}" title="${escHtml(cashFlowTooltip)}">${fmt(netCF)}</td>
           </tr>
@@ -10652,7 +10847,7 @@ if (retYrP2 && hasPartner && retYrP2 <= START_YEAR + (chartMaxAge - careers[2].a
         };
       }
 
-nwChartInstance = makeChart(ctxNW, {
+nwChartInstance = makeYearChart(ctxNW, {
         type: 'line',
         data: {
           labels: labels.map(String),
@@ -10676,7 +10871,7 @@ nwChartInstance = makeChart(ctxNW, {
         }
       });
 
-cfChartInstance = makeChart(ctxCF, {
+cfChartInstance = makeYearChart(ctxCF, {
         type: 'bar',
         data: {
           labels: labels.map(String),
@@ -10709,7 +10904,7 @@ cfChartInstance = makeChart(ctxCF, {
 // 3. Gráfica de Componentes Deflactados (Controlada por los botones superiores con línea de Gastos 3 Años)
       const elDef = document.getElementById('deflatedAssetsChart');
       if (elDef && moreData.defGrowthData) {
-deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
+deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           type: 'line',
           data: {
             labels: labels.map(String),
@@ -10741,7 +10936,7 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
       // 4. Gráfica Ingresos Pasivos vs Gastos Totales
       const elPass = document.getElementById('passiveVsLivingChart');
       if (elPass && moreData.passiveIncomeData) {
-        passiveVsLivingChartInstance = makeChart(elPass.getContext('2d'), {
+        passiveVsLivingChartInstance = makeYearChart(elPass.getContext('2d'), {
           type: 'line',
           data: {
             labels: labels.map(String),
@@ -10770,7 +10965,7 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
         const bgColors = moreData.realGrowthRates.map(r => r >= 0 ? 'rgba(16, 185, 129, 0.65)' : 'rgba(244, 63, 94, 0.65)');
         const borderColors = moreData.realGrowthRates.map(r => r >= 0 ? '#10b981' : '#f43f5e');
 
-        realGrowthRateChartInstance = makeChart(elRealG.getContext('2d'), {
+        realGrowthRateChartInstance = makeYearChart(elRealG.getContext('2d'), {
           data: {
             labels: labels.map(String),
             datasets: [
@@ -11466,8 +11661,8 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
                     <input type="number" step="any" min="0" value="${st.salary || 0}" class="${num}" onchange="${upd('salary', 'parseFloat(this.value)||0')}">
                   </div>
                   <div>
-                    <label class="${lbl} flex items-center justify-between gap-x-1 whitespace-nowrap">
-                      <span>Subida anual (%)</span>
+                    <label class="${lbl} flex flex-wrap items-center justify-between gap-x-1">
+                      <span class="whitespace-nowrap">Subida anual (%)</span>
                       <span class="flex items-center gap-1 text-[12px] font-normal cursor-pointer whitespace-nowrap" title="Si está marcado, el salario sube cada año según la inflación&#10;configurada en Parámetros en lugar de un % manual.">
                         <input type="checkbox" ${st.salaryIncCoupled !== false ? 'checked' : ''} class="w-4 h-4 rounded border-brand-border bg-brand-bg text-brand-accent" onchange="${upd('salaryIncCoupled', 'this.checked')}">
                         = inflación
@@ -11642,7 +11837,7 @@ const currentInfPct = numParam('inflationParam', 2.0);
                       <th class="p-2.5 tooltip-help" title="Nombre del activo. Clic para editar.">Concepto / Activo ⓘ</th>
                       <th class="p-2.5 tooltip-help" title="Titular del activo.">Titular ⓘ</th>
                       ${sec.hasUse ? '<th class="p-2.5 tooltip-help" title="Tipo de uso.">Uso ⓘ</th>' : ''}
-                      ${sec.isPP ? '<th class="p-2.5 text-center font-sans tooltip-help" title="Plan que recibe tu aportación individual de cada año (el importe se cambia en Parámetros).">Aporta ' + fmt(numParam('param_ppContribution', 1500)) + ' ⓘ</th>' : ''}
+                      ${sec.isPP ? '<th class="p-2.5 text-center font-sans tooltip-help" title="Plan que recibe tu aportación individual de cada año (el importe se cambia en Familia y Gastos).">Aporta ' + fmt(numParam('param_ppContribution', 1500)) + ' ⓘ</th>' : ''}
                       <th class="p-2.5 text-right tooltip-help" title="Valoración actual (en blanco).">Valor Actual ⓘ</th>
                       <th class="p-2.5 text-right tooltip-help" title="Rentabilidad en efectivo.">Rdto. Efectivo (%) ⓘ</th>
                       <th class="p-2.5 text-right tooltip-help" title="Efectivo generado al año.">Efectivo Anual ⓘ</th>
@@ -11829,6 +12024,7 @@ const liabSections = [
 function deleteAllAssets() {
       if (confirm("¿Estás seguro de borrar todos los activos?")) {
         assetsData = [];
+        realEstateEvents = realEstateEvents.filter(ev => ev.type === 'buy' || realEstateEvents.some(b => b.type === 'buy' && b.assetId === ev.assetId));
         // Desvincula las hipotecas de los inmuebles eliminados para no romper cálculos ni tablas
         liabilitiesData.forEach(l => {
           l.propertyLink = "";
@@ -11882,6 +12078,9 @@ function deleteAllAssets() {
       document.getElementById('modalAssetName').value = '';
 	  document.getElementById('modalAssetPurchasePrice').value = '';
       document.getElementById('modalAssetOpexPct').value = numParam('param_reOpex', 15.0);
+      // Y sin el uso ni el alquiler del último inmueble que se abrió.
+      document.getElementById('modalAssetUseType').value = 'habitual';
+      document.getElementById('modalAssetRent').value = '0';
       document.getElementById('modalAssetCategory').value = forcedCategory || 'stocks';
       document.getElementById('modalAssetOwner').value = 'p1';
       preparaTitularSelect('modalAssetOwner', 'p1');
@@ -11916,9 +12115,12 @@ function deleteAllAssets() {
       const grams = numParam('modalAssetGrams', 0);
       const valueInput = document.getElementById('modalAssetValue');
       const byGrams = cat === 'gold' && grams > 0;
+      // Lo que se compra más adelante vale ese año lo que cuesta: solo se toca el valor de compra.
+      const futura = cat === 'real_estate' && !!assetsData.find(x => x.id === document.getElementById('modalAssetId').value)?.isPurchasedInSim;
+      valueInput.title = futura ? 'Compra programada: se cambia en «Valor de compra».' : '';
       if (byGrams) { valueInput.value = goldValueFromGrams(grams); document.getElementById('modalAssetCurrency').value = 'EUR'; }
-      valueInput.readOnly = byGrams;
-      valueInput.classList.toggle('opacity-50', byGrams);
+      valueInput.readOnly = byGrams || futura;
+      valueInput.classList.toggle('opacity-50', byGrams || futura);
       document.getElementById('modalAssetCurrency').disabled = byGrams;
       if (byGrams) document.getElementById('modalAssetValueCur').innerText = '€';
     }
@@ -11932,7 +12134,8 @@ function deleteAllAssets() {
       document.getElementById('modalAssetOwner').value = a.owner || titularPorDefecto();
       preparaTitularSelect('modalAssetOwner', document.getElementById('modalAssetOwner').value);
       document.getElementById('modalAssetCurrency').value = a.currency || 'EUR';
-      document.getElementById('modalAssetValue').value = a.value;
+      const alCentimo = (v) => Math.round(Number(v) * 100) / 100 || 0;
+      document.getElementById('modalAssetValue').value = alCentimo(a.value);
       document.getElementById('modalAssetGrams').value = (a.category === 'gold' && a.grams > 0) ? a.grams : '';
       document.getElementById('modalAssetCashReturn').value = a.cashReturnPct || 0;
       document.getElementById('modalAssetUseReturn').value = a.useReturnPct || 0;
@@ -11941,8 +12144,8 @@ function deleteAllAssets() {
 
       if (a.category === 'real_estate') {
         document.getElementById('modalAssetUseType').value = a.useType || 'rented';
-        document.getElementById('modalAssetRent').value = a.monthlyRent || 0;
-        document.getElementById('modalAssetPurchasePrice').value = Number(a.purchasePrice) > 0 ? a.purchasePrice : Math.round(realEstateAcquisitionCost(a));
+        document.getElementById('modalAssetRent').value = alCentimo(a.monthlyRent);
+        document.getElementById('modalAssetPurchasePrice').value = Number(a.purchasePrice) > 0 ? alCentimo(a.purchasePrice) : Math.round(realEstateAcquisitionCost(a));
         document.getElementById('modalAssetOpexPct').value = a.opexPct !== undefined ? a.opexPct : (numParam('param_reOpex', 15.0));
       }
       document.getElementById('modalAssetPurchaseCost').value =
@@ -12150,6 +12353,8 @@ let capitalReturnPct = numParam('modalAssetCapReturn', 0);
       const cashReturnCoupled = document.getElementById('modalAssetCashReturnCoupled').checked;
       const capitalReturnCoupled = document.getElementById('modalAssetCapReturnCoupled').checked;
       let extra = { owner, cashReturnPct, useReturnPct, capitalReturnPct, cashReturnCoupled, capitalReturnCoupled };
+      // Una cuenta no se revaloriza: aquí da igual, pero Balance sí sumaba el 6 % que traía la ficha nueva.
+      if (category === 'cash') extra.capitalReturnPct = extra.useReturnPct = 0;
       if (category === 'gold') extra.grams = grams > 0 ? grams : undefined;
       if (category === 'stocks' || category === 'divStocks' || LOT_FUND_CATEGORIES.includes(category)) {
         // Coste de adquisición del lote inicial (FIFO). En blanco = plusvalía latente por defecto.
@@ -12170,6 +12375,11 @@ let capitalReturnPct = numParam('modalAssetCapReturn', 0);
       if (id) {
         const item = assetsData.find(x => x.id === id);
         if (item) {
+          // Balance guarda este mismo coste con otro nombre y en la divisa del activo, y manda el suyo: sin
+          // ponerlo al día, el coste corregido aquí se perdía al volver a abrir el fichero allí.
+          if (item.acquisitionCost !== undefined && (Number(extra.purchasePrice) || 0) !== (Number(item.purchasePrice) || 0)) {
+            item.acquisitionCost = Math.round((Number(extra.purchasePrice) || 0) / (toEUR(1, currency) || 1) * 100) / 100;
+          }
           // Keep internal valuation calibrated to standard currency input
           Object.assign(item, { name, category, currency, value, ...extra });
 
@@ -12189,7 +12399,7 @@ let capitalReturnPct = numParam('modalAssetCapReturn', 0);
               buyEvent.opexPct = extra.opexPct;
               // Las rentabilidades propias viajan con la compra, o el siguiente cálculo las borraría.
               buyEvent.ownRates = {};
-              if (!cashReturnCoupled) Object.assign(buyEvent.ownRates, { cashReturnPct, cashReturnCoupled: false });
+              if (!cashReturnCoupled && !(extra.monthlyRent > 0)) Object.assign(buyEvent.ownRates, { cashReturnPct, cashReturnCoupled: false });
               if (!capitalReturnCoupled) Object.assign(buyEvent.ownRates, { capitalReturnPct, capitalReturnCoupled: false });
               buyEvent.priceTodayEUR = deflator > 0 ? extra.purchasePrice / deflator : extra.purchasePrice;
               buyEvent.rentTodayEUR = deflator > 0 ? extra.monthlyRent / deflator : extra.monthlyRent;
@@ -12239,6 +12449,8 @@ let capitalReturnPct = numParam('modalAssetCapReturn', 0);
       }
 
       assetsData = assetsData.filter(x => x.id !== id);
+      // Su venta programada se va con él: huérfana, el informe imprimía «undefined».
+      realEstateEvents = realEstateEvents.filter(ev => ev.assetId !== id);
       liabilitiesData.forEach(l => {
         if (l.propertyLink === id) l.propertyLink = "";
       });
@@ -12395,7 +12607,7 @@ function updateDebtModalCalc() {
   } else if (d.subcategory === 'family_loans') {
     const devuelve = d.repayDate ? { ...le, currency: 'EUR' } : null;
     const [ry, rm] = devuelve ? devuelve.repayDate.split('-').map(Number) : [];
-    txt = devuelve ? `Devuelves ${f(lumpRepaymentEUR(devuelve, devuelve.initialPrincipal, ry, rm))} de una vez en ${MESES[rm - 1]} de ${ry}.${d.repayDate <= CURRENT_START_DATE ? ' El mes elegido ya ha pasado: se cuenta el que viene.' : ''}`
+    txt = devuelve ? `Devuelves ${f(lumpRepaymentEUR(devuelve, devuelve.initialPrincipal, ry, rm))} de una vez en ${MESES[rm - 1]} de ${ry}.${d.repayDate <= CURRENT_START_DATE ? (d.repayDate === CURRENT_START_DATE ? ' El mes elegido es este: se cuenta el que viene.' : ' El mes elegido ya ha pasado: se cuenta el que viene.') : ''}`
       : d.noMonthlyPayment ? 'Sin pago mensual: se debe entera y, si tiene interés, lo capitaliza.' : `Cuota: ${f(d.monthlyPayment)}/mes durante ${d.durationMonths} meses`;
   }
   out.innerText = txt;
@@ -12539,6 +12751,7 @@ let expDebounceTimer = null;
     function runSimulationDebounced() {
       clearTimeout(runSimDebounceTimer);
       runSimDebounceTimer = setTimeout(() => {
+        runSimDebounceTimer = null;
         runSimulation();
       }, 250);
     }
@@ -12558,15 +12771,23 @@ let expDebounceTimer = null;
     function autosaveDebounced() {
       if (autosaveSuspended) return;
       clearTimeout(autosaveDebounceTimer);
-      autosaveDebounceTimer = setTimeout(() => {
-        try {
-          localStorage.setItem('fire_v26_autosave', JSON.stringify(buildStateObject()));
-          showSaveIndicator('✓ Guardado en este navegador', false);
-        } catch (err) {
-          showSaveIndicator('⚠ No se pudo guardar localmente', true);
-        }
-      }, 500);
+      autosaveDebounceTimer = setTimeout(autosaveNow, 500);
     }
+    function autosaveNow() {
+      clearTimeout(autosaveDebounceTimer);
+      autosaveDebounceTimer = null;
+      try {
+        localStorage.setItem('fire_v26_autosave', JSON.stringify(buildStateObject()));
+        showSaveIndicator('✓ Guardado en este navegador', false);
+      } catch (err) {
+        showSaveIndicator('⚠ No se pudo guardar localmente', true);
+      }
+    }
+    // Al cerrar, recargar o cambiar de aplicación se guarda en el acto lo que estuviera esperando turno;
+    // si no hay nada pendiente no se escribe, para no pisar lo guardado desde otra pestaña.
+    const guardarLoPendiente = () => { if (!autosaveSuspended && (autosaveDebounceTimer || runSimDebounceTimer)) autosaveNow(); };
+    window.addEventListener('pagehide', guardarLoPendiente);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarLoPendiente(); });
     function sanitizeNum(val, fallback = 0) {
       const n = parseFloat(val);
       return isNaN(n) ? fallback : Math.max(0, n);
@@ -12881,7 +13102,7 @@ function sanearEstado(parsed) {
       // No se puede haber cotizado más años que los que van desde los 16.
       const tope = esNum(c.age) ? Math.min(60, Math.max(0, Number(c.age) - 16)) : 60;
       fijar(c, 'cotizados', 0, tope, `años cotizados de la ${quien}`);
-      fijar(c, 'paroInitMonths', 0, 24, `meses de paro ya consumidos de la ${quien}`, { entero: true });
+      fijar(c, 'paroInitMonths', 0, 24, `meses de paro con derecho de la ${quien}`, { entero: true });
       (Array.isArray(c.stages) ? c.stages : []).forEach((st, i) => {
         const e = `etapa ${i + 1} de la ${quien}`;
         fijar(st, 'years', 0.25, 40, `${e}: años`);
@@ -13295,10 +13516,18 @@ function applyStateObject(parsed) {
   return avisos.join('\n\n');
 }
 
+// El ejemplo se copia al abrir la página, antes de que lleguen el oro y los cambios del día.
+function ejemploAlDia() {
+  const s = JSON.parse(JSON.stringify(SAMPLE_DATA));
+  s.exchangeRates = { ...exchangeRates };
+  if (DEFAULT_GOLD_EUR_PER_GRAM > 0) s.macro.goldPricePerGram = DEFAULT_GOLD_EUR_PER_GRAM;
+  return s;
+}
+
 function restoreSampleData() {
   if (!confirm('¿Restaurar los datos de ejemplo originales? Se perderán todos los cambios actuales no exportados.')) return;
   if (!SAMPLE_DATA) return;
-  applyStateObject(JSON.parse(JSON.stringify(SAMPLE_DATA)));
+  applyStateObject(ejemploAlDia());
   try { localStorage.removeItem('fire_v26_autosave'); } catch (err) {}
 }
 
@@ -13310,11 +13539,12 @@ function eraseLocalData() {
   if (!confirm('¿Borrar la copia local de tus datos en este navegador?\n\nSe eliminarán del almacenamiento local de este equipo y la herramienta volverá a los datos de ejemplo. Si quieres conservarlos, expórtalos antes con el botón 💾.')) return;
   autosaveSuspended = true;
   try {
-    if (SAMPLE_DATA) applyStateObject(JSON.parse(JSON.stringify(SAMPLE_DATA)));
+    if (SAMPLE_DATA) applyStateObject(ejemploAlDia());
   } finally {
     autosaveSuspended = false;
   }
   clearTimeout(autosaveDebounceTimer);
+  autosaveDebounceTimer = null;
   try {
     localStorage.removeItem('fire_v26_autosave');
     localStorage.removeItem('fire_simulator_welcome_seen');
@@ -13364,6 +13594,18 @@ function validateBackupShape(parsed) {
   return '';
 }
 
+// El plan guarda edades, no fechas de nacimiento. Un fichero de 2026 abierto en 2027 con las mismas
+// edades corre el retiro un año entero sin que nadie toque nada, así que se pregunta.
+function ponerEdadesAlDia(plan) {
+  const guardado = new Date(plan.exportDate).getFullYear();
+  const d = START_YEAR - guardado;
+  if (!(d > 0 && d < 100) || !plan.careers) return;
+  const anios = d === 1 ? '1 año' : `${d} años`;
+  if (!confirm(`Este plan se guardó en ${guardado} y ya estamos en ${START_YEAR}. Lleva las edades de entonces: si no se tocan, todo el plan se corre ${anios}, también el retiro.\n\n¿Sumo ${anios} a las edades, también a las de los hijos?\n\nAceptar: el retiro sigue en el mismo año de antes.\nCancelar: las edades se quedan como están.`)) return;
+  [1, 2].forEach(p => { if (plan.careers[p] && Number.isFinite(Number(plan.careers[p].age))) plan.careers[p].age = Number(plan.careers[p].age) + d; });
+  if (Array.isArray(plan.childrenAges)) plan.childrenAges = plan.childrenAges.map(a => Number(a) + d);
+}
+
 function importData(e) {
   const input = e.target;
   const file = input.files && input.files[0];
@@ -13386,6 +13628,7 @@ function importData(e) {
       if (motivo) { alert("❌ No se ha cargado nada: " + motivo); return; }
       let avisoEdades = '';
       try {
+        ponerEdadesAlDia(parsed);
         avisoEdades = applyStateObject(parsed);
       } catch (err) {
         console.error(err);
@@ -13604,6 +13847,7 @@ function generatePDFReport(ventana = null) {
     const kpiAssetDebtSummary = document.getElementById('kpiAssetDebtSummary')?.innerText || '€0 Activos / €0 Deuda';
     const kpiRetireNW = document.getElementById('kpiRetireNW')?.innerText || '€0';
     const kpiRetireRealNW = document.getElementById('kpiRetireRealNW')?.innerText || 'Real: €0';
+    const kpiRetireAssetDebt = document.getElementById('kpiRetireAssetDebt').innerText;
     const kpiFireAge = document.getElementById('kpiFireAge')?.innerText || '--';
     const kpiFireYear = document.getElementById('kpiFireYear')?.innerText || '--';
     const kpiDebtFreeAge = document.getElementById('kpiDebtFreeAge')?.innerText || '--';
@@ -13814,7 +14058,7 @@ function generatePDFReport(ventana = null) {
           <td style="text-align: center; color: #64748b;">${l.currency || 'EUR'}</td>
           <td style="color: #e11d48; font-weight: 700;">${fmt(amort.balance)}</td>
           <td>${fmtNumber(l.interestRatePct || 0, 2)}%</td>
-          <td style="color: #e11d48; font-weight: 600;">${l.noMonthlyPayment ? (l.repayDate ? `Se devuelve en ${mesCorto(l.repayDate)}` : '0 €/m') : `-${fmt(cuota)}/m`}</td>
+          <td style="color: #e11d48; font-weight: 600;">${l.noMonthlyPayment ? (l.repayDate ? `Se devuelve en ${mesCorto(l.repayDate)}` : '0 €/m') : `${fmtMenos(cuota)}/m`}</td>
         </tr>
       `;
     }).join('');
@@ -14069,6 +14313,8 @@ function generatePDFReport(ventana = null) {
       `;
     })();
 
+    // Una venta cuyo inmueble ya no existe (ficheros de antes) no es un hito.
+    const hitos = realEstateEvents.filter(e => e.type === 'buy' || assetsData.some(a => a.id === e.assetId) || realEstateEvents.some(b => b.type === 'buy' && b.assetId === e.assetId));
     const printWindow = ventana || window.open('', '_blank');
     if (!printWindow) {
       alert('Por favor, permite las ventanas emergentes en tu navegador para generar el PDF.');
@@ -14151,7 +14397,7 @@ function generatePDFReport(ventana = null) {
           <div class="kpi-card green">
             <div class="kpi-title">Patrimonio al Retiro</div>
             <div class="kpi-val" style="color: #047857;">${kpiRetireNW}</div>
-            <div class="kpi-sub">${kpiRetireRealNW}</div>
+            <div class="kpi-sub">${kpiRetireRealNW} · ${kpiRetireAssetDebt}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-title">Edad Retiro FIRE</div>
@@ -14164,7 +14410,7 @@ function generatePDFReport(ventana = null) {
             <div class="kpi-sub">${kpiDebtFreeYear}</div>
           </div>
           <div class="kpi-card blue">
-            <div class="kpi-title">Retiro Conjunto Seguro</div>
+            <div class="kpi-title">${hasPartner ? 'Retiro Conjunto Seguro' : 'Retiro Seguro'}</div>
             <div class="kpi-val" style="color: #2563eb;">${kpiSimulRetireAge}</div>
             <div class="kpi-sub">${kpiSimulSuccess}</div>
           </div>
@@ -14351,7 +14597,7 @@ function generatePDFReport(ventana = null) {
           </div>
           <div class="kpi-card blue">
             <div class="kpi-title">CUOTA MENSUAL DEUDA</div>
-            <div class="kpi-val" style="color: #1e3a8a;">-${fmt(cuotaTotalMensual)}/m</div>
+            <div class="kpi-val" style="color: #1e3a8a;">${fmtMenos(cuotaTotalMensual)}/m</div>
             <div class="kpi-sub">Compromisos bancarios</div>
           </div>
         </div>
@@ -14396,11 +14642,11 @@ function generatePDFReport(ventana = null) {
             <div class="section-title" style="margin-top: 6px;">3. RESUMEN GASTOS MENSUALES FAMILIARES</div>
             <table>
               <tbody>
-                <tr><td style="text-align: left;">1. Gastos mensuales por persona (${totalFamilyMembers} miembros)</td><td style="font-weight: 700;">-${fmt(personCostMonthly)}/m</td></tr>
-                <tr><td style="text-align: left;">2. Gastos mensuales por hogar</td><td style="font-weight: 700;">-${fmt(homeCostMonthly)}/m</td></tr>
-                <tr><td style="text-align: left;">3. Gastos anuales familiares (prorrateo mensual)</td><td style="font-weight: 700;">-${fmt(fixedAnnualMonthly)}/m</td></tr>
-                <tr style="background: #f1f5f9; font-weight: 800;"><td style="text-align: left;">Total Gastos de Vida Mensuales</td><td style="color: #e11d48;">-${fmt(totalGastosMensualesVida)}/m</td></tr>
-                <tr style="background: #e2e8f0; font-weight: 800;"><td style="text-align: left;">(=) Salidas Totales Mensuales (Vida + Deuda)</td><td style="color: #e11d48;">-${fmt(totalSalidasMensuales)}/m</td></tr>
+                <tr><td style="text-align: left;">1. Gastos mensuales por persona (${totalFamilyMembers} miembros)</td><td style="font-weight: 700;">${fmtMenos(personCostMonthly)}/m</td></tr>
+                <tr><td style="text-align: left;">2. Gastos mensuales por hogar</td><td style="font-weight: 700;">${fmtMenos(homeCostMonthly)}/m</td></tr>
+                <tr><td style="text-align: left;">3. Gastos anuales familiares (prorrateo mensual)</td><td style="font-weight: 700;">${fmtMenos(fixedAnnualMonthly)}/m</td></tr>
+                <tr style="background: #f1f5f9; font-weight: 800;"><td style="text-align: left;">Total Gastos de Vida Mensuales</td><td style="color: #e11d48;">${fmtMenos(totalGastosMensualesVida)}/m</td></tr>
+                <tr style="background: #e2e8f0; font-weight: 800;"><td style="text-align: left;">(=) Salidas Totales Mensuales (Vida + Deuda)</td><td style="color: #e11d48;">${fmtMenos(totalSalidasMensuales)}/m</td></tr>
               </tbody>
             </table>
 
@@ -14409,16 +14655,16 @@ function generatePDFReport(ventana = null) {
               ${pdfParams.map(([k, v]) => `<div class="params-item"><span>${k}:</span><strong>${v}</strong></div>`).join('')}
             </div>
 
-			${realEstateEvents.length > 0 ? `
-              <div class="section-title" style="margin-top: 6px;">5. HITOS INMOBILIARIOS PROGRAMADOS (${realEstateEvents.length})</div>
+			${hitos.length > 0 ? `
+              <div class="section-title" style="margin-top: 6px;">5. HITOS INMOBILIARIOS PROGRAMADOS (${hitos.length})</div>
               <div style="font-size: 7.5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;">
-                ${realEstateEvents.map(e => {
+                ${hitos.map(e => {
                   if (e.type === 'buy') {
-                    return `<div>• <b>${e.year} (Compra):</b> ${escHtml(e.name)} — ${fmt(e.priceTodayEUR)}${soloShare(e) !== 1 ? ` (${Math.round(soloShare(e) * 100)} %: ${fmt(e.priceTodayEUR * soloShare(e))})` : ''} (de hoy) | Entrada: ${e.downPct}% | Hipoteca: ${e.hasMort ? `${e.mortYears}a al ${e.mortRate}%` : 'Contado'}</div>`;
+                    return `<div>• <b>${e.year} (Compra):</b> ${escHtml(e.name)} — ${fmt(e.priceTodayEUR)}${soloShare(e) !== 1 ? ` (${Math.round(soloShare(e) * 100)} %: ${fmt(e.priceTodayEUR * soloShare(e))})` : ''} (de hoy) | Entrada: ${e.hasMort ? e.downPct : 100}% | Hipoteca: ${e.hasMort ? `${e.mortYears}a al ${e.mortRate}%` : 'Contado'}</div>`;
                   } else {
                     const target = assetsData.find(a => a.id === e.assetId) || realEstateEvents.find(b => b.assetId === e.assetId);
                     const propName = target ? target.name : (e.name || e.assetId);
-                    return `<div>• <b>${e.year} (Venta):</b> ${propName} con cancelación automática de hipoteca e IRPF plusvalías</div>`;
+                    return `<div>• <b>${e.year} (Venta):</b> ${escHtml(propName)} con cancelación automática de hipoteca e IRPF plusvalías</div>`;
                   }
                 }).join('')}
               </div>
@@ -14719,6 +14965,7 @@ function copyShareUrl() {
             // La forma se mira antes de aplicar nada: unas carreras sin etapas lanzaban a mitad.
             const motivo = validateBackupShape(parsed);
             if (motivo) throw new Error(motivo);
+            ponerEdadesAlDia(parsed);
             applyStateObject(parsed);
             restoredFromAutosave = true;
           } else {

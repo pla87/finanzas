@@ -247,13 +247,19 @@ export default async function run({ open, assert, near, capturePdf }) {
           document.getElementById(inp).readOnly = false;
           document.getElementById(inp).value = v;
         }
-        document.getElementById('modalAssetUseReturn').value = '-1';
         document.getElementById('modalAssetValue').value = '-500';
         saveAssetModal({ preventDefault() {} });
         const a = assetsData.find(x => x.id === 'cash_4');
-        return { cash: a.cashReturnPct, cap: a.capitalReturnPct, use: a.useReturnPct, value: a.value };
+        // La revalorización y el uso se miran en un fondo: el efectivo no los tiene y se guardan a 0.
+        const fondo = assetsData.find(x => x.category === 'stocks');
+        editAssetModal(fondo.id);
+        document.getElementById('modalAssetCapReturnCoupled').checked = false;
+        document.getElementById('modalAssetCapReturn').readOnly = false;
+        document.getElementById('modalAssetCapReturn').value = '-2.25';
+        saveAssetModal({ preventDefault() {} });
+        return { cash: a.cashReturnPct, capCaja: a.capitalReturnPct, cap: assetsData.find(x => x.id === fondo.id).capitalReturnPct, value: a.value };
       });
-      assert(r.cash === -1.5 && r.cap === -2.25 && r.use === -1, `los porcentajes negativos se recortan al guardar: ${JSON.stringify(r)}`);
+      assert(r.cash === -1.5 && r.cap === -2.25 && r.capCaja === 0, `los porcentajes negativos se recortan al guardar: ${JSON.stringify(r)}`);
       assert(r.value === 0, `un importe negativo debe quedar en 0: ${r.value}`);
       notas.push('porcentajes negativos se conservan al guardar un activo');
     } finally { await browser.close(); }

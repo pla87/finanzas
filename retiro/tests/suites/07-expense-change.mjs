@@ -12,7 +12,7 @@ export default async function run({ open, assert, near }) {
       for (const v of [-50, 0, 50]) {
         sl.value = String(v); syncParamSliders('expenseChangeParam');
         out.factors[v] = getExpenseChangeFactor();
-        out.labels[v] = document.getElementById('valExpenseChange').innerText;
+        out.labels[v] = document.getElementById('valExpenseChange').innerText.replace(/\s/g, ' ');
       }
       const safeAt = async (v) => { sl.value = String(v); syncParamSliders('expenseChangeParam'); runSimulation();
         return safeAge(); };
@@ -57,7 +57,8 @@ export default async function run({ open, assert, near }) {
     assert(r.identical, 'marcar de nuevo la casilla no devuelve la proyección idéntica');
     assert(r.min === '-50' && r.max === '50', `rango ${r.min}..${r.max}`);
     near(r.factors[-50], 0.5, 1e-9, 'factor a -50'); near(r.factors[0], 1, 1e-9, 'factor a 0'); near(r.factors[50], 1.5, 1e-9, 'factor a +50');
-    assert(r.labels[0] === 'Sin cambio' && r.labels[-50] === '-50%' && r.labels[50] === '+50%', `etiquetas: ${JSON.stringify(r.labels)}`);
+    // La etiqueta dice también cuánto es al mes.
+    assert(r.labels[0] === 'Sin cambio' && r.labels[-50] === '-50% (-1.658 €/mes)' && r.labels[50] === '+50% (+1.658 €/mes)', `etiquetas: ${JSON.stringify(r.labels)}`);
     assert(r.safeMinus50 !== null && r.safe0 !== null && r.safeMinus50 < r.safe0, `gastar menos no adelanta el retiro (${r.safeMinus50} vs ${r.safe0})`);
     assert(r.reloadNew === '30', 'el fichero nuevo no se relee');
     assert(r.reloadOld === '-20', `expenseReduction: 20 se cargó como ${r.reloadOld}, no como -20`);

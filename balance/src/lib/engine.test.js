@@ -581,3 +581,19 @@ test('variable: un euríbor muy negativo no convierte el interés de la deuda en
   assert.equal(r.weightedInterestPct, 0);
   assert.ok(r.debtInterestBase >= 0);
 });
+
+// Una hipoteca vinculada a un inmueble que ya no está se reparte como las demás, y el vínculo de una no
+// deja fuera a las que no lo traen: en los dos casos la exención de la vivienda se comía de más o de menos.
+test('motor: la hipoteca de la vivienda cuenta igual con el vínculo bien, huérfano o a medias', () => {
+  const casa = { id: 'casa', subcategory: 'real_estate', useType: 'habitual', value: 300000, currency: 'EUR' };
+  const piso = { id: 'piso', subcategory: 'real_estate', useType: 'rented', value: 100000, currency: 'EUR' };
+  const fondo = { id: 'f', subcategory: 'stocks', stockType: 'fund', stockClass: 'growth', value: 1500000, currency: 'EUR' };
+  const hipoteca = (valor, propertyLink) => ({ subcategory: 'mortgages', value: valor, balanceOverride: valor, initialPrincipal: valor, interestRatePct: 2, durationMonths: 240, startDate: '2040-01', currency: 'EUR', propertyLink });
+  const cuota = (assets, liabilities) => Math.round(computeBalance({ assets, liabilities, macroParams: { wealthTaxRegion: 'estatal' } }).monthlyWealthTax * 100);
+  const una = cuota([casa, fondo], [hipoteca(250000, 'casa')]);
+  assert.ok(una > 0);
+  assert.equal(cuota([casa, fondo], [hipoteca(250000, 'ya-no-existe')]), una);
+  assert.equal(cuota([casa, fondo], [hipoteca(250000, '')]), una);
+  const dos = cuota([casa, piso, fondo], [hipoteca(250000, 'casa'), hipoteca(50000, 'piso')]);
+  assert.equal(cuota([casa, piso, fondo], [hipoteca(250000, ''), hipoteca(50000, 'piso')]), dos);
+});

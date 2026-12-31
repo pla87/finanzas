@@ -10,6 +10,7 @@ import {
   calculateRealEstateReturns,
   syncLiabilitiesAmortization,
   resolveLiability,
+  recalcularPrestamoFamiliar,
   parseLocaleNumber,
   evaluarEntrada,
   cambiarTipoDeDeuda,
@@ -868,9 +869,46 @@ test('P4.4: el resumen compara lo que hay con lo que entraría', () => {
   assert.deepEqual(r.liabilities, { from: 0, to: 1 });
   assert.equal(Math.round(r.assetValue.to), 6000, 'los USD deben convertirse a la base');
   assert.equal(r.liabilityValue.to, 2000);
-  assert.equal(r.expenses.from, 100);
-  assert.equal(r.expenses.to, 500);
+  // Por miembros, como en Gastos: 100 × 2, y 300 × 3 + 100 + 1.200 / 12.
+  assert.equal(r.expenses.from, 200);
+  assert.equal(r.expenses.to, 1100);
   assert.deepEqual(r.familyMembers, { from: 2, to: 3 });
+});
+
+test('la vista previa no cuenta el alquiler de quien tiene casa propia', () => {
+  const casa = { subcategory: 'real_estate', useType: 'habitual', value: 200000, currency: 'EUR' };
+  const g = { person_monthly: { food: 100 }, household_monthly: { rent: 900 }, family_annual: {} };
+  const actual = { assets: [], liabilities: [], familyMembers: 1, expenses: g };
+  const r = summarizeImport({ assets: [casa], expenses: g }, actual, 'EUR', RATES);
+  assert.deepEqual(r.expenses, { from: 1000, to: 100 });
+});
+
+test('una hipoteca con el plazo acabado no cobra cuota', () => {
+  const h = { subcategory: 'mortgages', initialPrincipal: 100000, interestRatePct: 2, durationMonths: 240, startDate: '2003-01', currency: 'EUR' };
+  const fin = resolveLiability(h, new Date(2023, 0, 15));
+  assert.deepEqual([fin.value, fin.monthlyPayment], [0, 0]);
+  assert.ok(resolveLiability(h, new Date(2022, 11, 15)).monthlyPayment > 500, 'el último mes todavía paga');
+});
+
+test('un préstamo familiar no convierte la deuda entera en la cuota', () => {
+  const l = { subcategory: 'family_loans', value: 10000, interestRatePct: 0 };
+  // Guardado sin cuota y sin plazo, y desmarcado después.
+  assert.equal(recalcularPrestamoFamiliar({ ...l, noMonthlyPayment: true, monthlyPayment: 0 }, { noMonthlyPayment: false }).monthlyPayment, 278);
+  assert.equal(recalcularPrestamoFamiliar({ ...l, durationMonths: 10, noMonthlyPayment: true, monthlyPayment: 0 }, { noMonthlyPayment: false }).monthlyPayment, 1000);
+  // Una cuota que no cubre los intereses se queda como está escrita.
+  const corta = recalcularPrestamoFamiliar({ ...l, value: 59000, interestRatePct: 5, monthlyPayment: 30 }, { value: 58000 });
+  assert.equal(corta.monthlyPayment, 30);
+  assert.equal(recalcularPrestamoFamiliar({ ...l, durationMonths: Infinity, monthlyPayment: 30 }, { value: 6000 }).durationMonths, 200);
+  assert.equal(calculateFamilyLoanMonths(60000, 1, 120), 648, 'el plazo no se corta en 360 meses');
+});
+
+test('un fondo con rentabilidad propia no se engancha a la bolsa por pasar por su cifra al escribir', () => {
+  const f = (id, r) => ({ id, subcategory: 'stocks', stockType: 'fund', stockClass: 'growth', capitalReturnPct: r });
+  let a = [f('sigue', 6), f('propio', 8)];
+  const ids = new Set(['sigue']);
+  a = syncAssetRatesToMacro(a, { stockGrowthPct: 8 }, { stockGrowthPct: 6 }, ids);
+  a = syncAssetRatesToMacro(a, { stockGrowthPct: 8.5 }, { stockGrowthPct: 8 }, ids);
+  assert.deepEqual(a.map(x => x.capitalReturnPct), [8.5, 8]);
 });
 
 test('P4.4: si el archivo no trae gastos, no se anuncia ningún cambio de gastos', () => {

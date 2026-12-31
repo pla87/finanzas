@@ -533,7 +533,7 @@
         <div class="flex items-center justify-between gap-2 mt-1.5">
           <div class="flex items-baseline flex-wrap gap-x-2 min-w-0">
             <div class="text-base sm:text-lg font-bold truncate" id="kpiSimulRetireAge">-- / --</div>
-            <span class="text-[13px] text-brand-textMuted whitespace-nowrap" id="kpiSimulSuccess"></span>
+            <span class="text-[13px] text-brand-textMuted whitespace-nowrap tooltip-help" id="kpiSimulSuccess" title="Aguanta = el dinero no se os acaba hasta que el miembro más joven&#10;cumple 100 años. Se prueban 300 futuros con años buenos y malos, y&#10;este es el porcentaje de ellos en los que siempre hay de dónde pagar.&#10;&#10;En el resto, algún año se agotan la caja, las acciones y los planes&#10;que ya se puedan rescatar: habría que vender un inmueble, volver a&#10;trabajar o gastar menos."></span>
           </div>
           <button id="btnApplySafeRetire" onclick="applySafeRetirement()" class="hidden px-2 py-0.5 bg-brand-accent hover:bg-blue-600 text-white text-[13px] font-bold rounded shadow transition shrink-0">
             Aplicar
@@ -633,7 +633,7 @@
               <div class="flex items-center gap-1.5 min-w-0">
                 <span id="iconCritSolvency" class="text-xs">⚪</span>
                 <div class="min-w-0">
-                  <span class="text-slate-200 font-semibold block tooltip-help" title="Se prueban 300 futuros con años buenos y malos de bolsa, vivienda y&#10;oro, y se cuenta en cuántos el dinero llega hasta el final. El&#10;porcentaje que se pide se elige en Parámetros.">1. El dinero no se acaba ⓘ</span>
+                  <span class="text-slate-200 font-semibold block tooltip-help" title="Un futuro «aguanta» si el dinero no se acaba hasta que el miembro más&#10;joven cumple 100 años. Se prueban 300, con años buenos y malos de&#10;bolsa, vivienda y oro, y se cuenta en cuántos aguanta. El&#10;porcentaje que se pide se elige en Parámetros.">1. El dinero no se acaba ⓘ</span>
                   <span id="valCritSolvency" class="text-[12px] text-brand-textMuted font-mono">--</span>
                 </div>
               </div>
@@ -860,7 +860,7 @@
         <h3 class="text-base font-bold text-white">¿Y si la bolsa se desploma?</h3>
         <p class="text-[13px] text-brand-textMuted mt-1">
           El resto de la aplicación calcula tu plan suponiendo que la rentabilidad es la media todos los años.
-          Nunca lo es. Aquí se repite el mismo plan metiendo crisis reales para ver qué aguanta y qué no.
+          Nunca lo es. Aquí se repite el mismo plan metiendo crisis reales para ver si aguanta, es decir, si el dinero no se acaba.
           Lo que se mide no es cuánto rinde la cartera de media, sino en qué <b>orden</b> llegan los años buenos
           y los malos: un desplome a los treinta años de jubilarte se absorbe, el mismo desplome el año en que
           dejas de cobrar una nómina te obliga a vender barato justo cuando ya no puedes reponer.
@@ -1441,9 +1441,9 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold">Rendimiento Anual Caja y Depósitos (%)</span>
-              <span class="text-white font-bold" id="valCashYieldParam">1.5%</span>
+              <span class="text-white font-bold" id="valCashYieldParam">0%</span>
             </div>
-            <input type="range" id="cashYieldParam" min="0" max="10" step="any" value="1.5" class="w-full" oninput="syncParamSliders('cashYieldParam')">
+            <input type="range" id="cashYieldParam" min="0" max="10" step="any" value="0" class="w-full" oninput="syncParamSliders('cashYieldParam')">
           </div>
 
           <div>
@@ -1549,7 +1549,7 @@
           </div>
 
           <div class="flex justify-between items-center gap-3 text-xs">
-            <label for="safeSuccessParam" class="text-brand-textMuted font-semibold tooltip-help" title="En cuántos de los futuros probados tiene que llegar el dinero hasta&#10;el final para dar una edad de retiro por segura. Cuanto más alto,&#10;más tarde sale la edad.">Retiro seguro si aguanta en el ⓘ</label>
+            <label for="safeSuccessParam" class="text-brand-textMuted font-semibold tooltip-help" title="Aguantar es que el dinero no se acabe hasta que el miembro más joven&#10;cumple 100 años. Esto es en cuántos de los futuros probados tiene que&#10;pasar para dar una edad de retiro por segura. Cuanto más alto,&#10;más tarde sale la edad.">Retiro seguro si aguanta en el ⓘ</label>
             <select id="safeSuccessParam" class="w-20 bg-brand-bg border border-brand-border rounded p-1.5 text-white text-center" onchange="runSimulation()">
               <option value="85">85 %</option>
               <option value="90" selected>90 %</option>
@@ -3356,8 +3356,8 @@ let familyExpenses = {
       { id: "cash_1", name: "(EJEMPLO) Cuenta Conjunta", category: "cash", owner: "joint", currency: "EUR", value: 15000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 },
       { id: "cash_2", name: "(EJEMPLO) Nómina P1", category: "cash", owner: "p1", currency: "EUR", value: 2500, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 },
       { id: "cash_3", name: "(EJEMPLO) Nómina P2", category: "cash", owner: "p2", currency: "EUR", value: 2000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 },
-      { id: "cash_4", name: "(EJEMPLO) Cuenta Remunerada", category: "cash", owner: "joint", currency: "EUR", value: 20000, cashReturnPct: 3.0, useReturnPct: 0, capitalReturnPct: 0 },
-      { id: "cash_5", name: "(EJEMPLO) Cuenta Digital", category: "cash", owner: "p1", currency: "EUR", value: 1500, cashReturnPct: 1.5, useReturnPct: 0, capitalReturnPct: 0 },
+      { id: "cash_4", name: "(EJEMPLO) Cuenta Remunerada", category: "cash", owner: "joint", currency: "EUR", value: 20000, cashReturnPct: 3.0, cashReturnCoupled: false, useReturnPct: 0, capitalReturnPct: 0 },
+      { id: "cash_5", name: "(EJEMPLO) Cuenta Digital", category: "cash", owner: "p1", currency: "EUR", value: 1500, cashReturnPct: 1.5, cashReturnCoupled: false, useReturnPct: 0, capitalReturnPct: 0 },
       { id: "cash_6", name: "(EJEMPLO) Fondo Hijo 1", category: "cash", owner: "joint", currency: "EUR", value: 2000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 },
       { id: "cash_7", name: "(EJEMPLO) Fondo Hijo 2", category: "cash", owner: "joint", currency: "EUR", value: 1500, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 },
       { id: "stock_1", name: "(EJEMPLO) Indexado P1", category: "stocks", owner: "p1", currency: "EUR", value: 45000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 6.0 },
@@ -3824,7 +3824,7 @@ let familyExpenses = {
         legalPensionAge: normalizeLegalPensionAge(document.getElementById('legalPensionAgeParam')?.value),
         stockGrowth: (numParam('stockGrowthParam', 6.0)) / 100,
         divYield: (numParam('divYieldParam', 3.0)) / 100,
-        cashYield: (numParam('cashYieldParam', 1.5)) / 100,
+        cashYield: (numParam('cashYieldParam', 0)) / 100,
         bondYield: (numParam('bondYieldParam', 3.0)) / 100,
         tipsRealYield: (numParam('tipsRealYieldParam', 1.0)) / 100,
         goldRealReturn: (numParam('goldRealReturnParam', 0.0)) / 100,
@@ -4748,7 +4748,7 @@ function syncParamSliders(sliderId, triggerSimulation = true) {
         const elPG = document.getElementById('valPensionGrowthParam');
         if (elPG) elPG.innerText = (pG >= 0 ? '+' : '') + pG.toFixed(1) + '%';
       } else if (sliderId === 'cashYieldParam') {
-        const cY = numParam('cashYieldParam', 1.5);
+        const cY = numParam('cashYieldParam', 0);
         const elCY = document.getElementById('valCashYieldParam');
         if (elCY) elCY.innerText = cY.toFixed(2) + '%';
       } else if (sliderId === 'bondYieldParam') {
@@ -5117,11 +5117,13 @@ function handleUseTypeChange(byUser = false) {
       const start = i === 0 ? 0 : yearFrac0 + i - 1;
       const end = yearFrac0 + i;
       let acc = 0;
-      for (const st of (stages || [])) {
+      for (const [idx, st] of (stages || []).entries()) {
         const yrs = Number(st.years) || 1;
         if (start >= acc && start < acc + yrs) {
           const isNaturalStageEnd = acc + yrs <= end;
-          return { stage: st, years: yrs, isNaturalStageEnd, yearsWorked: isNaturalStageEnd ? yrs : Math.max(0.5, start - acc + 0.5) };
+          const yearsWorked = isNaturalStageEnd ? yrs : Math.max(0.5, start - acc + 0.5);
+          // Solo el primer empleo puede traer antigüedad de antes de hoy: a los demás aún no has llegado.
+          return { stage: st, years: yrs, isNaturalStageEnd, yearsWorked, tenure: (idx === 0 ? Number(st.tenureBefore) || 0 : 0) + yearsWorked };
         }
         acc += yrs;
       }
@@ -6003,7 +6005,7 @@ let capitalGainsTaxPaid = 0;
 
         let sevAmount = 0, sevTaxed = 0, halfYearParo = 0;
         if (isInvoluntaryLayoff) {
-          const tenure = (Number(currentStage.tenureBefore) || 0) + at.yearsWorked;
+          const tenure = at.tenure;
 		const layoffDays = (currentStage.layoffDays !== undefined && currentStage.layoffDays !== null && currentStage.layoffDays !== '') 
             ? Math.min(45, Math.max(0, Number(currentStage.layoffDays))) 
             : 33;          const maxSevMonthly = (sal / yearFrac) * 2;
@@ -6767,7 +6769,7 @@ function renderSafeAges(r) {
 
   optimalSafeRetireAges = s ? { p1: s.ageP1, p2: s.ageP2 } : null;
   btnApply?.classList.toggle('hidden', !s);
-  elPct.innerText = s ? `aguanta en el ${s.pct} %` : '';
+  elPct.innerText = s ? `aguanta en el ${s.pct} % ⓘ` : '';
   if (s) {
     elAge.innerText = `${pair(s)} (${s.year})`;
     elAge.className = `text-base sm:text-lg font-bold whitespace-nowrap ${getAgeColorClass(s.ageP1)}`;
@@ -7861,7 +7863,7 @@ function updateRobustnessIndicator(simul) {
     const worst = runs.reduce((a, b) => (a.out.realNW <= b.out.realNW ? a : b));
     const cost = base.realNW > 0 ? Math.round(100 * (base.realNW - worst.out.realNW) / base.realNW) : 0;
     dot = '🟢'; cls = 'text-emerald-400'; label = 'Resistencia a crisis';
-    detail = `Aguanta las ${runs.length} crisis${planHasVariableDebt() ? '' : ' (la del euríbor no le afecta: no tiene deudas variables)'}; la peor («${worst.s.name}») costaría un ${cost}% del patrimonio a los ${robustnessHorizonAge()}.`;
+    detail = `En ninguna de las ${runs.length} crisis se acaba el dinero${planHasVariableDebt() ? '' : ' (la del euríbor no le afecta: no tiene deudas variables)'}; la peor («${worst.s.name}») costaría un ${cost}% del patrimonio a los ${robustnessHorizonAge()}.`;
   }
   txt.className = cls;
   txt.innerText = `${dot} ${label} · `;
@@ -8027,7 +8029,7 @@ function renderRobustnessTab() {
         Con ${p1InitAge} años ya no hay años de trabajo que añadir: la tabla se reduce a tu situación de hoy, sin
         comparar con retirarte más tarde. ${rows[0].fail
           ? `Con esta crisis te quedas sin dinero en <b>${rows[0].fail}</b>.`
-          : 'Con esta crisis el plan aguanta.'}
+          : 'Con esta crisis el dinero no se acaba.'}
       </div>`;
   } else if (!scApplies) {
     headline.innerHTML = `<div class="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg p-3">
@@ -8082,7 +8084,7 @@ function renderRobustnessTab() {
     if (r.age >= horizonAge) { verdict = `Te jubilas a los ${r.age}, después de la edad de medida`; vcls = 'text-brand-textMuted'; }
     else if (r.baseFail) { verdict = `Sin dinero en ${r.fail || r.baseFail}, y en ${r.baseFail} aunque no hubiera crisis`; vcls = 'text-rose-400'; }
     else if (r.fail) { verdict = `Sin dinero en ${r.fail}`; vcls = 'text-rose-400'; }
-    else { verdict = 'Aguanta'; vcls = 'text-emerald-400'; }
+    else { verdict = 'Aguanta (no se acaba el dinero)'; vcls = 'text-emerald-400'; }
     const ageTxt = hasPartner ? `${r.age} / ${r.partnerAge}` : `${r.age}`;
     return `<tr class="border-b border-brand-border/50 ${isCurrent ? 'bg-brand-accent/5' : ''}">
       <td class="p-2 font-semibold ${isCurrent ? 'text-brand-accent' : 'text-slate-300'}">${ageTxt}${isCurrent ? ' <span class="text-[11px] uppercase">tu plan</span>' : ''}</td>
@@ -8885,7 +8887,7 @@ const ssWorker = calculateWorkerSocialSecurity(curSalBase, yearFrac * mult, incF
             let paidParoMonths = 0;
 
             if (isInvoluntaryLayoff) {
-              const tenure = (Number(currentStage.tenureBefore) || 0) + at.yearsWorked;
+              const tenure = at.tenure;
 				const layoffDaysEffective = (currentStage.layoffDays !== undefined && currentStage.layoffDays !== null && currentStage.layoffDays !== '') 
                 ? Math.min(45, Math.max(0, Number(currentStage.layoffDays))) 
                 : 33;
@@ -11504,10 +11506,10 @@ deflatedAssetsChartInstance = makeChart(elDef.getContext('2d'), {
                     <label class="${lbl}">Días de despido / año</label>
                     <input type="number" step="any" min="0" max="45" value="${st.layoffDays || 0}" class="${num} text-center" onchange="${upd('layoffDays', 'parseFloat(this.value)||0')}">
                   </div>
-                  <div>
-                    <label class="${lbl}">Antigüedad previa (años)</label>
+                  ${sIdx !== 0 ? '' : `<div>
+                    <label class="${lbl}" title="Los años que ya llevas hoy en esta empresa. Cuentan para la&#10;indemnización si te despiden.">Antigüedad previa (años)</label>
                     <input type="number" step="any" min="0" value="${st.tenureBefore || 0}" class="${num} text-center" onchange="${upd('tenureBefore', 'parseFloat(this.value)||0')}">
-                  </div>`}
+                  </div>`}`}
                 </div>
               </div>`;
           const colAhorro = !employed ? '' : `
@@ -11971,7 +11973,7 @@ function deleteAllAssets() {
     function standardReturnPctFor(category, field) {
       const stockG = numParam('stockGrowthParam', 6.0);
       const divY = numParam('divYieldParam', 3.0);
-      const cashY = numParam('cashYieldParam', 1.5);
+      const cashY = numParam('cashYieldParam', 0);
       const bondY = numParam('bondYieldParam', 3.0);
       const tipsReal = numParam('tipsRealYieldParam', 1.0);
       const goldReal = numParam('goldRealReturnParam', 0.0);
@@ -13180,7 +13182,7 @@ function applyStateObject(parsed) {
     const divEl = document.getElementById('divYieldParam');
     if (divEl) divEl.max = String(numParam('stockGrowthParam', 6.0));
     setVal('divYieldParam', numOr(parsed.macro.divYield, 3.0));
-    setVal('cashYieldParam', numOr(parsed.macro.cashYield, 1.5));
+    setVal('cashYieldParam', numOr(parsed.macro.cashYield, 0));
     setVal('bondYieldParam', parsed.macro.bondYield !== undefined ? parsed.macro.bondYield : 3.0);
     setVal('tipsRealYieldParam', parsed.macro.tipsRealYield !== undefined ? parsed.macro.tipsRealYield : 1.0);
     setVal('goldRealReturnParam', parsed.macro.goldRealReturn !== undefined ? parsed.macro.goldRealReturn : 0.0);
@@ -13577,15 +13579,21 @@ function importData(e) {
       }
     }
 	
-// El informe lleva la edad segura, que se calcula en segundo plano: si está a medias se espera un
-// poco. No más de cuatro segundos, porque pasados cinco del clic el navegador toma la ventana del
-// informe por publicidad y la bloquea.
+// El informe lleva la edad segura, que se calcula en segundo plano. Si está a medias, la ventana se
+// abre ya, con el clic aún caliente (si no, el navegador la toma por publicidad y la bloquea), y se
+// rellena cuando termine, tarde lo que tarde.
 async function pedirInforme() {
-  await Promise.race([safeAgesIdle(), new Promise(r => setTimeout(r, 4000))]);
-  generatePDFReport();
+  let ventana = null;
+  if (!safeLastResult) {
+    ventana = window.open('', '_blank');
+    ventana?.document.write('<!DOCTYPE html><html lang="es"><head><title>Informe</title></head><body style="font-family:sans-serif;padding:2rem">Calculando el retiro seguro… El informe aparece aquí en unos segundos.</body></html>');
+    await safeAgesIdle();
+    if (ventana?.closed) return;
+  }
+  generatePDFReport(ventana);
 }
 
-function generatePDFReport() {
+function generatePDFReport(ventana = null) {
   try {
     const p1Name = careers[1]?.name || 'Tú';
     const p1Age = careers[1]?.age || 38;
@@ -13601,7 +13609,8 @@ function generatePDFReport() {
     const kpiDebtFreeAge = document.getElementById('kpiDebtFreeAge')?.innerText || '--';
     const kpiDebtFreeYear = document.getElementById('kpiDebtFreeYear')?.innerText || '--';
     const kpiSimulRetireAge = document.getElementById('kpiSimulRetireAge')?.innerText || '--';
-    const kpiSimulSuccess = document.getElementById('kpiSimulSuccess')?.innerText || `Se pide el ${safeSuccessTarget()} %`;
+    // En papel no hay globos de ayuda: se dice entero lo que en pantalla es «aguanta».
+    const kpiSimulSuccess = safeLastResult?.simul ? `El dinero no se acaba en el ${safeLastResult.simul.pct} % de los futuros` : `Se pide el ${safeSuccessTarget()} % de los futuros`;
 
     // 1. Captura de Gráficas de Página 1
     const nwImg = nwChartInstance ? nwChartInstance.toBase64Image() : '';
@@ -13747,7 +13756,7 @@ function generatePDFReport() {
       }
     });
 
-    const cashYieldParam = document.getElementById('cashYieldParam')?.value || '1.5';
+    const cashYieldParam = document.getElementById('cashYieldParam')?.value || '0';
 
     const cashGroupRowHtml = `
       <tr style="background: #f0fdf4; border-left: 3.5px solid #10b981;">
@@ -13851,10 +13860,10 @@ function generatePDFReport() {
       ['Acc. crecimiento', valStockG],
       ['Rent. por dividendo', valDivY],
       ['Revaloriz. acc. dividendo', pdfTxt('valDivFundGrowth', '3.0%')],
-      ['Caja y depósitos', pdfTxt('valCashYieldParam', '1.5%')],
+      ['Caja y depósitos', pdfTxt('valCashYieldParam', '0%')],
       ['Crecim. pensión pública', pdfTxt('valPensionGrowthParam', '2.0%') + pdfLinked('pensionGrowthCoupled')],
       ['Edad jubilación legal', `${normalizeLegalPensionAge(document.getElementById('legalPensionAgeParam')?.value)} años`],
-      ['Retiro seguro si aguanta en', `${safeSuccessTarget()} % de los casos`],
+      ['Retiro seguro si el dinero llega en', `${safeSuccessTarget()} % de los futuros`],
       ['Rdto. efectivo alquileres', valReRent],
       ['Mantenimiento inmueble', `${pdfVal('param_reMaint', '0.6')}%`],
       ['Gastos operativos alquiler', `${pdfVal('param_reOpex', '15.0')}%`],
@@ -13999,7 +14008,7 @@ function generatePDFReport() {
           <td>${fmt(s.realNW)}</td>
           <td>${fmt(cost)}</td>
           <td>${fmtNumber(pct, 1)}%</td>
-          <td style="text-align:left;">${s.failYear ? 'Sin dinero en ' + s.failYear : 'Aguanta'}</td>
+          <td style="text-align:left;">${s.failYear ? 'Sin dinero en ' + s.failYear : 'El dinero no se acaba'}</td>
         </tr>`;
       }).join('');
       const delayRows = r.rows.map(row => `<tr>
@@ -14007,7 +14016,7 @@ function generatePDFReport() {
           <td>${fmt(row.baseNW)}${row.baseFail ? ' ⚠' : ''}</td>
           <td>${fmt(row.crisisNW)}</td>
           <td>${fmt(row.crisisNW - row.baseNW)}</td>
-          <td style="text-align:left;">${row.baseFail ? 'Sin dinero en ' + (row.fail || row.baseFail) + ', y en ' + row.baseFail + ' sin crisis' : (row.fail ? 'Sin dinero en ' + row.fail : 'Aguanta')}</td>
+          <td style="text-align:left;">${row.baseFail ? 'Sin dinero en ' + (row.fail || row.baseFail) + ', y en ' + row.baseFail + ' sin crisis' : (row.fail ? 'Sin dinero en ' + row.fail : 'El dinero no se acaba')}</td>
         </tr>`).join('');
       const headline = r.breakEvenAge
         ? `Trabajar ${r.breakEvenAge - r.ages.a1} año${r.breakEvenAge - r.ages.a1 === 1 ? '' : 's'} más (hasta los ${r.breakEvenAge}) compensa entera la crisis de «${r.scenario.name}».`
@@ -14060,7 +14069,7 @@ function generatePDFReport() {
       `;
     })();
 
-    const printWindow = window.open('', '_blank');
+    const printWindow = ventana || window.open('', '_blank');
     if (!printWindow) {
       alert('Por favor, permite las ventanas emergentes en tu navegador para generar el PDF.');
       return;

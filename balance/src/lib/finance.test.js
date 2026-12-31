@@ -377,9 +377,11 @@ test('Retiro → Balance → Retiro: cada activo vuelve con su categoría, su va
       assert.equal(vuelta.cashReturnPct, orig.cashReturnPct, `${orig.name}: efectivo`);
       assert.equal(vuelta.capitalReturnPct, orig.capitalReturnPct, `${orig.name}: capital`);
     }
-    for (const k of ['grams', 'isActivePP', 'purchaseDate', 'capitalReturnCoupled']) {
+    for (const k of ['grams', 'isActivePP', 'purchaseDate']) {
       assert.equal(vuelta[k], orig[k], `${orig.name}: ${k}`);
     }
+    // Sin marca y marcado son lo mismo en Retiro: sigue al valor general.
+    assert.equal(vuelta.capitalReturnCoupled ?? true, orig.capitalReturnCoupled ?? true, `${orig.name}: vínculo`);
   });
 });
 

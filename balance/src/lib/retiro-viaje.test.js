@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseImportPayload, buildExportPayload, serializeMacro,
-  serializeAssets, DEFAULT_MACRO_PARAMS, calculateRealEstateReturns,
+  serializeAssets, deserializeAssets, alEditarActivo, syncAssetRatesToMacro, DEFAULT_MACRO_PARAMS, calculateRealEstateReturns,
   conRendimientosCalculados, leerExtrasDeRetiro, miembrosDelHogar, MAX_MIEMBROS,
   serializeExpenses, deserializeExpenses, serializeLiabilities, deserializeLiabilities, resolveLiability,
   deserializeMacro, hogarExcedeRetiro, MAX_MIEMBROS_RETIRO
@@ -387,4 +387,64 @@ test('hipoteca con plazo 0 que llega por fichero: es una deuda sin cuadro, vale 
   assert.equal(saldoEnRetiro(f, new Date()), 200000);
   // un plazo ausente (no escrito) sigue tomando el valor por defecto
   assert.equal(deserializeLiabilities([{ id: 'x', subcategory: 'mortgages', value: 1000 }])[0].durationMonths, 240);
+});
+
+test('un inmueble con números propios en Retiro cuenta igual aquí y vuelve con ellos', () => {
+  const macro = { ...DEFAULT_MACRO_PARAMS, rentalOperatingCostsPct: 15, realEstateAppreciationPct: 2 };
+  const filas = [
+    { id: 'p1', name: 'Piso', category: 'real_estate', currency: 'EUR', value: 200000, monthlyRent: 1000, useType: 'rented', opexPct: 40, capitalReturnPct: 3.5, capitalReturnCoupled: false, cashReturnCoupled: true, owner: 'p1' },
+    { id: 'p2', name: 'Otro', category: 'real_estate', currency: 'EUR', value: 200000, monthlyRent: 1000, useType: 'rented', opexPct: 15, owner: 'p1' },
+    { id: 'p3', name: 'Garaje', category: 'real_estate', currency: 'EUR', value: 20000, monthlyRent: 0, useType: 'vacant', opexPct: 15, cashReturnPct: 4, cashReturnCoupled: false, owner: 'p1' }
+  ];
+  const [piso, otro, garaje] = deserializeAssets(filas, macro);
+  assert.equal(piso.opexPct, 40);
+  assert.equal(piso.capitalReturnPct, 3.5, 'la revalorización propia manda sobre la general');
+  assert.ok(piso.cashReturnPct < otro.cashReturnPct, 'más gastos, menos rendimiento');
+  assert.equal(otro.opexPct, undefined, 'el opex general no se guarda como propio');
+  assert.equal(garaje.cashReturnPct, 4);
+  const [a, b, c] = serializeAssets([piso, otro, garaje], { baseCurrency: 'EUR', macroParams: macro });
+  assert.deepEqual([a.opexPct, a.capitalReturnPct, b.opexPct, c.cashReturnPct], [40, 3.5, 15, 4]);
+  const [, subido] = serializeAssets([piso, otro], { baseCurrency: 'EUR', macroParams: { ...macro, rentalOperatingCostsPct: 20 } });
+  assert.equal(subido.opexPct, 20, 'sin gastos propios sigue al parámetro');
+});
+
+test('el coste de adquisición viaja en euros aunque el activo esté en otra divisa', () => {
+  const exchangeRates = { EUR: 1, PHP: 68 };
+  const macroParams = DEFAULT_MACRO_PARAMS;
+  const suelo = { id: 's', name: 'Suelo', subcategory: 'real_estate', currency: 'PHP', value: 6800000, monthlyRent: 0, useType: 'land' };
+  const [sin, con] = serializeAssets([suelo, { ...suelo, id: 't', acquisitionCost: 3400000 }], { baseCurrency: 'EUR', macroParams, exchangeRates });
+  assert.equal(sin.purchasePrice, 75000);
+  assert.equal(con.purchasePrice, 50000);
+  const [vuelta] = deserializeAssets([{ ...con, acquisitionCost: undefined }], macroParams, exchangeRates);
+  assert.equal(vuelta.acquisitionCost, 3400000);
+});
+
+test('de Retiro se leen la comunidad y las dos declaraciones para el impuesto sobre el patrimonio', () => {
+  const fichero = { hasPartner: true, childrenAges: [], assetsData: [], liabilitiesData: [], macro: { ccaa: 'catalunya' } };
+  const m = parseImportPayload(fichero, {}).macroParams;
+  assert.equal(m.wealthTaxRegion, 'cataluna');
+  assert.equal(m.wealthTaxPayers, 2);
+  const propio = parseImportPayload({ ...fichero, macro: { ccaa: 'madrid', wealthRegion: 'estatal', wealthPayers: 1 } }, {}).macroParams;
+  assert.deepEqual([propio.wealthTaxRegion, propio.wealthTaxPayers], ['estatal', 1], 'lo escrito en Balance manda');
+});
+
+test('la rentabilidad escrita aquí es la que usa Retiro, y la de allí vuelve con su vínculo', () => {
+  const macroParams = { ...DEFAULT_MACRO_PARAMS, stockGrowthPct: 6, refDividendYieldPct: 3 };
+  const ctx = { baseCurrency: 'EUR', macroParams };
+  const base = { currency: 'EUR', value: 1000 };
+  const fondo = { ...base, id: 'f', name: 'ETF', subcategory: 'stocks', stockClass: 'growth', stockType: 'fund', cashReturnPct: 0, capitalReturnPct: 6.5 };
+  const cuenta = { ...base, id: 'c', name: 'Cuenta', subcategory: 'cash', cashReturnPct: 0, capitalReturnPct: 0 };
+  const bono = { ...base, id: 'b', name: 'Bono', subcategory: 'stocks', stockClass: 'bonds', stockType: 'fund', cashReturnPct: 4.2, capitalReturnPct: 0 };
+  const [f, normal, c, b] = serializeAssets([fondo, { ...fondo, id: 'n', capitalReturnPct: 6 }, cuenta, bono], ctx);
+  assert.equal(f.capitalReturnCoupled, false);
+  assert.equal(normal.capitalReturnCoupled, true);
+  assert.equal(c.cashReturnCoupled, false);
+  assert.deepEqual([b.capitalReturnPct, b.capitalReturnCoupled], [4.2, false], 'el cupón va en el capital');
+
+  const deRetiro = deserializeAssets([{ ...base, id: 'r', name: 'Cuenta', category: 'cash', cashReturnPct: 0 }], macroParams);
+  assert.equal(serializeAssets(deRetiro, ctx)[0].cashReturnCoupled, true, 'sin marca, en Retiro es vinculado');
+  const editado = alEditarActivo(deRetiro[0], { ...deRetiro[0], cashReturnPct: 2 });
+  assert.equal(serializeAssets([editado], ctx)[0].cashReturnCoupled, false, 'cambiarla aquí la hace propia');
+  const oro = { ...base, id: 'o', name: 'Oro', subcategory: 'stocks', stockClass: 'gold', stockType: 'fund', cashReturnPct: 0, capitalReturnPct: 5, capitalReturnCoupled: false };
+  assert.equal(syncAssetRatesToMacro([oro], macroParams)[0].capitalReturnPct, 5, 'la propia no se pisa');
 });

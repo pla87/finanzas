@@ -197,6 +197,12 @@ Lo que **no** coincide entre las dos herramientas, y es por diseño:
 - **Otras pensiones.** Se conservan hasta 50; si el fichero trae más, la vista previa de la
   importación lo dice.
 
+Retiro solo usa la rentabilidad escrita en una posición si va **desligada** (`cashReturnCoupled` /
+`capitalReturnCoupled` a `false`); si no, aplica la de sus Parámetros. Balance no tiene esa casilla,
+así que al exportar la deduce: si lo escrito no es el valor general, es propio. En un inmueble,
+`opexPct` distinto del general son sus gastos del alquiler, y se editan en su ficha en las dos.
+`purchasePrice` va siempre en **euros**, aunque el activo esté en otra divisa.
+
 No cambies el formato sin decirlo: al otro lado hay otra aplicación leyéndolo.
 
 ## El manual

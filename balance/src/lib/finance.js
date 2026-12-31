@@ -211,11 +211,13 @@ export function syncAssetRatesToMacro(assets, macroParams, anteriores) {
   const inflacion = numeroOr(macroParams?.inflationPct, DEFAULT_MACRO_PARAMS.inflationPct);
   return (assets || []).map(a => {
     if (a.subcategory === 'real_estate') {
-      const r = calculateRealEstateReturns(a.value, a.monthlyRent, a.useType || 'habitual', macroParams);
+      const r = rendimientosDeInmueble(a, macroParams);
       return { ...a, cashReturnPct: r.cashReturnPct, useReturnPct: r.useReturnPct, capitalReturnPct: r.capitalReturnPct };
     }
     if (a.subcategory !== 'stocks') return a;
     const clase = stockClassOf(a);
+    // En Retiro se le puede haber puesto una rentabilidad propia: esa no sigue a ningún supuesto.
+    if (a.capitalReturnCoupled === false) return a;
     if (clase === 'tips') {
       return { ...a, cashReturnPct: inflacion + numeroOr(macroParams?.tipsRealYieldPct, DEFAULT_MACRO_PARAMS.tipsRealYieldPct), capitalReturnPct: 0 };
     }
@@ -396,13 +398,75 @@ export function calculateRealEstateReturns(value, monthlyRent, useType, macroPar
   }
 }
 
+// Un inmueble que vino de Retiro (o al que se le escribió aquí) puede llevar lo suyo: gastos del
+// alquiler propios, una revalorización propia o, si no está alquilado, un rendimiento en efectivo
+// propio. Los dos últimos solo valen si están desligados del general (`…Coupled: false`), que es como
+// los marca Retiro; antes Balance los pisaba con los de Parámetros y al volver se habían perdido.
+export function rendimientosDeInmueble(a, macroParams) {
+  const uso = a.useType || 'habitual';
+  const propio = numeroOr(a.opexPct, null);
+  const r = calculateRealEstateReturns(a.value, a.monthlyRent, uso,
+    propio === null ? macroParams : { ...macroParams, rentalOperatingCostsPct: propio });
+  if (a.capitalReturnCoupled === false) r.capitalReturnPct = acotar(LIMITE_TASA_ACTIVO, numeroOr(a.capitalReturnPct, r.capitalReturnPct));
+  if (a.cashReturnCoupled === false && uso !== 'rented') {
+    const bruto = acotar(LIMITE_TASA_ACTIVO, numeroOr(a.cashReturnPct, 0));
+    r.cashReturnPct = bruto;
+    // Si da dinero, tributa como cualquier renta general, sin la reducción de la vivienda alquilada.
+    const neto = bruto > 0 ? bruto * (1 - Math.max(0, numeroOr(macroParams.marginalIncomeTaxPct, 37)) / 100) : bruto;
+    r.netAnnualCashflow = Math.max(0, Number(a.value) || 0) * neto / 100;
+  }
+  return r;
+}
+
+// Retiro solo hace caso a la rentabilidad de una posición si está desligada del valor general
+// (`…Coupled: false`); si no, usa la de sus Parámetros. Balance no tiene esa casilla, así que se deduce:
+// si lo escrito no es el valor general, es propio. Sin esto, un ETF al 6,5 % o una cuenta al 0 % se
+// proyectaban allí con el 6 % y el 1,5 % de fábrica. Los nombres de los campos son los del FICHERO,
+// donde el cupón de la renta fija va en el capital.
+const TIENE_ESTANDAR_EN_RETIRO = {
+  cashReturnPct: ['cash', 'divStocks'],
+  capitalReturnPct: ['stocks', 'divStocks', 'bonds', 'tips', 'gold', 'tangibles']
+};
+function estandarDeRetiro(cat, campo, m) {
+  const v = (k) => numeroOr(m?.[k], DEFAULT_MACRO_PARAMS[k]);
+  if (campo === 'cashReturnPct') return cat === 'divStocks' ? v('refDividendYieldPct') : null;
+  if (cat === 'stocks') return v('stockGrowthPct');
+  if (cat === 'divStocks') return Math.max(0, v('stockGrowthPct') - v('refDividendYieldPct'));
+  if (cat === 'bonds') return v('bondYieldPct');
+  if (cat === 'tips') return v('inflationPct') + v('tipsRealYieldPct');
+  if (cat === 'gold') return v('inflationPct') + v('goldRealReturnPct');
+  return null; // cuentas y bienes muebles: Balance no tiene un valor general para ellos
+}
+function vinculosParaRetiro(a, cat, tasas, macroParams) {
+  const out = {};
+  for (const [campo, cats] of Object.entries(TIENE_ESTANDAR_EN_RETIRO)) {
+    const marca = campo.replace('Pct', 'Coupled');
+    if (typeof a[marca] === 'boolean' || !cats.includes(cat)) continue;
+    const general = estandarDeRetiro(cat, campo, macroParams);
+    out[marca] = general !== null && Math.abs(tasas[campo] - general) < 1e-9;
+  }
+  return out;
+}
+
+// La marca que trajo de Retiro deja de valer si aquí se cambia el número (o el tipo de activo): se
+// quita, y al exportar se deduce de nuevo. En la renta fija el cupón se escribe en el efectivo.
+export function alEditarActivo(antes, despues) {
+  if (!antes) return despues;
+  const out = { ...despues };
+  const otroTipo = antes.subcategory !== out.subcategory || antes.stockClass !== out.stockClass;
+  const enCapital = CUPON_EN_CAPITAL_EN_RETIRO.includes(out.stockClass);
+  if (otroTipo || Number(antes.cashReturnPct) !== Number(out.cashReturnPct)) delete out[enCapital ? 'capitalReturnCoupled' : 'cashReturnCoupled'];
+  if (otroTipo || Number(antes.capitalReturnPct) !== Number(out.capitalReturnPct)) delete out[enCapital ? 'cashReturnCoupled' : 'capitalReturnCoupled'];
+  return out;
+}
+
 // Los tres rendimientos de un inmueble salen siempre del cálculo, no de lo que
 // quedó guardado: una vivienda habitual guardada cuando el uso valía 0 seguía
 // enseñando 0 % en la tabla y en el informe mientras el motor ya contaba el
 // 3,5 %. Lo demás, que sí se escribe a mano, se devuelve tal cual.
 export function conRendimientosCalculados(a, macroParams) {
   if (a.subcategory !== 'real_estate') return a;
-  const r = calculateRealEstateReturns(a.value, a.monthlyRent, a.useType || 'habitual', macroParams);
+  const r = rendimientosDeInmueble(a, macroParams);
   return { ...a, cashReturnPct: r.cashReturnPct, useReturnPct: r.useReturnPct, capitalReturnPct: r.capitalReturnPct };
 }
 
@@ -604,7 +668,7 @@ export function assetAnnualCashflow(asset, macroParams, savingsTaxRatePctOverrid
 
   if (sub === 'real_estate') {
     // El impuesto ya está aplicado dentro del cálculo inmobiliario.
-    const r = calculateRealEstateReturns(value, asset.monthlyRent, asset.useType || 'habitual', macroParams);
+    const r = rendimientosDeInmueble(asset, macroParams);
     return { gross: r.netAnnualCashflow, net: r.netAnnualCashflow, taxRatePct: 0 };
   }
 
@@ -1038,6 +1102,12 @@ function revalorizacionDelFichero(src) {
 // de fábrica al abrir sin más, pero los de en vigor al cargar una copia
 // parcial. Un `macro` con solo la inflación no debe devolver la región, los
 // contribuyentes o el tipo marginal del usuario a sus valores por defecto.
+// Las demás comunidades de Retiro no tienen fila propia aquí y se quedan en el régimen estatal.
+const REGION_DE_LA_CCAA_DE_RETIRO = {
+  madrid: 'madrid', andalucia: 'andalucia', aragon: 'aragon', baleares: 'baleares',
+  catalunya: 'cataluna', extremadura: 'extremadura', murcia: 'murcia', valencia: 'valencia'
+};
+
 export function deserializeMacro(macroSrc, base = DEFAULT_MACRO_PARAMS) {
   const src = macroSrc || {};
   const por = { ...DEFAULT_MACRO_PARAMS, ...base };
@@ -1062,7 +1132,9 @@ export function deserializeMacro(macroSrc, base = DEFAULT_MACRO_PARAMS) {
 
     // Solo de Balance. Un fichero de Retiro no los trae y se quedan con el
     // valor por defecto, que es justo lo que se quiere.
-    wealthTaxRegion: src.wealthRegion ?? src.wealthTaxRegion ?? por.wealthTaxRegion,
+    // La comunidad sí viene en un fichero de Retiro (`ccaa`): sin leerla, a una familia de Madrid se le
+    // cobraba aquí el impuesto del régimen estatal.
+    wealthTaxRegion: src.wealthRegion ?? src.wealthTaxRegion ?? REGION_DE_LA_CCAA_DE_RETIRO[src.ccaa] ?? por.wealthTaxRegion,
     // Mismo tope que el campo de la interfaz (1–20): sin él, un fichero con
     // 1e9 contribuyentes dividía el patrimonio hasta dejarlo en nada.
     wealthTaxPayers: Math.min(MAX_CONTRIBUYENTES, Math.max(1, Math.round(Number(src.wealthPayers ?? src.wealthTaxPayers ?? por.wealthTaxPayers) || 1))),
@@ -1084,7 +1156,16 @@ export function deserializeMacro(macroSrc, base = DEFAULT_MACRO_PARAMS) {
   };
 }
 
-export function serializeAssets(assets, { baseCurrency, macroParams }) {
+// El coste de adquisición se escribe aquí en la divisa del activo y Retiro lee `purchasePrice` en euros.
+// Sin convertirlo, un solar de 2 millones de pesos «costaba» 1,5 millones de euros allí.
+const eurosPorUnidad = (divisa, tipos) => {
+  if (!divisa || divisa === 'EUR') return 1;
+  const r = Number(tipos?.[divisa]);
+  return Number.isFinite(r) && r > 0 ? 1 / r : 1;
+};
+const enEuros = (v, divisa, tipos) => (!divisa || divisa === 'EUR' ? v : Math.round(v * eurosPorUnidad(divisa, tipos) * 100) / 100);
+
+export function serializeAssets(assets, { baseCurrency, macroParams, exchangeRates }) {
   return assets.map(aGuardado => {
     const a = conRendimientosCalculados(aGuardado, macroParams);
     let cat = a.subcategory || 'cash';
@@ -1116,10 +1197,10 @@ export function serializeAssets(assets, { baseCurrency, macroParams }) {
       // aquí volvía con más plusvalía de la que tenía: pagaba más impuesto en
       // cada venta y la proyección entera se movía.
       ...(Number(a.acquisitionCost) > 0
-        ? { purchasePrice: Number(a.acquisitionCost) }
+        ? { purchasePrice: enEuros(Number(a.acquisitionCost), a.currency, exchangeRates) }
         : (a.purchasePrice
             ? { purchasePrice: a.purchasePrice }
-            : (cat === 'real_estate' ? { purchasePrice: Number(a.value) * 0.75 } : {}))),
+            : (cat === 'real_estate' ? { purchasePrice: enEuros(Number(a.value) * 0.75, a.currency, exchangeRates) } : {}))),
       acquisitionCost: Number(a.acquisitionCost) || 0,
       monthlyRent: Number(a.monthlyRent) || 0,
       useType: a.useType || 'habitual',
@@ -1141,6 +1222,7 @@ export function serializeAssets(assets, { baseCurrency, macroParams }) {
       // estándar de sus Parámetros. Se conservan tal cual para que abrir una
       // copia aquí y volver a guardarla no se los lleve por delante.
       ...pick(a, CAMPOS_SOLO_DE_RETIRO),
+      ...vinculosParaRetiro(a, cat, { cashReturnPct: cashPct, capitalReturnPct: capPct }, macroParams),
       // El mantenimiento solo es una elección en un inmueble vacío. En los
       // demás lo decide el uso, y un valor que quedó de cuando era otra cosa
       // no puede ganar. Un vacío hecho aquí sale con mantenimiento, porque Balance siempre se lo
@@ -1152,20 +1234,21 @@ export function serializeAssets(assets, { baseCurrency, macroParams }) {
   });
 }
 
-// `opexPct` es el coste operativo propio de cada inmueble y `hasMaint` si un
-// vacío paga mantenimiento: Retiro los guarda por inmueble y Balance solo
-// conoce el opex general. No se usan en el cálculo (el campo de Parámetros
-// quedaría muerto para todo lo que viniera de Retiro) pero se devuelven tal
-// cual: derivarlos del macro al exportar cambiaba la proyección de Retiro.
+// `opexPct` son los gastos del alquiler propios de un inmueble (ver rendimientosDeInmueble) y
+// `hasMaint`, si un vacío paga mantenimiento, que Balance no usa pero devuelve tal cual:
+// derivarlos del macro al exportar cambiaba la proyección de Retiro.
 const CAMPOS_SOLO_DE_RETIRO = ['owner', 'isActivePP', 'purchaseDate', 'grams', 'cashReturnCoupled', 'capitalReturnCoupled', 'opexPct', 'hasMaint'];
 
 // Lo que pick() copia sin mirar, aquí se mira: un opex negativo o ilegible, o
 // un mantenimiento que no es sí/no, no entran (y Retiro usará su valor).
 const CAMPOS_A_SANEAR = ['opexPct', 'hasMaint'];
-function opexYMantenimientoSaneados(a) {
-  const out = {};
+function opexYMantenimientoSaneados(a, macro) {
+  const out = { opexPct: undefined };
   const opex = numeroOr(a.opexPct, null);
-  if (opex !== null) out.opexPct = Math.min(100, Math.max(0, opex));
+  // Retiro escribe el opex en todos los inmuebles, también el que es el general. Ese no se guarda como
+  // propio: si no, el campo de Parámetros quedaba muerto para todo lo que viniera de allí.
+  if (opex !== null && opex !== numeroOr(macro?.rentalOperatingCostsPct, null)) out.opexPct = Math.min(100, Math.max(0, opex));
+  if (out.opexPct === undefined) delete out.opexPct;
   if (typeof a.hasMaint === 'boolean') out.hasMaint = a.hasMaint;
   return out;
 }
@@ -1276,7 +1359,7 @@ export function serializeLiabilities(liabilities, { baseCurrency }) {
   });
 }
 
-export function deserializeAssets(rawAssets, importedMacro) {
+export function deserializeAssets(rawAssets, importedMacro, exchangeRates) {
   const lista = listaDeObjetos(rawAssets);
   if (!lista) return null;
   return conIdsUnicos(lista
@@ -1313,7 +1396,7 @@ export function deserializeAssets(rawAssets, importedMacro) {
       let capPct = tasa(a.capitalReturnPct);
 
       if (sub === 'real_estate') {
-        const r = calculateRealEstateReturns(a.value, a.monthlyRent, a.useType || 'habitual', importedMacro);
+        const r = rendimientosDeInmueble({ ...a, ...opexYMantenimientoSaneados(a, importedMacro) }, importedMacro);
         cashPct = r.cashReturnPct;
         usePct = r.useReturnPct;
         capPct = r.capitalReturnPct;
@@ -1348,8 +1431,11 @@ export function deserializeAssets(rawAssets, importedMacro) {
         ...(stockClass ? { stockClass } : {}),
         ...(pensionType ? { pensionType } : {}),
         // Ver el comentario de serializeAssets: no se usan aquí, se conservan.
+        // En Retiro, sin marca es «vinculado». Un activo que viene de allí (los de Balance llevan
+        // siempre `acquisitionCost`) la recibe escrita, o al volver se tomaría por una tasa propia.
+        ...(a.acquisitionCost === undefined && sub !== 'real_estate' ? { cashReturnCoupled: true, capitalReturnCoupled: true } : {}),
         ...pick(a, CAMPOS_SOLO_DE_RETIRO.filter(k => !CAMPOS_A_SANEAR.includes(k))),
-        ...opexYMantenimientoSaneados(a),
+        ...opexYMantenimientoSaneados(a, importedMacro),
         // Un cero significa «no lo sé», no «me costó cero».
         //
         // `purchasePrice` es como Retiro llama a este mismo dato, así que sirve
@@ -1361,7 +1447,9 @@ export function deserializeAssets(rawAssets, importedMacro) {
         ...(importe(a.acquisitionCost) > 0
           ? { acquisitionCost: importe(a.acquisitionCost) }
           : (a.acquisitionCost === undefined && importe(a.purchasePrice) > 0
-              ? { acquisitionCost: importe(a.purchasePrice) }
+              ? { acquisitionCost: a.currency && a.currency !== 'EUR'
+                  ? Math.round(importe(a.purchasePrice) / eurosPorUnidad(a.currency, exchangeRates) * 100) / 100
+                  : importe(a.purchasePrice) }
               : {}))
       };
     }), 'asset');
@@ -1507,7 +1595,7 @@ export function buildExportPayload(state) {
     // inventarlos si el balance es propio. Si el usuario cambia el hogar aquí, el detalle deja de
     // cuadrar con `familyMembers`, y entonces Retiro hace caso al número.
     ...(householdDetail ? { hasPartner: householdDetail.hasPartner, childrenAges: householdDetail.childrenAges } : {}),
-    assetsData: serializeAssets(assets, { baseCurrency, macroParams }),
+    assetsData: serializeAssets(assets, { baseCurrency, macroParams, exchangeRates }),
     liabilitiesData: serializeLiabilities(liabilities, { baseCurrency }),
     // Primero lo ajeno y después lo propio: si una clave coincidiera, manda
     // lo que Balance gestiona.
@@ -1575,6 +1663,10 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
   const macroDelFichero = esObjeto(parsed.macro) ? parsed.macro : parsed.macroParams;
   if (esObjeto(macroDelFichero)) {
     out.macroParams = deserializeMacro(macroDelFichero, macroFallback);
+    // Con pareja en Retiro son dos declaraciones: no hay conjunta en este impuesto.
+    if (parsed.hasPartner === true && macroDelFichero.wealthPayers === undefined && macroDelFichero.wealthTaxPayers === undefined) {
+      out.macroParams.wealthTaxPayers = 2;
+    }
     out.retiroExtras = { ...out.retiroExtras, macro: sinClavesDe(macroDelFichero, CLAVES_MACRO_DE_BALANCE) };
   }
   // Sin la clave, el llamante conserva lo que tuviera; con ella, se reemplaza.
@@ -1585,7 +1677,7 @@ export function parseImportPayload(parsed, { expenseFallback, macroFallback } = 
     const traidas = parsed.otherPensions.filter(esObjeto).length;
     if (traidas > MAX_OTRAS_PENSIONES) out.otherPensionsRecortadas = { from: traidas, to: MAX_OTRAS_PENSIONES };
   }
-  const activos = deserializeAssets(Array.isArray(parsed.assetsData) ? parsed.assetsData : parsed.assets, out.macroParams || macroFallback || DEFAULT_MACRO_PARAMS);
+  const activos = deserializeAssets(Array.isArray(parsed.assetsData) ? parsed.assetsData : parsed.assets, out.macroParams || macroFallback || DEFAULT_MACRO_PARAMS, parsed.exchangeRates);
   if (activos) out.assets = activos;
   const pasivos = deserializeLiabilities(Array.isArray(parsed.liabilitiesData) ? parsed.liabilitiesData : parsed.liabilities);
   if (pasivos) out.liabilities = pasivos;

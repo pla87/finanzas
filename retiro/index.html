@@ -1708,7 +1708,7 @@
               <li>La base reguladora usa los años inmediatamente anteriores a cobrar la pensión (de 25 a 29, según el calendario de la ley), se haya cotizado o no: los 4 primeros años sin cotizar cuentan con la base mínima y el resto con la mitad; las lagunas de un autónomo cuentan cero. Por eso retirarse muy pronto baja mucho la pensión pública. Los años ya cotizados antes de hoy no tienen salario en el modelo y se aproximan con el salario actual.</li>
               <li>Quien lleva más de 13 años sin cotizar al llegar a la edad legal solo conserva el derecho a la pensión si ha seguido inscrito como demandante de empleo o con un convenio especial. La herramienta supone que sí y lo avisa.</li>
               <li>No se aplican coeficientes reductores por jubilación anticipada ni se modela la jubilación parcial o la pensión de viudedad.</li>
-              <li>El rescate de planes y seguros se estima a un tipo marginal aproximado; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
+              <li>El rescate de planes y seguros tributa como rendimiento del trabajo, encima de las demás rentas de ese año; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
               <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC.</li>
               <li>Los gastos se mantienen constantes en términos reales durante toda la vida, salvo los hijos (que dejan de contar al emanciparse) y los cuidados de mayores (que se activan a la edad que fijes).</li>
               <li>La educación se calcula con precios orientativos por etapa o, si lo eliges, con tu gasto anual: en ese caso es el mismo importe (más inflación) para cada hijo hasta los 23 años, sin encarecerse al llegar a la universidad.</li>
@@ -2605,8 +2605,7 @@
     // formulario de sugerencias, que antes declaraban 9.7 y 9.6 por separado.
     const APP_VERSION = '10.0';
 
-function getRemainingYearFraction() {
-      const now = new Date();
+function getRemainingYearFraction(now = new Date()) {
       const startOfYear = new Date(now.getFullYear(), 0, 1);
       const endOfYear = new Date(now.getFullYear() + 1, 0, 1);
       const remainingMs = endOfYear - now;
@@ -2957,7 +2956,7 @@ function populateReSellSelect(targetYear) {
         mortBal += amort.balance;
       });
 
-      const buyExp = basePrice * RE_BUY_COST_PCT;
+      const buyExp = basePrice * (titular ? buyCostPct(titular) : RE_BUY_COST_PCT);
       const sellExp = curVal * RE_SELL_COST_PCT;
       const gain = Math.max(0, curVal - basePrice - buyExp - sellExp);
       // Cada titular tributa SU parte por su escala del ahorro (en un inmueble conjunto, la mitad cada
@@ -3655,6 +3654,8 @@ let familyExpenses = {
     // seguro colectivo de jubilación se imputa obligatoriamente como rendimiento del trabajo.
     const EMPLOYER_PREMIUM_IMPUTATION_CAP = 100000;
     const RE_BUY_COST_PCT = 0.10;
+    // Una compra del plan trae sus propios gastos; del resto no se sabe, y se supone el 10 %.
+    function buyCostPct(re) { const v = re.buyExpPct ?? re.expPct; return v === undefined || v === null || v === '' || !Number.isFinite(Number(v)) ? RE_BUY_COST_PCT : Number(v) / 100; }
     const RE_SELL_COST_PCT = 0.03;
 
     // Prestación contributiva por desempleo: 70% de la base reguladora los primeros 6 meses de
@@ -3696,9 +3697,10 @@ let familyExpenses = {
     // El año en que la pensión empieza POR EL RETIRO (retiro >= edad legal) el motor ya paga medio
     // año de sueldo (la convención del año de retiro), así que la pensión de ese año va a la mitad:
     // sueldo + pensión suman un año, no año y medio. Retirándose antes de la edad legal la pensión
-    // empieza más tarde, a año completo, y esto no interviene.
-    function publicPensionYearFactor(legalAge, retireAge, age) {
-      return (age === retireAge && retireAge >= legalAge) ? 0.5 : 1;
+    // empieza más tarde, a año completo, y esto no interviene. Tampoco si ese año ya no trabajaba.
+    function publicPensionYearFactor(legalAge, retireAge, age, stages, i, yearFrac0) {
+      const etapa = stageAtYear(stages, i, yearFrac0)?.stage;
+      return (age === retireAge && retireAge >= legalAge && etapa && etapa.type !== 'unemployed') ? 0.5 : 1;
     }
 
     // Años completos TRABAJADOS después de la edad legal: los que dan el complemento por demora.
@@ -4038,12 +4040,16 @@ let familyExpenses = {
       return sumValue > 0 ? (sumWeighted / sumValue) : standardRatePct;
     }
 
-    // Tipo marginal estimado para los rescates de planes y seguros de jubilación, que tributan
-    // como rendimiento del trabajo en la parte alta de la base. Se parte del tipo medio del año
-    // y se añade un escalón para aproximar el marginal.
-    function pensionRedemptionRate(totalTax, totalTaxableIncome) {
-      const avgRate = totalTaxableIncome > 0 ? (totalTax / totalTaxableIncome) : 0.19;
-      return Math.min(0.47, Math.max(0.19, avgRate + 0.05));
+    // IRPF que añade rescatar planes y seguros de jubilación: tributan como rendimiento del trabajo, encima del
+    // resto de la renta de cada titular. Antes era un tipo aproximado (el medio más cinco puntos), que con una
+    // pensión decente cobraba un tercio menos de lo que toca. `anota` recuerda lo ya rescatado este año.
+    function irpfDeRescates(yearFrac, partes, cuotas, ccaa) {
+      const ya = [0, 0], base = [...cuotas];
+      const cuota = (k, extra) => irpfAnioFraccionado(yearFrac, { ...partes[k], lumpWork: (partes[k].lumpWork || 0) + ya[k] + extra }, ccaa);
+      return {
+        sube: (bruto, parte1) => [parte1, 1 - parte1].reduce((s, q, k) => s + (bruto * q > 0 ? Math.max(0, cuota(k, bruto * q) - base[k]) : 0), 0),
+        anota: (bruto, parte1) => [parte1, 1 - parte1].forEach((q, k) => { if (bruto * q > 0) { base[k] = cuota(k, bruto * q); ya[k] += bruto * q; } })
+      };
     }
 
     // --- Lotes FIFO de cartera ---------------------------------------------------------------
@@ -4153,7 +4159,7 @@ let familyExpenses = {
     }
 
     // Rescate forzoso de planes de pensiones o seguros cuando las fuentes líquidas no cubren
-    // el déficit. Se rescata lo justo (bruto = neto / (1 − tipo marginal)) hasta agotar el saldo
+    // el déficit. Se rescata lo justo (bruto menos el IRPF que añade) hasta agotar el saldo
     // de los titulares que ya pueden disponer de él (`avail`, calculado por quien llama para
     // que refleje el saldo del momento), y se reparte a prorrata entre esas posiciones.
     // Devuelve null si no hay nada que rescatar; si no, el bruto, el neto, el saldo disponible
@@ -4163,14 +4169,22 @@ let familyExpenses = {
     // así que los dos motores se separaban unos céntimos por año, que compuestos llegaban a
     // discrepar en el año de quiebra de algún plan. Manda el balance: si lo que se ve está
     // redondeado, el optimizador tiene que medir sobre lo mismo.
-    function forcedPensionRescue(pensions, category, access, avail, neededNet, marginalRate) {
+    function forcedPensionRescue(pensions, category, access, avail, neededNet, irpf) {
       if (neededNet <= 0 || avail <= 0) return null;
-      const grossNeeded = neededNet / (1 - marginalRate);
-      const actualGross = Math.min(avail, grossNeeded);
-      const net = actualGross * (1 - marginalRate);
+      const accesibles = pensions.filter(p => p.category === category && access.forOwner(p.owner));
+      const parte1 = hasPartner ? shareByOwner(accesibles.map(p => ({ owner: p.owner, value: p.balance })))[0] : 1;
+      const neto = (bruto) => bruto - irpf.sube(bruto, parte1);
+      let actualGross = avail;
+      if (neto(avail) > neededNet) {
+        let lo = Math.min(avail, neededNet), hi = avail;
+        for (let k = 0; k < 24 && hi - lo > 0.005; k++) { const mid = (lo + hi) / 2; if (neto(mid) < neededNet) lo = mid; else hi = mid; }
+        actualGross = hi;
+      }
+      const net = neto(actualGross);
+      irpf.anota(actualGross, parte1);
       const newTotal = Math.max(0, avail - actualGross);
       const remRatio = avail > 0 ? (newTotal / avail) : 0;
-      pensions.filter(p => p.category === category && access.forOwner(p.owner)).forEach(p => {
+      accesibles.forEach(p => {
         p.balance = Math.round((p.balance * remRatio) * 100) / 100;
       });
       return {
@@ -5952,6 +5966,7 @@ let nonMortgageInit = 0, mortgageInit = 0;
     ? Math.min(36, defence.bufferMonths)
     : P.bufferMonths;
   const bufferGlide = defence.bufferGlide || null;
+  const defensaDeCaja = defence.bufferMonths > 0 || !!bufferGlide;
 
   // Estado de las defensas a lo largo de la proyección.
   const flexRule = defence.flex || null;      // recorte de gasto tras un mal año de bolsa
@@ -6010,6 +6025,7 @@ let capitalGainsTaxPaid = 0;
         capitalReturnPct: (isLand(b) ? inflationRate : propertyInflationRate) * 100,
         ...(b.ownRates || {}),
         opexPct: b.opexPct,
+        buyExpPct: b.expPct,
         hasMaint: b.useType === 'habitual' || b.useType === 'vacant',
         isPurchasedInSim: true,
         purchaseSimYear: currentSimYear
@@ -6066,7 +6082,7 @@ let capitalGainsTaxPaid = 0;
         const st = evalVariableLoans[loan.id] || (evalVariableLoans[loan.id] = { bal: startAmort.balance, monthsLeft: Math.min(startAmort.monthsRemaining, mesesQueQuedan(loan, startAmort.balance, loanPmt)) });
         rateNow = Math.max(0, (Number(loan.interestRatePct) || 0) + (yr.euriborDelta || 0)) / 100;
         const rM = rateNow / 12;
-        const mm = Math.max(0, Math.min(13 - simMonth, st.monthsLeft));
+        const mm = Math.max(0, Math.min(13 - simMonth, st.monthsLeft, loanMonthsElapsedAtYearEnd(loan, currentSimYear)));
         balStart = st.bal;
         if (balStart > 0 && mm > 0 && loanMonthsElapsedAtYearEnd(loan, currentSimYear) > 0) {
           const pmt = annuityPayment(balStart, rateNow * 100, st.monthsLeft);
@@ -6140,7 +6156,7 @@ let capitalGainsTaxPaid = 0;
         const currentSaleVal = startVal * factor * propertySpread(asset, land ? inflationRate : propertyInflationRate, yearsSinceStart);
 
         const origCost = realEstateAcquisitionCost(asset);
-        const buyExp = origCost * RE_BUY_COST_PCT;
+        const buyExp = origCost * buyCostPct(asset);
         const sellExp = currentSaleVal * RE_SELL_COST_PCT;
         const gain = Math.max(0, currentSaleVal - origCost - buyExp - sellExp);
         const [gv1, gv2] = repartoPorTitular(asset, hasPartner, gain);
@@ -6298,8 +6314,8 @@ let capitalGainsTaxPaid = 0;
     const ppContribP2 = hasPartner ? Math.min(evalIndividualPensions.some(p => p.category === 'pensions' && p.owner === 'p2') ? ppAnnualContribution * yearFrac : 0, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
     const totalPPContrib = ppContribP1 + ppContribP2;
 
-    const publicPensionP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP1, ageP1) : 0;
-    const publicPensionP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP2, ageP2) : 0;
+    const publicPensionP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP1, ageP1, careers[1]?.stages, i, yearFrac0) : 0;
+    const publicPensionP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP2, ageP2, careers[2]?.stages, i, yearFrac0) : 0;
     // Otras pensiones (orfandad, viudedad, renta...). Ver runSimulation(): la misma función.
     const otherPen = otherPensionsAt(otherPensions, currentSimYear, yearFrac, inflationRate);
 
@@ -6373,8 +6389,6 @@ let capitalGainsTaxPaid = 0;
     const workFlow1 = Math.max(0, res1.taxableLabor + res1.paro + publicPensionP1 + otherPen.taxP1);
     const workFlow2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionP2 + otherPen.taxP2);
     const activity1 = res1.activityIncome || 0, activity2 = res2.activityIncome || 0;
-    const taxableIncome1 = Math.max(0, workFlow1 + sevExcess1 + activity1 + rentalBaseP1 - ppContribP1);
-    const taxableIncome2 = Math.max(0, workFlow2 + sevExcess2 + activity2 + rentalBaseP2 - ppContribP2);
 
     const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1 };
     const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2 };
@@ -6616,7 +6630,7 @@ if (totalInvestableAvailable >= 0) {
       else if (requiredCashToBuffer > 0) cCash += requiredCashToBuffer;
       // La plusvalía se apila sobre la base del ahorro ya generada por dividendos, intereses y
       // ventas de inmuebles (savingsBaseThisYear, calculada arriba).
-      const marginalRate = pensionRedemptionRate(tax1 + tax2, taxableIncome1 + taxableIncome2);
+      const irpfRescates = irpfDeRescates(yearFrac, [parts1, parts2], [tax1, tax2], ccaa);
 
       // 1. Usar exceso de caja por encima del colchón
       if (cCash > minCashRequired && neededNet > 0) {
@@ -6670,18 +6684,20 @@ if (totalInvestableAvailable >= 0) {
         }
       };
 
+      // El colchón de las defensas está para esto: en un año de caída se gasta antes de vender acciones.
+      if (defensaDeCaja && yr.stockGrowth < 0) withdrawFromSource('cash');
       liquidWithdrawalOrder(yearChoice, divLots, growthLots, savingsBaseThisYear, bondLots, tipsLots, goldLots).forEach(withdrawFromSource);
 
       // Rescate forzado posterior para la evolución contable del balance
       // Mismo criterio que el motor completo: solo el saldo de titulares desbloqueados.
       const cPensionInsAvail = unlockedPensionBalance(evalIndividualPensions, 'pensionIns', pensionAccess);
-      const rescueIns = forcedPensionRescue(evalIndividualPensions, 'pensionIns', pensionAccess, cPensionInsAvail, neededNet, marginalRate);
+      const rescueIns = forcedPensionRescue(evalIndividualPensions, 'pensionIns', pensionAccess, cPensionInsAvail, neededNet, irpfRescates);
       if (rescueIns) {
         cPensionIns = rescueIns.categoryTotal;
         neededNet = Math.max(0, neededNet - rescueIns.net);
       }
       const cPensionsAvail = unlockedPensionBalance(evalIndividualPensions, 'pensions', pensionAccess);
-      const rescuePens = forcedPensionRescue(evalIndividualPensions, 'pensions', pensionAccess, cPensionsAvail, neededNet, marginalRate);
+      const rescuePens = forcedPensionRescue(evalIndividualPensions, 'pensions', pensionAccess, cPensionsAvail, neededNet, irpfRescates);
       if (rescuePens) {
         cPensions = rescuePens.categoryTotal;
         neededNet = Math.max(0, neededNet - rescuePens.net);
@@ -7154,7 +7170,7 @@ const MC_DEFENCES = [
   {
     id: 'buffer',
     name: 'Colchón de 2 años desde hoy',
-    detail: 'Mantener siempre 24 meses de gastos en caja en vez de los 3 a 6 del parámetro. Protege de tener que vender barato, y cuesta rentabilidad todos los años.',
+    detail: 'Mantener siempre 24 meses de gastos en caja en vez de los 3 a 6 del parámetro. Los años en que la bolsa cae se vive de esa caja en vez de vender barato, y se repone cuando vuelve a sobrar dinero. Cuesta rentabilidad todos los años.',
     def: { bufferMonths: 24 }
   },
   {
@@ -7659,7 +7675,7 @@ const MC_WORKER_FUNCTIONS = () => [
   evaluateRetirementSafety, hijosParaElParo, minimoSobrante, ahorroDelAnio, partesPorTitular, loanPaidInYear, mesesQueQuedan, firstSimMonth, lastRetireAge,
   repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost,
   chattelLifeYears, chattelMaintPct, chattelNominalPrice, chattelBookValueAt, chattelMaintCostAt,
-  chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, pensionRedemptionRate,
+  chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, irpfDeRescates, buyCostPct,
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
   impliedLotsTaxRate, liquidWithdrawalOrder, forcedPensionRescue, sellLotsForNet, toEUR, isLand, ownRatePct, propertyGrowthRate, propertySpread, propertyCash, defaultSavingTargets, workerPlanMax, splitRetirementSaving, realEstateValueAtYearEnd, calculateLoanAmortizationExact,
   calculateWorkerSocialSecurity, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
@@ -8361,10 +8377,12 @@ function renderRobustnessTab() {
   // años malos ya fuera de la ventana, apenas hacían daño: el gráfico terminaba en una subida
   // engañosa que parecía decir que una crisis tardía es inofensiva.
   const scenarioLen = sc.years.length;
-  const lastIdx = Math.max(0, horizonIdx - scenarioLen + 1);
+  // Con el año a medias, la crisis de este año es la del siguiente (ver buildStressPath): no se repite la barra.
+  const firstIdx = getRemainingYearFraction() < 0.95 ? 1 : 0;
+  const lastIdx = Math.max(firstIdx, horizonIdx - scenarioLen + 1);
   const step = lastIdx > 42 ? 2 : 1;
   const timing = [];
-  for (let idx = 0; idx <= lastIdx; idx += step) {
+  for (let idx = firstIdx; idx <= lastIdx; idx += step) {
     const o = stressOutcome(a1, a2, buildStressPath(sc, idx));
     timing.push({ year: START_YEAR + idx, nw: o.realNW, fail: o.failYear });
   }
@@ -8859,6 +8877,7 @@ for (let i = 0; i < totalSimulationYears; i++) {
             capitalReturnPct: (isLand(b) ? inflationRate : propertyInflationRate) * 100,
         ...(b.ownRates || {}),
             opexPct: b.opexPct,
+            buyExpPct: b.expPct,
             hasMaint: b.useType === 'habitual' || b.useType === 'vacant',
             isPurchasedInSim: true,
             purchaseSimYear: year
@@ -8982,7 +9001,7 @@ if (loan.propertyLink) {
             const currentSaleVal = (asset.purchaseSimYear !== undefined ? asset.purchasePrice : toEUR(asset.value, asset.currency)) * Math.pow(1 + reCapGrowth, yearsSinceStart) * saleSh;
 
             const origCost = realEstateAcquisitionCost(asset) * saleSh;
-            const buyExp = origCost * RE_BUY_COST_PCT;
+            const buyExp = origCost * buyCostPct(asset);
             const sellExp = currentSaleVal * RE_SELL_COST_PCT;
             const gain = Math.max(0, currentSaleVal - origCost - buyExp - sellExp);
             const [gv1, gv2] = repartoPorTitular(asset, hasPartner, gain);
@@ -9007,8 +9026,8 @@ if (loan.propertyLink) {
 
 
         // 2. Ingresos Laborales
-        let publicPensionAnnualP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, retireAgeP1, ageP1) : 0;
-        let publicPensionAnnualP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, retireAgeP2, ageP2) : 0;
+        let publicPensionAnnualP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, retireAgeP1, ageP1, careers[1]?.stages, i, yearFrac0) : 0;
+        let publicPensionAnnualP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, retireAgeP2, ageP2, careers[2]?.stages, i, yearFrac0) : 0;
         let publicPensionAnnual = publicPensionAnnualP1 + publicPensionAnnualP2;
         // Otras pensiones y rentas periódicas (orfandad, viudedad, renta...): ingreso del titular que
         // no cotiza ni genera derecho a pensión. Mismo cálculo que el optimizador (otherPensionsAt).
@@ -9676,14 +9695,9 @@ const netSurplusTooltipText = [
         let bondWithdrawn = 0;
         let tipsSurplusAdded = 0, tipsWithdrawn = 0, goldSurplusAdded = 0, goldWithdrawn = 0;
 
-        // Impuestos dinámicos sobre ventas por déficit. El rescate de un plan o un seguro tributa como
-        // rendimiento del trabajo, así que el tipo medio que se le aplica es el de la base GENERAL:
-        // cuota general entre base general. Antes el numerador era totalConsolidatedIRPF, que suma
-        // también el impuesto del ahorro (dividendos e intereses) sobre una base que no lo incluye;
-        // inflaba el tipo en los años con dividendos y el optimizador, que usa tax1 + tax2, rescataba
-        // un poco más barato. En el año en que dos años de paro desbloqueaban los planes los dos
-        // motores se separaban de 70 a más de 1.400 € y se igualaban al año siguiente.
-        const marginalRate = pensionRedemptionRate(totalIRPFGeneral, taxableIncome1 + taxableIncome2);
+        // El rescate de un plan o un seguro tributa como rendimiento del trabajo: en la base GENERAL, encima de
+        // lo que ya haya ese año. La misma función en los dos motores.
+        const irpfRescates = irpfDeRescates(yearFrac, [parts1, parts2], [tax1, tax2], ccaa);
 
         // Tipo efectivo que soportaría vender toda la cartera, apilando la plusvalía sobre la
         // base del ahorro del año. Solo se usa para las etiquetas del desplegable.
@@ -9697,7 +9711,6 @@ const netSurplusTooltipText = [
         const pctTaxTips = fmtNumber(impliedLotsTaxRate(tipsLots, savingsBaseThisYear, 'tips') * 100, 1);
         const pctTaxGold = fmtNumber(impliedLotsTaxRate(goldLots, savingsBaseThisYear, 'gold') * 100, 1);
 
-		const pctTaxPens = fmtNumber(marginalRate * 100, 1);
         const isPos = totalInvestableAvailable >= 0;
 
         // Gestión de Excedente o Rescate por Déficit
@@ -9803,11 +9816,6 @@ if (totalInvestableAvailable >= 0) {
           else if (requiredCashToBuffer > 0) cCash += requiredCashToBuffer;
           let preferredChoice = customYearlyRouting[year] || defaultDeficitDest;
 
-          const netCapDiv = cDiv * (1 - dynamicTaxRateDiv);
-          const netCapGrowth = cGrowth * (1 - dynamicTaxRateGrowth);
-          const netCapPens = cPensionsAvail * (1 - marginalRate);
-          const netCapPensIns = cPensionInsAvail * (1 - marginalRate);
-          const netCapCashAboveBuffer = Math.max(0, cCash - minCashRequired);
 
           // 1. Usar efectivo por encima del colchón de seguridad configurado
           if (cCash > minCashRequired && neededNet > 0) {
@@ -9877,9 +9885,11 @@ if (totalInvestableAvailable >= 0) {
           liquidWithdrawalOrder(preferredChoice, divLots, growthLots, savingsBaseThisYear, bondLots, tipsLots, goldLots).forEach(withdrawFromSource);
 
           // 3. Si aún queda déficit, rescatar forzosamente de planes de pensiones y seguros
-          const rescueIns = forcedPensionRescue(individualPensions, 'pensionIns', pensionAccess, cPensionInsAvail, neededNet, marginalRate);
+          const rescates = { bruto: 0, neto: 0 };
+          const rescueIns = forcedPensionRescue(individualPensions, 'pensionIns', pensionAccess, cPensionInsAvail, neededNet, irpfRescates);
           if (rescueIns) {
             capitalGainsTaxPaid += (rescueIns.gross - rescueIns.net);
+            rescates.bruto += rescueIns.gross; rescates.neto += rescueIns.net;
             cPensionInsAvail = rescueIns.avail;
             cPensionIns = rescueIns.categoryTotal;
             pensionRescuedThisYear += rescueIns.gross;
@@ -9887,9 +9897,10 @@ if (totalInvestableAvailable >= 0) {
             neededNet = Math.max(0, neededNet - rescueIns.net);
           }
 
-          const rescuePens = forcedPensionRescue(individualPensions, 'pensions', pensionAccess, cPensionsAvail, neededNet, marginalRate);
+          const rescuePens = forcedPensionRescue(individualPensions, 'pensions', pensionAccess, cPensionsAvail, neededNet, irpfRescates);
           if (rescuePens) {
             capitalGainsTaxPaid += (rescuePens.gross - rescuePens.net);
+            rescates.bruto += rescuePens.gross; rescates.neto += rescuePens.net;
             cPensionsAvail = rescuePens.avail;
             cPensions = rescuePens.categoryTotal;
             pensionRescuedThisYear += rescuePens.gross;
@@ -9952,6 +9963,8 @@ if (totalInvestableAvailable >= 0) {
             ? `<div class="text-[12px] text-amber-300 mt-0.5 whitespace-nowrap" title="Tu elección no tenía saldo suficiente este año, así que el déficit se&#10;cubrió con las siguientes fuentes en el orden de la cascada.">➜ usado: ${unexpected.map(k => SOURCE_NAMES[k]).join(' + ')}</div>`
             : '';
 
+          // Lo que de verdad se ha pagado si se ha rescatado algo; si no, lo que costarían los primeros 10.000 €.
+          const pctTaxPens = fmtNumber(100 * (rescates.bruto > 0 ? 1 - rescates.neto / rescates.bruto : irpfRescates.sube(10000, 1) / 10000), 1);
           labelOptPensIns = sourceLabel('Seguro Jubilación', { balance: cPensionInsAvail, taxPct: pctTaxPens, used: withdrawnAmountsBySource.pensionIns, locked: !isPensionAccessible });
           labelOptPens = sourceLabel('Plan Pensiones', { balance: cPensionsAvail, taxPct: pctTaxPens, used: withdrawnAmountsBySource.pensions, locked: !isPensionAccessible });
         }
@@ -9982,9 +9995,6 @@ let totalREAtYearEnd = 0;
         buysThisYear.forEach(b => {
           totalBoughtValueThisYear += soloShare(b) * b.priceTodayEUR * Math.pow(1 + (isLand(b) ? inflationRate : propertyInflationRate), i);
         });
-
-        // Revalorización pura por inflación sobre los inmuebles en cartera
-        const reReval = (startRealEstateVal * propertyInflationRate * yearFrac);
 
         applyLotsReturn(growthLots, growthReval);
         applyLotsReturn(divLots, divReval);
@@ -10157,15 +10167,14 @@ capTaxesPaid: capitalGainsTaxPaid,
         // generan (lo que sube la cuota respecto a no tenerlas). Las temporales NO cuentan: el
         // criterio FIRE mira un solo año, y una renta que se acaba daría una edad que no se sostiene.
         // La pública tampoco cuenta (depende del Estado y de la casilla de Parámetros).
-        const lifePenNet = (() => {
-          const neto = (life, lifeTax, parts, taxWith) => {
-            if (!(life > 0)) return 0;
-            return Math.max(0, life - Math.max(0, taxWith - irpfAnioFraccionado(yearFrac, { ...parts, work: Math.max(0, parts.work - lifeTax) }, ccaa)));
-          };
-          return neto(otherPen.lifeP1, otherPen.lifeTaxP1, parts1, tax1)
-            + neto(otherPen.lifeP2, otherPen.lifeTaxP2, parts2, tax2);
-        })();
-        const passiveMonthly = (totalNetDivAndInterests + netRentalDirect + lifePenNet) / (12 * yearFrac);
+        // El alquiler también llega neto: a los dos se les quita lo que suben el IRPF del año.
+        const pasivoNeto = (pension, tributa1, tributa2) => {
+          const sube = (parts, con, tributa) => (parts.rental > 0 || tributa > 0)
+            ? Math.max(0, con - irpfAnioFraccionado(yearFrac, { ...parts, rental: Math.min(0, parts.rental), work: Math.max(0, parts.work - tributa) }, ccaa)) : 0;
+          return totalNetDivAndInterests + Math.max(0, netRentalDirect + pension - sube(parts1, tax1, tributa1) - (hasPartner ? sube(parts2, tax2, tributa2) : 0));
+        };
+        const rentaPasiva = pasivoNeto(otherPen.lifeP1 + otherPen.lifeP2, otherPen.lifeTaxP1, otherPen.lifeTaxP2);
+        const passiveMonthly = rentaPasiva / (12 * yearFrac);
         const livingMonthly = baseOutflows / (12 * yearFrac);
         if (!fireAgeAchieved && passiveMonthly >= livingMonthly) fireAgeAchieved = ageP1;
 
@@ -10176,13 +10185,7 @@ capTaxesPaid: capitalGainsTaxPaid,
         // si con ellas se cubre el gasto y sin las temporales no. Sin temporales activas ese año, no
         // hay nada que comparar.
         if (otherPen.total - otherPen.lifeP1 - otherPen.lifeP2 > 0) {
-          const netoTodas = (total, taxable, parts, taxWith) => {
-            if (!(total > 0)) return 0;
-            return Math.max(0, total - Math.max(0, taxWith - irpfAnioFraccionado(yearFrac, { ...parts, work: Math.max(0, parts.work - taxable) }, ccaa)));
-          };
-          const passiveConTemporales = (totalNetDivAndInterests + netRentalDirect
-            + netoTodas(otherPen.p1, otherPen.taxP1, parts1, tax1)
-            + netoTodas(otherPen.p2, otherPen.taxP2, parts2, tax2)) / (12 * yearFrac);
+          const passiveConTemporales = pasivoNeto(otherPen.p1 + otherPen.p2, otherPen.taxP1, otherPen.taxP2) / (12 * yearFrac);
           if (passiveConTemporales >= livingMonthly && !(passiveMonthly >= livingMonthly)) fireTempYears.push({ year, age: ageP1 });
         }
 
@@ -10228,7 +10231,7 @@ if (ageP1 <= chartMaxAge) {
           defPensData.push(totalPensions / infDiv);
           defREData.push(cRealEstate / infDiv);
 
-          passiveIncomeData.push((totalNetDivAndInterests + netRentalDirect + lifePenNet) / yearFrac);
+          passiveIncomeData.push(rentaPasiva / yearFrac);
           livingCostsData.push(baseOutflows / yearFrac);
         }
 
@@ -10287,10 +10290,12 @@ if (ageP1 <= chartMaxAge) {
         ].filter(Boolean).join('\n');
 
 // 14. Real Estate con desglose claro de revalorización, compras y desinversiones
+        // Lo que sube la cartera sale de los propios valores: cada inmueble puede llevar su porcentaje.
+        const reReval = cRealEstate - startRealEstateVal - totalBoughtValueThisYear + totalSoldValueThisYear;
         const reBalanceTooltipText = [
           `VALORACIÓN CARTERA INMOBILIARIA:`,
           `• Valoración al Cierre de ${exactPrevYearStr}: ${fmt(startRealEstateVal)}`,
-          `(+) Revalorización por Inflación (+${(inflationRate * 100).toFixed(1)}%${i === 0 ? ` x ${Math.round(yearFrac0 * 12)}m` : ''}): +${fmt(reReval)}`,
+          `(+) Revalorización${startRealEstateVal > 0 ? ` (${fmtNumber(reReval / startRealEstateVal * 100, 1)} % en ${i === 0 ? `${Math.round(yearFrac0 * 12)} meses` : 'el año'})` : ''}: ${reReval < 0 ? fmtMenos(-reReval) : '+' + fmt(reReval)}`,
           totalBoughtValueThisYear > 0 ? `(+) Nuevas Adquisiciones: +${fmt(totalBoughtValueThisYear)}` : '',
           totalSoldValueThisYear > 0 ? `(-) Desinversión por Venta: ${fmtMenos(totalSoldValueThisYear)}` : '',
           `----------------------------`,
@@ -13708,29 +13713,41 @@ function ponerEdadesAlDia(plan) {
     .filter(ev => Number(ev.year) >= guardado && Number(ev.year) < START_YEAR)
     .map(ev => `${ev.type === 'sell' ? 'venta' : 'compra'} de «${ev.name || (plan.assetsData || []).find(a => a.id === ev.assetId)?.name || 'sin nombre'}» en ${ev.year}`);
   const aviso = pasadas.length ? `\n\nEl plan tenía operaciones de un año que ya ha pasado y no se van a calcular: ${pasadas.join('; ')}. Si las hiciste, actualiza Activos y Pasivos.` : '';
-  if (!confirm(`Este plan se guardó en ${guardado} y ya estamos en ${START_YEAR}. Lleva las edades de entonces: si no se tocan, todo el plan se corre ${anios}, también el retiro.\n\n¿Sumo ${anios} a las edades, también a las de los hijos, y descuento ${anios} del trabajo actual?\n\nAceptar: el retiro y los cambios de trabajo siguen en el mismo año de antes.\nCancelar: se queda todo como está.${aviso}`)) return;
-  [1, 2].forEach(p => { if (plan.careers[p] && Number.isFinite(Number(plan.careers[p].age))) { plan.careers[p].age = Number(plan.careers[p].age) + d; correrVidaLaboral(plan.careers[p], d); } });
+  if (!confirm(`Este plan se guardó en ${guardado} y ya estamos en ${START_YEAR}. Lleva las edades de entonces: si no se tocan, todo el plan se corre ${anios}, también el retiro.\n\n¿Sumo ${anios} a las edades, también a las de los hijos, y descuento del trabajo actual el tiempo que ha pasado?\n\nAceptar: el retiro y los cambios de trabajo siguen en el mismo año de antes.\nCancelar: se queda todo como está.${aviso}`)) return;
+  // Las edades suman años enteros; las etapas de trabajo, el tiempo que ha pasado de verdad. Del 31 de
+  // diciembre al 1 de enero hay un año más y ni un día trabajado.
+  const real = Math.max(0, d + getRemainingYearFraction(new Date(plan.exportDate)) - getRemainingYearFraction());
+  [1, 2].forEach(p => { if (plan.careers[p] && Number.isFinite(Number(plan.careers[p].age))) { plan.careers[p].age = Number(plan.careers[p].age) + d; correrVidaLaboral(plan.careers[p], d, real, Number(plan.macro?.['retireAgeP' + p])); } });
   if (Array.isArray(plan.childrenAges)) plan.childrenAges = plan.childrenAges.map(a => Number(a) + d);
 }
 
-// Los años que han pasado se quitan de las primeras etapas y pasan a ser antigüedad, años cotizados y paro
-// acumulado. Sin esto, sumar solo la edad alargaba el trabajo actual y restaba cotización a la pensión.
-function correrVidaLaboral(c, d) {
+// El tiempo que ha pasado (`real`, en años) se quita de las primeras etapas y pasa a ser antigüedad y paro
+// acumulado; los años cotizados suman los que suma la edad (`d`), que es como los cuenta la pensión. Sin esto,
+// sumar solo la edad alargaba el trabajo actual y restaba cotización.
+function correrVidaLaboral(c, d, real = d, retiro = NaN) {
   const etapas = Array.isArray(c.stages) ? c.stages : [];
-  let paro = Number(c.paroInitMonths ?? 24) || 0, cotizados = Number(c.cotizados) || 0;
-  for (let quedan = d; quedan > 1e-9 && etapas.length;) {
+  let paro = Number(c.paroInitMonths ?? 24) || 0, cotizado = 0;
+  const antes = Number(c.age) - d, hasta = retiro > 0 && Number.isFinite(antes) ? Math.max(0, retiro - antes) : Infinity;
+  const sinTrabajo = (st) => { c.stages = [{ ...st, type: 'unemployed', years: 1, tenureBefore: 0 }]; };
+  for (let quedan = Math.min(real, hasta); quedan > 1e-9 && etapas.length;) {
     const st = etapas[0], total = Number(st.years) || 1, usados = Math.min(quedan, total);
     if (st.type === 'employed' || st.type === 'freelance') {
-      cotizados += usados; paro = Math.min(24, paro + 4 * usados);
+      cotizado += usados; paro = Math.min(24, paro + 4 * usados);
       if (st.type === 'employed') st.tenureBefore = (Number(st.tenureBefore) || 0) + usados;
-    } else { const pagado = Math.min(paro, usados * 12); paro -= pagado; cotizados += pagado / 12; }
+    } else { const pagado = Math.min(paro, usados * 12); paro -= pagado; cotizado += pagado / 12; }
     quedan -= usados;
-    // La última no se borra: una carrera sin etapas no es un plan válido.
-    if (total - usados > 1e-9) st.years = total - usados;
-    else if (etapas.length > 1) etapas.shift();
-    else break;
+    if (total - usados > 1e-6) { st.years = Math.round((total - usados) * 1e4) / 1e4; continue; }
+    // Una carrera sin etapas no es un plan válido: acabada la última, sin trabajo.
+    if (etapas.length === 1) { sinTrabajo(st); break; }
+    etapas.shift();
+    etapas[0].tenureBefore = 0; // la antigüedad de antes de hoy solo la traía el primer empleo
   }
-  c.cotizados = Math.round(cotizados * 100) / 100; c.paroInitMonths = Math.round(paro);
+  const trabaja = etapas.length > 0 && etapas[0].type !== 'unemployed';
+  const corrido = Math.min(real, hasta), sumado = corrido > 1e-9 ? cotizado * Math.min(d, hasta) / corrido : trabaja ? Math.min(d, hasta) : 0;
+  c.cotizados = Math.round(((Number(c.cotizados) || 0) + sumado) * 100) / 100;
+  c.paroInitMonths = Math.round(paro);
+  // Quien ya se había retirado no vuelve a trabajar medio año ni a cobrar el despido.
+  if (retiro > 0 && retiro < Number(c.age) && etapas.length) sinTrabajo(etapas[etapas.length - 1]);
 }
 
 function importData(e) {

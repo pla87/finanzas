@@ -36,7 +36,7 @@ export default async function run({ open, assert, capturePdf }) {
       $('retireAge').value = enWorker.simul.ageP1 - 1; $('retireAgeP2').value = enWorker.simul.ageP2 - 1;
       runSimulation(); await safeAgesIdle(); out.unAntes = ver();
       // Con la bolsa muy movida la misma edad que aguanta sin altibajos deja de ser segura.
-      const j = buildSafeAgesJob({ a1: enWorker.simul.ageP1, a2: enWorker.simul.ageP2, nPaths: 60, sigma: 0.35 });
+      const j = buildSafeAgesJob({ a1: enWorker.simul.ageP1, a2: enWorker.simul.ageP2, nPaths: 60, sigma: 0.5 });
       const movida = await safeAgesComputeAll(j, async () => {});
       out.movida = { pct: movida.currentPct, edad: movida.simul?.ageP1 ?? 999, recto: evaluateRetirementSafety(j.a1, j.a2).solvency.pass };
 

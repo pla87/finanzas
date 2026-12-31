@@ -66,6 +66,7 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `44-el-dinero-no-aparece` | Conservación: sin rentabilidades, el patrimonio sólo cambia por lo que entra y sale (devoluciones, compras, ventas con pérdida); alquiler y cuotas en su mes; edad segura con diferencia de edad |
 | `45-cuentas-aparte` | Los motores contra cuentas hechas aparte: cuadro de cuotas mes a mes, art. 20, mínimo personal sobre el ahorro, plusvalías por titular y apiladas, tope del paro por hijos, indemnización de 12 mensualidades, base reguladora con subida propia, inflación hasta el cierre |
 | `46-pantalla-y-cambio-de-anio` | Detalle de la deuda tras amortizar, vista previa de venta, compras futuras en Activos y Pasivos, plan guardado el año anterior (edades, trabajo, decisiones y operaciones viejas) |
+| `47-rescates-y-jubilacion` | IRPF de rescatar planes y seguros, pensión de quien se jubila sin trabajo, edad FIRE con alquileres, gastos de una compra del plan al venderla, colchón en un año de caída, plan que cambia de año |
 
 ## Dos detalles que conviene saber
 

@@ -68,7 +68,7 @@ export default async function run({ open, assert, near }) {
       escenario('despidoYHueco', [{}], 10, 6);
       escenario('tope', [{ salary: 60000 }], 10, 24);
       const directo = escenario('directo', [{}, { company: 'B', years: 20, endType: 'voluntary' }], 10, 24);
-      directo.layoff = { sal: (() => { const m = tip(START_YEAR + 3).match(/Tú \(P1\):[\s\S]*?Salario Base Dinerario: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; })(), sev: (() => { const m = tip(START_YEAR + 3).match(/Indemnización por Despido: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; })() };
+      directo.layoff = { sal: (() => { const m = tip(START_YEAR + 3).match(/P1 \(Tú\):[\s\S]*?Salario Base Dinerario: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; })(), sev: (() => { const m = tip(START_YEAR + 3).match(/Indemnización por Despido: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; })() };
       escenario('etapaParo', [{}, { type: 'unemployed', company: 'Paro', years: 2 }, { company: 'C', years: 20, endType: 'voluntary' }], 10, 24);
       escenario('voluntariaHueco', [{ endType: 'voluntary' }], 10, 24);
       escenario('voluntariaYParo', [{ endType: 'voluntary' }, { type: 'unemployed', company: 'Paro', years: 2 }, { company: 'C', years: 20, endType: 'voluntary' }], 10, 24);

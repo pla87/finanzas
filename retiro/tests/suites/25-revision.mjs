@@ -28,9 +28,9 @@ export default async function run({ open, assert, near, capturePdf }) {
             { id: 'c1', name: 'Caja', category: 'cash', owner, currency: 'EUR', value: 40000 * f, cashReturnPct: 1, capitalReturnPct: 0 },
             { id: 's1', name: 'Bolsa', category: 'stocks', owner, currency: 'EUR', value: 90000 * f, cashReturnPct: 1.5, capitalReturnPct: 5 },
             { id: 'b1', name: 'Renta fija', category: 'bonds', owner, currency: 'EUR', value: 20000 * f },
-            // El plan propio no se escala; el plan conjunto sí (cuenta el 50% sin pareja).
+            // El plan propio no se escala; el seguro conjunto sí (cuenta el 50% sin pareja).
             { id: 'p1', name: 'Plan', category: 'pensions', owner: 'p1', currency: 'EUR', value: 30000, capitalReturnPct: 4 },
-            { id: 'pj', name: 'Plan conjunto', category: 'pensions', owner, currency: 'EUR', value: 20000 * f, capitalReturnPct: 3 },
+            { id: 'pj', name: 'Seguro conjunto', category: 'pensionIns', owner, currency: 'EUR', value: 20000 * f, capitalReturnPct: 3 },
             { id: 're1', name: 'Casa', category: 'real_estate', owner, currency: 'EUR', value: 300000 * f, purchasePrice: 220000 * f, purchaseDate: '2018-01', useType: 'habitual', monthlyRent: 0, hasMaint: true, opexPct: 0 },
             { id: 're2', name: 'Piso', category: 'real_estate', owner, currency: 'EUR', value: 200000 * f, purchasePrice: 150000 * f, purchaseDate: '2020-01', useType: 'rented', monthlyRent: 1000 * f, opexPct: 10 },
             { id: 're3', name: 'Otro piso', category: 'real_estate', owner, currency: 'EUR', value: 160000 * f, purchasePrice: 120000 * f, purchaseDate: '2020-01', useType: 'rented', monthlyRent: 0, opexPct: 10 }

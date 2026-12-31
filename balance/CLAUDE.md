@@ -25,7 +25,7 @@ no es que falle, es que no encuentra ni un fichero.
 
 ```bash
 npm run dev      # desarrollo
-npm test         # 403 pruebas (node:test, sin dependencias)
+npm test         # 407 pruebas (node:test, sin dependencias)
 npm run build    # compilar a dist/
 npm run informe  # comprobar que el PDF dice lo mismo que la pantalla (necesita build)
 FUZZ_N=50000 npm test   # apretar el barrido aleatorio antes de tocar el motor
@@ -138,16 +138,19 @@ pareja ni hijos, 2 = pareja, N>=3 = pareja y N-2 hijos). Un fichero antiguo de R
 **Lo que Balance no usa, vuelve tal como llegó.** El principio es uno solo: abrir una copia de
 Retiro aquí y volver a guardarla no puede cambiarle nada a Retiro. Cinco sitios lo cumplen:
 - `macro` y `familyExpenses`: las claves que Balance no escribe ni lee con ningún nombre (edades
-  de retiro, comunidad, educación, precio del oro, destino de excedente y déficit, alquiler
+  de retiro, comunidad, etapas de educación, precio del oro, destino de excedente y déficit, alquiler
   imputado `rent_imputed`... unas 25 de `macro`) se guardan al importar en `retiroExtras`
   (persistido en localStorage, como `householdDetail`) y se devuelven al exportar. Se reemplazan
   sección a sección con cada fichero, y lo que Balance sí gestiona **manda siempre** sobre lo
   que traía el fichero. «Restaurar ejemplo» las borra.
 - Por inmueble, `opexPct` y `hasMaint` están en `CAMPOS_SOLO_DE_RETIRO`: se conservan y se
-  devuelven. **El cálculo de Balance no usa el `opexPct` del inmueble**, sigue usando el de
-  Parámetros: usarlo dejaría muerto ese campo para todo lo que venga de Retiro. La excepción
-  deliberada es `hasMaint`, que solo se conserva en un inmueble vacío (en los demás lo decide el
-  uso, y un valor de cuando era otra cosa no puede ganar).
+  devuelven. Un `opexPct` igual al general no se guarda como propio, para no dejar muerto el campo
+  de Parámetros en todo lo que venga de Retiro. La excepción deliberada es `hasMaint`, que solo se
+  conserva en un inmueble vacío (en los demás lo decide el uso, y un valor de cuando era otra cosa
+  no puede ganar).
+- Una rentabilidad **sin marca o con `…Coupled: true`** sigue en Retiro al valor general de sus
+  Parámetros, no al número que hay al lado. Al importar se escribe ese general; al exportar, la
+  marca se deduce de nuevo, y solo un `false` se respeta siempre.
 - `otherPensions` (pensiones que no son de jubilación: orfandad, viudedad...) son de Retiro y
   **no son patrimonio**: Balance no las muestra ni las cuenta en nada, el motor da lo mismo con
   y sin ellas. Al importar se guardan tal cual (copia profunda, solo objetos, máximo 50) dentro

@@ -313,7 +313,7 @@ test('los ids duplicados de un fichero se reasignan', () => {
 });
 
 test('las rentabilidades y los tipos de un fichero ajeno entran con rango', () => {
-  const [a] = deserializeAssets([{ id: 'x', name: 'A', category: 'cash', value: 1, cashReturnPct: 1e21, capitalReturnPct: -500 }], DEFAULT_MACRO_PARAMS);
+  const [a] = deserializeAssets([{ id: 'x', name: 'A', category: 'divStocks', value: 1, cashReturnPct: 1e21, cashReturnCoupled: false, capitalReturnPct: -500, capitalReturnCoupled: false }], DEFAULT_MACRO_PARAMS);
   assert.equal(a.cashReturnPct, 1000);
   assert.equal(a.capitalReturnPct, -100);
   const [l] = deserializeLiabilities([{ id: 'y', name: 'D', subcategory: 'short_term', value: 1, interestRatePct: 1e21 }]);

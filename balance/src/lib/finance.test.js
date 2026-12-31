@@ -329,16 +329,16 @@ test('importar: divStocks del formato antiguo vuelve a la categoría de acciones
 // Un activo de cada categoría, con los campos tal como los escribe Retiro: el
 // cupón de la renta fija va en `capitalReturnPct`, porque allí se reinvierte.
 const ACTIVOS_DE_RETIRO = [
-  { id: 'r1', name: 'Cuenta', category: 'cash', owner: 'p1', currency: 'EUR', value: 9000, cashReturnPct: 1.5, useReturnPct: 0, capitalReturnPct: 0 },
+  { id: 'r1', name: 'Cuenta', category: 'cash', owner: 'p1', currency: 'EUR', value: 9000, cashReturnPct: 1.5, cashReturnCoupled: false, useReturnPct: 0, capitalReturnPct: 0 },
   { id: 'r2', name: 'Indexado', category: 'stocks', owner: 'p1', currency: 'EUR', value: 40000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 6, capitalReturnCoupled: false },
-  { id: 'r3', name: 'Dividendos', category: 'divStocks', owner: 'p2', currency: 'USD', value: 15000, cashReturnPct: 3.5, useReturnPct: 0, capitalReturnPct: 2.5 },
-  { id: 'r4', name: 'Bonos', category: 'bonds', owner: 'joint', currency: 'EUR', value: 20000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 3.2, capitalReturnCoupled: true },
+  { id: 'r3', name: 'Dividendos', category: 'divStocks', owner: 'p2', currency: 'USD', value: 15000, cashReturnPct: 3.5, cashReturnCoupled: false, useReturnPct: 0, capitalReturnPct: 2.5, capitalReturnCoupled: false },
+  { id: 'r4', name: 'Bonos', category: 'bonds', owner: 'joint', currency: 'EUR', value: 20000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 3.2, capitalReturnCoupled: false },
   { id: 'r5', name: 'Ligados a inflación', category: 'tips', owner: 'p1', currency: 'EUR', value: 12000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 3 },
   { id: 'r6', name: 'Oro', category: 'gold', owner: 'joint', currency: 'EUR', value: 5000, grams: 50, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 2 },
   { id: 'r7', name: 'Piso', category: 'real_estate', owner: 'joint', currency: 'EUR', value: 250000, useType: 'habitual', monthlyRent: 1000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 2, purchaseDate: '2015-06' },
   { id: 'r8', name: 'Plan', category: 'pensions', owner: 'p1', isActivePP: true, currency: 'EUR', value: 30000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 4 },
   { id: 'r9', name: 'Seguro', category: 'pensionIns', owner: 'p2', currency: 'EUR', value: 8000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 6 },
-  { id: 'r10', name: 'Coche', category: 'tangibles', owner: 'p1', currency: 'EUR', value: 18000, cashReturnPct: -2, useReturnPct: 4, capitalReturnPct: -10 }
+  { id: 'r10', name: 'Coche', category: 'tangibles', owner: 'p1', currency: 'EUR', value: 18000, cashReturnPct: -2, useReturnPct: 4, capitalReturnPct: -10, capitalReturnCoupled: false }
 ];
 
 test('Retiro: ninguna de sus diez categorías entra como liquidez si no lo es', () => {
@@ -365,7 +365,7 @@ test('Retiro: el cupón de la renta fija entra como renta, no como revalorizaci�
 });
 
 test('Retiro → Balance → Retiro: cada activo vuelve con su categoría, su valor, sus rentabilidades y su titular', () => {
-  const state = { ...SAMPLE_STATE, assets: parseImportPayload({ assetsData: ACTIVOS_DE_RETIRO }).assets };
+  const state = { ...SAMPLE_STATE, macroParams: DEFAULT_MACRO_PARAMS, assets: parseImportPayload({ assetsData: ACTIVOS_DE_RETIRO }).assets };
   const salida = JSON.parse(JSON.stringify(buildExportPayload(state))).assetsData;
   ACTIVOS_DE_RETIRO.forEach((orig, i) => {
     const vuelta = salida[i];
@@ -592,7 +592,7 @@ test('importar: un porcentaje negativo sí se respeta', () => {
   // El arreglo es solo para los importes: un activo que se deprecia tiene
   // revalorización negativa, y el efectivo llegó a tener tipos por debajo de
   // cero. Eso son datos, no errores.
-  const [a] = deserializeAssets([{ id: 'a1', name: 'Coche', category: 'tangibles', value: 20000, capitalReturnPct: -12 }], DEFAULT_MACRO_PARAMS);
+  const [a] = deserializeAssets([{ id: 'a1', name: 'Coche', category: 'tangibles', value: 20000, capitalReturnPct: -12, capitalReturnCoupled: false }], DEFAULT_MACRO_PARAMS);
   assert.equal(a.capitalReturnPct, -12);
 });
 

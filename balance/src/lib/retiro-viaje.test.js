@@ -448,3 +448,47 @@ test('la rentabilidad escrita aquí es la que usa Retiro, y la de allí vuelve c
   const oro = { ...base, id: 'o', name: 'Oro', subcategory: 'stocks', stockClass: 'gold', stockType: 'fund', cashReturnPct: 0, capitalReturnPct: 5, capitalReturnCoupled: false };
   assert.equal(syncAssetRatesToMacro([oro], macroParams)[0].capitalReturnPct, 5, 'la propia no se pisa');
 });
+
+test('lo vinculado en Retiro entra con el valor general, no con el número que quedó guardado', () => {
+  const act = (o) => ({ currency: 'EUR', value: 15000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0, cashReturnCoupled: true, capitalReturnCoupled: true, ...o });
+  const f = { hasPartner: false, childrenAges: [], liabilitiesData: [], macro: { cashYield: 0, bondYield: 4 }, assetsData: [
+    act({ id: 'c', name: 'Cuenta', category: 'cash', cashReturnPct: 1.5 }),
+    act({ id: 'd', name: 'Depósito', category: 'cash', cashReturnPct: 2.5, cashReturnCoupled: false }),
+    act({ id: 'b', name: 'Bono', category: 'bonds', capitalReturnPct: 3 })] };
+  const r = parseImportPayload(f, {});
+  assert.deepEqual(r.assets.map(a => a.cashReturnPct), [0, 2.5, 4]);
+  const vuelta = buildExportPayload({ ...r, expenses: {}, baseCurrency: 'EUR', exchangeRates: {} });
+  assert.deepEqual(vuelta.assetsData.map(a => [a.cashReturnPct, a.capitalReturnPct]), [[0, 0], [2.5, 0], [0, 4]]);
+  assert.deepEqual(vuelta.assetsData.map(a => a.cashReturnCoupled).slice(0, 2), [true, false]);
+  // Si aquí se cambia el general y el bono se queda en su 4 %, deja de estar vinculado.
+  const otro = buildExportPayload({ ...r, macroParams: { ...r.macroParams, bondYieldPct: 5 }, expenses: {}, baseCurrency: 'EUR', exchangeRates: {} });
+  assert.deepEqual([otro.assetsData[2].capitalReturnPct, otro.assetsData[2].capitalReturnCoupled], [4, false]);
+});
+
+test('un piso alquilado sin renta escrita y con % propio conserva su alquiler', () => {
+  const piso = { id: 'p', name: 'Piso', category: 'real_estate', currency: 'EUR', value: 200000, monthlyRent: 0, useType: 'rented', opexPct: 20, cashReturnPct: 4, cashReturnCoupled: false };
+  const r = parseImportPayload({ hasPartner: false, childrenAges: [], assetsData: [piso], liabilitiesData: [], macro: { reOpex: 15 } }, {});
+  assert.equal(r.assets[0].monthlyRent, 833.33); // 8.000 € netos al año con un 20 % de gastos
+  const v = buildExportPayload({ ...r, expenses: {}, baseCurrency: 'EUR', exchangeRates: {} }).assetsData[0];
+  assert.deepEqual([v.monthlyRent, v.opexPct], [833.33, 20]);
+});
+
+test('la comunidad: la que falta aquí es la estatal, y manda el último cambio en cualquiera de las dos', () => {
+  const base = { ...DEFAULT_MACRO_PARAMS, wealthTaxRegion: 'madrid' };
+  assert.equal(deserializeMacro({ ccaa: 'galicia' }, base).wealthTaxRegion, 'estatal');
+  assert.equal(deserializeMacro({}, base).wealthTaxRegion, 'madrid');
+  const viaje = (macro, region) => {
+    const r = parseImportPayload({ hasPartner: false, childrenAges: [], assetsData: [], liabilitiesData: [], macro }, {});
+    return buildExportPayload({ ...r, macroParams: { ...r.macroParams, ...(region ? { wealthTaxRegion: region } : {}) }, assets: [], liabilities: [], expenses: {}, baseCurrency: 'EUR', exchangeRates: {} }).macro;
+  };
+  const m = viaje({ ccaa: 'madrid' });
+  assert.equal(deserializeMacro({ ...m, ccaa: 'catalunya' }).wealthTaxRegion, 'cataluna', 'cambiada en Retiro');
+  assert.equal(viaje({ ccaa: 'madrid' }, 'cataluna').ccaa, 'catalunya', 'cambiada aquí');
+  const estatal = viaje({ ccaa: 'madrid' }, 'estatal');
+  assert.deepEqual([estatal.ccaa, deserializeMacro(estatal).wealthTaxRegion], ['madrid', 'estatal']);
+});
+
+test('una cuenta con una revalorización escondida entra sin ella', () => {
+  const [caja] = deserializeAssets([{ id: 'c', name: 'Cuenta', category: 'cash', value: 1000, cashReturnPct: 1, cashReturnCoupled: false, capitalReturnPct: 6, useReturnPct: 2 }], {}, {}, 0);
+  assert.deepEqual([caja.cashReturnPct, caja.capitalReturnPct, caja.useReturnPct], [1, 0, 0]);
+});

@@ -242,6 +242,8 @@ html, body {
 }
 
 @media print {
+  /* El margen de la hoja sigue a color-scheme: en oscuro salía negro. */
+  html, html[data-theme] { color-scheme: light !important; }
   /* El informe se maqueta en A4 con el tamaño de siempre. */
   :root { --text-xs: .75rem; }
   @page {

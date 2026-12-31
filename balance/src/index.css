@@ -35,7 +35,7 @@ html[data-theme="light"] {
   --brand-cardInner: 248 250 252;
   --brand-border: 203 213 225;
   --brand-accent: 37 99 235;
-  --brand-emerald: 5 150 105;
+  --brand-emerald: 4 120 87;
   --brand-amber: 217 119 6;
   --brand-textMuted: 100 116 139;
   --brand-text: 15 23 42;
@@ -46,6 +46,8 @@ html[data-theme="light"] {
    funciona porque `rgb(var(...))` resuelve a un color de verdad antes de que
    color-mix lo use; una referencia a variable «pelada» no serviría. */
 @theme {
+  /* Un punto más que el 12 px de serie: se usa en escritorio, a la distancia de un monitor. */
+  --text-xs: .8125rem;
   --color-brand-bg: rgb(var(--brand-bg));
   --color-brand-card: rgb(var(--brand-card));
   --color-brand-cardInner: rgb(var(--brand-cardInner));
@@ -79,7 +81,7 @@ body {
    no hace falta reservarle hueco arriba como al aviso de móvil de antes. */
 .manual-banner {
   display: flex; align-items: center; justify-content: center; gap: .375rem;
-  padding: .3rem .75rem; font-size: 11px; line-height: 1.25; font-weight: 600;
+  padding: .3rem .75rem; font-size: 13px; line-height: 1.25; font-weight: 600;
   color: rgb(var(--brand-accent)); background-color: rgb(var(--brand-accent) / .08);
   border-bottom: 1px solid rgb(var(--brand-accent) / .3);
   text-decoration: none; transition: background-color .15s;
@@ -182,6 +184,47 @@ html[data-theme="light"] .mobile-modal-ok { color: #ffffff; }
 @media (min-width: 640px) { .mobile-modal { display: none !important; } }
 @media print { .manual-banner, .mobile-ribbon, .mobile-modal { display: none !important; } }
 
+/* Selector de mes. El del navegador sale en el idioma del sistema, y en oscuro su icono no se veía.
+   Este bloque es igual en pacolucena.com/retiro (index.html). */
+.mes { position: relative; }
+.mes-boton {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%;
+  min-height: 2.45rem; padding: .5rem .625rem; border: 1px solid rgb(var(--brand-border)); border-radius: .5rem;
+  background: rgb(var(--brand-bg)); color: rgb(var(--brand-text)); font: inherit; text-align: left; cursor: pointer;
+}
+.mes-boton svg { width: 1.1em; height: 1.1em; flex-shrink: 0; color: rgb(var(--brand-accent)); }
+.mes-panel {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; width: 17rem; padding: .75rem;
+  border: 1px solid rgb(var(--brand-border)); border-radius: .75rem; background: rgb(var(--brand-card));
+  box-shadow: 0 12px 32px rgb(0 0 0 / .4);
+}
+.mes-panel[hidden] { display: none; }
+.mes-anio { display: flex; align-items: center; gap: .375rem; margin-bottom: .625rem; }
+.mes-anio input { flex: 1; min-width: 0; padding: .375rem; border: 1px solid rgb(var(--brand-border)); border-radius: .375rem; background: rgb(var(--brand-bg)); color: inherit; font: inherit; font-weight: 700; text-align: center; }
+.mes-anio button, .mes-rejilla button { border: 1px solid transparent; border-radius: .375rem; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mes-anio button { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
+.mes-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
+.mes-rejilla button { padding: .5rem 0; text-transform: capitalize; }
+.mes-anio button:hover, .mes-rejilla button:hover { background: rgb(var(--brand-accent) / .15); }
+.mes-rejilla button[aria-pressed="true"] { background: rgb(var(--brand-accent)); color: #ffffff; font-weight: 700; }
+/* En esta ficha el campo va a la izquierda: el panel se abre hacia la derecha. */
+.mes-panel { left: 0; right: auto; }
+html[data-theme="light"] .mes-boton { background: #ffffff; border-color: #94a3b8; color: #0f172a; }
+
+/* Asa para arrastrar filas y fichas. */
+.asa { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 0; border-radius: .375rem; background: none; color: rgb(var(--brand-textMuted)); font-size: 1.125rem; line-height: 1; cursor: grab; touch-action: none; }
+.asa:hover { background: rgb(var(--brand-accent) / .15); color: rgb(var(--brand-accent)); }
+.arrastrando { opacity: .85; background: rgb(var(--brand-accent) / .18) !important; box-shadow: 0 0 0 2px rgb(var(--brand-accent)); }
+/* En una tabla, las celdas traen su fondo y la primera columna va fija por encima: la fila que se
+   mueve tiene que taparlas, o se leían dos filas a la vez. */
+tr.arrastrando { position: relative; z-index: 30; opacity: 1; }
+tr.arrastrando > td { background: color-mix(in srgb, rgb(var(--brand-accent)) 18%, rgb(var(--brand-card))) !important; }
+body.hay-arrastre, body.hay-arrastre * { cursor: grabbing !important; user-select: none; }
+
+/* Los controles del propio navegador (listas, casillas, barras) siguen al tema. */
+html { color-scheme: dark; accent-color: rgb(var(--brand-accent)); }
+html[data-theme="light"] { color-scheme: light; }
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -198,6 +241,8 @@ html, body {
 }
 
 @media print {
+  /* El informe se maqueta en A4 con el tamaño de siempre. */
+  :root { --text-xs: .75rem; }
   @page {
     size: A4 portrait;
     margin: 8mm 11mm 8mm 11mm;

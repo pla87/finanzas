@@ -13,7 +13,7 @@
 // al idioma de la interfaz.
 
 import {
-  calculateRealEstateReturns,
+  rendimientosDeInmueble,
   assetAnnualCashflow,
   assetSavingsIncome,
   effectiveSavingsTaxPct,
@@ -104,7 +104,7 @@ export function computeBalance({
     let itemCashPct = Number(a.cashReturnPct) || 0;
 
     if (a.subcategory === 'real_estate') {
-      const reReturns = calculateRealEstateReturns(a.value, a.monthlyRent, a.useType || 'habitual', macroParams);
+      const reReturns = rendimientosDeInmueble(a, macroParams);
       itemCashPct = reReturns.cashReturnPct;
       itemUsePct = reReturns.useReturnPct;
       itemCapPct = reReturns.capitalReturnPct;

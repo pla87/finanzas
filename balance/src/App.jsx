@@ -5,7 +5,8 @@ import {
   paymentForBalance,
   calculateFamilyLoanPayment,
   calculateFamilyLoanMonths,
-  calculateRealEstateReturns,
+  rendimientosDeInmueble,
+  alEditarActivo,
   USO_VIVIENDA_HABITUAL_PCT,
   assetAnnualCashflow,
   resolveLiability,
@@ -39,7 +40,8 @@ import {
   hogarExcedeRetiro,
   conRendimientosCalculados,
   restoreDeleted,
-  listaDeObjetos
+  listaDeObjetos,
+  numeroOr
 } from './lib/finance.js';
 import { buildAudit } from './lib/audit.js';
 import { computeBalance, entradaAuditoria } from './lib/engine.js';
@@ -54,6 +56,8 @@ import {
 import { TooltipProvider, Tooltip } from './components/Tooltip.jsx';
 import { TabHeader } from './components/TabHeader.jsx';
 import { LocaleContext, FormattedNumberInput } from './components/NumberInput.jsx';
+import { MonthPicker } from './components/MonthPicker.jsx';
+import { DragHandle } from './components/DragHandle.jsx';
 import { ContactEmailButton } from './components/ContactEmail.jsx';
 import { COUNTRY_PRESETS, isPresetBasket } from './lib/presets.js';
 
@@ -108,8 +112,8 @@ return (
     </svg>
     {total > 0 && (
       <div className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center shadow-inner pointer-events-none">
-        <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Total</span>
-        <span className="text-[11px] font-black font-mono">{formatCurrency(total)}</span>
+        <span className="text-[12px] uppercase font-bold text-slate-500 dark:text-slate-400">Total</span>
+        <span className="text-[13px] font-black font-mono">{formatCurrency(total)}</span>
       </div>
     )}
   </div>
@@ -126,7 +130,7 @@ return (
           </div>
           <div className="text-right font-mono flex-shrink-0">
             <span className="font-bold">{formatCurrency(item.value)}</span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-1.5 font-sans">({pct.toFixed(1)}%)</span>
+            <span className="text-[13px] text-slate-500 dark:text-slate-400 ml-1.5 font-sans">({pct.toFixed(1)}%)</span>
           </div>
         </div>
       );
@@ -590,49 +594,15 @@ function App() {
     }
   };
 
-  // --- UP / DOWN SORTING HELPERS ---
-    const moveAsset = (idx, direction, subcategory) => {
-    const subItems = assets.filter(a => a.subcategory === subcategory);
-    const targetIdx = idx + direction;
-    if (targetIdx < 0 || targetIdx >= subItems.length) return;
+  // Reordenar dentro de una categoría: los demás huecos de la lista no se tocan.
+  const moverEnCategoria = (setList, subcategory) => (from, to) => setList(list => {
+    const sub = list.filter(x => x.subcategory === subcategory);
+    if (to < 0 || to >= sub.length) return list;
+    sub.splice(to, 0, ...sub.splice(from, 1));
+    let k = 0;
+    return list.map(x => (x.subcategory === subcategory ? sub[k++] : x));
+  });
 
-    const reorderedSub = [...subItems];
-    const [movedItem] = reorderedSub.splice(idx, 1);
-    reorderedSub.splice(targetIdx, 0, movedItem);
-
-    let subIdx = 0;
-    const newAssets = assets.map(a => {
-      if (a.subcategory === subcategory) {
-        const item = reorderedSub[subIdx];
-        subIdx++;
-        return item;
-      }
-      return a;
-    });
-    setAssets(newAssets);
-  };
-
-  const moveLiability = (idx, direction, subcategory) => {
-    const subItems = liabilities.filter(l => l.subcategory === subcategory);
-    const targetIdx = idx + direction;
-    if (targetIdx < 0 || targetIdx >= subItems.length) return;
-
-    const reorderedSub = [...subItems];
-    const [movedItem] = reorderedSub.splice(idx, 1);
-    reorderedSub.splice(targetIdx, 0, movedItem);
-
-    let subIdx = 0;
-    const newLiabs = liabilities.map(l => {
-      if (l.subcategory === subcategory) {
-        const item = reorderedSub[subIdx];
-        subIdx++;
-        return item;
-      }
-      return l;
-    });
-    setLiabilities(newLiabs);
-  };
-  
   const [showShareModal, setShowShareModal] = useState(false);
   const [copiedNotification, setCopiedNotification] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -686,7 +656,8 @@ function App() {
     // offsetParent es null aunque el elemento se vea perfectamente.
     ) : []).filter(el => el.getClientRects().length > 0);
 
-    const first = focusables()[0];
+    // El primer campo, no la ✕ de la cabecera: con ella, pulsar Espacio nada más abrir cerraba la ficha.
+    const first = focusables().find(el => ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) || focusables()[0];
     if (first) first.focus();
 
     const trap = (e) => {
@@ -963,8 +934,10 @@ const applyCountryPreset = () => {
       next = { ...next, stockType: 'fund', cashReturnPct: Number(macroParams.bondYieldPct) || 0, capitalReturnPct: 0 };
     } else if (stockClass === 'tips' || stockClass === 'gold') {
       [next] = syncAssetRatesToMacro([{ ...next, stockType: 'fund' }], macroParams);
-    } else if (!era) {
-      next = { ...next, cashReturnPct: Number(macroParams.refDividendYieldPct) || 0, capitalReturnPct: macroParams.stockGrowthPct };
+    } else if (!era || !next.ticker) {
+      // Lo que reparte un fondo de dividendo no lo crece: con los dos enteros rendía un 9 %.
+      const reparto = stockClass === 'dividend' ? Number(macroParams.refDividendYieldPct) || 0 : 0;
+      next = { ...next, cashReturnPct: reparto, capitalReturnPct: Math.max(0, (Number(macroParams.stockGrowthPct) || 0) - reparto) };
     }
     setEditingAsset(next);
   };
@@ -1024,12 +997,7 @@ const applyCountryPreset = () => {
       // El suelo no se alquila ni se habita: un alquiler que quedara de
       // cuando era otro uso no significa nada.
       if (assetToSave.useType === 'land') assetToSave.monthlyRent = 0;
-      const returns = calculateRealEstateReturns(
-        assetToSave.value,
-        assetToSave.monthlyRent,
-        assetToSave.useType || 'habitual',
-        macroParams
-      );
+      const returns = rendimientosDeInmueble(assetToSave, macroParams);
       assetToSave.cashReturnPct = returns.cashReturnPct;
       assetToSave.useReturnPct = returns.useReturnPct;
       assetToSave.capitalReturnPct = returns.capitalReturnPct;
@@ -1038,7 +1006,7 @@ const applyCountryPreset = () => {
     if (isNewAsset) {
       setAssets([...assets, { ...assetToSave, id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) }]);
     } else {
-      setAssets(assets.map(a => a.id === assetToSave.id ? assetToSave : a));
+      setAssets(assets.map(a => a.id === assetToSave.id && assetToSave.subcategory !== 'real_estate' ? alEditarActivo(a, assetToSave) : a.id === assetToSave.id ? assetToSave : a));
     }
     setEditingAsset(null);
   };
@@ -1299,7 +1267,7 @@ if (liabilityToSave.subcategory === 'personal_loans') {
     modalBg: `bg-brand-card border-brand-border text-brand-text${isDark ? '' : ' shadow-2xl'}`,
     // El campo va sobre el fondo de la página, no sobre el de la tarjeta:
     // así se hunde en vez de flotar, que es como se ven en retiro.
-    input: `bg-brand-bg border-brand-border text-brand-text focus:border-brand-accent outline-none${isDark ? '' : ' font-semibold shadow-sm'}`,
+    input: `${isDark ? 'bg-brand-bg border-brand-border' : 'bg-white border-slate-400'} text-brand-text focus:border-brand-accent outline-none${isDark ? '' : ' font-semibold shadow-sm'}`,
     textMuted: `text-brand-textMuted${isDark ? '' : ' font-medium'}`,
     textTitle: 'text-brand-text font-bold',
     btnSecondary: 'bg-brand-cardInner hover:bg-brand-border text-brand-text',
@@ -1363,7 +1331,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
         <div className="mobile-ribbon no-print" aria-hidden="true"><span>{t.mobile_ribbon}</span></div>
 
         {/* HEADER */}
-        <header className={`max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center pb-5 border-b ${themeClasses.headerBorder} gap-4 w-full`}>
+        <header className={`max-w-[100rem] mx-auto flex flex-col md:flex-row justify-between items-start md:items-center pb-5 border-b ${themeClasses.headerBorder} gap-4 w-full`}>
           <div>
             <h1 className={`text-2xl md:text-3xl font-bold tracking-tight ${themeClasses.textTitle} flex items-center gap-3 flex-wrap`}>
               <span className="bg-brand-emerald text-brand-bg px-2 py-0.5 rounded text-sm font-black">FIRE</span>
@@ -1454,44 +1422,44 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
         </header>
 
         {/* KPIS MACRO */}
-        <section className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 my-6">
+        <section className="max-w-[100rem] mx-auto grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 my-6">
         <div className={`border p-3.5 sm:p-4 rounded-xl ${themeClasses.card}`}>
             <Tooltip text={t.tt_net_worth}>
-              <span className={`text-[11px] sm:text-xs font-bold ${themeClasses.textMuted} uppercase tracking-wider font-sans`}>{t.kpi_net_worth} ⓘ</span>
+              <span className={`text-xs font-bold ${themeClasses.textMuted} font-sans`}>{t.kpi_net_worth} ⓘ</span>
             </Tooltip>
             <div className={`text-xl sm:text-2xl font-extrabold ${themeClasses.textTitle} mt-1`}>{formatCurrencyCompact(calculations.netWorth)}</div>
             <Tooltip text={t.tt_roe}>
               {/* Con patrimonio neto negativo o nulo el ROE no existe (el motor lo deja en 0): un
                   «▲ 0 %» en verde decía que todo iba bien justo cuando no se puede medir. */}
               {calculations.netWorth > 0 ? (
-                <span className={`text-[11px] sm:text-xs font-bold font-sans ${calculations.roe < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                <span className={`text-xs font-bold font-sans ${calculations.roe < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                   {calculations.roe < 0 ? '▼' : '▲'} ROE {formatNumber(calculations.roe)}% {t.kpi_roe_suffix}
                 </span>
               ) : (
-                <span className={`text-[11px] sm:text-xs font-bold font-sans ${themeClasses.textMuted}`}>ROE — {t.kpi_roe_suffix}</span>
+                <span className={`text-xs font-bold font-sans ${themeClasses.textMuted}`}>ROE — {t.kpi_roe_suffix}</span>
               )}
             </Tooltip>
           </div>
 
           <div className={`border p-3.5 sm:p-4 rounded-xl ${themeClasses.card}`}>
-            <span className={`text-[11px] sm:text-xs font-bold ${themeClasses.textMuted} uppercase tracking-wider font-sans`}>{t.kpi_assets_debt}</span>
+            <span className={`text-xs font-bold ${themeClasses.textMuted} font-sans`}>{t.kpi_assets_debt}</span>
             <div className={`text-xl sm:text-2xl font-extrabold ${themeClasses.textTitle} mt-1`}>{formatCurrencyCompact(calculations.totalAssets)}</div>
-            <span className={`text-[11px] sm:text-xs ${themeClasses.textMuted} font-sans`}>{t.kpi_debt_label}: <span className="text-brand-text font-semibold">{formatCurrencyCompact(calculations.totalLiabilities)}</span></span>
+            <span className={`text-[13px] sm:text-xs ${themeClasses.textMuted} font-sans`}>{t.kpi_debt_label}: <span className="text-brand-text font-semibold">{formatCurrencyCompact(calculations.totalLiabilities)}</span></span>
           </div>
 
           <div className={`border p-3.5 sm:p-4 rounded-xl ${themeClasses.card}`}>
             <Tooltip text={t.tt_ltv}>
-              <span className={`text-[11px] sm:text-xs font-bold ${themeClasses.textMuted} uppercase tracking-wider font-sans`}>{t.kpi_ltv} ⓘ</span>
+              <span className={`text-xs font-bold ${themeClasses.textMuted} font-sans`}>{t.kpi_ltv} ⓘ</span>
             </Tooltip>
             <div className={`text-xl sm:text-2xl font-extrabold ${ltvStatus.colorClass} mt-1`}>{formatNumber(calculations.ltv, 1)}%</div>
-            <span className={`text-[10px] sm:text-xs font-bold ${ltvStatus.colorClass} font-sans block leading-tight`}>
+            <span className={`text-[12px] sm:text-xs font-bold ${ltvStatus.colorClass} font-sans block leading-tight`}>
               {calculations.ltv < 40 ? t.kpi_ltv_healthy : calculations.ltv <= 60 ? t.kpi_ltv_moderate : t.kpi_ltv_high}
             </span>
           </div>
 
           <div className={`border p-3.5 sm:p-4 rounded-xl ${themeClasses.card}`}>
             <Tooltip text={t.tt_runway}>
-              <span className={`text-[11px] sm:text-xs font-bold ${themeClasses.textMuted} uppercase tracking-wider font-sans`}>{t.kpi_runway} ⓘ</span>
+              <span className={`text-xs font-bold ${themeClasses.textMuted} font-sans`}>{t.kpi_runway} ⓘ</span>
             </Tooltip>
             {(() => {
               const val = Number(calculations.runwayTotalMonths) || 0;
@@ -1512,7 +1480,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               </div>
               );
             })()}
-            <span className={`text-[11px] sm:text-xs ${themeClasses.textMuted} font-sans`}><span className="text-brand-text font-semibold">{formatCurrencyCompact(calculations.liquidCash)}</span> {t.kpi_in_liquidity}</span>
+            <span className={`text-[13px] sm:text-xs ${themeClasses.textMuted} font-sans`}><span className="text-brand-text font-semibold">{formatCurrencyCompact(calculations.liquidCash)}</span> {t.kpi_in_liquidity}</span>
             {/* La lectura menos estricta, al lado de la titular y nunca en su lugar. */}
             {calculations.runwaySellableMonths > calculations.runwayTotalMonths && (
               <div className="mt-0.5">
@@ -1521,7 +1489,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     .replaceAll('{liquid}', formatCurrency(calculations.liquidSellable))
                     .replaceAll('{interest}', formatCurrency(calculations.monthlyDebtInterest))
                 }>
-                  <span className={`text-[11px] sm:text-xs ${themeClasses.textMuted} font-sans`}>
+                  <span className={`text-[13px] sm:text-xs ${themeClasses.textMuted} font-sans`}>
                     <span className="text-brand-text font-semibold">
                       {calculations.runwaySellableMonths === Infinity ? '∞' : formatNumber(calculations.runwaySellableMonths, 1)}
                     </span>{' '}
@@ -1536,7 +1504,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
 
         {/* BARRA DE PESTAÑAS */}
         <div
-          className="no-print max-w-7xl mx-auto flex items-start border-b border-brand-border pb-4 gap-4 sm:gap-8 text-sm font-semibold mb-6 overflow-x-auto no-scrollbar font-sans tab-scroll-hint"
+          className="no-print max-w-[100rem] mx-auto flex items-start border-b border-brand-border pb-4 gap-4 sm:gap-8 text-sm font-semibold mb-6 overflow-x-auto no-scrollbar font-sans tab-scroll-hint"
           role="tablist"
           aria-label={t.app_title}
         >
@@ -1567,7 +1535,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             <Fragment key={group}>
               {i > 0 && <span aria-hidden="true" className="self-stretch w-px bg-brand-border shrink-0 mb-2" />}
               <div className="shrink-0">
-                <div aria-hidden="true" className="text-[10px] leading-5 uppercase tracking-wider text-brand-textMuted/70 font-bold whitespace-nowrap select-none mb-1.5">{group}</div>
+                <div aria-hidden="true" className="text-[12px] leading-5 uppercase tracking-wider text-brand-textMuted/70 font-bold whitespace-nowrap select-none mb-1.5">{group}</div>
                 <div className="flex gap-4 sm:gap-6">
                   {tabs.map(tab => (
                     <button
@@ -1598,7 +1566,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
         </div>
 
         {/* CUERPO PRINCIPAL */}
-        <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 font-sans w-full">
+        <main className="max-w-[100rem] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 font-sans w-full">
           <div className="lg:col-span-2 space-y-6 min-w-0 w-full">
 
 {/* PESTAÑA 1: ACTIVOS */}
@@ -1683,7 +1651,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                 value: 0,
                                 monthlyRent: 0,
                                 useType: 'habitual',
-                                cashReturnPct: sec.id === 'tangibles' ? -2.5 : sec.id === 'stocks' ? Number(macroParams.refDividendYieldPct) || 0 : 0,
+                                cashReturnPct: sec.id === 'tangibles' ? -2.5 : 0,
                                 useReturnPct: sec.id === 'tangibles' ? 4.0 : 0,
                                 capitalReturnPct: sec.id === 'real_estate' ? macroParams.inflationPct : sec.id === 'stocks' ? macroParams.stockGrowthPct : sec.id === 'tangibles' ? -10.0 : 0
                               });
@@ -1757,28 +1725,10 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                       key={a.id}
                                       className={`group ${themeClasses.tableRowHover}`}
                                     >
-                                      {/* Up / Down Controls */}
-                                      <td className="p-1 text-center whitespace-nowrap w-10">
-                                        <div className="flex items-center justify-center gap-0.5 opacity-60 group-hover:opacity-100">
-                                         <button
-                                          type="button"
-                                          aria-label="Subir elemento"
-                                          disabled={aIdx === 0}
-                                          onClick={() => moveAsset(aIdx, -1, sec.id)}
-                                          className="px-1 py-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded disabled:opacity-20 text-[10px]"
-                                        >
-                                          ▲
-                                        </button>
-                                        <button
-                                          type="button"
-                                          aria-label="Bajar elemento"
-                                          disabled={aIdx === secAssets.length - 1}
-                                          onClick={() => moveAsset(aIdx, 1, sec.id)}
-                                          className="px-1 py-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded disabled:opacity-20 text-[10px]"
-                                        >
-                                          ▼
-                                        </button>
-                                        </div>
+                                      <td className="p-1 text-center w-10">
+                                        {secAssets.length > 1 && (
+                                          <DragHandle index={aIdx} onMove={moverEnCategoria(setAssets, sec.id)} label={t.reorder_item.replace('{name}', () => a.name)} />
+                                        )}
                                       </td>
                                       <td 
                                         role="button"
@@ -1810,7 +1760,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                           onClick={() => { setEditingAsset(a); setTickerQuery(a.ticker || ''); setIsNewAsset(false); }}
                                           className="p-2.5 text-center font-sans whitespace-nowrap px-3 cursor-pointer"
                                         >
-                                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-block whitespace-nowrap ${
+                                          <span className={`px-2 py-0.5 rounded text-[12px] font-bold inline-block whitespace-nowrap ${
                                             a.useType === 'habitual' ? 'bg-sky-100 text-sky-950 border border-sky-300 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/20' :
                                             a.useType === 'rented' ? 'bg-emerald-100 text-emerald-950 border border-emerald-300 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20' :
                                             'bg-amber-100 text-amber-950 border border-amber-300 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20'
@@ -1824,7 +1774,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                           onClick={() => { setEditingAsset(a); setTickerQuery(a.ticker || ''); setIsNewAsset(false); }}
                                           className="p-2.5 text-center font-sans whitespace-nowrap px-3 cursor-pointer"
                                         >
-                                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-block whitespace-nowrap ${themeClasses.cardInner}`}>
+                                          <span className={`px-2 py-0.5 rounded text-[12px] font-bold inline-block whitespace-nowrap ${themeClasses.cardInner}`}>
                                             {sec.id === 'stocks' ? STOCK_CLASS_LABEL[stockClassOf(a)] : PENSION_TYPE_LABEL[pensionTypeOf(a)]}
                                           </span>
                                         </td>
@@ -1835,7 +1785,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                       >
                                         <div>{formatCurrency(a.value, a.currency)}</div>
                                         {a.currency && a.currency !== baseCurrency && (
-                                          <div className="text-[10px] text-slate-500 font-normal">
+                                          <div className="text-[12px] text-slate-500 font-normal">
                                             ≈ {formatCurrency(toBase(a.value, a.currency), baseCurrency)}
                                           </div>
                                         )}
@@ -1865,7 +1815,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                   >
                                     <div>{formatCurrency(cashReturnAmount, a.currency)}</div>
                                     {a.currency && a.currency !== baseCurrency && (
-                                      <div className="text-[10px] opacity-70 font-normal font-mono">
+                                      <div className="text-[12px] opacity-70 font-normal font-mono">
                                         ≈ {formatCurrency(toBase(cashReturnAmount, a.currency), baseCurrency)}
                                       </div>
                                     )}
@@ -1927,7 +1877,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           }`}>
                             {formatNumber(calculations.weightedCashPct)}% <span className={`text-xs font-normal ${themeClasses.textMuted} font-sans`}>{t.weighted_suffix}</span>
                           </div>  
-                          <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>
+                          <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
                         {calculations.cashRetBase >= 0 ? '+' : ''}<span className="font-mono text-slate-900 dark:text-slate-200">{formatCurrency(calculations.cashRetBase)}</span> {t.per_year}
                       </span>
                     </div>
@@ -1937,14 +1887,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.use_return_title} ⓘ</span>
                       </Tooltip>
                       <div className="text-base font-bold text-sky-700 dark:text-sky-400 font-mono">{formatNumber(calculations.weightedUsePct)}% <span className={`text-xs font-normal ${themeClasses.textMuted} font-sans`}>{t.weighted_suffix}</span></div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.use_return_equivalent} <span className="font-mono text-slate-900 dark:text-slate-200">{formatCurrency(calculations.useRetBase)}</span> {t.per_year}</span>                        </div>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.use_return_equivalent} <span className="font-mono text-slate-900 dark:text-slate-200">{formatCurrency(calculations.useRetBase)}</span> {t.per_year}</span>                        </div>
 
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
                       <Tooltip text={t.tt_cap_return}>
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.cap_return_title} ⓘ</span>
                       </Tooltip>
                       <div className="text-base font-bold text-purple-700 dark:text-purple-400 font-mono">{formatNumber(calculations.weightedCapPct)}% <span className={`text-xs font-normal ${themeClasses.textMuted} font-sans`}>{t.weighted_suffix}</span></div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
                         {calculations.capGrowthBase >= 0 ? '+' : ''}<span className="font-mono text-slate-900 dark:text-slate-200">{formatCurrency(calculations.capGrowthBase)}</span> {t.per_year}
                       </span>
                     </div>
@@ -2040,28 +1990,10 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                       key={l.id}
                                       className={`group ${themeClasses.tableRowHover}`}
                                     >
-                                      {/* Up / Down Controls */}
-                                      <td className="p-1 text-center whitespace-nowrap w-10">
-                                        <div className="flex items-center justify-center gap-0.5 opacity-60 group-hover:opacity-100">
-                                         <button
-                                          type="button"
-                                          aria-label="Subir deuda"
-                                          disabled={lIdx === 0}
-                                          onClick={() => moveLiability(lIdx, -1, sec.id)}
-                                          className="px-1 py-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded disabled:opacity-20 text-[10px]"
-                                        >
-                                          ▲
-                                        </button>
-                                        <button
-                                          type="button"
-                                          aria-label="Bajar deuda"
-                                          disabled={lIdx === secLiabs.length - 1}
-                                          onClick={() => moveLiability(lIdx, 1, sec.id)}
-                                          className="px-1 py-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded disabled:opacity-20 text-[10px]"
-                                        >
-                                          ▼
-                                        </button>
-                                        </div>
+                                      <td className="p-1 text-center w-10">
+                                        {secLiabs.length > 1 && (
+                                          <DragHandle index={lIdx} onMove={moverEnCategoria(setLiabilities, sec.id)} label={t.reorder_item.replace('{name}', () => l.name)} />
+                                        )}
                                       </td>
                                       <td 
                                         role="button"
@@ -2126,7 +2058,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                         className={`p-2.5 text-right font-mono font-bold whitespace-nowrap px-3 cursor-pointer ${l.noMonthlyPayment ? 'text-brand-amber' : 'text-rose-700 dark:text-rose-400'}`}
                                       >
                                         {l.noMonthlyPayment
-                                          ? <span className="font-sans text-[11px]">{t.no_monthly_payment_short}</span>
+                                          ? <span className="font-sans text-[13px]">{t.no_monthly_payment_short}</span>
                                           : <>{formatCost(currentMonthly, l.currency)}{t.per_month_short}</>}
                                       </td>
                                     </tr>
@@ -2159,7 +2091,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
                       <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.monthly_debt_title}</span>
                       <div className="text-base font-bold text-rose-700 dark:text-rose-400 font-mono">{formatCost(Math.abs(calculations.monthlyDebtPayments))}{t.per_month_short}</div>
-                          <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}><span className="font-mono text-slate-900 dark:text-slate-200">{formatCost(calculations.annualDebtPayments)}</span> {t.per_year}</span>
+                          <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}><span className="font-mono text-slate-900 dark:text-slate-200">{formatCost(calculations.annualDebtPayments)}</span> {t.per_year}</span>
                     </div>
 
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
@@ -2172,7 +2104,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.ltv_title} ⓘ</span>
                       </Tooltip>
                       <div className={`text-base font-bold ${ltvStatus.colorClass} font-mono`}>{formatNumber(calculations.ltv, 1)}%</div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.ltv_subtitle}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.ltv_subtitle}</span>
                     </div>
                   </div>
                 </div>
@@ -2192,7 +2124,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                     <div className={`p-2 rounded border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} text-[10px] block font-bold font-sans`}>{t.cash_return_title}</span>
+                      <span className={`${themeClasses.textMuted} text-[12px] block font-bold font-sans`}>{t.cash_return_title}</span>
                       <span className={`font-mono font-bold ${
                         calculations.cashRetBase < 0 
                           ? 'text-rose-700 dark:text-rose-400' 
@@ -2202,10 +2134,10 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       </span>
                     </div>
                     <div className={`p-2 rounded border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} text-[10px] block font-bold font-sans`}>{t.use_return_title}</span>
+                      <span className={`${themeClasses.textMuted} text-[12px] block font-bold font-sans`}>{t.use_return_title}</span>
                       <span className="font-mono text-sky-700 dark:text-sky-400 font-bold">{t.use_return_equivalent} {formatCurrency(calculations.useRetBase)} {t.per_year} ({formatNumber(calculations.weightedUsePct)}%)</span>                        </div>
                     <div className={`p-2 rounded border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} text-[10px] block font-bold font-sans`}>{t.cap_return_title}</span>
+                      <span className={`${themeClasses.textMuted} text-[12px] block font-bold font-sans`}>{t.cap_return_title}</span>
                       <span className="font-mono text-purple-700 dark:text-purple-400 font-bold">{formatCurrency(calculations.capGrowthBase)} {t.per_year} ({formatNumber(calculations.weightedCapPct)}%)</span>
                     </div>
                   </div>
@@ -2219,15 +2151,15 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                     <div className={`p-2 rounded border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} text-[10px] block font-bold font-sans`}>{t.monthly_debt_title}</span>
+                      <span className={`${themeClasses.textMuted} text-[12px] block font-bold font-sans`}>{t.monthly_debt_title}</span>
                       <span className="font-mono text-rose-700 dark:text-rose-400 font-bold">{formatCost(calculations.monthlyDebtPayments)}{t.per_month_short}</span>
                     </div>
                     <div className={`p-2 rounded border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} text-[10px] block font-bold font-sans`}>{t.annual_interest_cost}</span>
+                      <span className={`${themeClasses.textMuted} text-[12px] block font-bold font-sans`}>{t.annual_interest_cost}</span>
                       <span className="font-mono text-rose-700 dark:text-rose-400 font-bold">{formatCost(calculations.debtInterestBase)} {t.per_year}</span>
                     </div>
                     <div className={`p-2 rounded border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} text-[10px] block font-bold font-sans`}>{t.weighted_interest_label}</span>
+                      <span className={`${themeClasses.textMuted} text-[12px] block font-bold font-sans`}>{t.weighted_interest_label}</span>
                       <span className={`font-mono ${themeClasses.textTitle} font-bold`}>{formatNumber(calculations.weightedInterestPct)}%</span>
                     </div>
                   </div>
@@ -2239,7 +2171,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <div>
                       <div className="flex items-center gap-2 font-sans flex-wrap">
                         <span className={`text-xs uppercase font-black tracking-widest ${ltvStatus.colorClass}`}>{t.net_worth_card_title}</span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${ltvStatus.bgClass}`}>
+                        <span className={`px-2 py-0.5 rounded text-[12px] font-bold border ${ltvStatus.bgClass}`}>
                           LTV {formatNumber(calculations.ltv, 1)}% {calculations.ltv < 40 ? t.ltv_healthy_short : calculations.ltv <= 60 ? t.ltv_moderate_short : t.ltv_high_short}
                         </span>
                       </div>
@@ -2255,7 +2187,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             .replaceAll('{gain}', formatCurrency(calculations.totalCapitalGain))
                             .replaceAll('{fee}', formatCurrency(calculations.debtCancellationCost - calculations.totalLiabilities))
                         }>
-                          <span className={`text-[11px] sm:text-xs ${themeClasses.textMuted} font-sans mt-0.5`}>
+                          <span className={`text-[13px] sm:text-xs ${themeClasses.textMuted} font-sans mt-0.5`}>
                             {t.liq_title}:{' '}
                             <span className="font-mono text-slate-950 dark:text-slate-200">{formatCurrency(calculations.liquidationValue)}</span>
                             {' '}ⓘ
@@ -2276,7 +2208,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className={`text-lg font-black font-mono ${calculations.netReturnBase < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                         {calculations.netReturnBase > 0 ? '+' : ''}{formatCurrency(calculations.netReturnBase)} <span className="text-xs font-normal font-sans">{t.per_year}</span>
                       </div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.net_annual_return_sub}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.net_annual_return_sub}</span>
                     </div>
 
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
@@ -2284,7 +2216,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.roe_label} ⓘ</span>
                       </Tooltip>
                       <div className="text-lg font-black text-sky-700 dark:text-sky-400 font-mono">{formatNumber(calculations.roe)}%</div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.roe_sub}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.roe_sub}</span>
                     </div>
 
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
@@ -2292,7 +2224,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.roa_label} ⓘ</span>
                       </Tooltip>
                       <div className="text-lg font-black text-purple-700 dark:text-purple-400 font-mono">{formatNumber(calculations.roa)}%</div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.roa_sub}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.roa_sub}</span>
                     </div>
                   </div>
 
@@ -2305,7 +2237,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className={`text-lg font-black font-mono ${calculations.netFinancialReturnBase < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                         {calculations.netFinancialReturnBase > 0 ? '+' : ''}{formatCurrency(calculations.netFinancialReturnBase)} <span className="text-xs font-normal font-sans">{t.per_year}</span>
                       </div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.net_annual_financial_return_sub}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.net_annual_financial_return_sub}</span>
                     </div>
 
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
@@ -2313,7 +2245,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.roe_financial_label} ⓘ</span>
                       </Tooltip>
                       <div className="text-lg font-black text-sky-700 dark:text-sky-400 font-mono">{formatNumber(calculations.roeFinancial)}%</div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.roe_financial_sub}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.roe_financial_sub}</span>
                     </div>
 
                     <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
@@ -2321,7 +2253,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.roa_financial_label} ⓘ</span>
                       </Tooltip>
                       <div className="text-lg font-black text-purple-700 dark:text-purple-400 font-mono">{formatNumber(calculations.roaFinancial)}%</div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.roa_financial_sub}</span>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.roa_financial_sub}</span>
                     </div>
                   </div>
                 </div>
@@ -2354,7 +2286,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         </select>
                         <button
                           onClick={applyCountryPreset}
-                          className="bg-brand-emerald hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-md whitespace-nowrap flex-shrink-0 font-sans"
+                          className="bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition shadow-md whitespace-nowrap flex-shrink-0 font-sans"
                         >
                           {t.btn_autofill}
                         </button>
@@ -2389,7 +2321,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   </div>
 
                   {hogarExcedeRetiro(familyMembers) && (
-                    <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
+                    <p className="text-[13px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
                       {t.family_retiro_limit}
                     </p>
                   )}
@@ -2398,14 +2330,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   <div className="space-y-3">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-1.5 gap-1 font-sans">
                       <h4 className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400 tracking-wider text-left">{t.exp_group_person_monthly}</h4>
-                      <span className={`text-[11px] font-bold ${themeClasses.textMuted} text-left sm:text-right`}>
+                      <span className={`text-[13px] font-bold ${themeClasses.textMuted} text-left sm:text-right`}>
                         Subtotal: <span className="font-mono text-slate-950 dark:text-slate-200">{formatCurrency(calculations.sumPersonMonthly * (Number(familyMembers) || 1))}</span>{t.per_month_short} ({formatNumber(Math.max(1, Number(familyMembers) || 1), 0)} {t.people_short} × <span className="font-mono text-slate-900 dark:text-slate-200">{formatCurrency(calculations.sumPersonMonthly)}</span>{t.per_month_short})                         
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
                       {Object.entries(expenses.person_monthly || {}).map(([key, val]) => (
                         <div key={key} className="flex flex-col gap-1">
-                          <label className={`text-[11px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
+                          <label className={`text-[13px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={val}
@@ -2417,7 +2349,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               min={0}
                               className={`w-full border rounded-lg p-1.5 pr-7 font-mono text-xs ${themeClasses.input}`}
                             />
-                            <span className="absolute right-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
+                            <span className="absolute right-2.5 text-[13px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
                           </div>
                         </div>
                       ))}
@@ -2428,14 +2360,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   <div className="space-y-3">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-1.5 gap-1 font-sans">
                       <h4 className="text-xs font-bold uppercase text-sky-700 dark:text-sky-400 tracking-wider text-left">{t.exp_group_household_monthly}</h4>
-                      <span className={`text-[11px] font-bold ${themeClasses.textMuted} text-left sm:text-right`}>
+                      <span className={`text-[13px] font-bold ${themeClasses.textMuted} text-left sm:text-right`}>
                         Subtotal: <span className="font-mono text-slate-950 dark:text-slate-200">{formatCurrency(calculations.sumHouseholdMonthly)}</span>{t.per_month_short}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
                       {Object.entries(expenses.household_monthly || {}).filter(([key]) => key !== 'rent').map(([key, val]) => (
                         <div key={key} className="flex flex-col gap-1">
-                          <label className={`text-[11px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
+                          <label className={`text-[13px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={val}
@@ -2447,14 +2379,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               min={0}
                               className={`w-full border rounded-lg p-1.5 pr-7 font-mono text-xs ${themeClasses.input}`}
                             />
-                            <span className="absolute right-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
+                            <span className="absolute right-2.5 text-[13px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
                           </div>
                         </div>
                       ))}
                       {/* El alquiler solo cuenta sin vivienda habitual en propiedad: con ella el campo se
                           queda a la vista pero apagado, para que se vea que existe y por qué no suma. */}
                       <div className={`flex flex-col gap-1 ${calculations.alquilerCuenta ? '' : 'opacity-50'}`} data-field="rent">
-                        <label className={`text-[11px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t.exp_rent}</label>
+                        <label className={`text-[13px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t.exp_rent}</label>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={expenses.household_monthly?.rent ?? 0}
@@ -2466,10 +2398,10 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             min={0}
                             className={`w-full border rounded-lg p-1.5 pr-7 font-mono text-xs ${themeClasses.input}`}
                           />
-                          <span className="absolute right-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
+                          <span className="absolute right-2.5 text-[13px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
                         </div>
                         {!calculations.alquilerCuenta && (
-                          <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>{t.exp_rent_off}</span>
+                          <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.exp_rent_off}</span>
                         )}
                       </div>
                     </div>
@@ -2479,14 +2411,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   <div className="space-y-3">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-1.5 gap-1 font-sans">
                       <h4 className="text-xs font-bold uppercase text-purple-700 dark:text-purple-400 tracking-wider text-left">{t.exp_group_family_annual}</h4>
-                      <span className={`text-[11px] font-bold ${themeClasses.textMuted} text-left sm:text-right`}>
+                      <span className={`text-[13px] font-bold ${themeClasses.textMuted} text-left sm:text-right`}>
                         Subtotal: <span className="font-mono text-slate-950 dark:text-slate-200">{formatCurrency(calculations.sumFamilyAnnual)}</span> {t.per_year} (<span className="font-mono text-slate-950 dark:text-slate-200">{formatCurrency(calculations.sumFamilyAnnual / 12)}</span>{t.per_month_short})
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3 text-xs">
                       {Object.entries(expenses.family_annual || {}).map(([key, val]) => (
                         <div key={key} className="flex flex-col gap-1">
-                          <label className={`text-[11px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
+                          <label className={`text-[13px] ${themeClasses.textMuted} truncate font-bold font-sans`}>{t[`exp_${key}`] || key}</label>
                           <div className="relative flex items-center">
                             <FormattedNumberInput
                               value={val}
@@ -2498,7 +2430,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               min={0}
                               className={`w-full border rounded-lg p-1.5 pr-7 font-mono text-xs ${themeClasses.input}`}
                             />
-                            <span className="absolute right-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
+                            <span className="absolute right-2.5 text-[13px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">{CURRENCY_SYMBOLS[baseCurrency] || baseCurrency}</span>
                           </div>
                         </div>
                       ))}
@@ -2526,7 +2458,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 font-mono">
                         {formatCurrency(calculations.sumPersonMonthly * validFamilyMembers)}{t.per_month_short}
                       </div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
                         {formatNumber(validFamilyMembers, 0)} {t.people_short} × {formatCurrency(calculations.sumPersonMonthly)}{t.per_month_short}
                       </span>
                     </div>
@@ -2536,7 +2468,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="text-base font-bold text-sky-700 dark:text-sky-400 font-mono">
                         {formatCurrency(calculations.sumHouseholdMonthly)}{t.per_month_short}
                       </div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
                         {formatCurrency(calculations.sumHouseholdMonthly * 12)} {t.per_year}
                       </span>
                     </div>
@@ -2546,7 +2478,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="text-base font-bold text-purple-700 dark:text-purple-400 font-mono">
                         {formatCurrency(calculations.sumFamilyAnnual)} {t.per_year}
                       </div>
-                      <span className={`text-[11px] ${themeClasses.textMuted} font-sans`}>
+                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
                         {formatCurrency(calculations.sumFamilyAnnual / 12)}{t.per_month_short}
                       </span>
                     </div>
@@ -2576,19 +2508,19 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           { key: 'support', label: t.audit_axis_support, sub: t.audit_axis_support_sub, score: audit.support.score, accent: 'text-sky-700 dark:text-sky-400', bar: 'bg-sky-500' }
                         ].map(ax => (
                           <div key={ax.key} className={`p-3.5 rounded-xl border ${themeClasses.cardInner} space-y-2`}>
-                            <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.textMuted} font-sans block`}>{ax.label}</span>
+                            <span className={`text-[13px] font-bold uppercase tracking-wider ${themeClasses.textMuted} font-sans block`}>{ax.label}</span>
                             <div className={`font-mono font-black text-3xl ${ax.accent}`}>{formatNumber(ax.score, 0)}<span className="text-base font-normal opacity-60">/100</span></div>
                             <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                               <div className={`h-full rounded-full ${ax.bar}`} style={{ width: `${Math.max(0, Math.min(100, ax.score))}%` }}></div>
                             </div>
-                            <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{ax.sub}</p>
+                            <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{ax.sub}</p>
                           </div>
                         ))}
 
                         <div className={`p-3.5 rounded-xl border flex flex-col justify-center items-center text-center ${healthScoreStyle.badge}`}>
-                          <span className="text-[11px] font-bold uppercase tracking-wider font-sans">{t.ai_score_label}</span>
+                          <span className="text-[13px] font-bold uppercase tracking-wider font-sans">{t.ai_score_label}</span>
                           <div className="font-mono font-black text-4xl my-1">{formatNumber(audit.combined, 0)}</div>
-                          <span className="text-[11px] font-sans opacity-80">{t.audit_combined_sub}</span>
+                          <span className="text-[13px] font-sans opacity-80">{t.audit_combined_sub}</span>
                         </div>
                       </div>
 
@@ -2610,7 +2542,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             <div className="flex justify-between items-start gap-3 font-sans">
                               <div className="flex-1 min-w-0">
                                 <strong className={`${meta.accent} font-bold text-sm leading-tight block`}>{t[`audit_dim_${d.id}`]}</strong>
-                                <span className={`text-[11px] ${themeClasses.textMuted} uppercase tracking-wider font-bold`}>
+                                <span className={`text-[13px] ${themeClasses.textMuted} uppercase tracking-wider font-bold`}>
                                   {d.axis === 'structure' ? t.audit_axis_structure : t.audit_axis_support}
                                 </span>
                               </div>
@@ -2632,7 +2564,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             {/* Lo que ya está bien: una nota sin esto solo sabe regañar */}
                             {!na && d.strengths && d.strengths.length > 0 && (
                               <div className="space-y-1">
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-emerald-400/70 font-sans">
+                                <span className="block text-[12px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-emerald-400/70 font-sans">
                                   {t.audit_good_title}
                                 </span>
                                 <ul className="space-y-1">
@@ -2640,7 +2572,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                     const frase = renderStrength(st);
                                     if (!frase) return null;
                                     return (
-                                      <li key={st.id} className="flex items-start gap-1.5 text-[11px] font-sans text-emerald-800 dark:text-emerald-400 leading-snug">
+                                      <li key={st.id} className="flex items-start gap-1.5 text-[13px] font-sans text-emerald-800 dark:text-emerald-400 leading-snug">
                                         <span aria-hidden="true" className="flex-shrink-0 font-bold">✓</span>
                                         <span className="flex-1">{frase}</span>
                                       </li>
@@ -2657,7 +2589,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               ) : (
                                 <ul className="space-y-1">
                                   {d.penalties.map(pen => (
-                                    <li key={pen.id} className="flex justify-between items-start gap-3 text-[11px] font-sans p-2 rounded bg-amber-500/10 text-amber-800 dark:text-amber-400">
+                                    <li key={pen.id} className="flex justify-between items-start gap-3 text-[13px] font-sans p-2 rounded bg-amber-500/10 text-amber-800 dark:text-amber-400">
                                       <span className="flex-1">
                                         {t[`audit_penalty_${pen.id}`]}
                                         {pen.items.length > 0 && <span className="opacity-80"> — {pen.items.join(', ')}</span>}
@@ -2673,7 +2605,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             {!na && d.action && (
                               <div className="flex items-start justify-between gap-3 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
                                 <div className="flex-1 min-w-0 font-sans">
-                                  <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-emerald-400/70 mb-0.5">
+                                  <span className="block text-[12px] font-bold uppercase tracking-wider text-emerald-800/70 dark:text-emerald-400/70 mb-0.5">
                                     {t.audit_action_label}
                                   </span>
                                   <span className="text-[11.5px] text-emerald-900 dark:text-emerald-300 font-semibold leading-snug">
@@ -2686,7 +2618,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               </div>
                             )}
                             {!na && !d.action && d.points >= d.max - 0.05 && (
-                              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold font-sans">{t.audit_action_maxed}</p>
+                              <p className="text-[13px] text-emerald-700 dark:text-emerald-400 font-semibold font-sans">{t.audit_action_maxed}</p>
                             )}
                           </div>
                         );
@@ -2694,7 +2626,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     </div>
 
                     {/* Supuestos con los que se ha calculado la nota */}
-                    <div className={`border rounded-xl p-4 text-[11px] font-sans ${themeClasses.card} ${themeClasses.textMuted}`}>
+                    <div className={`border rounded-xl p-4 text-[13px] font-sans ${themeClasses.card} ${themeClasses.textMuted}`}>
                       <strong className={`block mb-1.5 ${themeClasses.textTitle}`}>{t.audit_assumptions_title}</strong>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono">
                         <span>{t.params_inflation_label.replace(' (%)', '')}: {formatNumber(audit.assumptions.inflationPct)}%</span>
@@ -2766,7 +2698,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         const widthPct = Math.min(100, Math.max(8, (Math.abs(b.value) / maxVal) * 100));
                         return (
                           <div key={i} className="space-y-1">
-                            <div className="flex justify-between items-center text-[11px] font-sans">
+                            <div className="flex justify-between items-center text-[13px] font-sans">
                               <span className="truncate font-medium">{b.label}</span>
                               <span className={`font-mono font-bold ${b.isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                                 {b.isPositive ? '+' : (Math.round(Math.abs(b.value)) === 0 ? '' : '-')}{formatCurrency(Math.abs(b.value))}{t.per_month_short}
@@ -2795,7 +2727,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         const pct = calculations.totalMonthlyExpenses > 0 ? (g.value / calculations.totalMonthlyExpenses) * 100 : 0;
                         return (
                           <div key={i} className="space-y-1">
-                            <div className="flex justify-between items-center text-[11px] font-sans">
+                            <div className="flex justify-between items-center text-[13px] font-sans">
                               <span className="truncate font-medium">{g.label}</span>
                               <span className="font-mono font-bold">{formatCurrency(g.value)}{t.per_month_short} <span className="font-sans font-normal text-slate-500">({pct.toFixed(1)}%)</span></span>
                             </div>
@@ -2825,7 +2757,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_inflation_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_inflation_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_inflation_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2842,7 +2774,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_re_appreciation_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_re_appreciation_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_re_appreciation_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2859,7 +2791,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_stock_growth_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_stock_growth_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_stock_growth_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2876,7 +2808,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_ref_div_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_ref_div_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_ref_div_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2893,7 +2825,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_bond_yield_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_bond_yield_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_bond_yield_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2910,7 +2842,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_tips_real_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_tips_real_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_tips_real_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2927,7 +2859,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_gold_real_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_gold_real_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_gold_real_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2944,7 +2876,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_re_maint_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_re_maint_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_re_maint_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2961,7 +2893,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_fire_multiple_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_fire_multiple_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_fire_multiple_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -2985,7 +2917,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_rental_costs_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_rental_costs_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_rental_costs_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3002,7 +2934,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_marginal_tax_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_marginal_tax_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_marginal_tax_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3019,7 +2951,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_rental_deduction_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_rental_deduction_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_rental_deduction_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3039,10 +2971,10 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between sm:col-span-2">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_savings_tax_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_savings_tax_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_savings_tax_desc}</p>
                         </div>
                         <div className={`p-2.5 rounded-lg border ${themeClasses.cardInner}`}>
-                          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px]">
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px]">
                             {SAVINGS_TAX_BRACKETS.map((b, i) => (
                               <span key={i} className={themeClasses.textMuted}>
                                 {b.upTo === Infinity
@@ -3053,7 +2985,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               </span>
                             ))}
                           </div>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mt-2 font-sans leading-snug`}>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mt-2 font-sans leading-snug`}>
                             {calculations.grossSavingsIncome > 0
                               ? t.params_savings_tax_current
                                   .replaceAll('{income}', formatCurrency(calculations.grossSavingsIncome))
@@ -3073,7 +3005,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_pension_tax_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_pension_tax_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_pension_tax_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3089,7 +3021,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_property_sell_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_property_sell_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_property_sell_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3105,7 +3037,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_tangibles_haircut_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_tangibles_haircut_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_tangibles_haircut_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3121,7 +3053,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_early_fee_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_early_fee_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_early_fee_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3137,7 +3069,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_unrealized_gain_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_unrealized_gain_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_unrealized_gain_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3157,14 +3089,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {/* 4. Impuesto sobre el patrimonio */}
                   <div className="space-y-4 pt-2 border-t border-slate-200 dark:border-slate-800">
                     <h4 className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400 tracking-wider font-sans">{t.params_wealth_heading}</h4>
-                    <div className={`p-2.5 rounded-lg border text-[11px] leading-snug font-sans ${themeClasses.cardInner} ${themeClasses.textMuted}`}>
+                    <div className={`p-2.5 rounded-lg border text-[13px] leading-snug font-sans ${themeClasses.cardInner} ${themeClasses.textMuted}`}>
                       {t.params_wealth_asof.replace('{date}', WEALTH_TAX_AS_OF)}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-xs">
                       <div className="flex flex-col justify-between sm:col-span-2">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_wealth_region_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_region_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_region_desc}</p>
                         </div>
                         <select
                           value={macroParams.wealthTaxRegion || 'estatal'}
@@ -3179,7 +3111,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between sm:col-span-2">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_wealth_payers_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_payers_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_payers_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3194,7 +3126,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_wealth_exemption_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_exemption_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_exemption_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3210,7 +3142,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <div className="flex flex-col justify-between">
                         <div>
                           <label className={`block mb-0.5 font-bold leading-tight ${themeClasses.textTitle} font-sans`}>{t.params_wealth_bonif_label}</label>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_bonif_desc}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mb-2 font-sans`}>{t.params_wealth_bonif_desc}</p>
                         </div>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
@@ -3225,7 +3157,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       </div>
                     </div>
                     <div className={`p-2.5 rounded-lg border ${themeClasses.cardInner}`}>
-                      <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-snug`}>
+                      <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-snug`}>
                         {calculations.wealthTax.annual > 0
                           ? t.params_wealth_current
                               .replaceAll('{annual}', formatCurrency(calculations.wealthTax.annual))
@@ -3248,7 +3180,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
              <div className={`border p-4 sm:p-6 rounded-2xl space-y-3 ${themeClasses.card}`}>
                <div>
                  <h4 className={`text-sm font-black ${themeClasses.textTitle} font-sans`}>{t.assumptions_title}</h4>
-                 <p className={`text-[11px] ${themeClasses.textMuted} mt-1 font-sans leading-relaxed`}>{t.assumptions_subtitle}</p>
+                 <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-relaxed`}>{t.assumptions_subtitle}</p>
                </div>
                <div className="space-y-1.5">
                  {assumptions.map(sec => {
@@ -3268,7 +3200,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                          /* `whitespace-pre-line` porque estos textos vienen en párrafos y aquí
                             se pintaban de corrido: media página sin un solo punto y aparte,
                             que es donde se pierde lo que de verdad hay que leer. */
-                         <div className={`p-2.5 pt-0 text-[11px] leading-relaxed border-t border-slate-200 dark:border-slate-800/60 whitespace-pre-line ${themeClasses.textMuted} font-sans`}>
+                         <div className={`p-2.5 pt-0 text-[13px] leading-relaxed border-t border-slate-200 dark:border-slate-800/60 whitespace-pre-line ${themeClasses.textMuted} font-sans`}>
                            {lang === 'es' ? sec.body_es : sec.body_en}
                          </div>
                        )}
@@ -3411,7 +3343,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           .replaceAll('{burn}', formatCurrency(cov.burn))
                           .replaceAll('{pct}', formatNumber(cov.pct, 1))
                       }>
-                        <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.textMuted}`}>{t.coverage_title} ⓘ</span>
+                        <span className={`text-[13px] font-bold ${themeClasses.textMuted}`}>{t.coverage_title} ⓘ</span>
                       </Tooltip>
                       <Tooltip text={
                         t.tt_coverage_formula
@@ -3425,11 +3357,11 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                       <div className={`h-full rounded-full ${toneBar}`} style={{ width: `${Math.min(100, cov.pct)}%` }}></div>
                     </div>
-                    <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>
+                    <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>
                       {full ? t.coverage_full : t.coverage_gap.replace('{gap}', formatCurrency(cov.gap))}
                     </p>
                     {cov.usePct > 0.05 && (
-                      <p className="text-[11px] text-sky-700 dark:text-sky-400 font-sans leading-tight font-semibold">
+                      <p className="text-[13px] text-sky-700 dark:text-sky-400 font-sans leading-tight font-semibold">
                         {t.coverage_use.replace('{pct}', formatNumber(cov.usePct, 1))}
                       </p>
                     )}
@@ -3438,7 +3370,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               })()}
 
               <div className={`space-y-2 text-xs p-3.5 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800/80 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-950 font-bold'}`}>
-                <span className={`text-[10px] uppercase font-extrabold block mb-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{t.wf_breakdown_title}</span>
+                <span className={`text-[12px] uppercase font-extrabold block mb-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{t.wf_breakdown_title}</span>
                 <div className="flex justify-between items-center font-sans">
                   <span>{t.wf_rent_incomes}</span>
                   <span className={`font-mono font-bold ${calculations.rentalCashflowMonthly >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
@@ -3518,7 +3450,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       {calculations.netMonthlyCashflow >= 0 ? '+' : ''}{formatCurrency(calculations.netMonthlyCashflow)}{t.per_month_short}
                     </span>
                   </div>
-                  <p className={`text-[11px] ${calculations.netMonthlyCashflow >= 0 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : themeClasses.textMuted} font-sans font-medium`}>
+                  <p className={`text-[13px] ${calculations.netMonthlyCashflow >= 0 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : themeClasses.textMuted} font-sans font-medium`}>
                     {calculations.netMonthlyCashflow >= 0 ? t.wf_final_net_ok : t.wf_final_net_ko}
                   </p>
                 </div>
@@ -3533,7 +3465,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     <span>{t.milestones_card_title} ⓘ</span>
                   </Tooltip>
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold">
+                <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold">
                   {calculations.statusLevels.filter(s => s === 'green').length}/7 {t.levels_suffix}
                 </span>
               </div>
@@ -3550,7 +3482,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {calculations.runwayNetMonths === Infinity ? t.buffer_opt : `${formatNumber(calculations.runwayNetMonths, 1)} / 6 ${t.kpi_months}`}
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l0_desc}</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l0_desc}</p>
             </div>
           );
         })()}
@@ -3567,9 +3499,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {formatCurrency(calculations.nonPrimaryNetWorth)}
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l1_desc}</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l1_desc}</p>
             {meta.isBlocked && (
-                <div className="pt-1 border-t border-rose-500/20 text-[10px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
+                <div className="pt-1 border-t border-rose-500/20 text-[12px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
                   <span>
                     {t.m_blocked_by} {meta.blockedBy}
                     {meta.meetsOwnCriteria && <> · {t.m_blocked_but_met}</>}
@@ -3592,9 +3524,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {formatNumber(calculations.roaFinancial)}% vs {formatNumber(calculations.expectedInflationRate + 1.50)}%
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l2_desc} ({formatNumber(calculations.expectedInflationRate)}%).</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l2_desc} ({formatNumber(calculations.expectedInflationRate)}%).</p>
               {meta.isBlocked && (
-                <div className="pt-1 border-t border-rose-500/20 text-[10px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
+                <div className="pt-1 border-t border-rose-500/20 text-[12px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
                   <span>
                     {t.m_blocked_by} {meta.blockedBy}
                     {meta.meetsOwnCriteria && <> · {t.m_blocked_but_met}</>}
@@ -3617,9 +3549,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {calculations.assetCashflowSurplus >= 0 ? `+${formatCurrency(calculations.assetCashflowSurplus)}${t.per_month_short}` : `${formatCurrency(calculations.assetCashflowSurplus)}${t.per_month_short}`}
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l3_desc}</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l3_desc}</p>
               {meta.isBlocked && (
-                <div className="pt-1 border-t border-rose-500/20 text-[10px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
+                <div className="pt-1 border-t border-rose-500/20 text-[12px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
                   <span>
                     {t.m_blocked_by} {meta.blockedBy}
                     {meta.meetsOwnCriteria && <> · {t.m_blocked_but_met}</>}
@@ -3642,9 +3574,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {formatCurrency(calculations.assetCashflowSurplus)} / {formatCurrency(calculations.leanMonthlyExpenses)}{t.per_month_short}
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l4_desc}</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l4_desc}</p>
               {meta.isBlocked && (
-                <div className="pt-1 border-t border-rose-500/20 text-[10px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
+                <div className="pt-1 border-t border-rose-500/20 text-[12px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
                   <span>
                     {t.m_blocked_by} {meta.blockedBy}
                     {meta.meetsOwnCriteria && <> · {t.m_blocked_but_met}</>}
@@ -3667,9 +3599,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {formatCurrency(calculations.netMonthlyCashflow)}{t.per_month_short}
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l5_desc}</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l5_desc}</p>
               {meta.isBlocked && (
-                <div className="pt-1 border-t border-rose-500/20 text-[10px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
+                <div className="pt-1 border-t border-rose-500/20 text-[12px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
                   <span>
                     {t.m_blocked_by} {meta.blockedBy}
                     {meta.meetsOwnCriteria && <> · {t.m_blocked_but_met}</>}
@@ -3692,9 +3624,9 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     {formatNumber(calculations.yearsOfExpensesCovered, 1)} / {formatNumber(calculations.fireTargetMultiple, 0)} {t.kpi_years}
                 </span>
               </div>
-              <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l6_desc}</p>
+              <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-tight`}>{t.m_l6_desc}</p>
               {meta.isBlocked && (
-                <div className="pt-1 border-t border-rose-500/20 text-[10px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
+                <div className="pt-1 border-t border-rose-500/20 text-[12px] text-rose-800 dark:text-rose-300 font-bold flex items-center gap-1">
                   <span>
                     {t.m_blocked_by} {meta.blockedBy}
                     {meta.meetsOwnCriteria && <> · {t.m_blocked_but_met}</>}
@@ -3706,17 +3638,17 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
         })()}
               {/* Balance es la foto de hoy; la pregunta de cuándo se llega la
                   contesta Retiro, que lee el mismo fichero. */}
-              <p className={`pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] ${themeClasses.textMuted} font-sans no-print`}>
+              <p className={`pt-2 border-t border-slate-200 dark:border-slate-800 text-[13px] ${themeClasses.textMuted} font-sans no-print`}>
                 {t.fire_retiro_cta}{' '}
                 <a href={TOOL_URLS.retiro} target="_blank" rel="noopener" className="font-bold underline text-brand-accent hover:opacity-80">pacolucena.com/retiro</a>
               </p>
             </div>
 
             {/* Combined Legal Disclaimer & Credits */}
-            <div className={`p-3.5 rounded-xl border text-[11px] leading-relaxed ${themeClasses.card} ${themeClasses.textMuted} font-sans shadow-sm space-y-2`}>
+            <div className={`p-3.5 rounded-xl border text-[13px] leading-relaxed ${themeClasses.card} ${themeClasses.textMuted} font-sans shadow-sm space-y-2`}>
               <p>
                 ⚖️ <strong className={themeClasses.textTitle}>{t.disclaimer_title}</strong>: {t.disclaimer_body}{' '}
-                <em className="text-[10px]">{t.affiliate_disclosure}</em>
+                <em className="text-[12px]">{t.affiliate_disclosure}</em>
               </p>
               <p className="pt-1 border-t border-slate-200 dark:border-slate-800">
                 {t.created_by_text} <a href="https://pacolucena.com" target="_blank" rel="noreferrer" className="font-bold underline text-slate-900 dark:text-slate-100 hover:text-brand-accent">pacolucena.com</a>
@@ -4106,7 +4038,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
         {editingAsset && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 font-sans"
                onMouseDown={e => { if (e.target === e.currentTarget) setEditingAsset(null); }}>
-            <div role="dialog" aria-modal="true" data-modal="asset" aria-label={t.tab_assets} className={`border rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto space-y-4 ${themeClasses.modalBg}`}>
+            <div role="dialog" aria-modal="true" data-modal="asset" aria-label={t.tab_assets} className={`border rounded-2xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-4 ${themeClasses.modalBg}`}>
               <div className={`flex justify-between items-center border-b ${themeClasses.headerBorder} pb-3`}>
                 <h3 className={`font-bold text-base ${themeClasses.textTitle}`}>
                   {isNewAsset ? `${t.modal_add_prefix} ${t[`type_${editingAsset.subcategory}`]}` : `${t.modal_edit_prefix} ${t[`type_${editingAsset.subcategory}`]}`}
@@ -4163,14 +4095,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <button
                           type="button"
                           onClick={() => setEditingAsset({ ...editingAsset, stockType: 'shares' })}
-                          className={`p-2 rounded-lg border font-bold transition ${editingAsset.stockType === 'shares' ? 'bg-emerald-500 text-slate-950 border-emerald-500' : `${themeClasses.btnSecondary} border-transparent`}`}
+                          className={`p-2 rounded-lg border font-bold transition ${editingAsset.stockType === 'shares' ? 'bg-brand-emerald text-white dark:text-slate-950 border-brand-emerald' : `${themeClasses.btnSecondary} border-transparent`}`}
                         >
                           {t.stock_type_shares}
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingAsset({ ...editingAsset, stockType: 'fund' })}
-                          className={`p-2 rounded-lg border font-bold transition ${editingAsset.stockType === 'fund' ? 'bg-emerald-500 text-slate-950 border-emerald-500' : `${themeClasses.btnSecondary} border-transparent`}`}
+                          className={`p-2 rounded-lg border font-bold transition ${editingAsset.stockType === 'fund' ? 'bg-brand-emerald text-white dark:text-slate-950 border-brand-emerald' : `${themeClasses.btnSecondary} border-transparent`}`}
                         >
                           {t.stock_type_fund}
                         </button>
@@ -4296,7 +4228,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         <div className={`space-y-3 p-3 rounded-xl border ${isDark ? 'border-emerald-500/20 bg-emerald-950/10' : 'border-emerald-200 bg-emerald-50/50'}`}>
                           <div className="grid grid-cols-3 gap-2 items-end">
                             <div>
-                              <label className={`block mb-1 font-bold ${themeClasses.textTitle} text-[11px] min-h-[28px] flex items-end font-sans`}>
+                              <label className={`block mb-1 font-bold ${themeClasses.textTitle} text-[13px] min-h-[28px] flex items-end font-sans`}>
                                 {t.field_shares_count}
                               </label>
                             <FormattedNumberInput
@@ -4313,7 +4245,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               />
                             </div>
                             <div>
-                              <label className={`block mb-1 font-bold ${themeClasses.textTitle} text-[11px] min-h-[28px] flex items-end font-sans`}>
+                              <label className={`block mb-1 font-bold ${themeClasses.textTitle} text-[13px] min-h-[28px] flex items-end font-sans`}>
                                 {t.field_share_price}
                               </label>
                               <FormattedNumberInput
@@ -4326,7 +4258,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                               />
                             </div>
                             <div>
-                              <label className={`block mb-1 font-bold ${themeClasses.textTitle} text-[11px] min-h-[28px] flex items-end font-sans`}>
+                              <label className={`block mb-1 font-bold ${themeClasses.textTitle} text-[13px] min-h-[28px] flex items-end font-sans`}>
                                 {t.field_currency}
                               </label>
                               <select
@@ -4447,7 +4379,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             />
                             <span className="absolute right-2.5 text-xs text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
                           </div>
-                          <p className={`text-[11px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.stock_class_hint_bonds}</p>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.stock_class_hint_bonds}</p>
                         </div>
                       )}
                       {['tips', 'gold'].includes(stockClassOf(editingAsset)) && (() => {
@@ -4455,7 +4387,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         const real = Number(esTips ? macroParams.tipsRealYieldPct : macroParams.goldRealReturnPct) || 0;
                         const inflacion = Number(macroParams.inflationPct) || 0;
                         return (
-                          <p className={`p-3 rounded-xl border text-[11px] font-sans leading-snug ${themeClasses.cardInner}`}>
+                          <p className={`p-3 rounded-xl border text-[13px] font-sans leading-snug ${themeClasses.cardInner}`}>
                             {(esTips ? t.stock_class_hint_tips : t.stock_class_hint_gold)
                               .replaceAll('{inflation}', formatNumber(inflacion))
                               .replaceAll('{real}', formatNumber(real))
@@ -4505,7 +4437,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
                       />
-                      <p className={`text-[11px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_acquisition_cost_hint}</p>
+                      <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_acquisition_cost_hint}</p>
                     </div>
                   )}
 
@@ -4542,20 +4474,36 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         </div>
                         )}
                       </div>
+                      {editingAsset.useType === 'rented' && (
+                        <div>
+                          <label className={`block mb-1 font-bold ${themeClasses.textMuted} text-xs font-sans`}>{t.field_rental_opex}</label>
+                          <div className="relative flex items-center">
+                            <FormattedNumberInput
+                              value={numeroOr(editingAsset.opexPct, numeroOr(macroParams.rentalOperatingCostsPct, 15))}
+                              range={PARAM_LIMITS.rentalOperatingCostsPct}
+                              decimals={1}
+                              onChange={v => {
+                                // Igual al general es «sin gastos propios»: así sigue a Parámetros si cambia.
+                                const { opexPct: _anterior, ...resto } = editingAsset;
+                                setEditingAsset(v === numeroOr(macroParams.rentalOperatingCostsPct, 15) ? resto : { ...resto, opexPct: v });
+                              }}
+                              min={0}
+                              className={`w-full h-10 border rounded-lg p-2.5 pr-7 font-mono outline-none ${themeClasses.input}`}
+                            />
+                            <span className="absolute right-2.5 text-xs text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
+                          </div>
+                          <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_rental_opex_hint}</p>
+                        </div>
+                      )}
                       {editingAsset.useType === 'land' && (
-                        <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-snug`}>{t.use_land_hint}</p>
+                        <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-snug`}>{t.use_land_hint}</p>
                       )}
                       {(editingAsset.useType || 'habitual') === 'habitual' && (
-                        <p className={`text-[11px] ${themeClasses.textMuted} font-sans leading-snug`}>{t.use_habitual_hint.replace('{pct}', formatNumber(USO_VIVIENDA_HABITUAL_PCT, 1))}</p>
+                        <p className={`text-[13px] ${themeClasses.textMuted} font-sans leading-snug`}>{t.use_habitual_hint.replace('{pct}', formatNumber(USO_VIVIENDA_HABITUAL_PCT, 1))}</p>
                       )}
 
                       {(() => {
-                        const r = calculateRealEstateReturns(
-                          editingAsset.value,
-                          editingAsset.monthlyRent,
-                          editingAsset.useType || 'habitual',
-                          macroParams
-                        );
+                        const r = rendimientosDeInmueble(editingAsset, macroParams);
                         return (
                           <div className={`p-3 rounded-xl border space-y-1.5 text-xs ${themeClasses.cardInner}`}>
                           <div className="flex justify-between items-center font-sans">
@@ -4610,7 +4558,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <option key={k} value={k}>{PENSION_TYPE_LABEL[k]}</option>
                         ))}
                       </select>
-                      <p className={`text-[11px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.pension_type_hint}</p>
+                      <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.pension_type_hint}</p>
                     </div>
                   )}
 
@@ -4633,7 +4581,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   {editingAsset.subcategory === 'tangibles' && (
                     <div className="grid grid-cols-3 gap-2 pt-1 items-end">
                       <div>
-                        <label className={`block text-[11px] ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-sans`}>{t.field_tangible_cap_pct}</label>
+                        <label className={`block text-[13px] ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-sans`}>{t.field_tangible_cap_pct}</label>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={editingAsset.capitalReturnPct}
@@ -4642,11 +4590,11 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             onChange={v => setEditingAsset({ ...editingAsset, capitalReturnPct: Math.min(1000, Math.max(-100, v)) })}
                             className={`w-full border rounded p-2 pr-6 font-mono text-xs ${themeClasses.input}`}
                           />
-                          <span className="absolute right-2 text-[10px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
+                          <span className="absolute right-2 text-[12px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
                         </div>
                       </div>
                       <div>
-                        <label className={`block text-[11px] ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-sans`}>{t.field_tangible_use_pct}</label>
+                        <label className={`block text-[13px] ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-sans`}>{t.field_tangible_use_pct}</label>
                         <div className="relative flex items-center">
                           <FormattedNumberInput
                             value={editingAsset.useReturnPct}
@@ -4655,11 +4603,11 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             onChange={v => setEditingAsset({ ...editingAsset, useReturnPct: Math.min(1000, Math.max(-100, v)) })}
                             className={`w-full border rounded p-2 pr-6 font-mono text-xs ${themeClasses.input}`}
                           />
-                          <span className="absolute right-2 text-[10px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
+                          <span className="absolute right-2 text-[12px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
                         </div>
                       </div>
                       <div>
-                        <label className={`block text-[11px] ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-sans`} title={t.field_tangible_cash_desc}>
+                        <label className={`block text-[13px] ${themeClasses.textMuted} mb-1 leading-tight h-8 flex items-end font-sans`} title={t.field_tangible_cash_desc}>
                           {t.field_cash_pct} ⓘ
                         </label>
                         <div className="relative flex items-center">
@@ -4670,7 +4618,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                             onChange={v => setEditingAsset({ ...editingAsset, cashReturnPct: Math.min(1000, Math.max(-100, v)) })}
                             className={`w-full border rounded p-2 pr-6 font-mono text-xs ${themeClasses.input}`}
                           />
-                          <span className="absolute right-2 text-[10px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
+                          <span className="absolute right-2 text-[12px] text-slate-600 dark:text-slate-400 font-bold pointer-events-none font-sans">%</span>
                         </div>
                       </div>
                     </div>
@@ -4702,7 +4650,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 bg-brand-emerald hover:bg-emerald-400 text-slate-950 py-2.5 rounded-lg font-bold"
+                  className="flex-1 bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 py-2.5 rounded-lg font-bold"
                 >
                   {t.btn_save}
                 </button>
@@ -4716,7 +4664,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
       {editingLiability && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 font-sans"
              onMouseDown={e => { if (e.target === e.currentTarget) setEditingLiability(null); }}>
-          <div role="dialog" aria-modal="true" data-modal="liability" aria-label={t.tab_liabilities} className={`border rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto space-y-4 ${themeClasses.modalBg}`}>
+          <div role="dialog" aria-modal="true" data-modal="liability" aria-label={t.tab_liabilities} className={`border rounded-2xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-4 ${themeClasses.modalBg}`}>
             <div className={`flex justify-between items-center border-b ${themeClasses.headerBorder} pb-3`}>
               <h3 className={`font-bold text-base ${themeClasses.textTitle}`}>
                 {isNewLiability ? `${t.modal_add_prefix} ${t[`type_${editingLiability.subcategory}`]}` : `${t.modal_edit_prefix} ${t[`type_${editingLiability.subcategory}`]}`}
@@ -4786,13 +4734,14 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         que faltan, sin fecha de inicio que reconstruir. */}
                     {editingLiability.subcategory !== 'personal_loans' && (
                       <div>
-                        <label className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end`}>{t.field_start_date}</label>
-                        <input
-                          type="month"
-                          required
+                        <label id="debt_start_label" htmlFor="debt_start" className={`block mb-1 ${themeClasses.textMuted} min-h-[32px] flex items-end`}>{t.field_start_date}</label>
+                        <MonthPicker
+                          id="debt_start"
+                          labelledBy="debt_start_label"
+                          lang={lang}
+                          labels={{ pick: t.month_pick, prev: t.month_prev_year, next: t.month_next_year, year: t.month_year }}
                           value={editingLiability.startDate || '2023-01'}
-                          onChange={e => setEditingLiability({ ...editingLiability, startDate: e.target.value })}
-                          className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
+                          onChange={v => setEditingLiability({ ...editingLiability, startDate: v })}
                         />
                       </div>
                     )}
@@ -4862,7 +4811,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <option value="variable">{t.field_rate_variable}</option>
                     </select>
                     {editingLiability.rateType === 'variable' && (
-                      <p className={`text-[11px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>
+                      <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>
                         {euribor
                           ? t.field_euribor_now
                               .replaceAll('{rate}', formatNumber(euribor.ratePct, 3))
@@ -4887,7 +4836,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         min={0}
                         className={`w-full border rounded-lg p-2.5 font-mono outline-none ${themeClasses.input}`}
                       />
-                      <p className={`text-[11px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_balance_override_hint}</p>
+                      <p className={`text-[13px] ${themeClasses.textMuted} mt-1 font-sans leading-snug`}>{t.field_balance_override_hint}</p>
                     </div>
                   )}
 
@@ -4896,7 +4845,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     // ve aquí sea exactamente lo que se va a guardar.
                     const c = resolveLiability(editingLiability, new Date(), { euriborPct });
                     return (
-                      <div className={`p-2.5 rounded-lg border space-y-1 text-[11px] ${themeClasses.cardInner}`}>
+                      <div className={`p-2.5 rounded-lg border space-y-1 text-[13px] ${themeClasses.cardInner}`}>
                         <div className="flex justify-between font-sans">
                           <span className={themeClasses.textMuted}>{t.field_calculated_monthly}:</span>
                           <strong className="text-rose-700 dark:text-rose-400 font-bold font-mono">{formatCost(c.monthlyPayment, editingLiability.currency)}{t.per_month_short}</strong>
@@ -4913,7 +4862,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </div>
                         )}
                         {c.isAnchored && (
-                          <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-sans leading-snug pt-0.5">
+                          <p className="text-[12px] text-emerald-700 dark:text-emerald-400 font-sans leading-snug pt-0.5">
                             {t.field_balance_anchored}
                           </p>
                         )}
@@ -5166,7 +5115,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               })()}
             </div>
 
-            <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
+            <p className="text-[13px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
               {(() => {
                 // Con un fichero completo se reemplaza todo; con uno parcial,
                 // el aviso dice qué, para no asustar ni engañar.
@@ -5180,7 +5129,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             </p>
 
             {importPreview.next.otherPensionsRecortadas && (
-              <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
+              <p className="text-[13px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
                 {t.import_pensions_trimmed
                   .replace('{from}', String(importPreview.next.otherPensionsRecortadas.from))
                   .replace('{to}', String(importPreview.next.otherPensionsRecortadas.to))}
@@ -5188,7 +5137,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             )}
 
             {importPreview.next.currencyConversions?.length > 0 && (
-              <p className="text-[11px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
+              <p className="text-[13px] p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 font-semibold">
                 {t.currency_retired_notice.replace('{list}', describeConversions(importPreview.next.currencyConversions))}
               </p>
             )}
@@ -5202,7 +5151,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               </button>
               <button
                 onClick={applyImportPreview}
-                className="flex-1 bg-brand-emerald hover:bg-emerald-400 text-slate-950 py-2.5 rounded-lg font-bold text-xs"
+                className="flex-1 bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 py-2.5 rounded-lg font-bold text-xs"
               >
                 {t.btn_import_confirm}
               </button>
@@ -5279,7 +5228,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       </span>
                     </button>
                     {isOpen && (
-                      <div className={`p-3 pt-0 text-[11px] leading-relaxed border-t border-slate-200 dark:border-slate-800/60 ${themeClasses.textMuted}`}>
+                      <div className={`p-3 pt-0 text-[13px] leading-relaxed border-t border-slate-200 dark:border-slate-800/60 ${themeClasses.textMuted}`}>
                         {lang === 'es' ? item.a_es : item.a_en}
                       </div>
                     )}
@@ -5298,7 +5247,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setShowFaqModal(false)}
-                className="px-5 py-2 bg-brand-emerald hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition"
+                className="px-5 py-2 bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 font-bold rounded-lg text-xs transition"
               >
                 {t.btn_close}
               </button>
@@ -5377,7 +5326,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   </svg>
                   <span>Instagram</span>
                 </div>
-                <span className="text-[10px] opacity-75 font-normal">({t.share_copies_link})</span>
+                <span className="text-[12px] opacity-75 font-normal">({t.share_copies_link})</span>
               </a>
 
               {/* LinkedIn */}
@@ -5420,7 +5369,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                   </svg>
                   <span>TikTok</span>
                 </div>
-                <span className="text-[10px] opacity-75 font-normal">({t.share_copies_link})</span>
+                <span className="text-[12px] opacity-75 font-normal">({t.share_copies_link})</span>
               </a>
             </div>
 
@@ -5434,7 +5383,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 />
                 <button
                   onClick={handleCopyShareUrl}
-                  className="bg-brand-emerald hover:bg-emerald-400 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition flex-shrink-0"
+                  className="bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition flex-shrink-0"
                 >
                   📋 {t.btn_copy_short}
                 </button>
@@ -5489,7 +5438,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 </div>
               ))}
 
-              <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
+              <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800 text-[13px] font-medium text-emerald-800 dark:text-emerald-300">
                 {t.onboarding_privacy_note}
               </div>
             </div>
@@ -5497,7 +5446,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             <div className="pt-2 flex justify-end">
               <button
                 onClick={handleCloseOnboarding}
-                className="w-full py-2.5 rounded-lg bg-brand-emerald hover:bg-emerald-400 text-slate-950 font-bold transition text-xs shadow-md"
+                className="w-full py-2.5 rounded-lg bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 font-bold transition text-xs shadow-md"
               >
                 {t.btn_start_onboarding}
               </button>
@@ -5521,7 +5470,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 <p className="font-bold">{t.feedback_sent_ok}</p>
                 <button
                   onClick={() => setShowFeedbackModal(false)}
-                  className="px-5 py-2 bg-brand-emerald hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition"
+                  className="px-5 py-2 bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 font-bold rounded-lg text-xs transition"
                 >
                   {t.btn_close}
                 </button>
@@ -5631,7 +5580,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         }`}
                       />
                       {isEmailFilled && !isEmailValid && (
-                        <p className="text-[11px] text-rose-500 dark:text-rose-400 font-semibold mt-1">
+                        <p className="text-[13px] text-rose-500 dark:text-rose-400 font-semibold mt-1">
                           ⚠️ {t.feedback_email_invalid}
                         </p>
                       )}
@@ -5679,7 +5628,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                         disabled={!isFormValid}
                         className={`w-1/2 py-2.5 rounded-lg font-bold transition ${
                           isFormValid
-                            ? 'bg-brand-emerald hover:bg-emerald-400 text-slate-950 cursor-pointer shadow-md'
+                            ? 'bg-brand-emerald hover:brightness-110 text-white dark:text-slate-950 cursor-pointer shadow-md'
                             : 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
                         }`}
                       >
@@ -5722,7 +5671,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             <button
               type="button"
               onClick={undoDelete}
-              className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition"
+              className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-brand-emerald text-white dark:text-slate-950 font-bold hover:brightness-110 transition"
             >
               {t.undo_action}
             </button>

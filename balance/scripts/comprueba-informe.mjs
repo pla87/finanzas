@@ -193,7 +193,7 @@ const neto = await textoPantalla('Patrimonio Neto');
   comparar('patrimonio neto', trasImporte(textoInforme, 'Patrimonio Neto'), trasImporte(neto, 'ESTADO DE PATRIMONIO NETO'));
   comparar('total de activos', trasImporte(textoInforme, 'TOTAL ACTIVOS'), trasImporte(neto, '1. RESUMEN CONSOLIDADO DE ACTIVOS'));
   comparar('total de pasivos', trasImporte(textoInforme, 'TOTAL PASIVOS (DEUDA)'), trasImporte(neto, '2. RESUMEN CONSOLIDADO DE PASIVOS'));
-  comparar('colchón de emergencia', trasNumero(textoInforme, 'Runway de Emergencia'), trasNumero(neto, 'RUNWAY DE EMERGENCIA Ⓘ'), 0.05);
+  comparar('colchón de emergencia', trasNumero(textoInforme, 'Runway de Emergencia'), trasNumero(neto, 'Runway de Emergencia ⓘ'), 0.05);
   
   // La cascada de caja, fila por fila: es donde más veces se ha descuadrado algo.
   for (const fila of ['(=) Total Cashflow Pasivo Neto', '(-) Cuotas Mensuales de Deuda', '(-) Gastos familiares']) {

@@ -3,8 +3,8 @@
 Simulador de jubilación y libertad financiera para España, en
 **[pacolucena.com/retiro](https://pacolucena.com/retiro/)**. Proyecta el patrimonio año a año
 hasta que el miembro más joven del hogar cumple 100 años —impuestos, pensión pública, inmuebles, hipotecas y gastos familiares— y busca
-la edad más temprana a la que el retiro es seguro: el patrimonio real no se encoge y nunca
-falta dinero líquido.
+la edad más temprana a la que el retiro es seguro: el dinero llega hasta el final en al menos el
+90 % de 300 futuros con años buenos y malos de bolsa.
 
 Es gratuito y no tiene servidor: todo se calcula en el navegador y los datos no salen de él.
 Comparte el formato del fichero de copia con
@@ -67,6 +67,15 @@ de hueco ni de paro), sobre la pensión calculada y **topado a la pensión máxi
 cobrar el exceso sobre el tope como cantidad aparte; aquí se topa, que es lo prudente). Los años
 trabajados después de la edad legal cuentan para los años cotizados y la base reguladora. No es la
 edad de rescate de los planes y seguros de jubilación, que sigue siendo `LEGAL_PENSION_AGE` (67).
+
+## Retiro seguro
+
+`safeAgesComputeAll` prueba cada edad en los mismos 300 futuros del sorteo de Robustez (misma
+semilla, misma volatilidad) y se queda con la primera que aguanta en el porcentaje pedido en
+Parámetros: 85, 90 o 95, en el fichero como `macro.safeSuccess` (sin la clave, 90). Corre en un Worker
+después de cada recálculo, porque cuesta segundos. Que el patrimonio real baje tras el retiro es un
+aviso y no cambia la edad. La indemnización y el paro cuentan o no según cómo acabe cada empleo en su
+ficha.
 
 ## Horizonte, mayores de 70 y valores imposibles
 

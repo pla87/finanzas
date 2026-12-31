@@ -7,7 +7,7 @@ export default async function run({ open, assert }) {
     const r = await page.evaluate(() => {
       const nY = 63;
       const Z = mcStandardShocks(3, nY, MC_SEED);
-      const key = (x) => JSON.stringify([x.passAll, x.realGrowth.minRate, x.realGrowth.failYear, x.solvency.failYear, x.ruin.pass, x.ruin.failYear, x.series]);
+      const key = (x) => JSON.stringify([x.realGrowth.pass, x.realGrowth.minRate, x.realGrowth.failYear, x.solvency.failYear, x.ruin.pass, x.ruin.failYear, x.series]);
       const diffs = [];
       let pairs = 0;
       for (let a1 = 40; a1 <= 70; a1 += 3) {
@@ -24,10 +24,6 @@ export default async function run({ open, assert }) {
           for (const [name, v] of Object.entries(variants)) if (v !== base) diffs.push(`${a1}/${a2} ${name}`);
         }
       }
-      const s1 = calculateSimultaneousRetirement();
-      const s2 = calculateSimultaneousRetirement({});
-      const optSame = JSON.stringify(s1) === JSON.stringify(s2);
-
       // La proyección determinista no cambia por usar la pestaña Robustez.
       // textContent y no innerText: el segundo se toma con la pestaña oculta, y en un subárbol
       // con display:none innerText incluye texto que en pantalla no se ve. Aquí se compara el
@@ -37,12 +33,11 @@ export default async function run({ open, assert }) {
       selectStressScenario('stagflation');
       runSimulation();
       const tableAfter = document.getElementById('cashflowTableBody').textContent;
-      return { pairs, diffs, optSame, tableSame: tableBefore === tableAfter, safe: s1.simul };
+      return { pairs, diffs, tableSame: tableBefore === tableAfter };
     });
     assert(r.diffs.length === 0, `variantes que no son no-op: ${r.diffs.slice(0, 5).join('; ')}`);
-    assert(r.optSame, 'calculateSimultaneousRetirement({}) difiere de sin argumentos');
     assert(r.tableSame, 'la tabla de cash flow cambió tras usar la pestaña Robustez');
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);
-    return `${r.pairs} pares × 5 variantes idénticas · edad segura ${r.safe ? r.safe.ageP1 + '/' + r.safe.ageP2 : 'ninguna'}`;
+    return `${r.pairs} pares × 5 variantes idénticas`;
   } finally { await browser.close(); }
 }

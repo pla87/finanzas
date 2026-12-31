@@ -289,7 +289,8 @@ export function buildAudit(input) {
     action: bestOf(penalties.map(pen => ({
       id: `clear_${pen.id}`,
       value: null,
-      gain: pen.cost,
+      // Con más penalizaciones que puntos, la nota es 0 y quitar una no devuelve todo lo que restaba.
+      gain: Math.max(0, 20 - (penaltyTotal - pen.cost)) - Math.max(0, 20 - penaltyTotal),
       items: pen.items
     })))
   });

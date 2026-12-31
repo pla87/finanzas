@@ -111,9 +111,9 @@ contra un coste de vida más pequeño del que enseñaba en pantalla.
 Una deuda **sin cuadro de amortización** —tarjeta, préstamo personal, familiar—
 se declara por lo que se debe HOY. Al exportar viaja con el saldo de hoy en
 `initialPrincipal`, **el mes en curso** en `startDate` y los meses que quedan en
-`durationMonths`. Al importar se corre ese cuadro hasta hoy, así que un fichero
-de Retiro —que describe las deudas desde su alta— entra ya puesto al día, y uno
-propio no se mueve un euro.
+`durationMonths`. Al importar, al **préstamo personal** se le corre ese cuadro
+hasta hoy; la **tarjeta** y la **deuda familiar** entran por el saldo escrito,
+tenga la fecha que tenga. Es lo mismo que hace Retiro con cada una.
 
 La **hipoteca** es la excepción: conserva su principal original y su fecha de
 firma, porque ahí el saldo sale precisamente de correr el cuadro.

@@ -11,6 +11,10 @@ import {
   syncLiabilitiesAmortization,
   resolveLiability,
   parseLocaleNumber,
+  evaluarEntrada,
+  cambiarTipoDeDeuda,
+  marcarDividendoPropio,
+  alEditarActivo,
   refreshHoldingsFromMarket,
   lifeCoverage,
   summarizeImport,
@@ -618,14 +622,11 @@ test('exportar: las deudas sin cuadro llevan la fecha de hoy', () => {
 });
 
 test('importar: una deuda descrita desde su alta se trae al día', () => {
-  // Retiro describe cualquier deuda como «tanto, desde tal fecha, en tantos
-  // meses»; aquí el saldo es lo que se debe HOY. Sin convertirla, una Visa de
-  // 1.500 € abierta en 2023 a 36 meses —ya devuelta— entraba debiendo los
-  // 1.500 otra vez.
+  // El préstamo personal descrito como «tanto, desde tal fecha, en tantos
+  // meses» entra por lo que queda hoy. La tarjeta y la familiar no tienen
+  // cuadro en ninguna de las dos herramientas: entran por su saldo, igual que
+  // en Retiro (LIABILITY_NO_SCHEDULE).
   const enero2023 = '2023-01';
-  const ahora = new Date();
-  const meses = (ahora.getFullYear() - 2023) * 12 + ahora.getMonth();
-
   const [visa, familiar, coche, hipoteca] = deserializeLiabilities([
     { id: 'l1', name: 'Visa', subcategory: 'short_term', initialPrincipal: 1500, startDate: enero2023, durationMonths: 36, interestRatePct: 0 },
     { id: 'l2', name: 'Familiar', subcategory: 'family_loans', initialPrincipal: 8000, startDate: enero2023, durationMonths: 12, interestRatePct: 3, noMonthlyPayment: true },
@@ -633,10 +634,8 @@ test('importar: una deuda descrita desde su alta se trae al día', () => {
     { id: 'l4', name: 'Hipoteca', subcategory: 'mortgages', initialPrincipal: 220000, startDate: '2019-06', durationMonths: 300, interestRatePct: 2.1 }
   ]);
 
-  if (meses >= 36) assert.equal(visa.value, 0, 'una tarjeta con el plazo cumplido entra saldada');
-  assert.ok(visa.value < 1500);
-  // Sin cuota la deuda capitaliza, igual que hace Retiro con esa casilla.
-  assert.ok(familiar.value > 8000, `esperaba más de 8.000 y salió ${familiar.value}`);
+  assert.equal(visa.value, 1500);
+  assert.equal(familiar.value, 8000);
   assert.ok(coche.value > 0 && coche.value < 12000);
   // La hipoteca no pasa por la conversión: su modelo ES el cuadro.
   assert.equal(hipoteca.initialPrincipal, 220000);
@@ -1923,4 +1922,49 @@ test('importar: edades de hijos y coste operativo por inmueble en rango', () => 
   });
   assert.ok(back.householdDetail.childrenAges.every(e => e >= 0 && e <= 120));
   assert.equal(back.assets[0].opexPct, 100);
+});
+
+// --- REVISIÓN DE DICIEMBRE DE 2026 ---
+
+test('cambiar una deuda de tipo no cambia lo que se debe', () => {
+  const ahora = new Date(2027, 0, 10);
+  const tarjeta = { id: 't', name: 'Visa', subcategory: 'short_term', value: 6000, initialPrincipal: 1500, monthlyPayment: 100, interestRatePct: 0 };
+  const familiar = { id: 'f', name: 'Familia', subcategory: 'family_loans', value: 10000, initialPrincipal: 10000, noMonthlyPayment: true, repayDate: '2030-01', interestRatePct: 0 };
+  const hipoteca = { id: 'h', name: 'Casa', subcategory: 'mortgages', initialPrincipal: 120000, startDate: '2017-01', durationMonths: 240, interestRatePct: 0 };
+  for (const [l, saldo] of [[tarjeta, 6000], [familiar, 10000], [hipoteca, 60000]]) {
+    for (const tipo of ['short_term', 'personal_loans', 'family_loans', 'mortgages']) {
+      const c = cambiarTipoDeDeuda(l, tipo, ahora);
+      assert.equal(Math.round(resolveLiability(c, ahora).value), saldo, `${l.subcategory} → ${tipo}`);
+      if (tipo !== 'family_loans') assert.ok(!c.noMonthlyPayment && !c.repayDate, `${l.subcategory} → ${tipo}: sin restos de la familiar`);
+      if (tipo === 'personal_loans') assert.ok(resolveLiability(c, ahora).monthlyPayment > 0, `${l.subcategory} → préstamo personal: paga cuota`);
+    }
+  }
+  assert.equal(cambiarTipoDeDeuda(hipoteca, 'personal_loans', ahora).durationMonths, 120, 'quedan los meses que faltan, no los del principio');
+});
+
+test('un dividendo escrito a mano sobrevive a la revaluación diaria, y el precio no', () => {
+  const db = { IBEX: [{ ticker: 'ITX', price: 60, divYield: 2, currency: 'EUR' }] };
+  const base = { id: 'a', name: 'Inditex', subcategory: 'stocks', stockType: 'shares', market: 'IBEX', ticker: 'ITX', sharesCount: 10, sharePrice: 60, value: 600, currency: 'EUR', cashReturnPct: 2 };
+  const mano = marcarDividendoPropio(base, { ...base, cashReturnPct: 5 }, db);
+  const [r] = refreshHoldingsFromMarket([{ ...mano, sharePrice: 50 }], db).assets;
+  assert.equal(r.cashReturnPct, 5); assert.equal(r.sharePrice, 60);
+  // Guardar sin tocarlo no lo convierte en propio, y volver al de mercado lo suelta.
+  const viejo = { ...base, cashReturnPct: 1.8 };
+  assert.equal(marcarDividendoPropio(viejo, { ...viejo }, db).dividendoPropio, undefined);
+  assert.equal(marcarDividendoPropio(mano, { ...mano, cashReturnPct: 2 }, db).dividendoPropio, undefined);
+  assert.equal(marcarDividendoPropio(mano, { ...mano, name: 'Otro nombre' }, db).dividendoPropio, true);
+});
+
+test('en un campo de cantidades, «1.234» en español son miles; en un porcentaje, no', () => {
+  assert.equal(evaluarEntrada('1.234', 'es-ES', 2, [0, 1e12]).num, 1234);
+  assert.equal(evaluarEntrada('0.125', 'es-ES', 2, [0, 1e12]).num, 0.125);
+  assert.equal(evaluarEntrada('12.5', 'es-ES', 2, [0, 1e12]).num, 12.5);
+  assert.equal(evaluarEntrada('2.125', 'es-ES', 2, [0, 100]).num, 2.125);
+  assert.equal(evaluarEntrada('1.234', 'en-US', 2, [0, 1e12]).num, 1.234);
+});
+
+test('cambiar el valor del oro cambia sus gramos, que es lo que lee Retiro', () => {
+  const oro = { subcategory: 'stocks', stockClass: 'gold', currency: 'EUR', value: 5000, grams: 50 };
+  assert.equal(alEditarActivo(oro, { ...oro, value: 2000 }).grams, 20);
+  assert.equal(alEditarActivo(oro, { ...oro, name: 'x' }).grams, 50);
 });

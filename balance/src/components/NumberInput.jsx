@@ -51,10 +51,11 @@ export const LocaleContext = createContext('es-ES');
       // Un texto que todavía no es un número (vacío, "-", "1,") deja el
       // valor anterior intacto: vaciar un campo es un estado de edición,
       // no una forma de escribir cero.
-      const num = parseLocaleNumber(text, locale, decimals);
+      let num = parseLocaleNumber(text, locale, decimals);
       if (range) {
         const r = evaluarEntrada(text, locale, decimals, range);
         if (r.estado !== 'ok') return;
+        num = r.num;
       }
       if (num === null) return;
       if (min !== undefined && num < min) return;

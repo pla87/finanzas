@@ -1040,6 +1040,9 @@ function fechaMes(v) {
   return `${m[1]}-${String(mes).padStart(2, '0')}`;
 }
 
+// Solo tiene sentido en una deuda que no paga cuota: a plazos, el final lo pone el plazo.
+const mesDeDevolucion = (l) => (resolveLiability(l).noMonthlyPayment && fechaMes(l.repayDate)) || '';
+
 export function serializeMacro(macroParams) {
   return {
     stockGrowth: numeroOr(macroParams.stockGrowthPct, 6.0),
@@ -1350,6 +1353,9 @@ export function serializeLiabilities(liabilities, { baseCurrency }) {
       // préstamo personal pagan su cuota aunque la casilla venga marcada, y
       // Retiro leería «sin cuota» en una deuda que sí la paga.
       noMonthlyPayment: resolveLiability(l).noMonthlyPayment,
+      // El mes en que se devuelve entera una deuda sin cuota («AAAA-MM», o vacío si no se sabe).
+      // Aquí no mueve ninguna cifra: lo usa la proyección de Retiro.
+      repayDate: mesDeDevolucion(l),
       // Campos propios de esta herramienta. Retire los ignora, pero si no
       // viajaran, una hipoteca variable volvería convertida en fija.
       rateType: l.rateType === 'variable' ? 'variable' : 'fixed',
@@ -1536,6 +1542,7 @@ export function deserializeLiabilities(rawLiabs) {
       startDate: l.startDate || `${new Date().getFullYear()}-01`,
       durationMonths: Math.min(MAX_PLAZO_MESES, importe(l.durationMonths, 240)),
       noMonthlyPayment: !!l.noMonthlyPayment,
+      repayDate: mesDeDevolucion(l),
       // Qué inmueble hipoteca esta deuda. Balance no lo usa; Retiro sí, y sin
       // conservarlo una ida y vuelta dejaba sus hipotecas sin vincular.
       propertyLink: l.propertyLink || '',

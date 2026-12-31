@@ -6,10 +6,24 @@ import { useEffect, useRef, useState } from 'react';
 const ANIO_MIN = 1950;
 const ANIO_MAX = 2100;
 
-export function MonthPicker({ id, value, onChange, lang, labels, labelledBy }) {
+// «jun 2028», para las tablas.
+export const mesCorto = (ym, lang) => {
+  const [y, m] = String(ym).split('-').map(Number);
+  return `${new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { month: 'short' }).format(new Date(2024, m - 1, 1))} ${y}`;
+};
+
+// El primer mes que se puede elegir para algo que está por venir.
+export const mesQueViene = (now = new Date()) => {
+  const d = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
+
+// Con `min` («AAAA-MM») los meses anteriores no se pueden elegir; `empty` es el texto sin fecha.
+export function MonthPicker({ id, value, onChange, lang, labels, labelledBy, min, empty = '—' }) {
   const [open, setOpen] = useState(false);
   const [y, m] = String(value || '').split('-').map(Number);
-  const [year, setYear] = useState(y || new Date().getFullYear());
+  const anioInicial = y || Number(String(min || '').slice(0, 4)) || new Date().getFullYear();
+  const [year, setYear] = useState(anioInicial);
   const box = useRef(null);
   const button = useRef(null);
 
@@ -17,14 +31,16 @@ export function MonthPicker({ id, value, onChange, lang, labels, labelledBy }) {
     if (!open) return undefined;
     const fuera = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
     document.addEventListener('pointerdown', fuera);
+    // La ficha se desplaza por dentro: abierto abajo del todo, el panel quedaba cortado.
+    box.current?.querySelector('.mes-panel')?.scrollIntoView({ block: 'nearest' });
     (box.current?.querySelector('[aria-pressed="true"]') || box.current?.querySelector('.mes-anio input'))?.focus();
     return () => document.removeEventListener('pointerdown', fuera);
   }, [open]);
 
   const nombre = (i, month) => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { month }).format(new Date(2024, i, 1));
-  const texto = m ? (lang === 'es' ? `${nombre(m - 1, 'long')} de ${y}` : `${nombre(m - 1, 'long')} ${y}`) : '—';
+  const texto = m ? (lang === 'es' ? `${nombre(m - 1, 'long')} de ${y}` : `${nombre(m - 1, 'long')} ${y}`) : empty;
   const cerrar = () => { setOpen(false); button.current?.focus(); };
-  const mover = (d) => setYear(a => Math.min(ANIO_MAX, Math.max(ANIO_MIN, (Number(a) || y) + d)));
+  const mover = (d) => setYear(a => Math.min(ANIO_MAX, Math.max(ANIO_MIN, (Number(a) || anioInicial) + d)));
 
   return (
     <div
@@ -39,7 +55,7 @@ export function MonthPicker({ id, value, onChange, lang, labels, labelledBy }) {
     >
       <button
         type="button" id={id} ref={button} className="mes-boton" aria-haspopup="dialog" aria-expanded={open}
-        aria-labelledby={`${labelledBy} ${id}`} onClick={() => { setYear(y || new Date().getFullYear()); setOpen(!open); }}
+        aria-labelledby={`${labelledBy} ${id}`} onClick={() => { setYear(anioInicial); setOpen(!open); }}
       >
         <span>{texto}</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
@@ -55,6 +71,7 @@ export function MonthPicker({ id, value, onChange, lang, labels, labelledBy }) {
             {Array.from({ length: 12 }, (_, i) => (
               <button
                 key={i} type="button" aria-label={nombre(i, 'long')} aria-pressed={Number(year) === y && i + 1 === m}
+                disabled={!!min && `${year}-${String(i + 1).padStart(2, '0')}` < min}
                 onClick={() => {
                   const a = Number(year);
                   if (!(a >= ANIO_MIN && a <= ANIO_MAX)) return;

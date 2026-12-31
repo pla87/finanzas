@@ -56,7 +56,7 @@ import {
 import { TooltipProvider, Tooltip } from './components/Tooltip.jsx';
 import { TabHeader } from './components/TabHeader.jsx';
 import { LocaleContext, FormattedNumberInput } from './components/NumberInput.jsx';
-import { MonthPicker } from './components/MonthPicker.jsx';
+import { MonthPicker, mesCorto, mesQueViene } from './components/MonthPicker.jsx';
 import { DragHandle } from './components/DragHandle.jsx';
 import { ContactEmailButton } from './components/ContactEmail.jsx';
 import { COUNTRY_PRESETS, isPresetBasket } from './lib/presets.js';
@@ -2058,7 +2058,12 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                         className={`p-2.5 text-right font-mono font-bold whitespace-nowrap px-3 cursor-pointer ${l.noMonthlyPayment ? 'text-brand-amber' : 'text-rose-700 dark:text-rose-400'}`}
                                       >
                                         {l.noMonthlyPayment
-                                          ? <span className="font-sans text-[13px]">{t.no_monthly_payment_short}</span>
+                                          ? (
+                                            <span className="font-sans text-[13px]">
+                                              {t.no_monthly_payment_short}
+                                              {l.repayDate && <span className={`block text-xs font-normal ${themeClasses.textMuted}`}>{t.repay_date_short.replace('{date}', mesCorto(l.repayDate, lang))}</span>}
+                                            </span>
+                                          )
                                           : <>{formatCost(currentMonthly, l.currency)}{t.per_month_short}</>}
                                       </td>
                                     </tr>
@@ -4941,6 +4946,34 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     />
                     <span className={`${themeClasses.textTitle} font-medium leading-snug`}>{t.field_no_monthly_payment}</span>
                   </label>
+
+                  {editingLiability.noMonthlyPayment && (
+                    <div>
+                      <label id="debt_repay_label" htmlFor="debt_repay" className={`block mb-1 ${themeClasses.textMuted}`}>{t.field_repay_date}</label>
+                      <div className="flex gap-2">
+                        <div className="flex-1">
+                          <MonthPicker
+                            id="debt_repay"
+                            labelledBy="debt_repay_label"
+                            lang={lang}
+                            labels={{ pick: t.month_pick, prev: t.month_prev_year, next: t.month_next_year, year: t.month_year }}
+                            min={mesQueViene()}
+                            empty={t.repay_date_none}
+                            value={editingLiability.repayDate || ''}
+                            onChange={v => setEditingLiability({ ...editingLiability, repayDate: v })}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditingLiability({ ...editingLiability, repayDate: '' })}
+                          className={`px-3 rounded-lg border ${themeClasses.input}`}
+                        >
+                          {t.repay_date_clear}
+                        </button>
+                      </div>
+                      <p className={`mt-1 text-xs ${themeClasses.textMuted}`}>{t.field_repay_date_hint}</p>
+                    </div>
+                  )}
 
                   <div className={`grid grid-cols-2 gap-3 items-end pt-1${editingLiability.noMonthlyPayment ? ' opacity-50' : ''}`}>
                     <div>

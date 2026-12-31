@@ -205,7 +205,8 @@ html[data-theme="light"] .mobile-modal-ok { color: #ffffff; }
 .mes-anio button { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
 .mes-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
 .mes-rejilla button { padding: .5rem 0; text-transform: capitalize; }
-.mes-anio button:hover, .mes-rejilla button:hover { background: rgb(var(--brand-accent) / .15); }
+.mes-rejilla button:disabled { opacity: .35; cursor: not-allowed; }
+.mes-anio button:hover, .mes-rejilla button:hover:not(:disabled) { background: rgb(var(--brand-accent) / .15); }
 .mes-rejilla button[aria-pressed="true"] { background: rgb(var(--brand-accent)); color: #ffffff; font-weight: 700; }
 /* En esta ficha el campo va a la izquierda: el panel se abre hacia la derecha. */
 .mes-panel { left: 0; right: auto; }

@@ -60,6 +60,7 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `38-nada-cambia-solo` | Abrir y guardar una ficha sin tocar nada no cambia su rentabilidad; un fichero de Balance no pisa edades de retiro ni educación; escribir y pulsar Tab no pierde el foco; las opciones del sorteo se guardan; la compra de un inmueble recalcula con cada campo. |
 | `39-educacion-y-prestamos` | El gasto en educación del fichero se usa (repartido entre los hijos que estudian, hasta los 23 años o la emancipación) y las etapas mandan si se eligen; un préstamo familiar con mes de devolución se paga entero ese mes, con sus intereses, y después no se debe; una fecha ya pasada se paga el mes que viene; los dos motores y el sorteo coinciden; las fichas. |
 | `40-retiro-seguro` | La edad segura es la primera que aguanta en el porcentaje pedido de 300 futuros: igual en el Worker que en el hilo principal; que el patrimonio baje es un aviso; nota la volatilidad; pedir más porcentaje la retrasa; el parámetro viaja en el fichero (sin él, 90); mientras calcula lo dice y solo vale el último cambio; el informe espera al cálculo |
+| `41-antiguedad-y-caja` | La antigüedad previa solo se pregunta y solo cuenta en el primer empleo; la caja rinde 0 % de fábrica y con un fichero sin el dato, y se respeta lo guardado |
 
 ## Dos detalles que conviene saber
 

@@ -82,7 +82,9 @@ export default async function run({ open, assert, capturePdf }) {
       runSimulation();
       await pedirInforme();
       out.pdfEdad = window.__pdf.includes($('kpiSimulRetireAge').innerText) && !window.__pdf.includes('Calculando');
-      out.pdfPct = window.__pdf.includes($('kpiSimulSuccess').innerText);
+      out.pdfPct = window.__pdf.includes(`El dinero no se acaba en el ${safeLastResult.simul.pct} % de los futuros`);
+      // «Aguanta» se explica en el sitio, sin salir de la tarjeta.
+      out.explica = /no se os acaba/.test($('kpiSimulSuccess').title) && $('kpiSimulSuccess').innerText.includes('ⓘ');
       return out;
     });
 
@@ -99,6 +101,7 @@ export default async function run({ open, assert, capturePdf }) {
     assert(r.pintadas === 1, `tres cambios seguidos pintaron ${r.pintadas} resultados finales`);
     assert(r.ultimoBien && r.gastarMenos < r.simul.ageP1, 'el resultado que queda no es el del último cambio');
     assert(r.mejorable === null, `hay un par con menos años que también cumple: ${r.mejorable}`);
+    assert(r.explica, 'la tarjeta no explica qué quiere decir «aguanta»');
     assert(r.pdfEdad && r.pdfPct, 'el informe no espera al cálculo o no lleva el porcentaje');
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);
     return `segura ${r.simul.ageP1}/${r.simul.ageP2} (${r.simul.pct} %) · 85/90/95 → ${r.edades.join('/')} · bolsa al 35 %: ${r.movida.pct} %`;

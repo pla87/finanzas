@@ -556,14 +556,13 @@ export default async function run({ open, assert, near, capturePdf }) {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // 12. Fiscalidad y Seguridad Social a 2026, con fuente oficial:
+  // 12. Fiscalidad y Seguridad Social a 2027, con fuente oficial:
   //  - Reducción por rendimientos del trabajo, art. 20 LIRPF (redacción vigente desde 2023; la
   //    AEAT la publica en su manual de la renta): 7.302 € hasta 14.852 €; 7.302 − 1,75·(RN − 14.852)
   //    hasta 17.673,52 €; 2.364,34 − 1,14·(RN − 17.673,52) hasta 19.747,50 €; 0 por encima. El
   //    código tenía los importes de 2018 (6.498 / 14.047,50 / 1,14).
-  //  - Orden PJC/297/2026 (BOE-A-2026-7296): base máxima 5.101,20 €/mes; trabajador 4,70% +
-  //    desempleo 1,55% + formación 0,10% + MEI 0,15% = 6,50%.
-  //  - Real Decreto 39/2026 (BOE-A-2026-1484): pensión máxima 3.359,60 €/mes, 47.034,40 €/año.
+  //  - Real Decreto-ley 46/2026: pensión máxima 48.734 €/año, MEI del trabajador 0,17 % (con 4,70 + 1,55 + 0,10,
+  //    6,52 %) y base máxima, los 5.101,20 €/mes de 2026 más un 4,7 %: 5.340,96.
   {
     const { browser, page } = await open();
     try {
@@ -584,13 +583,13 @@ export default async function run({ open, assert, near, capturePdf }) {
       near(r.r5, 2364.34 - 1.14 * (18000 - 17673.52), 0.01, 'reducción con RN 18.000');
       near(r.r6, 0, 0.01, 'reducción con RN 19.747,50');
       near(r.r7, 0, 0.01, 'reducción con RN 25.000');
-      near(r.ss, 34000 * 0.065, 0.01, 'cuota obrera con 34.000 € (6,35% + 0,15% de MEI)');
+      near(r.ss, 34000 * 0.0652, 0.01, 'cuota obrera con 34.000 € (6,35% + 0,17% de MEI)');
       // Por encima de la base máxima solo queda la cotización de solidaridad, por tramos (art. 19 bis LGSS).
-      const tope = 5101.20 * 12;
-      near(r.ssTope, tope * 0.065 + tope * 0.1 * 0.0019 + tope * 0.4 * 0.0021 + (100000 - tope * 1.5) * 0.0024, 0.01, 'cuota obrera por encima de la base máxima');
-      near(r.pensionTope, 47034.40, 0.01, 'pensión máxima');
-      near(r.base, 5101.20 * 12, 0.01, 'base máxima anual de cotización');
-      notas.push('IRPF art. 20 y Seguridad Social a 2026');
+      const tope = 5340.96 * 12;
+      near(r.ssTope, tope * 0.0652 + tope * 0.1 * 0.0023 + tope * 0.4 * 0.0025 + (100000 - tope * 1.5) * 0.0029, 0.01, 'cuota obrera por encima de la base máxima');
+      near(r.pensionTope, 48734, 0.01, 'pensión máxima');
+      near(r.base, 5340.96 * 12, 0.01, 'base máxima anual de cotización');
+      notas.push('IRPF art. 20 y Seguridad Social a 2027');
     } finally { await browser.close(); }
   }
 

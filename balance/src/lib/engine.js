@@ -370,9 +370,10 @@ export function computeBalance({
       statusLevels.push('red');
       milestoneDetails.push({
         status: 'red',
-      isBlocked: meetsCriteria || partialCriteria,
-      blockedBy: blockerLevel,
-        meetsOwnCriteria: meetsCriteria || partialCriteria
+        isBlocked: meetsCriteria || partialCriteria,
+        blockedBy: blockerLevel,
+        // «Cumple por sí solo» es solo para el que cumple entero: uno a medias lo decía con su cifra en negativo.
+        meetsOwnCriteria: meetsCriteria
       });
     } else if (meetsCriteria) {
       statusLevels.push('green');
@@ -388,7 +389,7 @@ export function computeBalance({
         status: 'yellow',
         isBlocked: false,
         blockedBy: null,
-        meetsOwnCriteria: true
+        meetsOwnCriteria: false
       });
       blockerLevel = i;
     } else {

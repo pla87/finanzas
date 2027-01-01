@@ -74,6 +74,7 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `52-cada-cifra-y-su-globo` | Todos los globos de Cash Flow y Evolución Balance, año a año: sus líneas suman el total y el total es la celda (`globos.mjs`, que también usa el fuzz). Y cuatro cuentas contra la norma: amortización fija sobre el coste y con tope, mínimos por hijos y por edad, cotización de las acciones y vista previa de una venta igual que la proyección |
 | `53-patrimonio-y-tramos` | Impuesto sobre el patrimonio y grandes fortunas contra cifras hechas a mano: escala de Cataluña, Madrid desde los 3,7 millones por persona, límite del 60 %, vivienda habitual con hipoteca, reparto en pareja, planes exentos e inmuebles por su coste. Y los tramos con el IPC: 50 % más de sueldo con precios un 50 % más altos paga un 50 % más |
 | `54-robustez-a-mano` | Cada crisis contra el producto de sus rentabilidades, en un plan con un solo activo: bolsa, oro, vivienda y planes de pensiones, que caen en la parte que tienen en acciones. Y el sorteo sin flujos, que tiene que dar la dispersión de libro |
+| `55-vivienda-habitual-y-vacios` | La renta que se imputa por los pisos vacíos, con la escala de 2027, y la exención al vender la vivienda habitual: con 65 años, reinvirtiendo toda o parte, y los casos en que no toca. La vista previa de la venta dice lo mismo que la proyección |
 
 ## Dos detalles que conviene saber
 

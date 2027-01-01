@@ -67,7 +67,13 @@ import { ContactEmailButton } from './components/ContactEmail.jsx';
 import { COUNTRY_PRESETS, isPresetBasket } from './lib/presets.js';
 
 
-// --- COMPONENTE TARTA SVG VECTORIAL (Cheese Split) ---
+// El % que enseña la lista es el del importe que tiene al lado. En un inmueble con rendimiento propio, lo escrito es
+// bruto: un vacío al 0 % salía con 0 % y un importe en negativo, por el IRPF que se le imputa.
+const pctEfectivo = (a, macroParams) => a.subcategory === 'real_estate' && Number(a.value) > 0
+  ? (rendimientosDeInmueble(a, macroParams).netAnnualCashflow / a.value) * 100
+  : Number(a.cashReturnPct) || 0;
+
+// --- COMPONENTE TARTA SVG VECTORIAL ---
 function PieChartSVG({ data, total, formatCurrency, formatNumber, emptyText = 'Sin datos registrados' }) {
 if (!total || total <= 0 || !data || data.length === 0) {
 return (
@@ -116,7 +122,7 @@ return (
       )}
     </svg>
     {total > 0 && (
-      <div className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center shadow-inner pointer-events-none">
+      <div className="absolute inset-0 m-auto w-24 h-24 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center shadow-inner pointer-events-none">
         <span className="text-[12px] uppercase font-bold text-slate-500 dark:text-slate-400">Total</span>
         <span className="text-[13px] font-black font-mono">{formatCurrency(total)}</span>
       </div>
@@ -1852,12 +1858,12 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                   <td 
                                     onClick={() => { setEditingAsset(a); setTickerQuery(a.ticker || ''); setIsNewAsset(false); }}
                                     className={`p-2.5 text-right font-mono font-bold whitespace-nowrap px-3 cursor-pointer ${
-                                      Number(a.cashReturnPct || 0) < 0 
+                                      pctEfectivo(a, macroParams) < 0 
                                         ? 'text-rose-700 dark:text-rose-400' 
                                         : 'text-emerald-700 dark:text-emerald-400'
                                     }`}
                                   >
-                                    {formatNumber(a.cashReturnPct)}%
+                                    {formatNumber(pctEfectivo(a, macroParams))}%
                                   </td>
                                 )}
 
@@ -3867,8 +3873,8 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </td>
                           <td className="text-center font-mono">{a.currency}</td>
                           <td className="text-right font-mono font-bold">{formatCurrency(a.value, a.currency)}</td>
-                          <td className={`text-right font-mono ${Number(a.cashReturnPct || 0) < 0 ? 'pdf-rose' : 'pdf-green'}`}>
-                            {formatNumber(a.cashReturnPct)}%
+                          <td className={`text-right font-mono ${pctEfectivo(a, macroParams) < 0 ? 'pdf-rose' : 'pdf-green'}`}>
+                            {formatNumber(pctEfectivo(a, macroParams))}%
                           </td>                              <td className="text-right font-mono pdf-sky">{formatNumber(a.useReturnPct)}%</td>
                           <td className="text-right font-mono pdf-purple">{formatNumber(a.capitalReturnPct)}%</td>
                         </tr>
@@ -4558,11 +4564,11 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="flex justify-between items-center font-sans">
                             <span className={themeClasses.textMuted}>{t.col_cash_pct} {t.net_after_tax}</span>
                             <strong className={`font-bold font-mono ${
-                              r.cashReturnPct < 0 
+                              pctEfectivo(editingAsset, macroParams) < 0 
                                 ? 'text-rose-700 dark:text-rose-400' 
                                 : 'text-emerald-700 dark:text-emerald-400'
                             }`}>
-                              {formatNumber(r.cashReturnPct)}%
+                              {formatNumber(pctEfectivo(editingAsset, macroParams))}%
                             </strong>
                           </div>
                             <div className="flex justify-between items-center font-sans">

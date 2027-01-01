@@ -1441,7 +1441,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold">Revalorización Acciones Crecimiento (%)</span>
-              <span class="text-white font-bold" id="valStockGrowthParam">6.0%</span>
+              <span class="text-white font-bold" id="valStockGrowthParam">6,0%</span>
             </div>
             <input type="range" id="stockGrowthParam" min="0" max="20" step="any" value="6.0" class="w-full" oninput="syncParamSliders('stockGrowthParam')">
           </div>
@@ -1449,7 +1449,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold">Rentabilidad por Dividendo (%)</span>
-              <span class="text-white font-bold" id="valDivYieldParam">3.0%</span>
+              <span class="text-white font-bold" id="valDivYieldParam">3,0%</span>
             </div>
             <input type="range" id="divYieldParam" min="0" max="20" step="any" value="3.0" class="w-full" oninput="syncParamSliders('divYieldParam')">
           </div>
@@ -1457,7 +1457,7 @@
           <div class="p-3 bg-brand-bg border border-brand-border rounded-lg">
             <div class="flex justify-between items-center">
               <span class="text-brand-textMuted font-semibold tooltip-help" title="Calculada automáticamente como: Revalorización Acciones&#10;Crecimiento (%) - Rentabilidad por Dividendo (%).">Revalorización Acciones con Dividendo (%) ⓘ</span>
-              <span class="text-emerald-400 font-bold font-mono text-sm" id="valDivFundGrowth">3.0%</span>
+              <span class="text-emerald-400 font-bold font-mono text-sm" id="valDivFundGrowth">3,0%</span>
             </div>
             <span class="text-[12px] text-slate-400 block mt-1">Calculado automáticamente por resta.</span>
           </div>
@@ -1473,7 +1473,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold tooltip-help" title="Fondos de renta fija y bonos. Se modelan como un fondo de acumulación&#10;que rinde este tipo todos los años, sin vaivenes de precio: no se&#10;simula el efecto de las subidas de tipos sobre el valor del bono.">Rendimiento Anual Renta Fija (%) ⓘ</span>
-              <span class="text-white font-bold" id="valBondYieldParam">3.0%</span>
+              <span class="text-white font-bold" id="valBondYieldParam">3,0%</span>
             </div>
             <input type="range" id="bondYieldParam" min="0" max="20" step="any" value="3.0" class="w-full" oninput="syncParamSliders('bondYieldParam')">
           </div>
@@ -1481,7 +1481,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold tooltip-help" title="Bonos ligados a inflación (TIPS, bonos indexados). Rinden cada año la&#10;inflación de ese año más este tipo real, así que en un escenario de&#10;inflación alta suben con ella. Fondo de acumulación, sin riesgo de precio.">Tipo Real Renta Fija ligada a inflación (%) ⓘ</span>
-              <span class="text-white font-bold" id="valTipsRealYieldParam">1.0%</span>
+              <span class="text-white font-bold" id="valTipsRealYieldParam">1,0%</span>
             </div>
             <input type="range" id="tipsRealYieldParam" min="-5" max="10" step="any" value="1.0" class="w-full" oninput="syncParamSliders('tipsRealYieldParam')">
           </div>
@@ -1489,7 +1489,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold tooltip-help" title="Oro y metales preciosos. A largo plazo el oro ha conservado el poder&#10;de compra sin generar renta: su rentabilidad típica es la inflación más&#10;este tipo real, que por defecto es cero. En la pestaña Robustez se&#10;mueve con sus propias sacudidas (15% anual, sin ir de la mano de la&#10;bolsa) y en cada crisis histórica hace lo que hizo entonces.">Tipo Real Oro (%) ⓘ</span>
-              <span class="text-white font-bold" id="valGoldRealReturnParam">0.0%</span>
+              <span class="text-white font-bold" id="valGoldRealReturnParam">0,0%</span>
             </div>
             <input type="range" id="goldRealReturnParam" min="-10" max="15" step="any" value="0.0" class="w-full" oninput="syncParamSliders('goldRealReturnParam')">
           </div>
@@ -1526,7 +1526,7 @@
 			<div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold">Tasa de Inflación Anual — IPC (%)</span>
-              <span class="text-white font-bold" id="valInflationParam">2.0%</span>
+              <span class="text-white font-bold" id="valInflationParam">2,0%</span>
             </div>
             <input type="range" id="inflationParam" min="-2" max="15" step="any" value="2.0" class="w-full" oninput="syncParamSliders('inflationParam')">
           </div>
@@ -1537,7 +1537,7 @@
                 <input type="checkbox" id="propertyInflationCoupled" checked class="w-4 h-4 rounded border-brand-border bg-brand-bg text-brand-accent" onchange="syncParamSliders('propertyInflationParam')">
                 Revalorización Inmobiliaria (%)
               </label>
-              <span class="text-white font-bold" id="valPropertyInflationParam">2.0%</span>
+              <span class="text-white font-bold" id="valPropertyInflationParam">2,0%</span>
             </div>
             <input type="range" id="propertyInflationParam" min="-5" max="15" step="any" value="2.0" class="w-full" oninput="syncParamSliders('propertyInflationParam')">
           </div>
@@ -1548,7 +1548,7 @@
                 <input type="checkbox" id="rentInflationCoupled" checked class="w-4 h-4 rounded border-brand-border bg-brand-bg text-brand-accent" onchange="syncParamSliders('rentInflationParam')">
                 Actualización de Alquileres (%)
               </label>
-              <span class="text-white font-bold" id="valRentInflationParam">2.0%</span>
+              <span class="text-white font-bold" id="valRentInflationParam">2,0%</span>
             </div>
             <input type="range" id="rentInflationParam" min="-5" max="15" step="any" value="2.0" class="w-full" oninput="syncParamSliders('rentInflationParam')">
           </div>
@@ -1559,7 +1559,7 @@
                 <input type="checkbox" id="pensionGrowthCoupled" checked class="w-4 h-4 rounded border-brand-border bg-brand-bg text-brand-accent" onchange="syncParamSliders('pensionGrowthParam')">
                 Crecimiento Pensión Pública (%)
               </label>
-              <span class="text-white font-bold" id="valPensionGrowthParam">2.0%</span>
+              <span class="text-white font-bold" id="valPensionGrowthParam">2,0%</span>
             </div>
             <input type="range" id="pensionGrowthParam" min="-5" max="15" step="any" value="2.0" class="w-full" oninput="syncParamSliders('pensionGrowthParam')">
           </div>
@@ -1584,7 +1584,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-brand-textMuted font-semibold">Rdto. Efectivo Alquileres (%)</span>
-              <span class="text-white font-bold" id="valReRentalYieldParam">3.8%</span>
+              <span class="text-white font-bold" id="valReRentalYieldParam">3,8%</span>
             </div>
             <input type="range" id="reRentalYieldParam" min="0" max="15" step="any" value="3.8" class="w-full" oninput="syncParamSliders('reRentalYieldParam')">
           </div>
@@ -1715,9 +1715,9 @@
             <ul class="list-disc list-inside space-y-1.5 text-[13px] text-slate-300">
               <li><strong class="text-slate-100">Se asume que todos los alquileres son de vivienda habitual y de larga duración.</strong> No se modelan alquiler de temporada, turístico ni local comercial, que tributan distinto.</li>
               <li>La reducción del IRPF por alquiler de vivienda es un porcentaje fijo que fijas tú (50% de fábrica) y vale para todos los pisos. No modela los tramos, que dependen de la fecha del contrato, de la renta, de la zona y de la edad del inquilino: para los contratos firmados desde el 1 de diciembre de 2026 (Real Decreto-ley 29/2026) va del 50% al 100% si no eres gran tenedor, y los firmados entre el 26 de mayo de 2023 y esa fecha siguen con el 50% general y los tramos del 60%, 70% y 90%.</li>
-              <li><strong class="text-slate-100">No se aplica la exención por venta de la vivienda habitual</strong> (reinversión, mayores de 65 años): toda venta tributa por su plusvalía.</li>
+              <li><strong class="text-slate-100">Vender tu vivienda habitual</strong> no tributa en la parte de quien ya ha cumplido los 65, ni en la que se reinvierta en otra vivienda habitual comprada en los dos años de antes o de después. Se supone que has vivido en ella al menos tres años; una comprada en el plan tiene que llevar tres.</li>
               <li>No se modela la plusvalía municipal.</li>
-              <li>Los pisos vacíos y las segundas residencias no imputan renta: la ley suma a tu base entre el 1,1% y el 2% de su valor catastral, que aquí no se pide. Los solares sin edificar no imputan nada.</li>
+              <li>Los pisos vacíos y las segundas residencias tributan aunque no den dinero: la ley suma a tu base entre el 1,1% y el 3% del valor catastral de todos ellos (escala de 2027). Como el catastral no se pide, se toma la mitad de lo que costaron. Un solar sin edificar no imputa nada: márcalo como «Suelo».</li>
               <li><strong class="text-slate-100">Sin pareja, un activo «Conjunto (50/50)» cuenta el 50%</strong>: valor, alquiler, mantenimiento, hipoteca vinculada y compras o ventas programadas, en la proyección igual que en el punto de partida. La otra mitad es de alguien que no está en el plan. Una deuda sin inmueble vinculado no tiene titular y se cuenta entera.</li>
               <li>Los costes de transacción son fijos: 10% en la compra (ITP, notaría, registro) y 3% en la venta.</li>
               <li>La amortización deducible del alquiler es el 3% anual del coste de adquisición con sus gastos, suponiendo que la construcción es el 30% de ese coste (el resto es suelo, que no se amortiza), hasta agotar lo que costó. Al vender el piso, lo deducido durante el plan se resta de su valor de adquisición, como manda el Reglamento del IRPF (art. 40). Lo amortizado antes de hoy no: si lleva años alquilado, réstalo tú del valor de compra de la ficha.</li>
@@ -2996,7 +2996,8 @@ function populateReSellSelect(targetYear) {
       // uno): una sola escala para toda la plusvalía la gravaba en tramos más altos de lo que paga
       // una pareja. La vista previa no ve el resto del ahorro del año (dividendos, intereses), que en
       // la proyección sí se apila con la plusvalía: es una estimación, no la cuota definitiva.
-      const [gain1, gain2] = repartoPorTitular(titular, hasPartner, gain);
+      const [gain1, gain2] = gananciaQueTributa(initAsset || { useType: titular?.useType, owner: titular?.owner, id: assetId, purchaseSimYear: titular?.year }, gain,
+        [careers[1].age + elapsed, careers[2].age + elapsed], yr, curVal - sellExp - mortBal, e => e.priceTodayEUR * Math.pow(1 + getPropertyInflationRate(), Math.max(0, e.year - START_YEAR)));
       const incFiscal = incFiscalDe(readSimParams(), elapsed);
       const tax = calculateSavingsTax(gain1, 0, incFiscal) + calculateSavingsTax(gain2, 0, incFiscal);
       const net = curVal - sellExp - mortBal - tax; // puede salir negativo: hay que poner dinero
@@ -3170,7 +3171,7 @@ function deleteReEvent(id) {
       document.getElementById('lblChattelNominalEst').innerText = `${fmt(price)} en ${year}`;
       document.getElementById('lblChattelAvail').innerText = avail === null ? 'n/d' : fmt(avail);
       document.getElementById('lblChattelCost').innerText = `${fmtMenos(price)}`;
-      document.getElementById('lblChattelDeprec').innerText = `${fmtMenos(price / life)} (${(100 / life).toFixed(1)}%/año)`;
+      document.getElementById('lblChattelDeprec').innerText = `${fmtMenos(price / life)} (${(100 / life).toFixed(1).replace('.', ',')}%/año)`;
       document.getElementById('lblChattelMaint').innerText = `${fmtMenos(price * (chattelMaintPct(draft) / 100) * (1 + cpi))}`;
 
       const residual = avail === null ? null : avail - price;
@@ -4556,17 +4557,15 @@ function calculateLoanAmortizationExact(P, annualRatePct, nMonths, startDateStr,
 // tope fijo y entero, un medio año de sueldo alto pagaba menos cuota de la que corresponde y a treinta
 // años el tope valía la mitad en términos reales.
 function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor = 1) {
-      // Cuota del trabajador en 2026: contingencias comunes 4,70% + desempleo (indefinido) 1,55% +
-      // formación profesional 0,10% + MEI 0,15% = 6,50%. Fuente: Orden PJC/297/2026, de 30 de marzo
-      // (BOE-A-2026-7296), arts. 4, 5 y 16 (el 0,90% del MEI se reparte 0,75 empresa / 0,15
-      // trabajador; con 2025 era 0,80 en total y la cuota obrera, sin MEI, de 6,35%). Desempleo y
-      // formación se mantienen en los tipos de siempre. La base máxima es la de la misma orden.
+      // Cuota del trabajador en 2027: contingencias comunes 4,70% + desempleo (indefinido) 1,55% + formación
+      // profesional 0,10% + MEI 0,17% = 6,52%. El MEI sube a 1 punto, 0,83 la empresa y 0,17 el trabajador
+      // (Real Decreto-ley 46/2026); los otros tres siguen en los tipos de la Orden PJC/297/2026.
       const cotizable = Math.min(Math.max(0, grossLabor), BASE_MAX_COTIZACION_ANUAL * incFactor * fraccionAnio);
-      // Cotización de solidaridad: lo que pasa de la base máxima paga, en la parte del trabajador, el 0,19 % en el
-      // primer 10 %, el 0,21 % hasta el 50 % y el 0,24 % por encima (tipos de 2026; sube cada año hasta 2045).
+      // Cotización de solidaridad: lo que pasa de la base máxima paga, en la parte del trabajador, el 0,23 % en el
+      // primer 10 %, el 0,25 % hasta el 50 % y el 0,29 % por encima: lo que le toca del 1,38, 1,50 y 1,75 % de 2027.
       const tope = BASE_MAX_COTIZACION_ANUAL * incFactor * fraccionAnio, exceso = Math.max(0, grossLabor - tope);
       const tramo = (a, b) => Math.max(0, Math.min(exceso, b * tope) - a * tope);
-      return cotizable * 0.065 + tramo(0, 0.1) * 0.0019 + tramo(0.1, 0.5) * 0.0021 + tramo(0.5, Infinity) * 0.0024;
+      return cotizable * 0.0652 + tramo(0, 0.1) * 0.0023 + tramo(0.1, 0.5) * 0.0025 + tramo(0.5, Infinity) * 0.0029;
     }
 
     // Escala completa de las 17 Comunidades Autónomas de España y Regímenes Forales
@@ -4906,6 +4905,31 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       return [p1, p2];
     }
 
+    // Renta que la ley imputa por los pisos vacíos y las segundas residencias (art. 85 LIRPF, con la escala que
+    // trae desde 2027 el Real Decreto-ley 29/2026): del 1,1 al 3 % de la SUMA de valores catastrales de cada
+    // titular. El catastral no se pregunta: se usa la regla para cuando falta, la mitad de lo que costó. Ni los
+    // solares ni la vivienda habitual imputan. Devuelve [P1, P2] para el año entero.
+    function rentaImputada(vacios, hasPartnerFlag) {
+      const suma = [0, 0];
+      vacios.forEach(re => repartoPorTitular(re, hasPartnerFlag, realEstateAcquisitionCost(re) * 0.5).forEach((v, n) => { suma[n] += v; }));
+      return suma.map(v => Math.min(v, 100000) * 0.011 + Math.max(0, Math.min(v, 500000) - 100000) * 0.015
+        + Math.max(0, Math.min(v, 1000000) - 500000) * 0.02 + Math.max(0, v - 1000000) * 0.03);
+    }
+
+    // Ganancia de vender un piso que de verdad tributa, por titular. En la vivienda habitual (tres años viviendo en
+    // ella) no tributa la parte de quien ya ha cumplido los 65 (art. 33.4.b LIRPF), y la de los demás, en la
+    // proporción de lo obtenido, quitada la hipoteca, que reinvierten en otra vivienda habitual en los dos años de
+    // antes o de después (art. 38). Cuenta el precio entero de la nueva con sus gastos, también lo que se financie.
+    // `precioDe(compra)` da su precio en euros del año en que se compra.
+    function gananciaQueTributa(piso, ganancia, edades, anio, obtenido, precioDe) {
+      const partes = repartoPorTitular(piso, hasPartner, ganancia);
+      if (piso.useType !== 'habitual' || (piso.purchaseSimYear !== undefined && anio - piso.purchaseSimYear < 3)) return partes;
+      const neto = repartoPorTitular(piso, hasPartner, Math.max(0, obtenido)), nuevo = [0, 0];
+      realEstateEvents.filter(e => e.type === 'buy' && e.useType === 'habitual' && e.assetId !== piso.id && enPlan(e) && Math.abs(e.year - anio) <= 2)
+        .forEach(e => repartoPorTitular(e, hasPartner, precioDe(e) * soloShare(e) * (1 + buyCostPct(e))).forEach((v, n) => { nuevo[n] += v; }));
+      return partes.map((g, n) => edades[n] >= 65 ? 0 : g * (1 - (neto[n] > 0 ? Math.min(1, nuevo[n] / neto[n]) : (nuevo[n] > 0 ? 1 : 0))));
+    }
+
     // Reparto de una lista de {owner, valor}: parte de cada cónyuge. Sin saldo, 50/50.
     function shareByOwner(list) {
       let s1 = 0, s2 = 0;
@@ -4918,15 +4942,14 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       return t > 0 ? [s1 / t, s2 / t] : [0.5, 0.5];
     }
 
-// Cifras de 2026 (se actualizan cada año; las fuentes oficiales, para la próxima vez):
-    //  - Base máxima de cotización: 5.101,20 €/mes × 12 (Orden PJC/297/2026, de 30 de marzo,
-    //    BOE-A-2026-7296, art. 3). Era 4.909,50 en 2025.
-    //  - Pensión máxima: 3.359,60 €/mes en 14 pagas = 47.034,40 €/año (Real Decreto 39/2026, de 21
-    //    de enero, BOE-A-2026-1484, que revaloriza las pensiones).
-    const BASE_MAX_COTIZACION_ANUAL = 5101.20 * 12;
-    // Base mínima del grupo 7 en 2026 (Orden PJC/297/2026, art. 3).
-    const BASE_MIN_COTIZACION_ANUAL = 1424.40 * 12;
-    const PENSION_MAXIMA_INICIAL = 47034.40;
+// Cifras de 2027 (se actualizan cada año; las fuentes oficiales, para la próxima vez):
+    //  - Pensión máxima: 3.481 €/mes en 14 pagas = 48.734 €/año (Real Decreto-ley 46/2026, de 15 de diciembre).
+    //  - Base máxima de cotización: la de 2026 (5.101,20 €/mes, Orden PJC/297/2026) más el 3,5 % de las pensiones y
+    //    1,2 puntos, como manda el mismo decreto-ley. La orden de 2027 puede redondearla en céntimos.
+    //  - Base mínima del grupo 7: el salario mínimo de 2027 (1.286 €, Real Decreto 1013/2026) más un sexto.
+    const BASE_MAX_COTIZACION_ANUAL = 5340.96 * 12;
+    const BASE_MIN_COTIZACION_ANUAL = 1500.30 * 12;
+    const PENSION_MAXIMA_INICIAL = 48734;
 
     // `delayYears`: años completos trabajados después de la edad legal. Cada uno suma un 4% a la
     // pensión (art. 210.2 LGSS). Se aplica sobre la pensión calculada y el resultado respeta la
@@ -5040,11 +5063,11 @@ function syncParamSliders(sliderId, triggerSimulation = true) {
       const autoDivGrowth = Math.max(0, stockG - divY);
 
       const elStockG = document.getElementById('valStockGrowthParam');
-      if (elStockG) elStockG.innerText = stockG.toFixed(1) + '%';
+      if (elStockG) elStockG.innerText = stockG.toFixed(1).replace('.', ',') + '%';
       const elDivY = document.getElementById('valDivYieldParam');
-      if (elDivY) elDivY.innerText = divY.toFixed(1) + '%';
+      if (elDivY) elDivY.innerText = divY.toFixed(1).replace('.', ',') + '%';
       const elDivFund = document.getElementById('valDivFundGrowth');
-      if (elDivFund) elDivFund.innerText = autoDivGrowth.toFixed(1) + '%';
+      if (elDivFund) elDivFund.innerText = autoDivGrowth.toFixed(1).replace('.', ',') + '%';
 
       // Tasas derivadas del IPC: vinculadas por defecto (el control muestra el IPC y queda en
       // solo lectura); al desvincular, el usuario fija la suya.
@@ -5059,7 +5082,7 @@ function syncParamSliders(sliderId, triggerSimulation = true) {
           slider.classList.toggle('opacity-50', coupled);
           slider.classList.toggle('cursor-not-allowed', coupled);
         }
-        if (readout && slider) readout.innerText = (parseFloat(slider.value) || 0).toFixed(1) + '%';
+        if (readout && slider) readout.innerText = (parseFloat(slider.value) || 0).toFixed(1).replace('.', ',') + '%';
       });
 
       pintarCambioDeGastos();
@@ -5067,28 +5090,28 @@ function syncParamSliders(sliderId, triggerSimulation = true) {
 	if (sliderId === 'inflationParam') {
         const inf = numParam('inflationParam', 2.0);
         const elInf = document.getElementById('valInflationParam');
-        if (elInf) elInf.innerText = inf.toFixed(1) + '%';
+        if (elInf) elInf.innerText = inf.toFixed(1).replace('.', ',') + '%';
         renderCategorizedAssetsAndDebts();
       } else if (sliderId === 'pensionGrowthParam') {
         const pG = numParam('pensionGrowthParam', 2.0);
         const elPG = document.getElementById('valPensionGrowthParam');
-        if (elPG) elPG.innerText = (pG >= 0 ? '+' : '') + pG.toFixed(1) + '%';
+        if (elPG) elPG.innerText = (pG >= 0 ? '+' : '') + pG.toFixed(1).replace('.', ',') + '%';
       } else if (sliderId === 'cashYieldParam') {
         const cY = numParam('cashYieldParam', 0);
         const elCY = document.getElementById('valCashYieldParam');
-        if (elCY) elCY.innerText = cY.toFixed(2) + '%';
+        if (elCY) elCY.innerText = cY.toFixed(2).replace('.', ',') + '%';
       } else if (sliderId === 'bondYieldParam') {
         const bY = numParam('bondYieldParam', 3.0);
         const elBY = document.getElementById('valBondYieldParam');
-        if (elBY) elBY.innerText = bY.toFixed(1) + '%';
+        if (elBY) elBY.innerText = bY.toFixed(1).replace('.', ',') + '%';
       } else if (sliderId === 'tipsRealYieldParam' || sliderId === 'goldRealReturnParam') {
         const v = numParam(sliderId, 0);
         const el = document.getElementById('val' + sliderId.charAt(0).toUpperCase() + sliderId.slice(1));
-        if (el) el.innerText = (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+        if (el) el.innerText = (v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + '%';
       } else if (sliderId === 'reRentalYieldParam') {
         const rY = numParam('reRentalYieldParam', 3.8);
         const elRY = document.getElementById('valReRentalYieldParam');
-        if (elRY) elRY.innerText = rY.toFixed(1) + '%';
+        if (elRY) elRY.innerText = rY.toFixed(1).replace('.', ',') + '%';
       } else if (sliderId === 'bufferMonthsParam') {
         const bM = parseInt(document.getElementById('bufferMonthsParam')?.value) || 6;
         const elBM = document.getElementById('valBufferMonthsParam');
@@ -6376,9 +6399,6 @@ let capitalGainsTaxPaid = 0;
         const sellExp = currentSaleVal * RE_SELL_COST_PCT;
         const amort = amortizacionDeducida(asset, comprado ? fromIdx + 1 : 0, i, yearFrac0);
         const gain = Math.max(0, currentSaleVal - Math.max(0, origCost - amort) - buyExp - sellExp);
-        const [gv1, gv2] = repartoPorTitular(asset, hasPartner, gain);
-        ventaInmP1 += gv1; ventaInmP2 += gv2;
-
         // Cancelar hipoteca vinculada
         const targetLoans = evalLoans.filter(l => {
           const orig = activeLiabs.find(origL => origL.id === l.id);
@@ -6393,6 +6413,8 @@ let capitalGainsTaxPaid = 0;
           if (evalVariableLoans[l.id]) evalVariableLoans[l.id].bal = 0;
         });
 
+        const [gv1, gv2] = gananciaQueTributa(asset, gain, [ageP1, ageP2], currentSimYear, currentSaleVal - sellExp - mortCancelled, e => e.priceTodayEUR * propFactor(Math.max(0, e.year - START_YEAR)));
+        ventaInmP1 += gv1; ventaInmP2 += gv2;
         ventasPend.push({ preNet: currentSaleVal - sellExp - mortCancelled, g1: gv1, g2: gv2 });
         asset.isSold = true;
         asset.soldYear = currentSimYear;
@@ -6430,7 +6452,7 @@ let capitalGainsTaxPaid = 0;
     const otherPen = otherPensionsAt(otherPensions, currentSimYear, yearFrac, inflationRate);
 
     let totalGrossRentAnnual = 0, totalRealEstateMaintAnnual = 0, totalOpexAnnual = 0;
-    const rentalItems = [];
+    const rentalItems = [], pisosVacios = [];
 	evalAssets.filter(a => a.category === 'real_estate' && (!a.isSold || a.soldYear >= currentSimYear)).forEach(re => {
       if (re.purchaseSimYear && re.purchaseSimYear === currentSimYear) return;
 
@@ -6454,13 +6476,14 @@ let capitalGainsTaxPaid = 0;
           // Ingreso de un inmueble que no es una vivienda alquilada: tributa sin la reducción.
           totalGrossRentAnnual += cash.income * yearFrac;
           rentalItems.push({ owner: re.owner, gross: cash.income * yearFrac, opex: 0, interest: 0, amort: 0, noReduction: true });
-        }
+        } else if (re.useType === 'vacant') pisosVacios.push(re);
       }
     });
 
     const netRentalDirect = Math.max(0, totalGrossRentAnnual - totalOpexAnnual);
     // Alquiler neto reducido, por titular del inmueble (ver rentalBaseByOwner).
-    const [rentalBaseP1, rentalBaseP2] = rentalBaseByOwner(rentalItems, hasPartner, reDeductionPct);
+    const vaciosImp = rentaImputada(pisosVacios, hasPartner);
+    const [rentalBaseP1, rentalBaseP2] = rentalBaseByOwner(rentalItems, hasPartner, reDeductionPct).map((b, n) => b + vaciosImp[n] * yearFrac);
 
     // Dividendos e intereses antes del IRPF general: cuentan como «rentas distintas del trabajo» (art. 20).
     let grossSavingsP1 = 0, grossSavingsP2 = 0;
@@ -7814,7 +7837,7 @@ const MC_WORKER_FUNCTIONS = () => [
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
   impliedLotsTaxRate, liquidWithdrawalOrder, forcedPensionRescue, sellLotsForNet, toEUR, isLand, ownRatePct, propertyGrowthRate, propertySpread, propertyCash, defaultSavingTargets, workerPlanMax, splitRetirementSaving, realEstateValueAtYearEnd, calculateLoanAmortizationExact,
   calculateWorkerSocialSecurity, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
-  simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, shareByOwner,
+  simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, rentaImputada, gananciaQueTributa, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
   contributionTimeline, pensionBaseDetails, taxableSeverance, careerSegments, workedShare, newCareerState, careerStep, laborYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
   loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor, deficitSourceFor,
@@ -8911,7 +8934,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
 
 const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
         if (pDetails.years < 15) {
-          const missingYears = (15 - pDetails.years).toFixed(1);
+          const missingYears = (15 - pDetails.years).toFixed(1).replace('.', ',');
           return `
             <div>• Años cotizados acreditados: <strong class="text-rose-400">${fmtNumber(pDetails.years, 1)} años</strong> (${fmtNumber(pObj.cotizados, 1)} actuales + etapas previas al retiro)</div>
             <div class="text-rose-400 font-semibold pt-1">⚠️ No alcanza el mínimo legal de 15 años de cotización a la Seguridad Social (faltan ${missingYears} años).</div>
@@ -9129,9 +9152,6 @@ if (loan.propertyLink) {
             const compradoEn = asset.purchaseSimYear !== undefined ? asset.purchaseSimYear - START_YEAR : null;
             const amort = amortizacionDeducida({ ...asset, purchasePrice: realEstateAcquisitionCost(asset) * saleSh }, compradoEn !== null ? compradoEn + 1 : 0, i, yearFrac0);
             const gain = Math.max(0, currentSaleVal - Math.max(0, origCost - amort) - buyExp - sellExp);
-            const [gv1, gv2] = repartoPorTitular(asset, hasPartner, gain);
-            ventaInmP1 += gv1; ventaInmP2 += gv2;
-
             // Cancelar hipoteca vinculada y marcar el año de cancelación
             let mortCancelled = 0;
             activeLoans.filter(l => l.propertyLink === asset.id).forEach(l => {
@@ -9142,7 +9162,9 @@ if (loan.propertyLink) {
               loanExtraPrepayments[l.id] = 999999999;
             });
 
-            ventasPend.push({ preNet: currentSaleVal - sellExp - mortCancelled, g1: gv1, g2: gv2, s, asset, currentSaleVal, mortCancelled });
+            const [gv1, gv2] = gananciaQueTributa(asset, gain, [ageP1, ageP2], year, currentSaleVal - sellExp - mortCancelled, e => e.priceTodayEUR * Math.pow(1 + propertyInflationRate, Math.max(0, e.year - START_YEAR)));
+            ventaInmP1 += gv1; ventaInmP2 += gv2;
+            ventasPend.push({ exenta: gain - gv1 - gv2, preNet: currentSaleVal - sellExp - mortCancelled, g1: gv1, g2: gv2, s, asset, currentSaleVal, mortCancelled });
             asset.isSold = true;
             asset.soldYear = year;
           }
@@ -9191,7 +9213,7 @@ if (loan.propertyLink) {
         let totalRealEstateMaintAnnual = 0;
         let totalOpexAnnual = 0;
         let reBreakdownLines = [];
-        const rentalItems = [];
+        const rentalItems = [], pisosVacios = [];
 
 assetsData.filter(a => a.category === 'real_estate' && enPlan(a) && (!a.isSold || a.soldYear >= year)).map(soloScaleAsset).forEach(re => {
           // Si el inmueble se compró a cierre de este mismo año, no genera rentas ni costes operativos hasta el año siguiente
@@ -9217,7 +9239,7 @@ assetsData.filter(a => a.category === 'real_estate' && enPlan(a) && (!a.isSold |
               totalGrossRentAnnual += cash.income * yearFrac;
               rentalItems.push({ owner: re.owner, gross: cash.income * yearFrac, opex: 0, interest: 0, amort: 0, noReduction: true });
               reBreakdownLines.push(`  • ${re.name}: ${fmt(cash.income * yearFrac)} (ingreso propio, sin alquilar)`);
-            }
+            } else if (re.useType === 'vacant') pisosVacios.push(re);
           }
         });
 
@@ -9228,7 +9250,8 @@ if (reBreakdownLines.length === 0) reBreakdownLines.push('  • Sin inmuebles al
         // proyección deducía para siempre la de un piso vendido y se separaba del optimizador, semilla 700572.)
         const netRentalDirect = Math.max(0, totalGrossRentAnnual - totalOpexAnnual);
         // Alquiler neto reducido, por titular del inmueble (ver rentalBaseByOwner).
-        const [rentalBaseP1, rentalBaseP2] = rentalBaseByOwner(rentalItems, hasPartner, reDeductionPct);
+        const vaciosImp = rentaImputada(pisosVacios, hasPartner);
+        const [rentalBaseP1, rentalBaseP2] = rentalBaseByOwner(rentalItems, hasPartner, reDeductionPct).map((b, n) => b + vaciosImp[n] * yearFrac);
 
         // 3. Rendimientos del Capital Mobiliario y Base del Ahorro. Se calculan ANTES del IRPF general porque
         // los dividendos e intereses cuentan como «rentas distintas del trabajo» para la reducción del art. 20.
@@ -9315,7 +9338,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
                 <button onclick="deleteReEvent('${v.s.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar venta">✕</button>
               </span>
             `);
-            reEventReportLines.push(`• Desinversión Inmueble: ${v.asset.name} (Venta: ${fmt(v.currentSaleVal)} | Hipoteca cancelada: ${fmtMenos(v.mortCancelled)} | IRPF Plusvalía: ${fmtMenos(plusvaliaTax)} ➜ Neto inyectado: +${fmt(netFromSale)})`);
+            reEventReportLines.push(`• Desinversión Inmueble: ${v.asset.name} (Venta: ${fmt(v.currentSaleVal)} | Hipoteca cancelada: ${fmtMenos(v.mortCancelled)} | IRPF Plusvalía: ${fmtMenos(plusvaliaTax)}${v.exenta > 0.5 ? `, con ${fmt(v.exenta)} exentos por ser tu vivienda habitual` : ''} ➜ Neto inyectado: +${fmt(netFromSale)})`);
           });
         }
 
@@ -9402,7 +9425,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         ].join('\n');
 
      const minimoAplica = ccaa !== 'pais_vasco' && ccaa !== 'navarra';
-     const buildMiniDeclaracion = (pName, res, pAge, pensionPub, ppContrib, rentBase, taxableInc, tax, otraPension = 0, otrasRentas = 0, savingsFlow = 0, minimo = MINIMO_PERSONAL) => {
+     const buildMiniDeclaracion = (pName, res, pAge, pensionPub, ppContrib, rentBase, taxableInc, tax, otraPension = 0, otrasRentas = 0, savingsFlow = 0, minimo = MINIMO_PERSONAL, imputada = 0) => {
           if (taxableInc <= 0 && tax <= 0 && res.grossLabor <= 0 && res.paro <= 0 && pensionPub <= 0 && otraPension <= 0) {
             return `• ${pName} — BASE GENERAL:\n  - Sin rendimientos íntegros`;
           }
@@ -9419,7 +9442,10 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           lines.push(`  (+) Rendimientos del trabajo: ${fmt(totalTrabajo)}`);
           if (sevEx > 0) lines.push(`      (de ellos, indemnización no exenta tras la reducción: ${fmt(sevEx)})`);
           if (act > 0) lines.push(`  (+) Actividad económica (autónomo): ${fmt(act * k)}${bd.activityExpenses > 0 ? ` (${fmtMenos(bd.activityExpenses)} difícil justificación${bd.activityReduction > 0 ? `, ${fmtMenos(bd.activityReduction)} art. 32.2.3º` : ''})` : ''}`);
-          if (rentBase > 0) lines.push(`  (+) Capital inmobiliario (neto): ${fmt(rentBase * k)}`);
+          if (rentBase > 0) {
+            if (rentBase - imputada > 0.5) lines.push(`  (+) Capital inmobiliario (neto): ${fmt((rentBase - imputada) * k)}`);
+            if (imputada > 0.5) lines.push(`  (+) Renta imputada por pisos vacíos: ${fmt(imputada * k)}`);
+          }
           const deducciones = [
             segSocial > 0 ? `Seguridad Social ${fmt(segSocial)}` : '',
             res.empContribution > 0 ? `seguro empleo ${fmt(res.empContribution * k)}` : '',
@@ -9445,8 +9471,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         const irpfTooltipText = () => [
           `LIQUIDACIÓN IRPF CONSOLIDADA (${ccaa.toUpperCase()}):`,
           `----------------------------`,
-          buildMiniDeclaracion(personTag(1), res1, ageP1, publicPensionAnnualP1, ppContribP1, rentalBaseP1, taxableIncome1, tax1, otherPen.taxP1, otrasRentasP1, grossSavingsP1, minimo1),
-          hasPartner ? `----------------------------\n` + buildMiniDeclaracion(personTag(2), res2, ageP2, publicPensionAnnualP2, ppContribP2, rentalBaseP2, taxableIncome2, tax2, otherPen.taxP2, otrasRentasP2, grossSavingsP2, minimo2) : '',
+          buildMiniDeclaracion(personTag(1), res1, ageP1, publicPensionAnnualP1, ppContribP1, rentalBaseP1, taxableIncome1, tax1, otherPen.taxP1, otrasRentasP1, grossSavingsP1, minimo1, vaciosImp[0] * yearFrac),
+          hasPartner ? `----------------------------\n` + buildMiniDeclaracion(personTag(2), res2, ageP2, publicPensionAnnualP2, ppContribP2, rentalBaseP2, taxableIncome2, tax2, otherPen.taxP2, otrasRentasP2, grossSavingsP2, minimo2, vaciosImp[1] * yearFrac) : '',
           `----------------------------`,
           `• BASE IMPONIBLE DEL AHORRO (Capital Mobiliario):`,
           `  (+) Dividendos e intereses brutos: ${fmt(totalGrossSavings)}`,
@@ -9564,7 +9590,7 @@ const totalInflows = totalDirectInflows;
             executedChattels.push(ev);
           }
           reEventBadges.push(`
-            <span class="text-[11px] ${fits ? 'text-pink-300 bg-pink-950/40 border-pink-500/30' : 'text-amber-300 bg-amber-950/40 border-amber-500/40'} font-bold flex items-center justify-between gap-1 border px-1 py-0.5 rounded mt-0.5" title="${fits ? `Se paga con el excedente de ${year}. Pierde ${(100 / chattelLifeYears(ev)).toFixed(1)}% de su valor de compra&#10;cada año durante ${chattelLifeYears(ev)} años y cuesta un ${chattelMaintPct(ev)}% anual de mantenimiento.` : `No cabe en el excedente de ${year}: harían falta ${fmt(price)} y sólo hay&#10;${fmt(Math.max(0, chattelBudgetByYear[year]))}. La compra no se ha realizado.`}">
+            <span class="text-[11px] ${fits ? 'text-pink-300 bg-pink-950/40 border-pink-500/30' : 'text-amber-300 bg-amber-950/40 border-amber-500/40'} font-bold flex items-center justify-between gap-1 border px-1 py-0.5 rounded mt-0.5" title="${fits ? `Se paga con el excedente de ${year}. Pierde ${(100 / chattelLifeYears(ev)).toFixed(1).replace('.', ',')}% de su valor de compra&#10;cada año durante ${chattelLifeYears(ev)} años y cuesta un ${chattelMaintPct(ev)}% anual de mantenimiento.` : `No cabe en el excedente de ${year}: harían falta ${fmt(price)} y sólo hay&#10;${fmt(Math.max(0, chattelBudgetByYear[year]))}. La compra no se ha realizado.`}">
               <span>${fits ? '🚗' : '⚠️'} ${escHtml(ev.name || 'Bien mueble')} (${fits ? `${fmtMenos(price)}` : 'no cabe'})</span>
               <button onclick="deleteChattelEvent('${ev.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar compra">✕</button>
             </span>
@@ -9657,7 +9683,7 @@ const netSurplusTooltipText = [
 
           p.balance = Math.max(0, Math.round((prevBal + added + growth) * 100) / 100);
           pensionLines.push(
-            `• ${p.name}: ${fmt(p.balance)} (${fmt(prevBal)} al cierre de ${prevYearLabel} + ${fmt(added)} aportación + ${fmt(growth)} rentabilidad a ${(rAnnual * 100).toFixed(1)}%)`
+            `• ${p.name}: ${fmt(p.balance)} (${fmt(prevBal)} al cierre de ${prevYearLabel} + ${fmt(added)} aportación + ${fmt(growth)} rentabilidad a ${(rAnnual * 100).toFixed(1).replace('.', ',')}%)`
           );
         });
 
@@ -10331,7 +10357,7 @@ if (ageP1 <= chartMaxAge) {
           ...chattelDetailLines,
           `----------------------------`,
           `Total al Cierre de ${year}: ${fmt(otherAssetsTotal)}`,
-          `Variación vs ${exactPrevYearStr}: ${otherAssetsDiff >= 0 ? '+' : ''}${fmt(otherAssetsDiff)}${prevOtherAssets > 0 ? ` (${otherAssetsDiff >= 0 ? '+' : ''}${(otherAssetsDiff / prevOtherAssets * 100).toFixed(1)}%)` : ''}`
+          `Variación vs ${exactPrevYearStr}: ${otherAssetsDiff >= 0 ? '+' : ''}${fmt(otherAssetsDiff)}${prevOtherAssets > 0 ? ` (${otherAssetsDiff >= 0 ? '+' : ''}${(otherAssetsDiff / prevOtherAssets * 100).toFixed(1).replace('.', ',')}%)` : ''}`
         ].filter(Boolean).join('\n');
 
         const isRetireP1 = (ageP1 === retireAgeP1);
@@ -11137,7 +11163,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
                 grid: { color: chartGridColor },
                 ticks: {
                   color: chartTickColor,
-                  callback: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`,
+                  callback: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`,
                   font: { size: 12 }
                 },
                 title: { display: true, text: 'Porcentaje (%)', color: chartTickColor, font: { size: 12 } }
@@ -14208,8 +14234,8 @@ function generatePDFReport(ventana = null) {
     }).join('');
 
     const startingNWNum = totalActivosHoy - totalPasivosHoy;
-    const ltvRatio = totalActivosHoy > 0 ? ((totalPasivosHoy / totalActivosHoy) * 100).toFixed(1) : '0.0';
-    const avgRate = totalPasivosHoy > 0 ? (sumWeightedRate / totalPasivosHoy).toFixed(2) : '0.00';
+    const ltvRatio = totalActivosHoy > 0 ? ((totalPasivosHoy / totalActivosHoy) * 100).toFixed(1).replace('.', ',') : '0,0';
+    const avgRate = totalPasivosHoy > 0 ? (sumWeightedRate / totalPasivosHoy).toFixed(2).replace('.', ',') : '0,00';
 
     // 7. Gastos Mensuales y Parámetros Clave
     const totalAdults = hasPartner ? 2 : 1;
@@ -14224,16 +14250,16 @@ function generatePDFReport(ventana = null) {
     const otrosGastosMensuales = Math.max(0, totalGastosMensualesVida - personCostMonthly - homeCostMonthly - fixedAnnualMonthly);
     const totalSalidasMensuales = totalGastosMensualesVida + cuotaTotalMensual;
     const runwayMonthsNum = totalSalidasMensuales > 0 ? (totalLiquidezHoy / totalSalidasMensuales) : 0;
-    const runwayMonths = runwayMonthsNum.toFixed(1);
+    const runwayMonths = runwayMonthsNum.toFixed(1).replace('.', ',');
     // 6 meses es el colchón recomendado por defecto en Parámetros: desde ahí, verde.
     const runwayTone = runwayMonthsNum >= 6 ? { card: 'green', color: '#047857' }
                      : runwayMonthsNum >= 3 ? { card: 'amber', color: '#b45309' }
                      : { card: '', color: '#e11d48' };
 
-    const valStockG = document.getElementById('valStockGrowthParam')?.innerText || '6.0%';
-    const valDivY = document.getElementById('valDivYieldParam')?.innerText || '3.0%';
-    const valInf = document.getElementById('valInflationParam')?.innerText || '2.0%';
-    const valReRent = document.getElementById('valReRentalYieldParam')?.innerText || '3.8%';
+    const valStockG = document.getElementById('valStockGrowthParam')?.innerText || '6,0%';
+    const valDivY = document.getElementById('valDivYieldParam')?.innerText || '3,0%';
+    const valInf = document.getElementById('valInflationParam')?.innerText || '2,0%';
+    const valReRent = document.getElementById('valReRentalYieldParam')?.innerText || '3,8%';
     const valReDed = document.getElementById('param_reDeduction')?.value || '50.0';
     const activeCCAA = document.getElementById('lblActiveCCAA')?.innerText || 'MADRID';
 
@@ -14248,13 +14274,13 @@ function generatePDFReport(ventana = null) {
       ['CCAA', activeCCAA],
       ['Inflación (IPC)', valInf],
       ['Tramos de impuestos', document.getElementById('taxesIndexedParam')?.checked !== false ? 'Suben con el IPC' : 'Los de hoy'],
-      ['Revaloriz. inmobiliaria', pdfTxt('valPropertyInflationParam', '2.0%') + pdfLinked('propertyInflationCoupled')],
-      ['Actualiz. alquileres', pdfTxt('valRentInflationParam', '2.0%') + pdfLinked('rentInflationCoupled')],
+      ['Revaloriz. inmobiliaria', pdfTxt('valPropertyInflationParam', '2,0%') + pdfLinked('propertyInflationCoupled')],
+      ['Actualiz. alquileres', pdfTxt('valRentInflationParam', '2,0%') + pdfLinked('rentInflationCoupled')],
       ['Acc. crecimiento', valStockG],
       ['Rent. por dividendo', valDivY],
-      ['Revaloriz. acc. dividendo', pdfTxt('valDivFundGrowth', '3.0%')],
+      ['Revaloriz. acc. dividendo', pdfTxt('valDivFundGrowth', '3,0%')],
       ['Caja y depósitos', pdfTxt('valCashYieldParam', '0%')],
-      ['Crecim. pensión pública', pdfTxt('valPensionGrowthParam', '2.0%') + pdfLinked('pensionGrowthCoupled')],
+      ['Crecim. pensión pública', pdfTxt('valPensionGrowthParam', '2,0%') + pdfLinked('pensionGrowthCoupled')],
       ['Edad jubilación legal', `${normalizeLegalPensionAge(document.getElementById('legalPensionAgeParam')?.value)} años`],
       ['Retiro seguro si el dinero llega en', `${safeSuccessTarget()} % de los futuros`],
       ['Rdto. efectivo alquileres', valReRent],
@@ -14824,7 +14850,7 @@ function generatePDFReport(ventana = null) {
 			${muebles.length > 0 ? `
               <div class="section-title" style="margin-top: 6px;">${hitos.length > 0 ? '6' : '5'}. COMPRAS DE BIENES MUEBLES PROGRAMADAS (${muebles.length})</div>
               <div style="font-size: 7.5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;">
-                ${muebles.map(e => `<div>• <b>${e.year}:</b> ${escHtml(e.name || 'Bien mueble')} — ${fmt(e.priceTodayEUR)} (de hoy) | Vida útil: ${chattelLifeYears(e)} años (${(100 / chattelLifeYears(e)).toFixed(1)}%/año) | Mantenimiento: ${chattelMaintPct(e)}%/año</div>`).join('')}
+                ${muebles.map(e => `<div>• <b>${e.year}:</b> ${escHtml(e.name || 'Bien mueble')} — ${fmt(e.priceTodayEUR)} (de hoy) | Vida útil: ${chattelLifeYears(e)} años (${(100 / chattelLifeYears(e)).toFixed(1).replace('.', ',')}%/año) | Mantenimiento: ${chattelMaintPct(e)}%/año</div>`).join('')}
               </div>
             ` : ''}
           </div>

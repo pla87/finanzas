@@ -333,7 +333,7 @@ export function buildAudit(input) {
     else if (coveragePct >= 50) covStrengths.push(bien('coverage_half', round1(coveragePct), 'pct'));
     else if (coveragePct >= 25) covStrengths.push(bien('coverage_quarter', round1(coveragePct), 'pct'));
     // Que los activos den caja neta positiva es un hito en sí mismo, aunque
-    // todavía cubra poco: significa que el balance ya no drena dinero.
+    // todavía cubra poco. Es antes de las cuotas, y el texto lo dice: con ellas puede salir en rojo.
     if (monthlyPassiveCashflow > 0) covStrengths.push(bien('coverage_positive', monthlyPassiveCashflow, 'currency'));
   }
   dims.push({

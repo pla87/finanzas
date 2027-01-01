@@ -44,7 +44,9 @@ import {
   conRendimientosCalculados,
   restoreDeleted,
   listaDeObjetos,
-  numeroOr
+  numeroOr,
+  mesPasado,
+  conUsoDeInmueble
 } from './lib/finance.js';
 import { buildAudit } from './lib/audit.js';
 import { computeBalance, entradaAuditoria } from './lib/engine.js';
@@ -66,7 +68,7 @@ import { COUNTRY_PRESETS, isPresetBasket } from './lib/presets.js';
 
 
 // --- COMPONENTE TARTA SVG VECTORIAL (Cheese Split) ---
-function PieChartSVG({ data, total, formatCurrency, emptyText = 'Sin datos registrados' }) {
+function PieChartSVG({ data, total, formatCurrency, formatNumber, emptyText = 'Sin datos registrados' }) {
 if (!total || total <= 0 || !data || data.length === 0) {
 return (
   <div className="flex items-center justify-center h-48 text-xs text-slate-500 italic font-sans">
@@ -93,7 +95,7 @@ return (
 <div className="flex flex-col sm:flex-row items-center gap-6">
   <div className="relative w-44 h-44 flex-shrink-0">
     <svg viewBox="-1 -1 2 2" className="w-full h-full -rotate-90" role="img"
-         aria-label={slices.map(sl => `${sl.label}: ${sl.pct.toFixed(1)}%`).join('; ')}>
+         aria-label={slices.map(sl => `${sl.label}: ${formatNumber(sl.pct, 1)}%`).join('; ')}>
               {slices.length === 1 || slices.some(s => s.pct >= 99.99) ? (
                 <circle cx="0" cy="0" r="1" fill={(slices.find(s => s.pct >= 99.99) || slices[0]).color} />
               ) : (
@@ -133,7 +135,7 @@ return (
           </div>
           <div className="text-right font-mono flex-shrink-0">
             <span className="font-bold">{formatCurrency(item.value)}</span>
-            <span className="text-[13px] text-slate-500 dark:text-slate-400 ml-1.5 font-sans">({pct.toFixed(1)}%)</span>
+            <span className="text-[13px] text-slate-500 dark:text-slate-400 ml-1.5 font-sans">({formatNumber(pct, 1)}%)</span>
           </div>
         </div>
       );
@@ -364,7 +366,7 @@ function App() {
   const [assets, setAssets] = useState(() => {
     const r = retireUnsupportedCurrencies(safeParse('v14_assets', INITIAL_ASSETS), null, 'asset');
     conversionAlCargar.current.push(...r.converted);
-    return r.items;
+    return r.items.map(conUsoDeInmueble);
   });
   const [liabilities, setLiabilities] = useState(() => {
     const r = retireUnsupportedCurrencies(safeParse('v14_liabilities', INITIAL_LIABILITIES), null, 'liability');
@@ -574,7 +576,8 @@ function App() {
   // esto devuelve algo con lo que trastear.
   const handleRestoreSampleData = () => {
     if (!window.confirm(t.confirm_restore_sample)) return;
-    setAssets(INITIAL_ASSETS);
+    // Con la cotización del día, como al abrir la herramienta: si no, las cifras cambiaban al recargar.
+    setAssets(marketDataMeta && !isOfflineRates ? refreshHoldingsFromMarket(INITIAL_ASSETS, tickersDb).assets : INITIAL_ASSETS);
     setLiabilities(syncLiabilitiesAmortization(INITIAL_LIABILITIES, { euriborPct }));
     setExpenses({
       person_monthly: COUNTRY_PRESETS.es_urban.person_monthly,
@@ -591,6 +594,7 @@ function App() {
     setExpensesSample('es_urban');
     setPendingUndo(null);
     setDataFeedbackMsg({ type: 'success', text: t.restore_sample_done });
+    setTimeout(() => setDataFeedbackMsg(null), 5000);
   };
 
   // --- DELETE ALL HANDLERS ---
@@ -791,7 +795,8 @@ const handleExportPDF = () => {
             next,
             { assets, liabilities, expenses, macroParams, familyMembers: validFamilyMembers },
             baseCurrency,
-            exchangeRates
+            exchangeRates,
+            euriborPct
           )
         });
       } catch (err) {
@@ -1029,6 +1034,8 @@ const applyCountryPreset = () => {
       assetToSave.useReturnPct = Number(assetToSave.useReturnPct) || 0;
       assetToSave.cashReturnPct = Number(assetToSave.cashReturnPct) || 0;
     } else if (assetToSave.subcategory === 'real_estate') {
+      // La ficha enseña «Vivienda habitual» cuando no hay uso escrito: se guarda lo que enseña.
+      assetToSave = conUsoDeInmueble(assetToSave);
       // El suelo no se alquila ni se habita: un alquiler que quedara de
       // cuando era otro uso no significa nada.
       if (assetToSave.useType === 'land') assetToSave.monthlyRent = 0;
@@ -1209,7 +1216,7 @@ if (liabilityToSave.subcategory === 'personal_loans') {
       case 'add_cash':
         return t.audit_do_add_cash
           .replace('{amount}', amount || '')
-          .replace('{target}', `${formatNumber(a.value, 0)} ${t.kpi_months}`);
+          .replace('{target}', `${formatNumber(a.value, 0)} ${Number(a.value) === 1 ? t.month_one : t.kpi_months}`);
       case 'add_cashflow':
         return t.audit_do_add_cashflow
           .replace('{amount}', amount || '')
@@ -2106,7 +2113,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                           ? (
                                             <span className="font-sans text-[13px]">
                                               {t.no_monthly_payment_short}
-                                              {l.repayDate && <span className={`block text-xs font-normal ${themeClasses.textMuted}`}>{t.repay_date_short.replace('{date}', mesCorto(l.repayDate, lang))}</span>}
+                                              {l.repayDate && <span className={`block text-xs font-normal ${mesPasado(l.repayDate) ? '' : themeClasses.textMuted}`}>{(mesPasado(l.repayDate) ? t.repay_date_past : t.repay_date_short).replace('{date}', mesCorto(l.repayDate, lang))}</span>}
                                             </span>
                                           )
                                           : <>{formatCost(currentMonthly, l.currency)}{t.per_month_short}</>}
@@ -2265,7 +2272,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <Tooltip text={t.tt_roe}>
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.roe_label} ⓘ</span>
                       </Tooltip>
-                      <div className="text-lg font-black text-sky-700 dark:text-sky-400 font-mono">{formatNumber(calculations.roe)}%</div>
+                      <div className="text-lg font-black text-sky-700 dark:text-sky-400 font-mono">{calculations.netWorth > 0 ? `${formatNumber(calculations.roe)}%` : '—'}</div>
                       <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.roe_sub}</span>
                     </div>
 
@@ -2294,7 +2301,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <Tooltip text={t.tt_roe_financial}>
                         <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.roe_financial_label} ⓘ</span>
                       </Tooltip>
-                      <div className="text-lg font-black text-sky-700 dark:text-sky-400 font-mono">{formatNumber(calculations.roeFinancial)}%</div>
+                      <div className="text-lg font-black text-sky-700 dark:text-sky-400 font-mono">{calculations.netWorth > 0 ? `${formatNumber(calculations.roeFinancial)}%` : '—'}</div>
                       <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>{t.roe_financial_sub}</span>
                     </div>
 
@@ -2705,7 +2712,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     </h4>
                   <PieChartSVG
                       total={calculations.totalAssets}
-                      formatCurrency={formatCurrency}
+                      formatCurrency={formatCurrency} formatNumber={formatNumber}
                       emptyText={t.col_no_items}
                       data={[
                         ...ASSET_CLASSES.map(k => ({ ...ASSET_CLASS_CHART[k], value: calculations.assetClassTotals[k] }))
@@ -2720,7 +2727,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     </h4>
                   <PieChartSVG
                       total={calculations.totalLiabilities}
-                      formatCurrency={formatCurrency}
+                      formatCurrency={formatCurrency} formatNumber={formatNumber}
                       emptyText={t.col_no_items}
                       data={[
                         { label: t.sec_short_term.replace(/^\d+\.\s*/, ''), value: calculations.liabilityCategoryTotals.short_term, color: '#ef4444' },
@@ -2779,7 +2786,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div key={i} className="space-y-1">
                             <div className="flex justify-between items-center text-[13px] font-sans">
                               <span className="truncate font-medium">{g.label}</span>
-                              <span className="font-mono font-bold">{formatCurrency(g.value)}{t.per_month_short} <span className="font-sans font-normal text-slate-500">({pct.toFixed(1)}%)</span></span>
+                              <span className="font-mono font-bold">{formatCurrency(g.value)}{t.per_month_short} <span className="font-sans font-normal text-slate-500">({formatNumber(pct, 1)}%)</span></span>
                             </div>
                             <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
                               <div className={`h-full rounded-full ${g.color}`} style={{ width: `${Math.max(4, pct)}%` }}></div>

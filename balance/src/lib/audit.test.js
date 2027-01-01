@@ -561,3 +561,14 @@ test('P2.3: la ganancia prometida en eficiencia es la que se obtiene, también c
     assert.ok(Math.abs(d.action.gain - (Math.max(0, 20 - (total - quitada.cost)) - Math.max(0, 20 - total))) < 0.11, `${n}: promete ${d.action.gain}`);
   }
 });
+
+test('repartir la mayor categoría no promete más de lo que deja la segunda', () => {
+  const con = (equity, real_estate) => dim(buildAudit({
+    ...BASE, totalAssets: 1000000, totalLiabilities: 0, netWorth: 1000000,
+    assetCategoryTotals: { cash: 10000, stocks: equity, real_estate, pensions: 10000, gold: 980000 - equity - real_estate },
+    holdings: [{ name: 'A', valueBase: 200000 }, { name: 'B', valueBase: 200000 }], foreignCurrencyPct: 25
+  }), 'diversification');
+  const antes = con(500000, 480000), despues = con(400000, 480000);
+  assert.equal(antes.action.id, 'reduce_category_concentration');
+  assert.ok(Math.abs(despues.points - antes.points - antes.action.gain) <= 0.11, `promete ${antes.action.gain} y da ${despues.points - antes.points}`);
+});

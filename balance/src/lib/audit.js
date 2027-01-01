@@ -174,6 +174,8 @@ export function buildAudit(input) {
   const catValues = Object.values(classTotals);
   const maxCat = catValues.length ? Math.max(...catValues) : 0;
   const maxCatPct = totalAssets > 0 ? (maxCat / totalAssets) * 100 : 0;
+  // Al repartir la mayor, la segunda pasa a ser la mayor: por debajo de ella la nota ya no sube.
+  const segundaPct = (valores) => totalAssets > 0 ? 100 * ([...valores].sort((a, b) => b - a)[1] || 0) / totalAssets : 0;
   const largestHolding = holdings.reduce((m, h) => Math.max(m, Number(h.valueBase) || 0), 0);
   const largestHoldingPct = totalAssets > 0 ? (largestHolding / totalAssets) * 100 : 0;
   const productiveCount = ['equity', 'fixed_income', 'gold', 'real_estate', 'pensions'].filter(k => (classTotals[k] || 0) > 0).length;
@@ -213,7 +215,7 @@ export function buildAudit(input) {
         return {
           id: 'reduce_category_concentration',
           value: target,
-          gain: round1(25 * 0.45 * (scoreFromAnchors(target, ANCHORS.concentration) - now))
+          gain: round1(25 * 0.45 * (scoreFromAnchors(Math.max(target, segundaPct(catValues)), ANCHORS.concentration) - now))
         };
       })(),
       // Lo mismo para la mayor posición individual.
@@ -224,7 +226,7 @@ export function buildAudit(input) {
         return {
           id: 'reduce_holding_concentration',
           value: target,
-          gain: round1(25 * 0.30 * (scoreFromAnchors(target, ANCHORS.concentration) - now))
+          gain: round1(25 * 0.30 * (scoreFromAnchors(Math.max(target, segundaPct(holdings.map(h => Number(h.valueBase) || 0))), ANCHORS.concentration) - now))
         };
       })(),
       // Incorporar una clase productiva más.

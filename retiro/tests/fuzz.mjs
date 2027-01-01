@@ -18,6 +18,7 @@
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'fs';
 import path from 'path';
+import { revisaGlobos } from './globos.mjs';
 import { ROOT, INDEX, launchOptions } from './harness.mjs';
 
 const D = process.env.FUZZ_OUT || path.join(ROOT, 'tests', '.fuzz-out');
@@ -49,6 +50,7 @@ async function openPage() {
     window.confirm = () => true;
     runSimulation();
   });
+  await page.evaluate(`window.revisaGlobos = ${revisaGlobos}`);
   page.setDefaultTimeout(20 * 60 * 1000);
   return { browser, page };
 }
@@ -258,6 +260,8 @@ function inPage({ seedFrom, n, doRound, dump }) {
     try {
       applyStateObject(JSON.parse(JSON.stringify(state)));
       runSimulation();
+      const globos = revisaGlobos();
+      if (globos.length) fail('GLOBO', `${globos.length} · ${globos.slice(0, 5).join(' | ')}`);
     } catch (e) {
       fail('EXCEPCIÓN', String(e && e.message || e));
       continue;

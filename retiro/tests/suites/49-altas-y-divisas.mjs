@@ -51,9 +51,10 @@ export default async function run({ open, assert, near }) {
         return { imp: annualReportsData[START_YEAR + 10].capTaxesPaid, dif: dif() };
       };
       const frac = getRemainingYearFraction(), ahorro = (b) => calculateSavingsTax(b);
-      const suma = (v0, desde) => { let s = 0; for (let k = desde; k <= 10; k++) s += v0 * Math.pow(1.02, k - (desde ? desde - 1 : 0)) * 0.009 * (k === 0 ? frac : 1); return s; };
+// 3 % al año de la construcción (30 %) sobre lo que costó, con sus gastos: fija, no crece con el mercado.
+      const suma = (coste, anios) => coste * 1.1 * 0.3 * 0.03 * anios;
       const v1 = 250000 * Math.pow(1.02, 10 + frac), v2 = 250000 * Math.pow(1.02, 8);
-      out.venta = [[venta(false), ahorro(v1 * 0.97 - 200000 * 1.1 + suma(250000, 0))], [venta(true), ahorro(Math.max(0, v2 * 0.97 - 275000 + suma(250000, 3)))]];
+      out.venta = [[venta(false), ahorro(v1 * 0.97 - 200000 * 1.1 + suma(200000, 10 + frac))], [venta(true), ahorro(Math.max(0, v2 * 0.97 - 275000 + suma(250000, 8)))]];
 
       // 6. El paro paga su cotización: 4,7 % de la base reguladora, no de la prestación.
       out.paro = [unemploymentBenefitFor(1500, 12, 0, 1, 0), 1500 * (6 * 0.65 + 6 * 0.55) + 1500 * 12 * 0.003, unemploymentBenefitFor(5000, 1, 0, 1, 0), PARO_MONTHLY_CAPS_TODAY[0] - 235];

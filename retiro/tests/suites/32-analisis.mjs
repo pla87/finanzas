@@ -318,7 +318,8 @@ export default async function run({ open, assert, near, esperaDialogo }) {
         try { localStorage.removeItem('fire_v26_autosave'); } catch (e) {}
         autosaveDebounced();
       });
-      await page.waitForTimeout(900);
+      // Con el equipo cargado, 0,9 s fijos no bastaban: se espera a que se guarde.
+      await page.waitForFunction(() => localStorage.getItem('fire_v26_autosave'), null, { timeout: 15000 }).catch(() => {});
       const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem('fire_v26_autosave') || 'null'));
       assert(guardado && guardado.macro.wealthRegion === 'madrid' && guardado.balanceMeta.origen === 'balance' && guardado.familyExpenses.education === 55, 'el autoguardado lleva lo ajeno: ' + JSON.stringify(guardado && guardado.macro.wealthRegion));
     }

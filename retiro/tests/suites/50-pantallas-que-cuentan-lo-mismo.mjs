@@ -42,6 +42,18 @@ export default async function run({ open, assert, near }) {
         cargaPlan(f); return buildCronograma().problems.filter(p => p.code === 'corta').map(p => p.text);
       };
       out.etapas = [etapas(3.5, 0.5), etapas(3, 0.5), etapas(3, 1)];
+
+      // 5. Tras pulsar «adelanta el retiro», el aviso del paro del año del retiro se va.
+      const conParo = planMinimo({ age1: 40, ret1: 44, s1: 34000, macro: base }), e0 = conParo.careers[1].stages[0];
+      conParo.careers[1].stages = [{ ...e0, type: 'unemployed', company: 'Espera', years: 2 }];
+      conParo.careers[1].stages.push({ ...e0, years: 1 });
+      cargaPlan(conParo);
+      const paro = () => buildCronograma().problems.filter(p => p.code === 'paro').length;
+      out.paro = [paro()]; advanceRetireTo(1, 40); out.paro.push(paro());
+
+      // 6. Un préstamo familiar cuyo mes de devolución ya pasó lo pregunta en la tabla.
+      const fam = (repayDate) => { cargaPlan(planMinimo({ liabs: [{ id: 'f', name: 'Familiar', subcategory: 'family_loans', currency: 'EUR', initialPrincipal: 9000, startDate: '2024-01', durationMonths: 12, interestRatePct: 0, monthlyPayment: 0, noMonthlyPayment: true, repayDate }] })); return [...document.querySelectorAll('td')].some(x => x.textContent.includes('¿devuelta?')); };
+      out.fam = [fam(`${Y - 1}-05`), fam(CURRENT_START_DATE), fam(`${Y + 1}-05`)];
       return out;
     });
     assert(r.pareja.join() === '600000,36000,100000', `cartera de los dos: ${r.pareja}`);
@@ -50,6 +62,8 @@ export default async function run({ open, assert, near }) {
     assert(r.destino[0] === 'taxOptimized' && r.destino[1] === 'Optimizar impuestos' && /Crecimiento/.test(r.destino[2] || '') && r.destino[3] && r.destino[4] === 0 && !r.avisoFalso, `origen del déficit: ${r.destino} ${r.avisoFalso}`);
     assert(r.hijos[0].join() === r.hijos[1].join() && r.hijos[2][0] === '2', `hijos emancipados: ${JSON.stringify(r.hijos)}`);
     assert(/no la cuenta/.test(r.etapas[0][0] || ''), `etapa que no se cuenta: ${r.etapas[0]}`); assert(/como 12 meses/.test(r.etapas[1][0] || ''), `etapa que pesa un año: ${r.etapas[1]}`); assert(r.etapas[2].length === 0, 'una de un año no avisa');
+    assert(r.paro.join() === '1,0', `aviso del paro antes y después de adelantar: ${r.paro}`);
+    assert(r.fam.join() === 'true,false,false', `devolución pasada: ${r.fam}`);
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);
     return 'inmuebles de hoy y del plan, origen del déficit, hijos emancipados y etapas cortas';
   } finally { await browser.close(); }

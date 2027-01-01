@@ -9643,6 +9643,8 @@ const netSurplusTooltipText = [
           releasedCashFromBuffer > 0 ? `(+) Exceso Colchón de Caja Previo (>${bufferMonths}m): +${fmt(releasedCashFromBuffer)}` : '',
           requiredCashToBuffer > 0 ? `(-) Reposición Colchón de Seguridad (${bufferMonths}m): ${fmtMenos(requiredCashToBuffer)}` : '',
           reExtraInvestableInflow > 0 ? `(+) Venta Inmuebles Neta: +${fmt(reExtraInvestableInflow)}` : '',
+          // Vender por menos de lo que queda de hipoteca cuesta dinero: sin esta línea, el total no salía de las de arriba.
+          reExtraInvestableInflow < 0 ? `(-) Venta Inmuebles (no cubre la hipoteca y sus gastos): ${fmtMenos(-reExtraInvestableInflow)}` : '',
           reExtraPurchaseOutflow > 0 ? `(-) Desembolso Compra Inmueble: ${fmtMenos(reExtraPurchaseOutflow)}` : '',
           chattelPurchaseOutflow > 0 ? `(-) Compra de Bienes Muebles: ${fmtMenos(chattelPurchaseOutflow)}` : '',
           `----------------------------`,

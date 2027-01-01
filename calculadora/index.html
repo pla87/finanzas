@@ -2080,8 +2080,8 @@
 
     // La comisión de apertura de cada deuda: qué casilla guarda su modo, de qué principal cuelga.
     const APERTURAS = {
-      aperturaHip: { modo: 'aperturaHipEur', sufijo: 'Hip', principal: (d) => d.principalHip },
-      aperturaPre: { modo: 'aperturaPreEur', sufijo: 'Pre', principal: (d) => d.principalPre }
+      aperturaHip: { usar: 'usarHipoteca', modo: 'aperturaHipEur', sufijo: 'Hip', principal: (d) => d.principalHip },
+      aperturaPre: { usar: 'usarPrestamo', modo: 'aperturaPreEur', sufijo: 'Pre', principal: (d) => d.principalPre }
     };
 
     // Mientras se carga el escenario (arranque, enlace) o se restaura una instantánea, los ajustes
@@ -2092,16 +2092,15 @@
     // diez decimales, que es más de lo que ningún paso necesita.
     const redondearAlPaso = (v, paso) => +(Math.round(v / paso) * paso).toFixed(10);
 
-    // El rango de un campo, con lo dinámico resuelto. Lo dinámico necesita el motor, y calcular()
-    // reescribe algunos campos (el préstamo por encima de su tope): quien necesite el valor tal
-    // como lo escribió el usuario tiene que leerlo ANTES de llamar aquí.
+    // El rango de un campo, con lo dinámico resuelto: lo dinámico necesita el motor. Con la deuda
+    // apagada no hay principal que haga de tope, y medir contra 0 borraba la comisión guardada.
     function limiteDe(id, d) {
       const base = LIMITES[id];
       if (!base) return null;
       if (id === 'importePrestamo') return { ...base, max: Math.round((d || calcular()).topePrestamo) };
       const ap = APERTURAS[id];
       if (ap && el(ap.modo).checked) {
-        const principal = ap.principal(d || calcular());
+        const principal = el(ap.usar).checked ? ap.principal(d || calcular()) : MAX_IMPORTE;
         return { min: 0, max: Math.floor(principal * 100) / 100, paso: 0.01, dec: 2, decMin: 2, u: '€' };
       }
       return base;
@@ -2229,6 +2228,8 @@
       if (Number.isNaN(leerNumero(campo.value, !esMoneda(id)))) { const [dmax, dmin] = decimalesCampo(id); fijar(id, DEFECTOS[id] ?? 0, dmax, dmin); }
       if (id === 'oferta') descuentoDesdeOferta();
       else if (id === 'descuentoOferta' || id === 'precioAnunciado') ofertaDesdeDescuento();
+      // Vaciar la tasación no es escribir una propia: si seguía a la oferta, la sigue siguiendo.
+      else if (id === 'tasacion') { el('tasacionPropia').checked = campo.dataset.propia === '1'; pintarTasacion(); }
       if (!CARGANDO && !RESTAURANDO) avisarIlegible(id);
       return true;
     }
@@ -2516,14 +2517,11 @@
       const topePrestamo = Math.max(costeTotal - principalHip, 0);
       let principalPre = usarPrestamo ? Math.min(Math.max(num('importePrestamo'), 0), topePrestamo) : 0;
       // Lo que el motor recorta por su cuenta (el préstamo por encima de su tope, la comisión en
-      // euros por encima del principal) se anota para que render() lo avise: es un campo que
-      // cambia de valor sin que nadie lo haya tocado. La holgura de medio euro es el redondeo con
-      // que se enseña la cifra: sin ella el campo se «recortaría» en cada pasada.
+      // euros por encima del principal) solo se anota: el campo lo reescribe confirmarCambio(). Aquí
+      // se pasa también con la cifra de otro campo a medio teclear, y el recorte de ese instante se
+      // quedaba para siempre. La holgura de medio euro es el redondeo con que se enseña la cifra.
       const recortes = [];
-      if (usarPrestamo && num('importePrestamo') > topePrestamo) {
-        if (num('importePrestamo') > topePrestamo + 0.5) recortes.push('importePrestamo');
-        fijar('importePrestamo', topePrestamo);
-      }
+      if (usarPrestamo && num('importePrestamo') > topePrestamo + 0.5) recortes.push({ id: 'importePrestamo', tope: topePrestamo, dec: 0 });
       const plazoPre = Math.min(Math.max(num('plazoPrestamo'), 1), LIMITES.plazoPrestamo.max);
       const tipoPre = num('tipoPrestamo') / 100;
       // Sin amortización de capital el préstamo es solo de intereses: la cuota es el interés del mes,
@@ -2544,7 +2542,7 @@
         if (!activa) return 0;
         const v = Math.max(num(id), 0);
         if (!yes(id + 'Eur')) return principal * Math.min(v, 100) / 100;
-        if (v > principal + 0.005) { fijar(id, principal, 2, 2); recortes.push(id); }
+        if (v > principal + 0.005) recortes.push({ id, tope: principal, dec: 2 });
         return Math.min(v, principal);
       };
       const comisionHip = aperturaDe('aperturaHip', principalHip, usarHipoteca);
@@ -2985,9 +2983,6 @@
 
     function render() {
       const d = calcular();
-      // Lo que el motor ha recortado por su cuenta (tope del préstamo, comisión en € por encima del
-      // principal) se avisa aquí, que es donde se sabe que la pasada es de verdad y no una sonda.
-      if (!CARGANDO && !RESTAURANDO) d.recortes.forEach(id => avisarRecorte(id, limiteDe(id, d)));
       pintarModosApertura();
 
       el('outEurM2').textContent = d.superficie > 0 ? fmt(d.oferta / d.superficie) + '/m²' : '—';
@@ -3191,7 +3186,16 @@
     // Una acción del usuario ya confirmada: recalcula y la apunta en el historial. Es lo que
     // llaman los cambios de verdad (salir de un campo, un candado, una opción del comparador); las
     // pasadas a medio escribir y los cambios de idioma o de tema llaman a render() a secas.
-    function confirmarCambio() { render(); registrar(); }
+    // Con el cambio ya confirmado, los campos que el motor ha tenido que recortar (tope del préstamo,
+    // comisión en € por encima del principal) se escriben con su tope y se avisa.
+    function aplicarTopes() {
+      const d = calcular();
+      d.recortes.forEach(({ id, tope, dec }) => {
+        fijar(id, tope, dec, dec);
+        if (!CARGANDO && !RESTAURANDO) avisarRecorte(id, limiteDe(id, d));
+      });
+    }
+    function confirmarCambio() { aplicarTopes(); render(); registrar(); }
 
     // El conmutador %/€ de cada comisión de apertura refleja su casilla oculta, que es la que
     // guarda, comparte y restaura el modo.
@@ -3380,7 +3384,7 @@
       const precioActual = enRango(precios, d.costeTotal, pasoPrecio);
       let h2 = cabecera(t('colCosteTotal')) + '<tbody class="divide-y divide-brand-border">';
       for (const p of precios) {
-        h2 += `<tr><th class="font-semibold text-brand-textMuted">${fmtNum(p / 1000)}k</th>`;
+        h2 += `<tr><th class="font-semibold text-brand-textMuted">${fmtNum(p / 1000, pasoPrecio % 1000 ? 1 : 0)}k</th>`;
         for (const a of alquileres) {
           const y = a * 12 / p;
           const marca = (a === alqActual && p === precioActual) ? ' cell-now' : '';
@@ -4147,7 +4151,8 @@
         // abrió el editor: si entre medias se restauró el historial, OPCIONES son otros objetos y el
         // nombre se escribía en uno que ya no está.
         const actual = OPCIONES.find(x => x.letra === letra);
-        if (guardarNombre && actual) actual.nombre = limpiarNombre(campo.value);
+        // Salir sin cambiar nada no es ponerle nombre: «Opción 1» se quedaba fijo al reordenar.
+        if (guardarNombre && actual && campo.value !== nombreOpcion(actual)) actual.nombre = limpiarNombre(campo.value);
         campo.remove(); ultimaTabla = null; confirmarCambio();
       };
       cierreEdicion = cerrar;
@@ -4536,6 +4541,9 @@
       // Se comparan como números: «500.000» y «500000» son el mismo precio.
       const valor = (v, id) => /\d/.test(String(v)) ? String(parseCampo(id, v)) : String(v);
       CAMPOS.forEach(id => { if (valor(actual[id], id) !== valor(DEFECTOS[id], id) && !estimada(id)) params.set(claveCorta(id), valor(actual[id], id).slice(0, 40)); });
+      // El descuento viaja con dos decimales: rehacer con él la oferta la movía unos euros, así que
+      // si cambia el precio o el descuento va también la oferta, aunque sea la del ejemplo.
+      if (params.has(claveCorta('precioAnunciado')) || params.has(claveCorta('descuentoOferta'))) params.set(claveCorta('oferta'), valor(actual.oferta, 'oferta'));
       CASILLAS.forEach(id => { if (actual[id] !== DEFECTOS[id]) params.set(claveCorta(id), actual[id] ? (MODOS_EUR.includes(id) ? 'e' : '1') : '0'); });
       params.set(CLAVE_VERSION, String(VERSION_ENLACE));
       params.set(CLAVE_TEMA, document.documentElement.getAttribute('data-theme') === 'dark' ? 'd' : 'l');
@@ -4652,6 +4660,7 @@
       // negativo), y recortarlo por mero paso del foco destruiría ese estado sin que nadie lo escribiera.
       // Escribir en la tasación la hace propia (deja de seguir a la oferta). Se marca ya en `input`
       // y no al confirmar: si no, el recálculo de media escritura la pisaría con la oferta.
+      el('tasacion').addEventListener('focus', (ev) => { ev.target.dataset.propia = el('tasacionPropia').checked ? '1' : '0'; });
       el('tasacion').addEventListener('input', () => { el('tasacionPropia').checked = true; pintarTasacion(); });
       // Conmutador de la base: clic, y flechas dentro del grupo (como un grupo de radio).
       el('segBaseHipoteca').addEventListener('click', (ev) => { const b = ev.target.closest('[data-base]'); if (b && !b.disabled) elegirBaseHipoteca(b.dataset.base); });

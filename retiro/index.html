@@ -341,6 +341,8 @@
     .crono-gap, .crono-cut { background: repeating-linear-gradient(45deg, rgb(var(--c) / .4) 0 4px, transparent 4px 8px); border-style: dashed; }
     .crono-ignored { opacity: .45; border-style: dashed; }
     .crono-retire-izq span { left: auto; right: 3px; }
+    /* Con paro tras el retiro, el rótulo baja para no tapar la barra. */
+    .crono-retire-abajo span { top: auto; bottom: 2px; }
     /* Selector de mes. El del navegador sale en el idioma del sistema, y en oscuro su icono no se veía.
        Este bloque es igual en pacolucena.com/balance (src/index.css). */
     .mes { position: relative; }
@@ -372,14 +374,28 @@
     .asa:hover { background: rgb(var(--brand-accent) / .15); color: rgb(var(--brand-accent)); }
     .arrastrando { opacity: .85; background: rgb(var(--brand-accent) / .18) !important; box-shadow: 0 0 0 2px rgb(var(--brand-accent)); }
     body.hay-arrastre, body.hay-arrastre * { cursor: grabbing !important; user-select: none; }
-    /* Fichas de etapa: tres columnas lado a lado; en móvil (hasta 640 px) se apilan, con una raya entre ellas. */
-    .etapa-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-    .etapa-col + .etapa-col { border-top: 1px dashed rgb(var(--brand-border)); padding-top: .75rem; }
+    /* Fichas de etapa. El color de la franja y de la cabecera dice qué tipo de etapa es (los del cronograma),
+       y así se ve dónde acaba una y empieza la siguiente. En pantalla ancha, todos los campos en una fila; en
+       móvil (hasta 640 px) los grupos se apilan, con una raya entre ellos. */
+    .etapa { --c: var(--brand-accent); border: 1px solid rgb(var(--c) / .45); border-left: 5px solid rgb(var(--c)); border-radius: .75rem; overflow: hidden; background: rgb(var(--brand-bg) / .9); font-size: 12px; }
+    #p2_stages_container .etapa { --c: var(--brand-emerald); }
+    .etapa.etapa-freelance { --c: var(--brand-purple) !important; }
+    .etapa.etapa-unemployed { --c: var(--brand-amber) !important; }
+    .etapa-cab { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; padding: .375rem .75rem; background: rgb(var(--c) / .14); }
+    .etapa-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; padding: .5rem .75rem .625rem; }
+    .etapa-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: end; }
+    .etapa-col + .etapa-col { border-top: 1px dashed rgb(var(--brand-border)); padding-top: .625rem; }
+    .etapa-destino { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1rem; padding: .375rem .75rem .5rem; border-top: 1px dashed rgb(var(--brand-border)); color: rgb(var(--brand-textMuted)); }
+    .etapa-destino select { width: auto; max-width: 16rem; }
     @media (min-width: 641px) {
-      .etapa-cols[data-columnas="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .etapa-cols[data-columnas="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .etapa-cols { gap: 0 1rem; }
+      .etapa-cols[data-columnas="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; }
       .etapa-col + .etapa-col { border-top: 0; padding-top: 0; border-left: 1px dashed rgb(var(--brand-border)); padding-left: 1rem; }
+      .etapa-cols[data-columnas="1"] .etapa-campos { grid-template-columns: repeat(3, minmax(0, 13rem)); }
+    }
+    @media (min-width: 1280px) {
+      .etapa-cols[data-columnas="3"] { grid-template-columns: 4.4fr 2.9fr 2fr; }
+      .etapa-cols[data-columnas="3"] [data-group="sueldo"] .etapa-campos { grid-template-columns: 1fr 1.4fr 1fr 1.1fr; }
+      .etapa-cols[data-columnas="3"] [data-group="despido"] .etapa-campos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .crono-problems { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
     .crono-problems li { padding: 5px 9px; border-radius: 6px; border: 1px solid rgb(var(--brand-border)); }
@@ -710,7 +726,9 @@
          no los trate como pestañas al quitar y poner el resaltado.
          Con nueve pestañas, 12 px de separación es lo máximo que cabe en una línea a 1280 px;
          pacolucena.com/balance, con siete, se puede permitir más aire. -->
-    <div id="tabBar" class="flex items-start border-b border-brand-border pb-4 gap-3 text-sm font-semibold mb-6 overflow-x-auto scrollbar-thin">
+    <!-- Los 6 px de aire (px-1.5 / -mx-1.5) son para el recuadro del foco: al desplazarse en horizontal, la
+         barra recorta lo que sobresale y a la primera pestaña le faltaba el lado izquierdo. -->
+    <div id="tabBar" class="-mx-1.5 px-1.5 -mt-1.5 pt-1.5 flex items-start border-b border-brand-border pb-4 gap-3 text-sm font-semibold mb-6 overflow-x-auto scrollbar-thin">
       <div class="shrink-0">
         <div class="text-[12px] uppercase tracking-wider text-brand-textMuted/70 font-bold whitespace-nowrap select-none mb-1.5">Tus datos</div>
         <div class="flex gap-3">
@@ -1163,7 +1181,7 @@
             <button onclick="addJobStage(1)" class="px-3 py-1 bg-brand-accent text-white font-bold rounded hover:bg-blue-600 transition">+ Añadir Etapa</button>
           </div>
         </div>
-        <div id="p1_stages_container" class="space-y-4" data-lista="stages:1"></div>
+        <div id="p1_stages_container" class="space-y-3" data-lista="stages:1"></div>
         <div id="otherPensionsSection_p1" class="border-t border-brand-border pt-4 space-y-3" data-other-pensions-owner="p1">
           <div class="flex justify-between items-start gap-3 flex-wrap">
             <div>
@@ -1199,7 +1217,7 @@
             <button onclick="addJobStage(2)" class="px-3 py-1 bg-brand-emerald text-slate-950 font-bold rounded hover:bg-emerald-400 transition">+ Añadir Etapa</button>
           </div>
         </div>
-        <div id="p2_stages_container" class="space-y-4" data-lista="stages:2"></div>
+        <div id="p2_stages_container" class="space-y-3" data-lista="stages:2"></div>
         <div id="otherPensionsSection_p2" class="border-t border-brand-border pt-4 space-y-3" data-other-pensions-owner="p2">
           <div class="flex justify-between items-start gap-3 flex-wrap">
             <div>
@@ -1709,6 +1727,7 @@
               <li>Quien lleva más de 13 años sin cotizar al llegar a la edad legal solo conserva el derecho a la pensión si ha seguido inscrito como demandante de empleo o con un convenio especial. La herramienta supone que sí y lo avisa.</li>
               <li>No se aplican coeficientes reductores por jubilación anticipada ni se modela la jubilación parcial o la pensión de viudedad.</li>
               <li>El rescate de planes y seguros tributa como rendimiento del trabajo, encima de las demás rentas de ese año; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
+              <li>El trabajo y el paro se cuentan por meses: cada etapa dura lo que pone su ficha desde hoy, y el año del retiro se trabaja hasta la mitad. Tras el último empleo, o al retirarse antes de la edad legal desde un empleo, se cobra el paro acumulado (salvo salida voluntaria).</li>
               <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC, menos la cotización del trabajador (4,7% de la base reguladora). Quien empieza el plan ya en paro lo cobra como si hubiera ganado 40.000 € al año.</li>
               <li>Los gastos se mantienen constantes en términos reales durante toda la vida, salvo los hijos (que dejan de contar al emanciparse) y los cuidados de mayores (que se activan a la edad que fijes).</li>
               <li>La educación se calcula con precios orientativos por etapa o, si lo eliges, con tu gasto anual: en ese caso es el mismo importe (más inflación) para cada hijo hasta los 23 años, sin encarecerse al llegar a la universidad.</li>
@@ -3700,13 +3719,12 @@ let familyExpenses = {
       return Math.max(legalAge, retireAge);
     }
 
-    // El año en que la pensión empieza POR EL RETIRO (retiro >= edad legal) el motor ya paga medio
-    // año de sueldo (la convención del año de retiro), así que la pensión de ese año va a la mitad:
-    // sueldo + pensión suman un año, no año y medio. Retirándose antes de la edad legal la pensión
-    // empieza más tarde, a año completo, y esto no interviene. Tampoco si ese año ya no trabajaba.
+    // El año en que la pensión empieza POR EL RETIRO (retiro >= edad legal) se cobra sueldo hasta
+    // mitad de año, así que la pensión de ese año va por el resto: sueldo + pensión suman un año, no
+    // año y medio. Retirándose antes de la edad legal la pensión empieza más tarde, a año completo, y
+    // esto no interviene.
     function publicPensionYearFactor(legalAge, retireAge, age, stages, i, yearFrac0) {
-      const etapa = stageAtYear(stages, i, yearFrac0)?.stage;
-      return (age === retireAge && retireAge >= legalAge && etapa && etapa.type !== 'unemployed') ? 0.5 : 1;
+      return (age === retireAge && retireAge >= legalAge) ? 1 - workedShare(stages, i, yearFrac0, i) : 1;
     }
 
     // Años completos TRABAJADOS después de la edad legal: los que dan el complemento por demora.
@@ -3714,8 +3732,8 @@ let familyExpenses = {
     // «cada año completo cotizado» entre la edad ordinaria y el hecho causante, y el art. 2.2 del RD
     // excluye los periodos sin trabajo efectivo. Por eso no basta con retirarse después de la legal:
     // los años con hueco, o en una etapa de paro, no suman. Con la carrera (`career`) se cuentan los
-    // años de edad [legal, retiro) en los que la etapa viva al empezar el año es de cuenta ajena o de
-    // autónomo; antes de hoy (legal < edad actual) se supone la situación del año en curso. Sin
+    // años de edad [legal, retiro) por la parte que se trabaja de cada uno, y de la suma quedan los
+    // completos; antes de hoy (legal < edad actual) se supone la situación del año en curso. Sin
     // carrera (llamada suelta) queda el tope: los años completos entre la legal y el retiro.
     function publicPensionDelayYears(legalAge, retireAge, career, yearFrac0) {
       const tope = Math.max(0, Math.floor(retireAge - legalAge + 1e-9));
@@ -3723,10 +3741,10 @@ let familyExpenses = {
       const age0 = Number(career.age) || 0;
       let trabajados = 0;
       for (let k = 0; k < tope; k++) {
-        const at = stageAtYear(career.stages, Math.max(0, legalAge + k - age0), yearFrac0);
-        if (at && (at.stage.type === 'employed' || at.stage.type === 'freelance')) trabajados++;
+        const i = Math.max(0, legalAge + k - age0);
+        trabajados += workedShare(career.stages, i, yearFrac0, i + 1);
       }
-      return Math.min(tope, trabajados);
+      return Math.min(tope, Math.floor(trabajados + 1e-6));
     }
 
     // Un plan de pensiones o un seguro de jubilación solo se puede rescatar cuando su TITULAR
@@ -5316,41 +5334,130 @@ function handleUseTypeChange(byUser = false) {
     }
     const getParticipantAvgSalary = (pId, retireAge, startAge) => pensionBaseDetails(pId, retireAge, startAge).base;
 
-    // Etapa laboral activa en el año i de la simulación, medida en tiempo transcurrido desde HOY
-    // y no en años de calendario. "3 años" en la etapa actual significa que termina dentro de 36
-    // meses: si hoy es septiembre, el despido cae a mitad de 2029 (los cuatro meses que quedan
-    // de 2026, 2027 y 2028 enteros, y el año del despido a medias, como siempre). Antes la etapa
-    // ocupaba los índices de calendario 0, 1 y 2, y con el primer año a un tercio y el último a
-    // medias pagaba 1,8 años de sueldo en vez de 3.
-    // El año i empieza a `yearFrac0 + i - 1` años de hoy (el año 0 empieza hoy) y termina a
-    // `yearFrac0 + i`. La etapa activa es la viva al EMPEZAR el año; termina "de forma natural"
-    // ese año si su fin cae dentro de él. `yearsWorked` es lo trabajado en la etapa hasta ese
-    // momento (para la indemnización): la duración entera si termina ese año, o lo transcurrido
-    // más medio año si se sale de ella por el retiro.
-    function stageAtYear(stages, i, yearFrac0) {
-      const start = i === 0 ? 0 : yearFrac0 + i - 1;
-      const end = yearFrac0 + i;
-      let acc = 0;
-      for (const [idx, st] of (stages || []).entries()) {
-        const yrs = Number(st.years) || 1;
-        if (start >= acc && start < acc + yrs) {
-          const isNaturalStageEnd = acc + yrs <= end;
-          const yearsWorked = isNaturalStageEnd ? yrs : Math.max(0.5, start - acc + 0.5);
+    // Lo que hace una persona durante el año i de la simulación, en tramos y con los meses exactos: las
+    // etapas van una detrás de otra desde HOY, así que «2 años» terminan dentro de 24 meses, caiga donde
+    // caiga. El año 0 empieza hoy y dura `yearFrac0`; los demás, un año. El año del retiro
+    // (`retireIdx`) se trabaja hasta la mitad: es la convención, porque del retiro solo se sabe el año.
+    // Antes cada año entero era de la etapa viva al empezarlo: un paro de seis meses entre dos empleos
+    // desaparecía, y quien dejaba el trabajo en enero cobraba el sueldo del año completo.
+    // Cada tramo lleva cuándo empieza (`from`, años desde hoy), cuánto dura (`len`), si en él acaba la
+    // etapa (`ends`) o se sale de ella por el retiro (`retires`) y la antigüedad al terminar (`tenure`).
+    // Sin etapa (`stage` nulo): un hueco o, con `retired`, lo que viene tras el retiro.
+    function careerSegments(stages, i, yearFrac0, retireIdx) {
+      const ini = i === 0 ? 0 : yearFrac0 + i - 1, fin = yearFrac0 + i;
+      const corte = i < retireIdx ? fin : (i > retireIdx ? ini : (ini + fin) / 2);
+      const out = [];
+      let acc = 0, t = ini;
+      for (const [idx, stage] of (stages || []).entries()) {
+        const a = acc, b = acc + (Number(stage.years) || 1);
+        acc = b;
+        if (b <= ini + 1e-9) continue;
+        // También cuando no queda nada que trabajar (tras el retiro): un tramo de cero meses pondría a cero
+        // la cuenta de tiempo sin empleo, que es la que desbloquea los planes.
+        if (Math.max(a, ini) >= corte - 1e-9) break;
+        const from = Math.max(a, ini), to = Math.min(b, corte), ends = b <= corte + 1e-9;
+        out.push({
+          stage, idx, from, len: to - from, work: stage.type !== 'unemployed', ends, retires: !ends && i === retireIdx,
           // Solo el primer empleo puede traer antigüedad de antes de hoy: a los demás aún no has llegado.
-          return { stage: st, years: yrs, isNaturalStageEnd, yearsWorked, tenure: (idx === 0 ? Number(st.tenureBefore) || 0 : 0) + yearsWorked };
-        }
-        acc += yrs;
+          tenure: (idx === 0 ? Number(stage.tenureBefore) || 0 : 0) + to - a
+        });
+        t = to;
       }
-      return null;
+      if (corte - t > 1e-9) out.push({ stage: null, from: t, len: corte - t, work: false });
+      if (fin - corte > 1e-9) out.push({ stage: null, from: corte, len: fin - corte, work: false, retired: true });
+      return out;
     }
 
-    // ¿Sigue trabajando la persona el año siguiente (cuenta ajena o autónomo)? Un despido al que le
-    // sigue otra etapa de trabajo sin hueco no deja tiempo en paro: se cobra la indemnización, pero
-    // no la prestación, porque el paro no se cobra trabajando. Si lo que sigue es un hueco o una
-    // etapa de paro, sí hay prestación. Los dos motores preguntan lo mismo aquí.
-    function stageWorksNextYear(stages, i, yearFrac0) {
-      const next = stageAtYear(stages, i + 1, yearFrac0);
-      return !!next && next.stage.type !== 'unemployed';
+    // Parte del año que se trabaja, de 0 a 1.
+    function workedShare(stages, i, yearFrac0, retireIdx) {
+      const segs = careerSegments(stages, i, yearFrac0, retireIdx);
+      return segs.reduce((s, x) => s + (x.work ? x.len : 0), 0) / segs.reduce((s, x) => s + x.len, 0);
+    }
+
+    // Lo que arrastra una persona de un tramo a otro: meses de prestación devengados (`avail`) y ya
+    // cobrados en el paro en curso (`used`: marcan el paso del 70 al 60 %), si no tiene derecho
+    // (`blocked`), meses seguidos sin trabajar (`idle`) y su último sueldo anual.
+    function newCareerState(pObj) {
+      const meses = pObj?.paroInitMonths;
+      return { avail: Math.min(24, Math.max(0, meses === undefined ? 24 : Number(meses) || 0)), used: 0, blocked: false, idle: 0, salary: 40000 };
+    }
+
+    // Avanza un tramo y devuelve los meses de prestación que se cobran en él. Se devengan 4 meses por año
+    // empleado, hasta 24. Sin trabajo se cobra hasta agotarlos, también después del retiro: quien se
+    // retira antes de la edad legal desde un empleo sale despedido. No hay prestación tras una salida
+    // voluntaria, ni para el autónomo que se retira, hasta volver a trabajar; ni desde la edad legal.
+    // La usan los dos motores y el cronograma: una sola contabilidad.
+    function careerStep(state, seg, underLegal) {
+      if (seg.work) {
+        const ajena = seg.stage.type === 'employed';
+        state.idle = 0;
+        if (ajena) { state.avail = Math.min(24, state.avail + 4 * seg.len); state.used = 0; }
+        state.blocked = ((seg.ends || seg.retires) && ajena && seg.stage.endType === 'voluntary') || (seg.retires && !ajena);
+        return 0;
+      }
+      const meses = 12 * seg.len;
+      state.idle += meses;
+      const paid = underLegal && !state.blocked ? Math.min(meses, state.avail) : 0;
+      state.avail -= paid;
+      state.used += paid;
+      return paid;
+    }
+
+    // El trabajo y el paro de una persona en un año, en euros. Es la única cuenta: la usan los dos
+    // motores. `o`: { i, yearFrac0, retireIdx, age, legalAge, inflation, infParo, hijos, pensions, pId }.
+    function laborYear(state, pObj, o) {
+      const r = { grossLabor: 0, taxableLabor: 0, activityIncome: 0, empContribution: 0, paro: 0, paroMonths: 0, isSev: false, sevAmount: 0, sevTaxed: 0,
+        rsus: 0, salaryBase: 0, benefits: 0, ssWorker: 0, savings: {}, looseSavings: 0 };
+      const inc = Math.pow(1 + o.inflation, o.i), yearFrac = o.i === 0 ? o.yearFrac0 : 1;
+      for (const seg of careerSegments(pObj.stages, o.i, o.yearFrac0, o.retireIdx)) {
+        const st = seg.stage;
+        const meses = careerStep(state, seg, o.age < o.legalAge);
+        if (meses > 0) {
+          r.paro += unemploymentBenefitFor(state.salary / 12, meses, state.used - meses, o.infParo, o.hijos);
+          r.paroMonths += meses;
+        }
+        if (!seg.work) continue;
+        const anual = (Number(st.salary) || 0) * (st.salaryIncCoupled !== false ? inc : Math.pow(1 + (Number(st.salaryInc) || 0) / 100, o.i));
+        if (st.type === 'freelance') {
+          // Rendimiento de actividad económica, no del trabajo: va aparte (activityIncome) para que no
+          // reciba el gasto del art. 19.2.f ni la reducción del art. 20 (ver getGeneralBaseBreakdown).
+          const neto = Math.max(0, anual - (Number(st.freelanceExpenses) || 0) * inc - AUTONOMO_ANNUAL_QUOTA_TODAY * inc) * seg.len;
+          r.grossLabor += neto; r.activityIncome += neto; r.salaryBase += neto;
+          continue;
+        }
+        state.salary = anual;
+        const rsusAnual = (Number(st.rsus) || 0) * inc, especieAnual = ((Number(st.benefits) || 0) + (Number(st.otherKind) || 0)) * inc;
+        const brutoAnual = anual + rsusAnual + especieAnual;
+        // Quién pone cuánto y adónde va: ver splitRetirementSaving.
+        const ahorro = splitRetirementSaving(st, anual * seg.len, seg.len, brutoAnual, o.pensions, o.pId);
+        const toPlan = ahorro.companyPlan + ahorro.workerPlan, toIns = ahorro.companyIns + ahorro.workerIns;
+        // Art. 17.1.f LIRPF: la imputación fiscal de las primas de un seguro colectivo que instrumenta
+        // compromisos por pensiones es voluntaria -y por tanto no tributan- salvo por el importe que exceda
+        // de 100.000 €/año por trabajador y empresa, que sí se imputa obligatoriamente como retribución en
+        // especie. Cuenta toda la prima, también la que sale de cambiar sueldo por seguro; lo que va al plan
+        // tiene su propio límite.
+        const imputada = Math.max(0, toIns - EMPLOYER_PREMIUM_IMPUTATION_CAP * inc * yearFrac);
+        if (ahorro.insId) r.savings[ahorro.insId] = (r.savings[ahorro.insId] || 0) + toIns;
+        else r.looseSavings += toIns;
+        if (toPlan > 0) r.savings[ahorro.planId] = (r.savings[ahorro.planId] || 0) + toPlan;
+        const ss = calculateWorkerSocialSecurity(anual * seg.len, seg.len, inc);
+        const bruto = brutoAnual * seg.len + imputada;
+        r.grossLabor += bruto; r.salaryBase += anual * seg.len; r.rsus += rsusAnual * seg.len; r.benefits += especieAnual * seg.len;
+        r.empContribution += ahorro.worker; r.ssWorker += ss;
+        r.taxableLabor += Math.max(0, bruto - ahorro.worker - ss);
+        // Qué cuenta como despido (indemnización): que la etapa termine por su duración, o que se salga de
+        // ella por una jubilación ANTICIPADA (la prejubilación pactada), y que no esté marcada como salida
+        // voluntaria. Desde la edad legal se sale por jubilación ordinaria, que nunca la genera.
+        if ((seg.ends || (seg.retires && o.age < o.legalAge)) && st.endType !== 'voluntary') {
+          const dias = (st.layoffDays !== undefined && st.layoffDays !== null && st.layoffDays !== '') ? Math.min(45, Math.max(0, Number(st.layoffDays))) : 33;
+          // Tope: 12 mensualidades con 20 días por año (art. 53 ET), 24 en el despido improcedente (art. 56).
+          const indemnizacion = Math.min(anual * (dias <= 20 ? 1 : 2), dias * seg.tenure * (anual / 365));
+          r.isSev = true;
+          r.sevAmount += indemnizacion;
+          r.sevTaxed += taxableSeverance(indemnizacion, brutoAnual / 365, seg.tenure, START_YEAR + o.i);
+        }
+      }
+      return r;
     }
 
     // --- OTRAS PENSIONES Y RENTAS PERIÓDICAS -------------------------------------------------
@@ -5652,18 +5759,6 @@ function handleUseTypeChange(byUser = false) {
       return rM > 0 ? payOwn / Math.pow(1 + rM, m) : payOwn;
     }
 
-    // Determina si el participante llega a su edad de retiro (rAge) con una etapa 'employed'
-    // activa cuya salida NO es voluntaria. Se usa para decidir si el retiro se considera "con
-    // despido" (da derecho a paro) o "estando ya desempleado" o "por salida voluntaria" (sin
-    // paro). Una salida voluntaria no genera prestación por desempleo.
-    function wasEmployedAtRetirement(pObj, targetRetireAge, yearFrac0) {
-      if (!pObj) return false;
-      const retireElapsed = targetRetireAge - (Number(pObj.age) || 0);
-      if (retireElapsed < 0) return false;
-      const at = stageAtYear(pObj.stages, retireElapsed, yearFrac0);
-      return !!at && at.stage.type === 'employed' && at.stage.endType !== 'voluntary';
-    }
-
 // `opts` solo lo usa la pestaña Robustez. Sin él la función se comporta exactamente igual que
 // antes: los índices acumulados de más abajo reproducen Math.pow(1 + r, i) término a término.
 //   opts.rateOverrides  Array indexado por año de simulación con tipos que sustituyen a los
@@ -5954,17 +6049,7 @@ let nonMortgageInit = 0, mortgageInit = 0;
   const homeCostAnnual = homeCostMonthly * 12;
   const fixedAnnuals = ((Number(familyExpenses.housekeeper)||0) + (Number(familyExpenses.vacations)||0) + (Number(familyExpenses.vehicle)||0) + (Number(familyExpenses.otherFixed)||0)) * expenseCut;
 
-  const p1InitParo = careers[1]?.paroInitMonths !== undefined ? Number(careers[1].paroInitMonths) : 24;
-  const p2InitParo = careers[2]?.paroInitMonths !== undefined ? Number(careers[2].paroInitMonths) : 24;
-  let paroMonthsAvailable = { 1: p1InitParo, 2: p2InitParo };  let consecutiveUnemployedMonths = { 1: 0, 2: 0 };
-  // Meses de prestación ya cobrados en el periodo de desempleo en curso (se reinicia al volver
-  // a trabajar): marca dónde cae el escalón del 70% al 60%.
-  let paroMonthsConsumed = { 1: 0, 2: 0 };
-  // Tras una salida voluntaria no hay prestación por el tiempo sin trabajo que le sigue; se
-  // levanta al volver a trabajar (el devengo ya acumulado queda para el siguiente despido).
-  let paroBlocked = { 1: false, 2: false };
-  let isLongTermUnemployed = false;
-  let lastEmployedSalary = { 1: 40000, 2: 40000 };
+  const career = { 1: newCareerState(careers[1]), 2: newCareerState(careers[2]) };
 
   const p1TotalYrsWorked = getParticipantContributedYears(1, testAgeP1, publicPensionStartAge(legalAge, testAgeP1), inflationRate);
   const p2TotalYrsWorked = hasPartner ? getParticipantContributedYears(2, testAgeP2, publicPensionStartAge(legalAge, testAgeP2), inflationRate) : 0;
@@ -5982,13 +6067,6 @@ let nonMortgageInit = 0, mortgageInit = 0;
   let declineStreak = 0;
   let declinePeakRealNW = null;
   let insolventYear = null;
-
-  // Se determina UNA VEZ (no año a año) si cada participante llega a su edad de retiro
-  // estando empleado (⇒ da derecho a paro) o ya desempleado (⇒ no da derecho a paro).
-  const retiredWhileEmployed = {
-    1: wasEmployedAtRetirement(careers[1], testAgeP1, yearFrac0),
-    2: hasPartner ? wasEmployedAtRetirement(careers[2], testAgeP2, yearFrac0) : false
-  };
 
   // El deslizador de la aplicación va de 3 a 6 meses. Al valorar la defensa del colchón hace
   // falta poder pasarse de ahí -guardar dos años de gastos en caja es justo lo que se quiere
@@ -6220,129 +6298,22 @@ let capitalGainsTaxPaid = 0;
     let p2PensionInsAddedThisYear = 0;
     let yearlyStageContributionsEval = {};
 
-    const getLaborSim = (pId, pObj, pAge, rAge) => {
-      const elapsed = i;
-      const at = stageAtYear(pObj.stages, i, yearFrac0);
-      const currentStage = at ? at.stage : null;
-      const isNaturalStageEnd = !!at && at.isNaturalStageEnd;
-      if (pAge > rAge || !currentStage) {
-        consecutiveUnemployedMonths[pId] += 12 * yearFrac;
-        if (consecutiveUnemployedMonths[pId] >= 24) isLongTermUnemployed = true;
-        let paroAmount = 0;
-        // Solo cobra paro si aún no ha llegado a su edad de retiro (desempleo real y ajeno
-        // al retiro) o si llegó a su edad de retiro estando empleado (retiro = despido).
-        // Si llegó a su edad de retiro ya desempleado, no se genera/continúa el paro.
-        const paroEligible = ((pAge < rAge) || retiredWhileEmployed[pId]) && !paroBlocked[pId];
-        if (pAge < legalAge && paroMonthsAvailable[pId] > 0 && paroEligible) {
-          const mPay = Math.min(12 * yearFrac, paroMonthsAvailable[pId]);
-          paroMonthsAvailable[pId] = Math.max(0, paroMonthsAvailable[pId] - mPay);
-          const lastSalMonth = (lastEmployedSalary[pId] || 40000) / 12;
-          paroAmount = unemploymentBenefitFor(lastSalMonth, mPay, paroMonthsConsumed[pId], infIndex[i], hijosParaElParo(i, childrenEmancipationAge));
-          paroMonthsConsumed[pId] += mPay;
-        }
-        return { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: paroAmount, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, ssWorker: 0 };
-      }
-      const isRetireYear = (pAge === rAge);
-      const isLayoffYear = isNaturalStageEnd || isRetireYear;
-      // Qué cuenta como despido real (indemnización + paro): que la etapa termine por su
-      // duración configurada, o que se salga de ella por una jubilación ANTICIPADA, y que en
-      // ambos casos la etapa no esté marcada como salida voluntaria. Jubilarse antes de la edad
-      // legal desde un empleo cuyo fin es "Despido" es la prejubilación pactada, y sí cobra
-      // indemnización; a partir de la edad legal se sale por jubilación ordinaria, que nunca la genera.
-      const isEarlyRetirementExit = isRetireYear && pAge < legalAge;
-      const isInvoluntaryLayoff = ((isNaturalStageEnd && !isRetireYear) || isEarlyRetirementExit)
-        && currentStage.endType !== 'voluntary';
-      const incFactor = Math.pow(1 + inflationRate, elapsed);
-      const salaryGrowthFactor = (currentStage.salaryIncCoupled !== false) ? incFactor : Math.pow(1 + (Number(currentStage.salaryInc) || 0) / 100, elapsed);
-      const sal = (Number(currentStage.salary) || 0) * salaryGrowthFactor * yearFrac;
-      const rsus = (Number(currentStage.rsus) || 0) * incFactor * yearFrac;
-      const benefits = ((Number(currentStage.benefits) || 0) + (Number(currentStage.otherKind) || 0)) * incFactor * yearFrac;
-
-      if (currentStage.type === 'employed') {
-        lastEmployedSalary[pId] = sal / yearFrac;
-        consecutiveUnemployedMonths[pId] = 0;
-        paroMonthsConsumed[pId] = 0;
-        paroBlocked[pId] = false;
-        paroMonthsAvailable[pId] = Math.min(24, paroMonthsAvailable[pId] + 4 * yearFrac);
-        // Si le sigue otra etapa de trabajo sin hueco, el año del despido se trabaja entero: no
-        // hay medio año sin empleo que cubrir con paro (ver stageWorksNextYear).
-        const worksNext = isNaturalStageEnd && !isRetireYear && stageWorksNextYear(pObj.stages, i, yearFrac0);
-        if (isNaturalStageEnd && !isRetireYear && currentStage.endType === 'voluntary') paroBlocked[pId] = true;
-        const mult = (isLayoffYear && !worksNext) ? 0.5 : 1.0;
-        const curSalBase = sal * mult, curRsus = rsus * mult, curBenefits = benefits * mult;
-        const gross = curSalBase + curRsus + curBenefits;
-        // Quién pone cuánto y adónde va: ver splitRetirementSaving.
-        const ahorro = splitRetirementSaving(currentStage, curSalBase, yearFrac, (sal + rsus + benefits) / yearFrac, evalIndividualPensions, pId);
-        const empContribution = ahorro.worker;
-        const toPlan = ahorro.companyPlan + ahorro.workerPlan;
-        const toIns = ahorro.companyIns + ahorro.workerIns;
-        // Art. 17.1.f LIRPF: la imputación fiscal de las primas de un seguro colectivo que
-        // instrumenta compromisos por pensiones es voluntaria -y por tanto no tributan- salvo
-        // por el importe que exceda de 100.000 €/año por trabajador y empresa, que sí se imputa
-        // obligatoriamente como retribución en especie. Cuenta toda la prima, también la que sale de
-        // cambiar sueldo por seguro; lo que va al plan tiene su propio límite.
-        const imputedEmployerPremium = Math.max(0, toIns - EMPLOYER_PREMIUM_IMPUTATION_CAP * incFactor * yearFrac);
-        if (ahorro.insId) yearlyStageContributionsEval[ahorro.insId] = (yearlyStageContributionsEval[ahorro.insId] || 0) + toIns;
-        else if (pId === 1) p1PensionInsAddedThisYear += toIns;
-        else p2PensionInsAddedThisYear += toIns;
-        if (toPlan > 0) yearlyStageContributionsEval[ahorro.planId] = (yearlyStageContributionsEval[ahorro.planId] || 0) + toPlan;
-
-        const ssWorker = calculateWorkerSocialSecurity(curSalBase, yearFrac * mult, incFactor);
-
-        let sevAmount = 0, sevTaxed = 0, halfYearParo = 0;
-        if (isInvoluntaryLayoff) {
-          const tenure = at.tenure;
-		const layoffDays = (currentStage.layoffDays !== undefined && currentStage.layoffDays !== null && currentStage.layoffDays !== '') 
-            ? Math.min(45, Math.max(0, Number(currentStage.layoffDays))) 
-            : 33;          // Tope: 12 mensualidades con 20 días por año (art. 53 ET), 24 en el despido improcedente (art. 56).
-          const maxSevMonthly = (sal / yearFrac) * (layoffDays <= 20 ? 1 : 2);
-          sevAmount = Math.min(maxSevMonthly, layoffDays * tenure * ((sal / yearFrac) / 365));
-          sevTaxed = taxableSeverance(sevAmount, (sal + rsus + benefits) / yearFrac / 365, tenure, START_YEAR + i);
-          if (pAge < legalAge && paroMonthsAvailable[pId] > 0 && !worksNext) {
-            const mPay = Math.min(6 * yearFrac, paroMonthsAvailable[pId]);
-            paroMonthsAvailable[pId] = Math.max(0, paroMonthsAvailable[pId] - mPay);
-            const lastSalMonth = (sal / yearFrac) / 12;
-            halfYearParo = unemploymentBenefitFor(lastSalMonth, mPay, 0, incFactor, hijosParaElParo(i, childrenEmancipationAge));
-            paroMonthsConsumed[pId] = mPay;
-          }
-        }
-        return { grossLabor: gross + imputedEmployerPremium, taxableLabor: Math.max(0, gross + imputedEmployerPremium - empContribution - ssWorker), empContribution, paro: halfYearParo, isSev: isInvoluntaryLayoff, sevAmount, sevTaxed, rsus: curRsus, salaryBase: curSalBase, ssWorker };
-      } else if (currentStage.type === 'freelance') {
-        consecutiveUnemployedMonths[pId] = 0;
-        paroBlocked[pId] = false;
-        // Como el empleado: el año en que la etapa acaba, o en que te retiras, se trabaja medio año
-        // (salvo que otra etapa de trabajo siga sin hueco). Los gastos y la cuota de autónomo se
-        // pagan sólo esos meses, así que el medio año los lleva también.
-        const worksNextF = isNaturalStageEnd && !isRetireYear && stageWorksNextYear(pObj.stages, i, yearFrac0);
-        const multF = (isLayoffYear && !worksNextF) ? 0.5 : 1.0;
-        const netYield = Math.max(0, sal - ((Number(currentStage.freelanceExpenses) || 0) * incFactor * yearFrac) - AUTONOMO_ANNUAL_QUOTA_TODAY * incFactor * yearFrac) * multF;
-        // Rendimiento de actividad económica, no del trabajo: va aparte (activityIncome) para que
-        // no reciba el gasto del art. 19.2.f ni la reducción del art. 20 (ver getGeneralBaseBreakdown).
-        return { grossLabor: netYield, taxableLabor: 0, activityIncome: netYield, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: netYield, ssWorker: 0 };
-      } else {
-        consecutiveUnemployedMonths[pId] += 12 * yearFrac;
-        if (consecutiveUnemployedMonths[pId] >= 24) isLongTermUnemployed = true;
-        let paroAmount = 0;
-        const paroEligible = ((pAge < rAge) || retiredWhileEmployed[pId]) && !paroBlocked[pId];
-        if (pAge < legalAge && paroMonthsAvailable[pId] > 0 && paroEligible) {
-          const mPay = Math.min(12 * yearFrac, paroMonthsAvailable[pId]);
-          paroMonthsAvailable[pId] = Math.max(0, paroMonthsAvailable[pId] - mPay);
-          const lastSalMonth = (lastEmployedSalary[pId] || 40000) / 12;
-          paroAmount = unemploymentBenefitFor(lastSalMonth, mPay, paroMonthsConsumed[pId], incFactor, hijosParaElParo(i, childrenEmancipationAge));
-          paroMonthsConsumed[pId] += mPay;
-        }
-        return { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: paroAmount, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, ssWorker: 0 };
-      }
+    const getLaborSim = (pId, pAge, rAge) => {
+      const r = laborYear(career[pId], careers[pId], { pId, i, yearFrac0, retireIdx: i + rAge - pAge, age: pAge, legalAge, inflation: inflationRate,
+        infParo: infIndex[i], hijos: hijosParaElParo(i, childrenEmancipationAge), pensions: evalIndividualPensions });
+      Object.entries(r.savings).forEach(([id, v]) => { yearlyStageContributionsEval[id] = (yearlyStageContributionsEval[id] || 0) + v; });
+      if (pId === 1) p1PensionInsAddedThisYear += r.looseSavings; else p2PensionInsAddedThisYear += r.looseSavings;
+      return r;
     };
 
     // Un plan de pensiones o un seguro de jubilación se puede rescatar al jubilarse, no solo
     // tras dos años de paro: antes la única vía era el rescate legal por desempleo de larga
     // duración, así que el ahorro para la jubilación quedaba inmovilizado justo al jubilarse.
-    const pensionAccess = pensionUnlockedByOwner(ageP1, ageP2, hasPartner, consecutiveUnemployedMonths);
+    const pensionAccess = pensionUnlockedByOwner(ageP1, ageP2, hasPartner, { 1: career[1].idle, 2: career[2].idle });
     const isPensionAccessible = pensionAccess.any;
 
-    const res1 = getLaborSim(1, careers[1], ageP1, testAgeP1);
-    const res2 = hasPartner ? getLaborSim(2, careers[2], ageP2, testAgeP2) : { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, ssWorker: 0 };
+    const res1 = getLaborSim(1, ageP1, testAgeP1);
+    const res2 = hasPartner ? getLaborSim(2, ageP2, testAgeP2) : { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, ssWorker: 0 };
 
     const ppContribP1 = Math.min(evalIndividualPensions.some(p => p.category === 'pensions' && p.owner === 'p1') ? ppAnnualContribution * yearFrac : 0, res1.taxableLabor + (res1.activityIncome || 0));
     const ppContribP2 = hasPartner ? Math.min(evalIndividualPensions.some(p => p.category === 'pensions' && p.owner === 'p2') ? ppAnnualContribution * yearFrac : 0, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
@@ -7724,7 +7695,7 @@ const MC_WORKER_FUNCTIONS = () => [
   calculateWorkerSocialSecurity, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
   simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
-  contributionTimeline, pensionBaseDetails, taxableSeverance, wasEmployedAtRetirement, stageAtYear, stageWorksNextYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
+  contributionTimeline, pensionBaseDetails, taxableSeverance, careerSegments, workedShare, newCareerState, careerStep, laborYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
   loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor, deficitSourceFor,
   variableRatePct, nextMonthOf, lumpRepaymentEUR, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
   makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll, safeAgesComputeAll
@@ -8812,16 +8783,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       eduNota.innerText = P.edu.propio > 0 ? `${fmt(P.edu.propio)} al año por hijo, hasta los ${Math.min(EDU_LAST_AGE, P.childrenEmancipationAge - 1)} años.`
         : childrenAges.some(a => a <= EDU_LAST_AGE && a < P.childrenEmancipationAge) ? 'Sin gasto en educación.' : 'No se cuenta: no hay hijos en edad de estudiar.';
 
-	  let paroMonthsAvailable = { 1: careers[1].paroInitMonths, 2: careers[2].paroInitMonths };
-      let consecutiveUnemployedMonths = { 1: 0, 2: 0 };
-      // Meses de prestación ya cobrados en el periodo de desempleo en curso (ver
-      // unemploymentBenefitFor): marca dónde cae el escalón del 70% al 60%.
-      let paroMonthsConsumed = { 1: 0, 2: 0 };
-      // Tras una salida voluntaria no hay prestación por el tiempo sin trabajo que le sigue; se
-      // levanta al volver a trabajar (ver evaluateRetirementSafety).
-      let paroBlocked = { 1: false, 2: false };
-      let isLongTermUnemployed = false;
-      let lastEmployedSalary = { 1: 40000, 2: 40000 };
+      const career = { 1: newCareerState(careers[1]), 2: newCareerState(careers[2]) };
 
       const p1TotalYrsWorked = getParticipantContributedYears(1, retireAgeP1, publicPensionStartAge(legalAge, retireAgeP1));
       const p2TotalYrsWorked = getParticipantContributedYears(2, retireAgeP2, publicPensionStartAge(legalAge, retireAgeP2));
@@ -8877,13 +8839,6 @@ const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
       let prevDebt = totalInitialDebt;
 	  let loanExtraPrepayments = {};
       const loanScale = {};
-
-      // Se determina UNA VEZ (no año a año) si cada participante llega a su edad de retiro
-      // estando empleado (⇒ da derecho a paro) o ya desempleado (⇒ no da derecho a paro).
-      const retiredWhileEmployed = {
-        1: wasEmployedAtRetirement(careers[1], retireAgeP1, yearFrac0),
-        2: hasPartner ? wasEmployedAtRetirement(careers[2], retireAgeP2, yearFrac0) : false
-      };
 
       // Parámetros constantes leídos UNA VEZ antes del bucle (no cambian año a año)
       const pensionGrowthRate = P.pensionGrowth;
@@ -9097,173 +9052,20 @@ if (loan.propertyLink) {
         let p2PensionInsAddedThisYear = 0;
         let yearlyStageContributions = {}; // <-- Declara el objeto para almacenar las aportaciones por ID de activo
 
-        const getLaborAndParo = (pId, pObj, pAge, rAge) => {
-          const elapsed = i;
-          const at = stageAtYear(pObj.stages, i, yearFrac0);
-          const currentStage = at ? at.stage : null;
-          const isNaturalStageEnd = !!at && at.isNaturalStageEnd;
-
-          const isPostRetirement = (pAge > rAge);
-
-          // Si ya superó el año de retiro O no hay ninguna etapa laboral real en este año:
-if (isPostRetirement || !currentStage) {
-            consecutiveUnemployedMonths[pId] += 12 * yearFrac;
-            if (consecutiveUnemployedMonths[pId] >= 24) isLongTermUnemployed = true;
-
-            let paidParoMonths = 0;
-            let paroAmount = 0;
-            // Solo cobra paro si aún no ha llegado a su edad de retiro (desempleo real y ajeno
-            // al retiro) o si llegó a su edad de retiro estando empleado (retiro = despido).
-            // Si llegó a su edad de retiro ya desempleado, no se genera/continúa el paro.
-            const paroEligible = ((pAge < rAge) || retiredWhileEmployed[pId]) && !paroBlocked[pId];
-            if (pAge < legalAge && paroMonthsAvailable[pId] > 0 && paroEligible) {
-              paidParoMonths = Math.min(12 * yearFrac, paroMonthsAvailable[pId]);
-              paroMonthsAvailable[pId] = Math.max(0, paroMonthsAvailable[pId] - paidParoMonths);
-              const lastSalMonth = (lastEmployedSalary[pId] || 40000) / 12;
-              paroAmount = unemploymentBenefitFor(lastSalMonth, paidParoMonths, paroMonthsConsumed[pId], Math.pow(1 + inflationRate, i), hijosParaElParo(i, childrenEmancipationAge));
-              paroMonthsConsumed[pId] += paidParoMonths;
-            }
-
-            return {
-              grossLabor: 0,
-              taxableLabor: 0,
-              empContribution: 0,
-              paro: paroAmount,
-              paroMonths: paidParoMonths,
-              isSev: false,
-              sevAmount: 0,
-              rsus: 0,
-              salaryBase: 0,
-              benefits: 0
-            };
-          }
-
-          const isExactRetireYear = (pAge === rAge);
-          const isLayoffYear = isNaturalStageEnd || isExactRetireYear;
-          // Qué cuenta como despido real (indemnización + paro): que la etapa termine por su
-          // duración configurada, o que se salga de ella por una jubilación ANTICIPADA, y que en
-          // ambos casos la etapa no esté marcada como salida voluntaria. Jubilarse antes de la edad
-          // legal desde un empleo cuyo fin es "Despido" es la prejubilación pactada, y sí cobra
-          // indemnización; a partir de la edad legal se sale por jubilación ordinaria, que nunca la genera.
-          const isEarlyRetirementExit = isExactRetireYear && pAge < legalAge;
-          const isInvoluntaryLayoff = ((isNaturalStageEnd && !isExactRetireYear) || isEarlyRetirementExit)
-            && currentStage.endType !== 'voluntary';
-
-          const incFactor = Math.pow(1 + inflationRate, elapsed);
-          const salaryGrowthFactor = (currentStage.salaryIncCoupled !== false) ? incFactor : Math.pow(1 + (Number(currentStage.salaryInc) || 0) / 100, elapsed);
-          const sal = (Number(currentStage.salary) || 0) * salaryGrowthFactor * yearFrac;
-          const rsus = (Number(currentStage.rsus) || 0) * incFactor * yearFrac;
-          const benefits = ((Number(currentStage.benefits) || 0) + (Number(currentStage.otherKind) || 0)) * incFactor * yearFrac;
-
-          if (currentStage.type === 'employed') {
-            lastEmployedSalary[pId] = sal / yearFrac;
-            consecutiveUnemployedMonths[pId] = 0;
-            paroMonthsConsumed[pId] = 0;
-            paroBlocked[pId] = false;
-            paroMonthsAvailable[pId] = Math.min(24, paroMonthsAvailable[pId] + 4 * yearFrac);
-
-            // Ver evaluateRetirementSafety: con otra etapa de trabajo detrás, sin hueco, el año del
-            // despido se trabaja entero y no hay paro.
-            const worksNext = isNaturalStageEnd && !isExactRetireYear && stageWorksNextYear(pObj.stages, i, yearFrac0);
-            if (isNaturalStageEnd && !isExactRetireYear && currentStage.endType === 'voluntary') paroBlocked[pId] = true;
-            const mult = (isLayoffYear && !worksNext) ? 0.5 : 1.0;
-            const curSalBase = sal * mult;
-            const curRsus = rsus * mult;
-            const curBenefits = benefits * mult;
-            const gross = curSalBase + curRsus + curBenefits;
-
-            // Quién pone cuánto y adónde va: ver splitRetirementSaving.
-            const ahorro = splitRetirementSaving(currentStage, curSalBase, yearFrac, (sal + rsus + benefits) / yearFrac, individualPensions, pId);
-            const empContribution = ahorro.worker;
-            const toPlan = ahorro.companyPlan + ahorro.workerPlan;
-            const toIns = ahorro.companyIns + ahorro.workerIns;
-            // Art. 17.1.f LIRPF: la imputación fiscal de las primas de un seguro colectivo que
-            // instrumenta compromisos por pensiones es voluntaria -y por tanto no tributan- salvo
-            // por el importe que exceda de 100.000 €/año por trabajador y empresa, que sí se imputa
-            // obligatoriamente como retribución en especie. Cuenta toda la prima, también la que sale de
-            // cambiar sueldo por seguro; lo que va al plan tiene su propio límite.
-            const imputedEmployerPremium = Math.max(0, toIns - EMPLOYER_PREMIUM_IMPUTATION_CAP * incFactor * yearFrac);
-            if (ahorro.insId) yearlyStageContributions[ahorro.insId] = (yearlyStageContributions[ahorro.insId] || 0) + toIns;
-            else if (pId === 1) p1PensionInsAddedThisYear += toIns;
-            else p2PensionInsAddedThisYear += toIns;
-            if (toPlan > 0) yearlyStageContributions[ahorro.planId] = (yearlyStageContributions[ahorro.planId] || 0) + toPlan;
-
-const ssWorker = calculateWorkerSocialSecurity(curSalBase, yearFrac * mult, incFactor);
-            let taxableLabor = Math.max(0, gross + imputedEmployerPremium - empContribution - ssWorker);
-            let sevAmount = 0;
-            let sevTaxed = 0;
-            let halfYearParo = 0;
-            let paidParoMonths = 0;
-
-            if (isInvoluntaryLayoff) {
-              const tenure = at.tenure;
-				const layoffDaysEffective = (currentStage.layoffDays !== undefined && currentStage.layoffDays !== null && currentStage.layoffDays !== '') 
-                ? Math.min(45, Math.max(0, Number(currentStage.layoffDays))) 
-                : 33;
-				const maxSevMonthly = (sal / yearFrac) * (layoffDaysEffective <= 20 ? 1 : 2); // Tope legal: 12 o 24 mensualidades (ver el optimizador)
-              sevAmount = Math.min(maxSevMonthly, layoffDaysEffective * tenure * ((sal / yearFrac) / 365));
-              sevTaxed = taxableSeverance(sevAmount, (sal + rsus + benefits) / yearFrac / 365, tenure, START_YEAR + i);
-
-              if (pAge < legalAge && paroMonthsAvailable[pId] > 0 && !worksNext) {
-                paidParoMonths = Math.min(6 * yearFrac, paroMonthsAvailable[pId]);
-                paroMonthsAvailable[pId] = Math.max(0, paroMonthsAvailable[pId] - paidParoMonths);
-                const lastSalMonth = (sal / yearFrac) / 12;
-                halfYearParo = unemploymentBenefitFor(lastSalMonth, paidParoMonths, 0, incFactor, hijosParaElParo(i, childrenEmancipationAge));
-                paroMonthsConsumed[pId] = paidParoMonths;
-              }
-            }
-
-return {
-              grossLabor: gross + imputedEmployerPremium,
-              taxableLabor,
-              ssWorker,
-              empContribution,
-              paro: halfYearParo,
-              paroMonths: paidParoMonths,
-              isSev: isInvoluntaryLayoff,
-              sevAmount,
-              sevTaxed,
-              rsus: curRsus,
-              salaryBase: curSalBase,
-              benefits: curBenefits,
-              ssWorker
-            };
-
-          } else if (currentStage.type === 'freelance') {
-            consecutiveUnemployedMonths[pId] = 0;
-            paroBlocked[pId] = false;
-            // Medio año el año en que acaba la etapa o te retiras, como el empleado (ver evaluateRetirementSafety).
-            const worksNextF = isNaturalStageEnd && !isExactRetireYear && stageWorksNextYear(pObj.stages, i, yearFrac0);
-            const multF = (isLayoffYear && !worksNextF) ? 0.5 : 1.0;
-            const netYield = Math.max(0, (sal - (Number(currentStage.freelanceExpenses) || 0) * incFactor * yearFrac));
-            const gross = Math.max(0, netYield - AUTONOMO_ANNUAL_QUOTA_TODAY * incFactor * yearFrac) * multF;
-            // Actividad económica, no trabajo: sin art. 19.2.f ni art. 20 (ver getGeneralBaseBreakdown).
-            return { grossLabor: gross, taxableLabor: 0, activityIncome: gross, empContribution: 0, paro: 0, paroMonths: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: gross, benefits: 0 };
-
-          } else if (currentStage.type === 'unemployed') {
-            consecutiveUnemployedMonths[pId] += 12 * yearFrac;
-            if (consecutiveUnemployedMonths[pId] >= 24) isLongTermUnemployed = true;
-
-            let paidParoMonths = 0;
-            let paroAmount = 0;
-            const paroEligible = ((pAge < rAge) || retiredWhileEmployed[pId]) && !paroBlocked[pId];
-            if (pAge < legalAge && paroMonthsAvailable[pId] > 0 && paroEligible) {
-              paidParoMonths = Math.min(12 * yearFrac, paroMonthsAvailable[pId]);
-              paroMonthsAvailable[pId] = Math.max(0, paroMonthsAvailable[pId] - paidParoMonths);
-              const lastSalMonth = (lastEmployedSalary[pId] || 40000) / 12;
-              paroAmount = unemploymentBenefitFor(lastSalMonth, paidParoMonths, paroMonthsConsumed[pId], incFactor, hijosParaElParo(i, childrenEmancipationAge));
-              paroMonthsConsumed[pId] += paidParoMonths;
-            }
-            return { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: paroAmount, paroMonths: paidParoMonths, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, benefits: 0 };
-          }
+        const getLaborAndParo = (pId, pAge, rAge) => {
+          const r = laborYear(career[pId], careers[pId], { pId, i, yearFrac0, retireIdx: i + rAge - pAge, age: pAge, legalAge, inflation: inflationRate,
+            infParo: Math.pow(1 + inflationRate, i), hijos: hijosParaElParo(i, childrenEmancipationAge), pensions: individualPensions });
+          Object.entries(r.savings).forEach(([id, v]) => { yearlyStageContributions[id] = (yearlyStageContributions[id] || 0) + v; });
+          if (pId === 1) p1PensionInsAddedThisYear += r.looseSavings; else p2PensionInsAddedThisYear += r.looseSavings;
+          return r;
         };
 
         // Ver evaluateRetirementSafety: accesible al jubilarse, no solo por paro de larga duración.
-        const pensionAccess = pensionUnlockedByOwner(ageP1, ageP2, hasPartner, consecutiveUnemployedMonths);
+        const pensionAccess = pensionUnlockedByOwner(ageP1, ageP2, hasPartner, { 1: career[1].idle, 2: career[2].idle });
         const isPensionAccessible = pensionAccess.any;
 
-        const res1 = getLaborAndParo(1, careers[1], ageP1, retireAgeP1);
-        const res2 = hasPartner ? getLaborAndParo(2, careers[2], ageP2, retireAgeP2) : { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, benefits: 0 };
+        const res1 = getLaborAndParo(1, ageP1, retireAgeP1);
+        const res2 = hasPartner ? getLaborAndParo(2, ageP2, retireAgeP2) : { grossLabor: 0, taxableLabor: 0, empContribution: 0, paro: 0, isSev: false, sevAmount: 0, rsus: 0, salaryBase: 0, benefits: 0 };
 
 		const ppContribP1 = Math.min(individualPensions.some(p => p.category === 'pensions' && p.owner === 'p1') ? ppAnnualContribution * yearFrac : 0, res1.taxableLabor + (res1.activityIncome || 0));
         const ppContribP2 = hasPartner ? Math.min(individualPensions.some(p => p.category === 'pensions' && p.owner === 'p2') ? ppAnnualContribution * yearFrac : 0, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
@@ -11389,9 +11191,9 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
     // CRONOGRAMA DE LA VIDA LABORAL (pestaña Empleos)
     // =====================================================================================
     // HTML y CSS, sin Chart.js: tiene que verse aunque el CDN no cargue. Interpreta las etapas
-    // EXACTAMENTE como los motores, con `stageAtYear`: las etapas van una detrás de otra desde hoy
-    // (no se solapan: el modelo no lo permite), el año i usa la etapa viva al empezar, y se trabaja
-    // hasta el año en que se cumple la edad de retiro (ese año a medias). Todo lo que el motor
+    // EXACTAMENTE como los motores, con `careerSegments` y `careerStep`: las etapas van una detrás de
+    // otra desde hoy (no se solapan: el modelo no lo permite), con sus meses, y se trabaja hasta la
+    // mitad del año en que se cumple la edad de retiro. Todo lo que el motor
     // recorta o rellena con paro lo señala aquí con un texto corto, para que se vea si lo que se
     // ha metido tiene sentido. La función que calcula es pura sobre `careers`, `otherPensions` y
     // los controles, y devuelve datos; `renderCronograma` sólo los pinta.
@@ -11423,9 +11225,8 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
       const persons = ids.map(k => {
         const c = careers[k];
         const iRet = Math.max(0, retireAge[k] - age0[k]);
-        // El motor deja de contar nómina al terminar el año de retiro, y ese año paga la mitad.
-        const workEnd = yf0 + iRet;
-        const cutT = workEnd - 0.5;
+        // Se trabaja hasta la mitad del año de retiro (o de lo que queda de año, si es este).
+        const cutT = iRet === 0 ? yf0 / 2 : yf0 + iRet - 0.5;
         const stages = [];
         let acc = 0;
         (c.stages || []).forEach((st, idx) => {
@@ -11436,71 +11237,50 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           stages.push({
             idx, type: st.type, name, a, b, x0: xOf(a), x1: xOf(b),
             salary: st.type === 'unemployed' ? null : (Number(st.salary) || 0),
-            exceeds: b > workEnd + 1e-9 && a < workEnd,
-            afterRetire: a >= workEnd - 1e-9,
-            cutX: (b > workEnd + 1e-9 && a < workEnd) ? xOf(Math.max(a, cutT)) : null
+            // Del retiro solo se sabe el año: acabar en ese mismo año es encajar, aunque pase de la mitad.
+            exceeds: b > yf0 + iRet + 1e-9 && a < cutT - 1e-9,
+            afterRetire: a >= cutT - 1e-9,
+            cutX: (b > cutT + 1e-9 && a < cutT - 1e-9) ? xOf(cutT) : null
           });
         });
         const endT = acc;
-        // Años en los que el motor no encuentra etapa (misma llamada que getLaborSim).
+        const gapTotalMonths = Math.max(0, cutT - endT) * 12;
+        const gap = gapTotalMonths > 0.5 ? { x0: xOf(endT), x1: xOf(cutT) } : null;
         const gapYears = [];
-        for (let i = 0; i <= iRet; i++) if (!stageAtYear(c.stages, i, yf0)) gapYears.push(START_YEAR + i);
-        const gap = gapYears.length ? { years: gapYears, x0: xOf(endT), x1: xOf(cutT) } : null;
+        if (gap) for (let y = Math.floor(gap.x0 + 1e-9); y < gap.x1 - 1e-9; y++) gapYears.push(y);
 
-        // Paro: misma contabilidad que los motores (4 meses por año empleado, tope 24, 6 al despedir
-        // salvo que otra etapa de trabajo siga sin hueco, y nada tras una salida voluntaria hasta
-        // volver a trabajar). `paroYears` guarda lo cobrado cada año para contrastarlo con la
-        // columna Pensión / Paro del Cash Flow (la suite 31 lo hace).
-        // Se escribe como función del último año contado para poder preguntar también «¿y si el retiro
-        // fuera mucho más tarde?», que es lo que necesita el enlace «adelanta el retiro» (ver abajo).
-        const scanParo = (iLast) => {
-          let avail = Math.min(24, Math.max(0, Number(c.paroInitMonths) || 0));
-          let blocked = false;
-          const paroByStage = {}; const paroYears = []; const exitPaid = {};
-          let gapPaid = 0;
-          for (let i = 0; i <= iLast; i++) {
-            const yf = i === 0 ? yf0 : 1;
-            const age = age0[k] + i;
-            const at = stageAtYear(c.stages, i, yf0);
-            const st = at ? at.stage : null;
-            let paid = 0;
-            if (!st || st.type === 'unemployed') {
-              paid = (age < legalAge && avail > 0 && i < iLast && !blocked) ? Math.min(12 * yf, avail) : 0;
-              avail -= paid;
-              if (st) {
-                const r = paroByStage[c.stages.indexOf(st)] || (paroByStage[c.stages.indexOf(st)] = { months: 0, paid: 0 });
-                // El año del retiro solo cuenta hasta la línea de retiro, como en mesesSinIngresos: si no, el
-                // aviso seguía ahí después de pulsar «adelanta el retiro».
-                r.months += i < iLast ? 12 * yf : Math.max(0, 12 * (yf - 0.5)); r.paid += paid;
-              } else gapPaid += paid;
-            } else if (st.type === 'employed') {
-              blocked = false;
-              avail = Math.min(24, avail + 4 * yf);
-              const sale = at.isNaturalStageEnd && i !== iLast;
-              if (sale && st.endType === 'voluntary') blocked = true;
-              if (sale && st.endType !== 'voluntary' && age < legalAge && avail > 0 && !stageWorksNextYear(c.stages, i, yf0)) {
-                paid = Math.min(6 * yf, avail); avail -= paid; exitPaid[i] = paid;
+        // Paro: la misma contabilidad que los motores (careerStep). `paroYears` guarda lo cobrado cada año
+        // para contrastarlo con la columna Pensión / Paro del Cash Flow (la suite 31 lo hace).
+        // Se escribe como función del año de retiro para poder preguntar también «¿y si me retirara
+        // antes?», que es lo que necesita el enlace «adelanta el retiro» (ver abajo). Dos años más allá del
+        // retiro se acaba cualquier prestación.
+        const scanParo = (iR) => {
+          const state = newCareerState(c);
+          const paroByStage = {}, paroYears = [];
+          let sinIngresos = 0, enHueco = 0, seg = null;
+          for (let i = 0; i <= iR + 2; i++) {
+            let delAnio = 0;
+            for (const s of careerSegments(c.stages, i, yf0, iR)) {
+              const paid = careerStep(state, s, age0[k] + i < legalAge), months = 12 * s.len;
+              delAnio += paid;
+              if (s.work) continue;
+              if (s.stage) {
+                const e = paroByStage[s.idx] || (paroByStage[s.idx] = { months: 0, paid: 0 });
+                e.months += months; e.paid += paid;
+              } else if (paid > 0) {
+                // El tramo sin etapa que cubre la prestación, seguido aunque cruce la línea de retiro.
+                if (!seg) seg = { t0: s.from, months: 0 };
+                seg.months += paid;
+                if (!s.retired) enHueco += paid;
               }
-              // Retirarse antes de la edad legal desde un empleo cuyo fin no es voluntario es una salida
-              // no voluntaria (prejubilación pactada): el motor paga ese mismo año hasta 6 meses de
-              // prestación (isEarlyRetirementExit), tanto si la etapa acababa ese año como si no. Sin
-              // esto el cronograma dejaba el año del retiro a cero y no coincidía con el Cash Flow.
-              if (i === iLast && st.endType !== 'voluntary' && age < legalAge && avail > 0) {
-                paid = Math.min(6 * yf, avail); avail -= paid; exitPaid[i] = paid;
-              }
-            } else if (st.type === 'freelance') blocked = false;
-            paroYears.push({ year: START_YEAR + i, paid });
+              if (!s.retired) sinIngresos += months - paid;
+            }
+            paroYears.push({ year: START_YEAR + i, paid: delAnio });
           }
-          return { paroByStage, paroYears, exitPaid, gapPaid };
+          return { paroByStage, paroYears, sinIngresos, enHueco, seg };
         };
-        const { paroByStage, paroYears, exitPaid, gapPaid } = scanParo(iRet);
-        // Tramo del hueco que cubre la prestación: la del despido de la última etapa (que cae en su
-        // último año) y la de los años sin etapa. Se dibuja desde el fin de la etapa, tantos meses
-        // como se cobran, y el resto del hueco queda como «sin etapa».
-        const firstGapI = gapYears.length ? gapYears[0] - START_YEAR : -1;
-        const gapTotalMonths = gap ? Math.max(0, (cutT - endT) * 12) : 0;
-        const paroMonths = gap ? Math.min(gapTotalMonths, gapPaid + (exitPaid[firstGapI - 1] || 0)) : 0;
-        const paroSeg = paroMonths > 0.5 ? { months: paroMonths, x0: xOf(endT), x1: xOf(endT + paroMonths / 12) } : null;
+        const { paroByStage, paroYears, enHueco, seg } = scanParo(iRet);
+        const paroSeg = seg && seg.months > 0.5 ? { months: seg.months, x0: xOf(seg.t0), x1: xOf(seg.t0 + seg.months / 12) } : null;
 
         // Pensión pública: la misma estimación que explica el panel de cada participante.
         // Empieza donde empieza de verdad: a la edad legal, o al retirarse si es después (con el
@@ -11521,33 +11301,11 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
 
         // «Adelanta el retiro»: la mayor edad, menor que la actual, con la que ya no queda ningún mes sin
         // ingresos antes del retiro. Se prueba cada edad con la MISMA contabilidad que luego pintará el
-        // aviso (scanParo con ese retiro): el motor no paga prestación en el propio año del retiro, así
-        // que mirar «hasta dónde llega lo pagado» contando también ese año (como se hacía) proponía
-        // edades que dejaban meses sin cubrir (30 de 93 pulsaciones en la revisión). Lo que cuenta como
-        // sin ingresos: el hueco entre el fin de la última etapa y la línea de retiro (mitad del año de
-        // retiro) menos lo que cubre la prestación, más los meses de las etapas de paro que ni ella paga.
-        // Siempre existe una edad sin hueco (la del año en que acaba la última etapa con ingresos), salvo
-        // que el deslizador no deje bajar tanto; en ese caso se ofrece la que menos deja y el texto del
-        // botón lo dice. Sin ninguna etapa con ingresos, o si no mejora la edad actual, no se ofrece.
-        const mesesSinIngresos = (iR) => {
-          const s = scanParo(iR);
-          const cut = yf0 + iR - 0.5;
-          const gy = [];
-          for (let i = 0; i <= iR; i++) if (!stageAtYear(c.stages, i, yf0)) gy.push(i);
-          let unc = 0;
-          if (gy.length) {
-            const tot = Math.max(0, (cut - endT) * 12);
-            unc += Math.max(0, tot - Math.min(tot, s.gapPaid + (s.exitPaid[gy[0] - 1] || 0)));
-          }
-          for (let i = 0; i <= iR; i++) {
-            const at = stageAtYear(c.stages, i, yf0);
-            if (!at || at.stage.type !== 'unemployed') continue;
-            const yf = i === 0 ? yf0 : 1;
-            const meses = i < iR ? 12 * yf : Math.max(0, 12 * (yf - 0.5));
-            unc += Math.max(0, meses - s.paroYears[i].paid);
-          }
-          return unc;
-        };
+        // aviso (scanParo con ese retiro). Siempre existe una edad sin hueco (la del año en que acaba la
+        // última etapa con ingresos), salvo que el deslizador no deje bajar tanto; en ese caso se ofrece la
+        // que menos deja y el texto del botón lo dice. Sin ninguna etapa con ingresos, o si no mejora la
+        // edad actual, no se ofrece.
+        const mesesSinIngresos = (iR) => scanParo(iR).sinIngresos;
         let advance = null;
         {
           const stagesAll = c.stages || [];
@@ -11569,9 +11327,10 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         const own = [];
         const label = c.name || ('P' + k);
         const yearOf = (x) => Math.floor(x - 1e-9);
-        if (gap) {
+        // Con todo el hueco cubierto por el paro no hay nada que avisar: la barra ya lo dice.
+        if (gap && gapTotalMonths - enHueco > 0.5) {
           const yrs = gapYears.length === 1 ? gapYears[0] : gapYears[0] + '–' + gapYears[gapYears.length - 1];
-          const total = Math.round(gapTotalMonths), cubre = Math.round(paroMonths);
+          const total = Math.round(gapTotalMonths), cubre = Math.round(enHueco);
           const ultima = c.stages[c.stages.length - 1];
           const cobertura = cubre > 0
             ? `La prestación por desempleo cubre ${fmtNumber(cubre, 0)} de ${Math.round(total) === 1 ? 'el único mes' : `los ${fmtNumber(total, 0)} meses`}${cubre < total ? `; el resto, ${mesesTxt(total - cubre)}, sin ingresos` : ''}.`
@@ -11585,13 +11344,6 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         stages.forEach(s => {
           const r = paroByStage[s.idx];
           if (r && r.paid < r.months - 0.5) own.push({ code: 'paro', severity: 'warn', text: `${label}: el paro de «${s.name}» dura ${mesesTxt(r.months)} y sólo hay prestación devengada para ${fmtNumber(r.paid, 0)}. El resto, sin ingresos.` });
-        });
-        // El plan va por años: una etapa de meses desaparece si no está viva al empezar ninguno, o pesa un año entero.
-        stages.filter(s => !s.afterRetire && Number(c.stages[s.idx].years) < 1).forEach(s => {
-          let contado = 0;
-          for (let i = 0; i <= iRet; i++) { const at = stageAtYear(c.stages, i, yf0); if (at && at.stage === c.stages[s.idx]) contado += i === 0 ? yf0 : 1; }
-          if (Math.abs(contado - Number(c.stages[s.idx].years)) < 0.2) return;
-          own.push({ code: 'corta', severity: 'warn', text: `${label}: la etapa «${s.name}» dura ${mesesTxt(Number(c.stages[s.idx].years) * 12)}, y el plan va por años: ${contado > 0 ? `la cuenta como ${mesesTxt(contado * 12)}` : 'no la cuenta'}. Redondéala a años enteros o súmala a la de al lado.` });
         });
         if (!pub.hasRight && countPublic) own.push({ code: 'sinPension', severity: 'info', text: `${label}: con ${fmtNumber(det.years, 1)} años cotizados no llega a los 15 que dan derecho a pensión pública de jubilación.` });
         problems.push(...own);
@@ -11653,9 +11405,11 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           const pr = pp.paro[s.idx];
           const paroTxt = pr ? ` · prestación para ${fmtNumber(pr.paid, 0)} de ${mesesTxt(pr.months)}` : '';
           const title = `${s.name} · ${kindLabel} · de ${START_YEAR + Math.max(0, Math.floor(s.x0 - START_YEAR))} a ${Math.floor(s.x1 - 1e-9)} · ${fmtNumber(s.b - s.a, 1)} años · ${salaryTxt}${paroTxt}${s.exceeds ? ' · LOS AÑOS DESPUÉS DE TU RETIRO NO CUENTAN' : ''}${s.afterRetire ? ' · EMPIEZA TRAS EL RETIRO: NO CUENTA' : ''}`;
-          const limit = s.exceeds ? s.cutX : s.x1;
+          const limit = s.cutX ?? s.x1;
           let h = `<div class="crono-bar ${cls}${s.afterRetire ? ' crono-ignored' : ''}" data-kind="stage" data-stage-type="${s.type}" data-exceeds="${s.exceeds}" style="left:${pct(s.x0)}%;width:${w(s.x0, limit)}%" title="${escHtml(title)}"><b>${escHtml(s.name)}</b><small>${s.afterRetire ? 'tras tu retiro' : (s.salary === null ? 'Paro' : fmtCompact(s.salary))}</small></div>`;
-          if (s.exceeds) h += `<div class="crono-bar crono-cut" data-kind="cut" style="left:${pct(s.cutX)}%;width:${w(s.cutX, s.x1)}%" title="${escHtml(title)}"><small>tras tu retiro</small></div>`;
+          // Mientras se cobra el paro del retiro se está en paro: lo recortado se pinta a continuación.
+          const cutX = pp.paroSeg ? Math.max(s.cutX, pp.paroSeg.x1) : s.cutX;
+          if (s.exceeds && cutX < s.x1) h += `<div class="crono-bar crono-cut" data-kind="cut" style="left:${pct(cutX)}%;width:${w(cutX, s.x1)}%" title="${escHtml(title)}"><small>tras tu retiro</small></div>`;
           return h;
         }).join('');
         // El hueco sin etapa, en dos tramos: mientras dura la prestación («Paro») y, sólo después,
@@ -11665,18 +11419,18 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         const gapYrs = pp.gap ? `${pp.gapYears[0]}–${pp.gapYears[pp.gapYears.length - 1]}` : '';
         const paroN = pp.paroSeg ? Math.round(pp.paroSeg.months) : 0;
         const paroTxt = `Paro (${fmtNumber(paroN, 0)} ${paroN === 1 ? 'mes' : 'meses'} de prestación)`;
-        const paroBar = pp.paroSeg ? `<div class="crono-bar crono-unemployed" data-kind="paro-gap" data-months="${paroN}" style="left:${pct(pp.paroSeg.x0)}%;width:${w(pp.paroSeg.x0, pp.paroSeg.x1)}%" title="${escHtml(`${paroTxt}: tras el despido de la última etapa, hasta que se agota lo devengado. Se cobra en Cash Flow, columna Pensión / Paro`)}"></div>` : '';
+        const paroBar = pp.paroSeg ? `<div class="crono-bar crono-unemployed" data-kind="paro-gap" data-months="${paroN}" style="left:${pct(pp.paroSeg.x0)}%;width:${w(pp.paroSeg.x0, pp.paroSeg.x1)}%" title="${escHtml(`${paroTxt}: tras el último trabajo, hasta que se agota lo acumulado. Se cobra en Cash Flow, columna Pensión / Paro`)}"></div>` : '';
         const sinX0 = pp.paroSeg ? pp.paroSeg.x1 : (pp.gap ? pp.gap.x0 : 0);
         const hasSin = !!pp.gap && pp.gap.x1 - sinX0 > 0.02;
         const gapBar = hasSin ? `<div class="crono-bar crono-gap" data-kind="gap" style="left:${pct(sinX0)}%;width:${w(sinX0, pp.gap.x1)}%" title="Sin etapa laboral en ${gapYrs}: ${pp.paroSeg ? 'agotada la prestación por desempleo, sin ingresos' : 'sin prestación por desempleo, sin ingresos'}"></div>` : '';
-        const gapNote = pp.gap ? `<div class="crono-lane crono-lane-note" data-lane="gap-note"><div class="crono-note" data-kind="gap-label" style="left:${pct(pp.gap.x0)}%;max-width:${100 - pct(pp.gap.x0)}%">${pp.paroSeg ? `<span class="crono-note-paro">${paroTxt}</span>${hasSin ? ' · <span class="crono-note-gap">después, sin etapa</span>' : ''}` : '<span class="crono-note-gap">sin etapa</span>'}</div></div>` : '';
+        const gapNote = pp.gap || pp.paroSeg ? `<div class="crono-lane crono-lane-note" data-lane="gap-note"><div class="crono-note" data-kind="gap-label" style="left:${pct((pp.gap || pp.paroSeg).x0)}%;max-width:${100 - pct((pp.gap || pp.paroSeg).x0)}%">${pp.paroSeg ? `<span class="crono-note-paro">${paroTxt}</span>${hasSin ? ' · <span class="crono-note-gap">después, sin etapa</span>' : ''}` : '<span class="crono-note-gap">sin etapa</span>'}</div></div>` : '';
         const pubBar = `<div class="crono-bar crono-public${pp.pub.counted && pp.pub.hasRight ? '' : ' crono-ignored'}" data-kind="public" style="left:${pct(pp.pub.x0)}%;width:${w(pp.pub.x0, d.to)}%" title="${escHtml(`Pensión pública de jubilación desde los ${pp.pub.startAge}${pp.pub.delayYears > 0 && pp.pub.hasRight ? `, +${fmtNumber(pp.pub.delayPct, 0)} % por demora` : ''} (${Math.floor(pp.pub.x0)}): ${pp.pub.hasRight ? fmt(pp.pub.amount) + '/año estimada' : 'sin derecho (menos de 15 años cotizados)'}${pp.pub.counted ? '' : ' · desmarcada en Parámetros: no se cuenta'}`)}"><b>Pensión pública</b><small>${pp.pub.hasRight ? fmtCompact(pp.pub.amount) : '—'}</small></div>`;
         const penLanes = pp.pensions.map(q => `
           <div class="crono-lane" data-lane="pension">
             <div class="crono-bar crono-other" data-kind="pension" data-pension-id="${escHtml(q.id)}" style="left:${pct(q.x0)}%;width:${w(q.x0, q.x1)}%" title="${escHtml(`${q.name || 'Pensión'} · ${OTHER_PENSION_LABELS[q.type]} · ${fmt(q.amount)}/año bruto · desde ${q.startYear}${q.years === null ? ', vitalicia' : ' durante ' + q.years + ' años'}${q.taxable ? '' : ' · exenta de IRPF'}`)}"><b>${escHtml(q.name || 'Pensión')}</b><small>${fmtCompact(q.amount)}</small></div>
           </div>`).join('');
         // Cerca del borde derecho el rótulo va a la izquierda de la línea, o se cortaría.
-        const retire = `<i class="crono-retire${pct(pp.retireX) > 80 ? ' crono-retire-izq' : ''}" data-kind="retire" style="left:${pct(pp.retireX)}%" title="${escHtml(`Retiro a los ${pp.retireAge} (${pp.retireYear})`)}"><span>Retiro ${pp.retireAge}</span></i>`;
+        const retire = `<i class="crono-retire${pct(pp.retireX) > 80 ? ' crono-retire-izq' : ''}${pp.paroSeg && pp.paroSeg.x1 > pp.retireX ? ' crono-retire-abajo' : ''}" data-kind="retire" style="left:${pct(pp.retireX)}%" title="${escHtml(`Retiro a los ${pp.retireAge} (${pp.retireYear})`)}"><span>Retiro ${pp.retireAge}</span></i>`;
         rows.push(...pp.stages.map(s => ({ person: pp.name, ...s })));
         return `
           <div class="crono-person" data-person="${pp.id}">
@@ -11700,6 +11454,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
 
       const tableRows = d.persons.flatMap(pp => [
         ...pp.stages.map(s => `<tr><td>${escHtml(pp.name)}</td><td>${escHtml(s.name)}</td><td>${(KIND[s.type] || ['Etapa'])[0]}</td><td>${Math.floor(s.x0)}</td><td>${Math.floor(s.x1 - 1e-9)}</td><td>${s.salary === null ? 'Prestación por desempleo' : fmt(s.salary) + '/año'}</td><td>${s.exceeds ? 'Los años tras el retiro no cuentan' : (s.afterRetire ? 'No cuenta (tras el retiro)' : 'Encaja')}</td></tr>`),
+        ...(!pp.gap && pp.paroSeg ? [`<tr><td>${escHtml(pp.name)}</td><td>Paro (prestación)</td><td>Tras el retiro</td><td>${Math.floor(pp.paroSeg.x0)}</td><td>${Math.floor(pp.paroSeg.x1 - 1e-9)}</td><td>—</td><td>${mesesTxt(pp.paroSeg.months)} de prestación</td></tr>`] : []),
         ...(pp.gap ? [`<tr><td>${escHtml(pp.name)}</td><td>${pp.paroSeg ? 'Paro (prestación)' : 'Sin etapa'}</td><td>Hueco</td><td>${pp.gapYears[0]}</td><td>${pp.gapYears[pp.gapYears.length - 1]}</td><td>—</td><td>${pp.paroSeg ? `${mesesTxt(pp.paroSeg.months)} de prestación; después, sin ingresos` : 'Sin prestación ni ingresos'}</td></tr>`] : []),
         `<tr><td>${escHtml(pp.name)}</td><td>Retiro</td><td>Hito</td><td>${pp.retireYear}</td><td>—</td><td>—</td><td>A los ${pp.retireAge} años</td></tr>`,
         `<tr><td>${escHtml(pp.name)}</td><td>Pensión pública</td><td>Hito</td><td>${Math.floor(pp.pub.x0)}</td><td>—</td><td>${pp.pub.hasRight ? fmt(pp.pub.amount) + '/año' : 'Sin derecho'}</td><td>${pp.pub.counted ? `Cuenta (desde los ${pp.pub.startAge}${pp.pub.delayYears > 0 && pp.pub.hasRight ? `, +${fmtNumber(pp.pub.delayPct, 0)} % por demora` : ''})` : 'No se cuenta (Parámetros)'}</td></tr>`,
@@ -11724,7 +11479,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
     // Adónde va el ahorro de la etapa, en el orden en que se llena: primero el plan de empleo (si la
     // empresa aporta y se marca) y el resto al seguro. Debajo, la misma cuenta que hace el motor, en
     // euros del primer año, para no tener que adivinarla.
-    function savingDestinationHtml(pId, sIdx, st, { sel, lbl, upd, ownIns, ownPlans }) {
+    function savingDestinationHtml(pId, sIdx, st, { sel, upd, ownIns, ownPlans }) {
       const salary = Number(st.salary) || 0;
       const gross = salary + (Number(st.rsus) || 0) + (Number(st.benefits) || 0) + (Number(st.otherKind) || 0);
       const s = splitRetirementSaving(st, salary, 1, gross, assetsData, Number(pId));
@@ -11737,44 +11492,41 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
       const parts = (company, worker) => [company > 0.5 ? `${fmt(company)} empresa` : '', worker > 0.5 ? `${fmt(worker)} empleado` : ''].filter(Boolean).join(' + ');
       const crear = (category, txt) => `<button type="button" class="underline font-semibold text-brand-accent" onclick="createSavingAsset(${pId}, '${category}')">${txt}</button>`;
       const lines = [];
-      if (toPlan > 0.5) lines.push(`<li><b>${fmt(toPlan)}</b> al plan «${name(s.planId)}» (${parts(s.companyPlan, s.workerPlan)})</li>`);
+      if (toPlan > 0.5) lines.push(`<b>${fmt(toPlan)}</b> al plan «${name(s.planId)}» (${parts(s.companyPlan, s.workerPlan)})`);
       if (toIns > 0.5) {
         const dest = s.insId ? `al seguro «${name(s.insId)}»`
           : auto.length ? `${auto[0].category === 'pensionIns' ? 'al seguro' : 'al plan'} ${auto.map(a => `«${escHtml(a.name)}»`).join(' y ')}` : '';
         lines.push(dest
-          ? `<li><b>${fmt(toIns)}</b> ${dest} (${parts(s.companyIns, s.workerIns)})</li>`
-          : `<li class="text-brand-amber"><b>${fmt(toIns)}</b> sin destino: ${escHtml(quien)} no tiene ningún seguro de jubilación. ${crear('pensionIns', 'Crear el seguro')}</li>`);
+          ? `<b>${fmt(toIns)}</b> ${dest} (${parts(s.companyIns, s.workerIns)})`
+          : `<span class="text-brand-amber"><b>${fmt(toIns)}</b> sin destino: ${escHtml(quien)} no tiene ningún seguro de jubilación. ${crear('pensionIns', 'Crear el seguro')}</span>`);
       }
       const taxed = Math.max(0, toIns - EMPLOYER_PREMIUM_IMPUTATION_CAP);
+      const fiscal = taxed > 0
+        ? `Al seguro van más de 100.000 €: ${fmt(taxed)} tributan ya este año.`
+        : `No tributa al aportarse${toIns > 0.5 ? ' (el seguro admite hasta 100.000 €/año entre empresa y empleado)' : ''}; tributa al cobrarlo.`;
       return `
+              <div class="etapa-destino" data-group="destino">
                   ${s.company > 0 ? `
-                  <label class="flex items-center gap-2 text-xs text-brand-textMuted font-semibold cursor-pointer" title="Un plan de empleo admite hasta 8.500 € al año entre la empresa y el empleado,&#10;y el empleado no puede poner más que la empresa (con más de 60.000 € de sueldo).&#10;Lo que no quepa va al seguro.">
+                  <label class="flex items-center gap-2 font-semibold cursor-pointer" title="Un plan de empleo admite hasta 8.500 € al año entre la empresa y el empleado,&#10;y el empleado no puede poner más que la empresa (con más de 60.000 € de sueldo).&#10;Lo que no quepa va al seguro.">
                     <input type="checkbox" id="pp_${pId}_${sIdx}" ${usePlan ? 'checked' : ''} class="w-4 h-4 rounded border-brand-border bg-brand-bg flex-shrink-0" onchange="${upd('pensionPlanEnabled', 'this.checked')}">
                     <span>Los primeros 8.500 €/año, a un plan de empleo ⓘ</span>
                   </label>` : ''}
                   ${usePlan ? (ownPlans.length ? `
-                  <div>
-                    <label class="${lbl}">1.º Plan de empleo</label>
+                  <label class="flex items-center gap-2">1.º Plan de empleo
                     <select class="${sel}" data-saving="plan" onchange="${upd('planTargetAssetId', 'this.value')}">
                       ${s.planId ? '' : '<option value="">Elige el plan…</option>'}
                       ${ownPlans.map(a => `<option value="${escHtml(a.id)}" ${s.planId === a.id ? 'selected' : ''}>${escHtml(a.name)}</option>`).join('')}
                     </select>
-                  </div>` : `<p class="text-xs text-brand-amber">${escHtml(quien)} no tiene ningún plan de pensiones, así que todo va al seguro. ${crear('pensions', 'Crear el plan')}</p>`) : ''}
+                  </label>` : `<span class="text-brand-amber">${escHtml(quien)} no tiene ningún plan de pensiones, así que todo va al seguro. ${crear('pensions', 'Crear el plan')}</span>`) : ''}
                   ${ownIns.length && toIns > 0.5 ? `
-                  <div>
-                    <label class="${lbl}">${s.planId ? '2.º Seguro de jubilación (el resto)' : 'Seguro de jubilación'}</label>
+                  <label class="flex items-center gap-2">${s.planId ? '2.º Seguro de jubilación (el resto)' : 'Seguro de jubilación'}
                     <select class="${sel}" data-saving="seguro" onchange="${upd('targetAssetId', 'this.value')}">
                       <option value="">Automático${ownIns.length > 1 ? ': a partes iguales' : ''}</option>
                       ${ownIns.map(a => `<option value="${escHtml(a.id)}" ${s.insId === a.id ? 'selected' : ''}>${escHtml(a.name)}</option>`).join('')}
                     </select>
-                  </div>` : ''}
-                  <div class="rounded border border-brand-border bg-brand-card/60 p-2 text-xs text-brand-textMuted" data-saving="resumen">
-                    <span class="font-semibold text-white">Al año:</span>
-                    <ul class="list-disc pl-4">${lines.join('')}</ul>
-                    <p class="mt-1">${taxed > 0
-                      ? `Al seguro van más de 100.000 €: ${fmt(taxed)} tributan ya este año.`
-                      : `No tributa al aportarse${toIns > 0.5 ? ' (el seguro admite hasta 100.000 €/año entre empresa y empleado)' : ''}; tributa al cobrarlo.`}</p>
-                  </div>`;
+                  </label>` : ''}
+                  <span data-saving="resumen" ${taxed > 0 ? '' : `title="${fiscal}"`}><b class="text-white">Al año:</b> ${lines.join(' · ')}${taxed > 0 ? `. <span class="text-brand-amber">${fiscal}</span>` : ' ⓘ'}</span>
+              </div>`;
     }
 
     // Da de alta, a cero, el plan o el seguro que falta para recibir el ahorro de la etapa.
@@ -11793,24 +11545,25 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
       if (!plans.some(a => a.id === st.planTargetAssetId)) st.planTargetAssetId = plans[0]?.id || '';
     };
 
-    // La ficha de cada etapa: una cabecera de una línea (tipo, nombre, duración, eliminar) y debajo
-    // tres columnas lado a lado, Sueldo, Despido y Ahorro para la jubilación (apiladas en móvil).
-    // Cada columna sólo enseña lo que aplica al tipo de etapa y al estado de sus casillas: un
-    // autónomo sólo tiene Sueldo, un paro sólo el aviso de la prestación, una salida voluntaria no
-    // tiene indemnización, y sin aportación de empresa no hay plan de empleo al que dirigirla. Lo que se oculta conserva su
-    // valor en `careers`: ocultar un campo no lo borra. Los controles siguen llamando a
-    // `updateStage(pId, sIdx, 'campo', ...)` con los mismos nombres de siempre.
+    // La ficha de cada etapa, lo más baja posible: una cabecera de color (tipo, nombre, duración, fechas,
+    // eliminar), una fila con Sueldo, Despido y Ahorro para la jubilación, y otra, solo si se aporta algo,
+    // con adónde va ese ahorro. El paro cabe entero en la cabecera.
+    // Cada grupo sólo enseña lo que aplica al tipo de etapa y al estado de sus casillas: un autónomo sólo
+    // tiene Sueldo, una salida voluntaria no tiene indemnización, y sin aportación de empresa no hay plan de
+    // empleo al que dirigirla. Lo que se oculta conserva su valor en `careers`: ocultar un campo no lo borra.
     function renderCareerStages() {
-      const num = 'w-full h-9 bg-brand-bg border border-brand-border rounded px-2 text-white font-mono';
-      const sel = 'w-full h-9 bg-brand-bg border border-brand-border rounded px-2 text-white text-xs cursor-pointer';
-      const lbl = 'block text-brand-textMuted mb-1 text-[13px]';
-      const grp = 'text-[12px] font-bold uppercase tracking-wider text-brand-textMuted mb-1.5';
+      const num = 'w-full h-8 bg-brand-bg border border-brand-border rounded px-2 text-white font-mono';
+      const sel = 'w-full h-8 bg-brand-bg border border-brand-border rounded px-2 text-white text-xs cursor-pointer';
+      const lbl = 'block text-brand-textMuted mb-0.5 text-[13px]';
+      const grp = 'text-[12px] font-bold uppercase tracking-wider text-brand-textMuted mb-1';
       [1, 2].forEach(pId => {
         const container = document.getElementById(`p${pId}_stages_container`);
         if (!container) return;
         const own = (category) => assetsData.filter(a => a.category === category && (a.owner === `p${pId}` || a.owner === 'joint'));
         const ownIns = own('pensionIns'), ownPlans = own('pensions');
-        const accent = pId === 1 ? 'text-brand-accent' : 'text-brand-emerald';
+        // Cada etapa enseña de qué mes a qué mes va: se encadenan desde hoy.
+        const mes = (t) => { const x = START_YEAR + 1 - getRemainingYearFraction() + t + 0.02; return new Date(Math.floor(x), Math.min(11, Math.floor((x % 1) * 12)), 1).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }); };
+        let llevan = 0;
         repintar(container, (careers[pId].stages || []).map((st, sIdx) => {
           const title = sIdx === 0 ? "Empleo actual" : `Empleo ${sIdx + 1}`;
           const isLongParo = st.type === 'unemployed' && (Number(st.years) || 1) >= 2;
@@ -11818,20 +11571,11 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           const upd = (field, expr) => `updateStage(${pId}, ${sIdx}, '${field}', ${expr})`;
           const empPct = Number(st.empPensionPct) || 0, compPct = Number(st.compPensionPct) || 0;
           const voluntary = st.endType === 'voluntary';
-          // Tres columnas lado a lado bajo una cabecera de una línea: Sueldo, Despido y Ahorro para la
-          // jubilación. Cada una sólo existe si aplica al tipo de etapa (un autónomo no tiene despido ni
-          // aportaciones; un paro, sólo el aviso de la prestación) y en móvil se apilan.
-          const colSueldo = st.type === 'unemployed' ? `
-              <div class="etapa-col" data-group="paro">
-                <div class="${grp}">Prestación</div>
-                <div class="p-2 bg-brand-card/60 border border-brand-border rounded text-[13px] ${isLongParo ? 'border-amber-500/50 bg-amber-500/10' : ''}">
-                  <p class="text-brand-amber font-semibold">Prestación contributiva por desempleo (máximo legal 2 años).</p>
-                  ${isLongParo ? `<p class="text-emerald-400 font-bold mt-1">⚖️ Paro de larga duración (≥ 2 años): se desbloquea el rescate legal de Seguros de Jubilación y Planes de Pensiones para absorber déficits.</p>` : ''}
-                </div>
-              </div>` : `
+          const desde = mes(llevan), hasta = mes((llevan += Number(st.years) || 1));
+          const colSueldo = st.type === 'unemployed' ? '' : `
               <div class="etapa-col" data-group="sueldo">
                 <div class="${grp}">Sueldo</div>
-                <div class="grid grid-cols-2 ${employed ? '' : 'min-[641px]:grid-cols-3'} gap-2">
+                <div class="etapa-campos">
                   <div>
                     <label class="${lbl}">${employed ? 'Salario bruto (€/año)' : 'Facturación bruta (€/año)'}</label>
                     <input type="number" step="any" min="0" value="${st.salary || 0}" class="${num}" onchange="${upd('salary', 'parseFloat(this.value)||0')}">
@@ -11864,21 +11608,21 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           const colDespido = !employed ? '' : `
               <div class="etapa-col" data-group="despido">
                 <div class="${grp}">Despido</div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="col-span-2">
-                    <label class="${lbl}" title="Si la etapa termina de forma voluntaria (no un despido), no se&#10;calcula indemnización ni prestación por desempleo.">Motivo de fin de etapa</label>
+                <div class="etapa-campos">
+                  <div>
+                    <label class="${lbl}" title="Si la etapa termina de forma voluntaria (no un despido), no se&#10;calcula indemnización ni prestación por desempleo.">Fin de la etapa</label>
                     <select class="${sel}" onchange="${upd('endType', 'this.value')}">
                       <option value="layoff" ${!voluntary ? 'selected' : ''}>Despido</option>
                       <option value="voluntary" ${voluntary ? 'selected' : ''}>Voluntaria</option>
                     </select>
                   </div>
-                  ${voluntary ? '<p class="col-span-2 text-[13px] text-brand-textMuted">Sin indemnización ni paro al terminar.</p>' : `
+                  ${voluntary ? '<p class="text-[13px] text-brand-textMuted">Sin indemnización ni paro al terminar.</p>' : `
                   <div>
-                    <label class="${lbl}">Días de despido / año</label>
+                    <label class="${lbl}">Días por año</label>
                     <input type="number" step="any" min="0" max="45" value="${st.layoffDays || 0}" class="${num} text-center" onchange="${upd('layoffDays', 'parseFloat(this.value)||0')}">
                   </div>
                   ${sIdx !== 0 ? '' : `<div>
-                    <label class="${lbl}" title="Los años que ya llevas hoy en esta empresa. Cuentan para la&#10;indemnización si te despiden.">Antigüedad previa (años)</label>
+                    <label class="${lbl}" title="Los años que ya llevas hoy en esta empresa. Cuentan para la&#10;indemnización si te despiden.">Antigüedad (años)</label>
                     <input type="number" step="any" min="0" value="${st.tenureBefore || 0}" class="${num} text-center" onchange="${upd('tenureBefore', 'parseFloat(this.value)||0')}">
                   </div>`}`}
                 </div>
@@ -11886,8 +11630,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           const colAhorro = !employed ? '' : `
               <div class="etapa-col" data-group="ahorro">
                 <div class="${grp}">Ahorro para la jubilación</div>
-                <div class="space-y-2">
-                  <div class="grid grid-cols-2 gap-2">
+                  <div class="etapa-campos">
                     <div>
                       <label class="${lbl}" title="Lo que aporta la empresa, en % del salario bruto y además de él.">Empresa (%)</label>
                       <input type="number" step="any" min="0" max="50" value="${st.compPensionPct || 0}" class="${num}" onchange="${upd('compPensionPct', 'parseFloat(this.value)||0')}">
@@ -11897,35 +11640,33 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
                       <input type="number" step="any" min="0" max="30" value="${st.empPensionPct || 0}" class="${num}" onchange="${upd('empPensionPct', 'parseFloat(this.value)||0')}">
                     </div>
                   </div>
-                  ${savingDestinationHtml(pId, sIdx, st, { sel, lbl, upd, ownIns, ownPlans })}
-                </div>
               </div>`;
+          const esParo = st.type === 'unemployed';
           const columnas = [colSueldo, colDespido, colAhorro].filter(Boolean).length;
           return `
-            <div class="p-3 bg-brand-bg/90 border border-brand-border rounded-xl space-y-3 text-xs" data-stage-card="${pId}-${sIdx}"${sIdx > 0 ? ` data-fila="${sIdx}"` : ''}>
-              <div class="flex items-end gap-2 flex-wrap" data-group="cabecera">
+            <div class="etapa etapa-${escHtml(st.type)}" data-stage-card="${pId}-${sIdx}"${sIdx > 0 ? ` data-fila="${sIdx}"` : ''}>
+              <div class="etapa-cab" data-group="cabecera">
                 ${sIdx > 0 && careers[pId].stages.length > 2 ? dragHandle(st.company || title) : ''}
-                <div class="w-full sm:w-auto">
-                  <span class="block font-bold text-white mb-1 text-[13px]">${title}</span>
-                  <select class="w-full sm:w-auto bg-brand-card border border-brand-border rounded h-9 px-2 ${accent} font-bold cursor-pointer" onchange="updateStage(${pId}, ${sIdx}, 'type', this.value)">
-                    <option value="employed" ${st.type === 'employed' ? 'selected' : ''}>Cuenta ajena</option>
-                    <option value="freelance" ${st.type === 'freelance' ? 'selected' : ''}>Autónomo</option>
-                    <option value="unemployed" ${st.type === 'unemployed' ? 'selected' : ''}>Paro</option>
-                  </select>
-                </div>
-                <div class="flex-1 min-w-[9rem]">
-                  <label class="${lbl}">Empresa / actividad</label>
-                  <input type="text" value="${escHtml(st.company || '')}" class="w-full h-9 bg-brand-bg border border-brand-border rounded px-2 text-white" onchange="updateStage(${pId}, ${sIdx}, 'company', this.value)">
-                </div>
-                <div class="w-36">
-                  <label class="${lbl} whitespace-nowrap ${sIdx === 0 ? 'tooltip-help' : ''}" ${sIdx === 0 ? 'title="Años que quedan en este empleo contados desde hoy: con 3, la etapa&#10;termina dentro de 36 meses y ese año se trabaja a medias."' : ''}>${sIdx === 0 ? 'Restante (años) ⓘ' : 'Duración (años)'}</label>
-                  <input type="number" step="any" min="0.25" max="40" value="${st.years || 1}" class="${num} text-center" onchange="updateStage(${pId}, ${sIdx}, 'years', Math.max(0.25, parseFloat(this.value)||1))">
-                </div>
-                ${sIdx > 0 ? `<button onclick="if (confirm('¿Eliminar esta etapa? Esta acción no se puede deshacer.')) removeJobStage(${pId}, ${sIdx})" class="text-rose-400 hover:underline pb-2 whitespace-nowrap" aria-label="Eliminar ${escHtml(title)}">Eliminar</button>` : ''}
+                <span class="font-bold text-white text-[13px]">${title}</span>
+                <select aria-label="Tipo de etapa" class="bg-brand-card border border-brand-border rounded h-8 px-2 text-white font-bold cursor-pointer" onchange="updateStage(${pId}, ${sIdx}, 'type', this.value)">
+                  <option value="employed" ${st.type === 'employed' ? 'selected' : ''}>Cuenta ajena</option>
+                  <option value="freelance" ${st.type === 'freelance' ? 'selected' : ''}>Autónomo</option>
+                  <option value="unemployed" ${esParo ? 'selected' : ''}>Paro</option>
+                </select>
+                <input type="text" aria-label="Empresa o actividad" placeholder="Empresa / actividad" title="Empresa / actividad" value="${escHtml(st.company || '')}" class="w-48 h-8 bg-brand-bg border border-brand-border rounded px-2 text-white" onchange="updateStage(${pId}, ${sIdx}, 'company', this.value)">
+                <label class="flex items-center gap-1.5 text-[13px] text-brand-textMuted whitespace-nowrap ${sIdx === 0 ? 'tooltip-help' : ''}" ${sIdx === 0 ? 'title="Años que quedan en este empleo contados desde hoy: con 1,5, la etapa&#10;termina dentro de 18 meses y se cobra hasta ese mes."' : 'title="Años que dura, con decimales: 0,5 son seis meses."'}>${sIdx === 0 ? 'Restante (años) ⓘ' : 'Duración (años)'}
+                  <input type="number" step="${esParo ? '0.5' : 'any'}" min="${esParo ? '0.5' : '0.25'}" max="40" value="${st.years || 1}" class="w-20 h-8 bg-brand-bg border border-brand-border rounded px-2 text-white font-mono text-center" onchange="updateStage(${pId}, ${sIdx}, 'years', Math.max(0.25, parseFloat(this.value)||1))">
+                </label>
+                <span class="text-[13px] text-brand-textMuted whitespace-nowrap" data-etapa-fechas>${desde} → ${hasta}</span>
+                ${esParo ? `<span class="text-[13px] text-brand-amber" data-group="paro" title="Se acumulan 4 meses por año trabajado, hasta 24.">${isLongParo
+                  ? 'Paro de larga duración (2 años o más): permite rescatar los planes de pensiones y los seguros de jubilación.'
+                  : 'Cobra el paro acumulado.'}</span>` : ''}
+                ${sIdx > 0 ? `<button onclick="if (confirm('¿Eliminar esta etapa? Esta acción no se puede deshacer.')) removeJobStage(${pId}, ${sIdx})" class="ml-auto text-rose-400 hover:underline whitespace-nowrap" aria-label="Eliminar ${escHtml(title)}">Eliminar</button>` : ''}
               </div>
-              <div class="etapa-cols border-t border-brand-border pt-2.5" data-columnas="${columnas}">
+              ${columnas ? `<div class="etapa-cols" data-columnas="${columnas}">
                 ${colSueldo}${colDespido}${colAhorro}
-              </div>
+              </div>` : ''}
+              ${employed ? savingDestinationHtml(pId, sIdx, st, { sel, upd, ownIns, ownPlans }) : ''}
             </div>
           `;
         }).join(''));
@@ -13832,10 +13573,13 @@ function correrVidaLaboral(c, d, real = d, retiro = NaN) {
   let paro = Number(c.paroInitMonths ?? 24) || 0, cotizado = 0;
   const antes = Number(c.age) - d, hasta = retiro > 0 && Number.isFinite(antes) ? Math.max(0, retiro - antes) : Infinity;
   const sinTrabajo = (st) => { c.stages = [{ ...st, type: 'unemployed', years: 1, tenureBefore: 0 }]; };
+  // Tras una salida voluntaria no hay paro hasta volver a trabajar, aunque quede acumulado.
+  let sinDerecho = false;
   for (let quedan = Math.min(real, hasta); quedan > 1e-9 && etapas.length;) {
     const st = etapas[0], total = Number(st.years) || 1, usados = Math.min(quedan, total);
     if (st.type === 'employed' || st.type === 'freelance') {
-      cotizado += usados; paro = Math.min(24, paro + 4 * usados);
+      cotizado += usados; if (st.type === 'employed') paro = Math.min(24, paro + 4 * usados);
+      sinDerecho = st.type === 'employed' && st.endType === 'voluntary' && usados > total - 1e-6;
       if (st.type === 'employed') st.tenureBefore = (Number(st.tenureBefore) || 0) + usados;
     } else { const pagado = Math.min(paro, usados * 12); paro -= pagado; cotizado += pagado / 12; }
     quedan -= usados;
@@ -13848,9 +13592,15 @@ function correrVidaLaboral(c, d, real = d, retiro = NaN) {
   const trabaja = etapas.length > 0 && etapas[0].type !== 'unemployed';
   const corrido = Math.min(real, hasta), sumado = corrido > 1e-9 ? cotizado * Math.min(d, hasta) / corrido : trabaja ? Math.min(d, hasta) : 0;
   c.cotizados = Math.round(((Number(c.cotizados) || 0) + sumado) * 100) / 100;
-  c.paroInitMonths = Math.round(paro);
-  // Quien ya se había retirado no vuelve a trabajar medio año ni a cobrar el despido.
-  if (retiro > 0 && retiro < Number(c.age) && etapas.length) sinTrabajo(etapas[etapas.length - 1]);
+  // Quien ya se había retirado no vuelve a trabajar ni a cobrar el despido. Si salió despedido sigue cobrando
+  // el paro que le quede desde la línea de retiro, que es la mitad de aquel año.
+  if (retiro > 0 && retiro < Number(c.age) && etapas.length) {
+    const st = etapas[0];
+    sinDerecho = sinDerecho || st.type === 'freelance' || (st.type === 'employed' && st.endType === 'voluntary');
+    paro = Math.max(0, paro - 12 * Math.max(0, Number(c.age) - retiro + 0.5 - getRemainingYearFraction()));
+    sinTrabajo(etapas[etapas.length - 1]);
+  }
+  c.paroInitMonths = sinDerecho && c.stages[0]?.type === 'unemployed' ? 0 : Math.round(paro);
 }
 
 function importData(e) {

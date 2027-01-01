@@ -1,5 +1,5 @@
 // Pantallas que contaban algo distinto del plan: la cartera de inmuebles, el origen del déficit con
-// «Optimizar impuestos», los hijos ya emancipados y las etapas de menos de un año.
+// «Optimizar impuestos» y los hijos ya emancipados.
 import { instalaPlanMinimo } from '../plan-minimo.mjs';
 
 export default async function run({ open, assert, near }) {
@@ -34,24 +34,15 @@ export default async function run({ open, assert, near }) {
       const conHijos = (kids, pct) => { const f = planMinimo({ kids, macro: { ...base, childrenEmancipationAge: '25' } }); f.familyExpenses.food = 300; cargaPlan(f); $('expenseChangeParam').value = pct; runSimulation(); return [$('lblExpMembersCount').innerText, $('valExpenseChange').innerText]; };
       out.hijos = [conHijos([27, 26], 10), conHijos([], 10), conHijos([3], 10)];
 
-      // 4. Una etapa de meses que el plan no cuenta, o cuenta como un año, avisa.
-      const etapas = (a, b) => {
-        const f = planMinimo({ age1: 40, ret1: 55, s1: 34000, macro: base });
-        const e = f.careers[1].stages[0];
-        f.careers[1].stages = [{ ...e, years: a }, { ...e, company: 'Breve', years: b, salary: 120000 }, { ...e, years: 20 }];
-        cargaPlan(f); return buildCronograma().problems.filter(p => p.code === 'corta').map(p => p.text);
-      };
-      out.etapas = [etapas(3.5, 0.5), etapas(3, 0.5), etapas(3, 1)];
-
-      // 5. Tras pulsar «adelanta el retiro», el aviso del paro del año del retiro se va.
+      // 4. Tras adelantar el retiro, el aviso del paro solo habla de los meses de antes de retirarse.
       const conParo = planMinimo({ age1: 40, ret1: 44, s1: 34000, macro: base }), e0 = conParo.careers[1].stages[0];
       conParo.careers[1].stages = [{ ...e0, type: 'unemployed', company: 'Espera', years: 2 }];
       conParo.careers[1].stages.push({ ...e0, years: 1 });
       cargaPlan(conParo);
-      const paro = () => buildCronograma().problems.filter(p => p.code === 'paro').length;
+      const paro = () => +(/dura (\d+) mes/.exec(buildCronograma().problems.find(p => p.code === 'paro')?.text) || [0, 0])[1];
       out.paro = [paro()]; advanceRetireTo(1, 40); out.paro.push(paro());
 
-      // 6. Un préstamo familiar cuyo mes de devolución ya pasó lo pregunta en la tabla.
+      // 5. Un préstamo familiar cuyo mes de devolución ya pasó lo pregunta en la tabla.
       const fam = (repayDate) => { cargaPlan(planMinimo({ liabs: [{ id: 'f', name: 'Familiar', subcategory: 'family_loans', currency: 'EUR', initialPrincipal: 9000, startDate: '2024-01', durationMonths: 12, interestRatePct: 0, monthlyPayment: 0, noMonthlyPayment: true, repayDate }] })); return [...document.querySelectorAll('td')].some(x => x.textContent.includes('¿devuelta?')); };
       out.fam = [fam(`${Y - 1}-05`), fam(CURRENT_START_DATE), fam(`${Y + 1}-05`)];
       return out;
@@ -61,10 +52,9 @@ export default async function run({ open, assert, near }) {
     assert(r.compra.join() === r.pareja.join() && r.fila.includes('Compra prevista en'), `una compra futura no suma hoy: ${r.compra} · ${r.fila}`);
     assert(r.destino[0] === 'taxOptimized' && r.destino[1] === 'Optimizar impuestos' && /Crecimiento/.test(r.destino[2] || '') && r.destino[3] && r.destino[4] === 0 && !r.avisoFalso, `origen del déficit: ${r.destino} ${r.avisoFalso}`);
     assert(r.hijos[0].join() === r.hijos[1].join() && r.hijos[2][0] === '2', `hijos emancipados: ${JSON.stringify(r.hijos)}`);
-    assert(/no la cuenta/.test(r.etapas[0][0] || ''), `etapa que no se cuenta: ${r.etapas[0]}`); assert(/como 12 meses/.test(r.etapas[1][0] || ''), `etapa que pesa un año: ${r.etapas[1]}`); assert(r.etapas[2].length === 0, 'una de un año no avisa');
-    assert(r.paro.join() === '1,0', `aviso del paro antes y después de adelantar: ${r.paro}`);
+    assert(r.paro.join() === '24,2', `meses del aviso del paro antes y después de adelantar: ${r.paro}`);
     assert(r.fam.join() === 'true,false,false', `devolución pasada: ${r.fam}`);
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);
-    return 'inmuebles de hoy y del plan, origen del déficit, hijos emancipados y etapas cortas';
+    return 'inmuebles de hoy y del plan, origen del déficit e hijos emancipados';
   } finally { await browser.close(); }
 }

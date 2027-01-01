@@ -6,7 +6,7 @@ export default async function run({ open, assert, near }) {
   try {
     const r = await page.evaluate(() => {
       const out = {};
-      const campos = (p) => [...document.querySelectorAll(`#p${p}_stages_container label`)].filter(l => /Antigüedad previa/.test(l.textContent)).length;
+      const campos = (p) => [...document.querySelectorAll(`#p${p}_stages_container label`)].filter(l => /Antigüedad/.test(l.textContent)).length;
       const etapa = (o) => ({ type: 'employed', company: 'E', years: 3, salary: 36500, salaryIncCoupled: false, salaryInc: 0, endType: 'layoff', layoffDays: 20, tenureBefore: 0, rsus: 0, benefits: 0, otherKind: 0, empPensionPct: 0, compPensionPct: 0, freelanceExpenses: 0, ...o });
       const indemn = () => [...document.querySelectorAll('#cashflowTableBody tr')].map(tr => (tr.querySelectorAll('td')[2]?.getAttribute('title') || '').split('P2 (Pareja)')[0])
         .map(t => t.match(/Indemnización por Despido: ([\d.]+)/)).filter(Boolean).map(m => Number(m[1].replace(/\./g, '')));

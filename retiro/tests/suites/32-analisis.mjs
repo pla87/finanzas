@@ -1,9 +1,8 @@
 // Segunda ronda de análisis (revisión de los analistas): trece puntos, cada uno con su prueba.
-//  1. «adelanta el retiro» deja de ofrecer edades que dejan meses sin ingresos: el motor no paga prestación
-//     en el propio año del retiro, y el cronograma la contaba como cubierta.
+//  1. «adelanta el retiro» no ofrece edades que dejen meses sin ingresos.
 //  2. El +4 % por demora cuenta sólo años TRABAJADOS después de la edad legal (art. 210.2 LGSS).
 //  3. El tope de la cuota del trabajador se prorratea por lo trabajado e indexa con la inflación.
-//  4. El autónomo cobra medio año el año en que acaba su etapa o se retira, como el empleado.
+//  4. El autónomo cobra los meses que trabaja el año en que acaba su etapa o se retira, como el empleado.
 //  5. El cronograma paga el paro del año de un retiro anticipado desde un empleo con despido (6 meses).
 //  6. «1 mes», no «1 meses», en los avisos del cronograma.
 //  7. `rent_imputed` vale lo mismo en el campo y en el motor tras importar un fichero sin la clave.
@@ -34,10 +33,10 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       };
       const a1 = parseInt(document.getElementById('p1_age').value);
       out.a1 = a1;
-      // a) Barrido: una etapa de 4 años (despido) con 8 meses de paro devengado y retiros desde 5 hasta 22
-      //    años después. Con el reloj en 0,31 la etapa acaba en el año 4 y la única edad sin meses sin
-      //    ingresos es la de ese año (a1 + 4): una más tarde, la línea de retiro cae en un año sin etapa y la
-      //    prestación (que el motor no paga ese año) no llega.
+      // a) Barrido: una etapa de 4 años y retiros desde 5 hasta 22 años después. Con el reloj en 0,31 la línea
+      //    de retiro de a1 + d cae a los d - 0,19 años. Despedido, con 8 meses iniciales más los 16 de la
+      //    etapa se cobra hasta los 6 años: a1 + 6 es la mayor edad sin meses en blanco. Si se va por su
+      //    voluntad no cobra nada, y es a1 + 4.
       out.barrido = [];
       for (const [nombre, st, paro] of [['despido8', [{}], 8], ['despido24', [{}], 24], ['voluntaria', [{ endType: 'voluntary' }], 24], ['conParoAlFinal', [{}, { type: 'unemployed', company: 'Paro', years: 2 }], 24]]) {
         // Dos carreras se recorren entera (18 retiros) y las otras dos en cuatro puntos: cada pulsación son dos proyecciones.
@@ -46,13 +45,12 @@ export default async function run({ open, assert, near, esperaDialogo }) {
           monta(st, paro, a1 + d);
           const p = buildCronograma().persons[0];
           const adv = p.problems.find(q => q.advance);
-          const fila = { nombre, d, hayAviso: !!p.gap, adv: adv ? adv.advance.age - a1 : null };
+          const fila = { nombre, d, hayAviso: p.problems.some(q => q.code === 'gap' || q.code === 'paro'), adv: adv ? adv.advance.age - a1 : null };
           if (adv) {
             document.getElementById('retireAge').value = adv.advance.age;
             runSimulation();
             const q = buildCronograma().persons[0];
             fila.hueco = q.gapTotalMonths - (q.paroSeg ? q.paroSeg.months : 0);
-            fila.gapYears = q.gapYears.length;
           }
           out.barrido.push(fila);
         }
@@ -66,9 +64,9 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       };
       out.anticipado = retiroAnticipado('layoff', 5);
       out.anticipadoVol = retiroAnticipado('voluntary', 5);
-      out.anticipadoPoco = retiroAnticipado('layoff', 0, 0);   // sólo 4 meses x 0,31 devengados: paga lo que hay
-      // c) Singular (punto 6): etapa de 3,23 años (hueco de 6,96 meses hasta la línea de retiro), 6 de prestación.
-      monta([{ years: 3.23 }], 24, a1 + 4);
+      out.anticipadoPoco = retiroAnticipado('layoff', 0, 0);   // devengado solo lo trabajado hasta la mitad de lo que queda de año: paga lo que hay
+      // c) Singular (punto 6): etapa de 2,795 años: 11,18 meses de prestación para un hueco de 12,18.
+      monta([{ years: 2.795 }], 0, a1 + 4);
       openTab('careersTab');
       out.singular = (document.querySelector('#cronogramaProblems [data-problem="gap"]')?.textContent || '').replace(/\s+/g, ' ');
       out.mesesTxt = [mesesTxt(1), mesesTxt(0.6), mesesTxt(5), mesesTxt(1.4), mesesTxt(0)];
@@ -76,9 +74,9 @@ export default async function run({ open, assert, near, esperaDialogo }) {
     });
     {
       const filas = crono.barrido;
-      const malas = filas.filter(f => f.hayAviso && (f.adv === null || f.adv !== 4 || f.gapYears !== 0 || f.hueco > 0.5));
-      assert(malas.length === 0, `«adelanta el retiro» debe llevar a a1 + 4 sin hueco ni meses sin ingresos: ${JSON.stringify(malas.slice(0, 4))} (${malas.length} de ${filas.filter(f => f.hayAviso).length})`);
-      assert(filas.filter(f => f.hayAviso).length >= 40, 'el barrido tiene que ejercitar el enlace muchas veces');
+      const malas = filas.filter(f => f.hayAviso && (f.adv === null || f.adv !== (f.nombre === 'voluntaria' ? 4 : 6) || f.hueco > 0.5));
+      assert(malas.length === 0, `«adelanta el retiro» debe llevar a la mayor edad sin meses sin ingresos: ${JSON.stringify(malas.slice(0, 4))} (${malas.length} de ${filas.filter(f => f.hayAviso).length})`);
+      assert(filas.filter(f => f.hayAviso).length >= 35 && !filas.some(f => f.d <= 6 && f.nombre !== 'voluntaria' && f.hayAviso), 'el barrido tiene que ejercitar el enlace muchas veces');
       resumen.push(`adelanta: ${filas.filter(f => f.adv !== null).length} pulsaciones sin hueco`);
     }
     {
@@ -88,7 +86,7 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       assert(a.celda > 0, 'y hay importe en la columna de paro del Cash Flow');
       near(crono.anticipadoVol.cron, 0, 1e-9, 'una salida voluntaria no cobra en el retiro anticipado (cronograma)');
       near(crono.anticipadoVol.motor, 0, 1e-9, 'ni en el motor');
-      near(crono.anticipadoPoco.cron, 4 * 0.31, 1e-9, 'con poco devengado (4 meses x 0,31 del primer año) paga eso, no 6');
+      near(crono.anticipadoPoco.cron, 4 * 0.155, 1e-9, 'con poco devengado (4 meses x 0,155 años) paga eso, no 6');
       near(crono.anticipadoPoco.cron, crono.anticipadoPoco.motor, 1e-9, 'cronograma y motor pagan lo mismo con poco devengo');
     }
     assert(/el resto, 1 mes, sin ingresos/.test(crono.singular) && !/1 meses/.test(crono.singular), 'el aviso dice «1 mes»: ' + crono.singular);
@@ -148,9 +146,10 @@ export default async function run({ open, assert, near, esperaDialogo }) {
     {
       const f0 = ss.f0, tope = 5101.2 * 12;
       // Esperado sin mirar el motor: año i, sueldo de hoy x 1,02^i x fracción trabajada; el tope es la base máxima
-      // anual por esa misma fracción y por la inflación. Año 0: 0,31; años 1..24: entero; año 25 (despido): medio año.
+      // anual por esa misma fracción y por la inflación. Año 0: 0,31; años 1..24: entero; año 25: los 0,69 que faltan
+      // para cumplir los 25 años de la etapa.
       ss.log.forEach(([g, t], i) => {
-        const frac = i === 0 ? f0 : (i === 25 ? 0.5 : 1);
+        const frac = i === 0 ? f0 : (i === 25 ? 1 - f0 : 1);
         const bruto = 120000 * Math.pow(1.02, i) * frac;
         near(g, bruto, 0.01, `base de cotización del año ${i}`);
         near(t, Math.min(bruto, tope * Math.pow(1.02, i) * frac) * 0.065, 0.01, `cuota del trabajador del año ${i}`);
@@ -159,7 +158,7 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       resumen.push('cuota con tope prorrateado e indexado');
     }
 
-    // ---------------------------------------------------------------- 4: autónomo, medio año
+    // ---------------------------------------------------------------- 4: autónomo, los meses que trabaja
     const frl = await page.evaluate(() => {
       const mk = (stages, retire) => {
         const s = JSON.parse(JSON.stringify(SAMPLE_DATA)); s.hasPartner = false; s.familyMembers = 1; s.childrenAges = []; s.otherPensions = [];
@@ -187,10 +186,10 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       const neto = (i, f) => Math.max(0, 60000 * inc(i) - 5000 * inc(i) - 4200 * inc(i)) * f;
       const tiene = (v, x) => v.some(y => Math.abs(y - x) < 0.01);
       assert(tiene(frl.retiro.vistos, neto(10, 0.5)) && !tiene(frl.retiro.vistos, neto(10, 1)), 'el año del retiro, el autónomo cobra medio año (gastos y cuota incluidos)');
-      assert(tiene(frl.finSinNada.vistos, neto(5, 0.5)) && !tiene(frl.finSinNada.vistos, neto(5, 1)), 'el año en que acaba su etapa y sigue un hueco, medio año');
+      assert(tiene(frl.finSinNada.vistos, neto(5, 0.69)) && !tiene(frl.finSinNada.vistos, neto(5, 1)), 'el año en que acaba su etapa y sigue un hueco, los meses trabajados');
       assert(tiene(frl.finConOtra.vistos, neto(5, 1)) && !tiene(frl.finConOtra.vistos, neto(5, 0.5)), 'si sigue otra etapa de trabajo sin hueco, el año entero');
       for (const k of Object.keys(frl)) assert(frl[k].gap < 2, `los dos motores coinciden con el autónomo (${k}: ${frl[k].gap.toFixed(2)} €)`);
-      resumen.push('autónomo, medio año');
+      resumen.push('autónomo, por meses');
     }
 
     // ---------------------------------------------------------------- 7 a 12: fichero

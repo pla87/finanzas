@@ -39,14 +39,14 @@ export default async function ({ open, assert, near }) {
       assetsData.push({ id: 'pl1', name: 'Plan de empleo X', category: 'pensions', owner: 'p1', currency: 'EUR', value: 0, capitalReturnPct: 4 });
       document.getElementById('p1_name').value = 'Ana <b>'; careers[1].stages[0].compPensionPct = 5;
       runSimulation();
-      const col = () => document.querySelector('[data-stage-card="1-0"] [data-group="ahorro"]');
-      out.casilla = !!col().querySelector('input[type=checkbox]');
-      out.primero = [...col().querySelectorAll('label')].slice(0, 2).map(l => l.innerText.trim());
+      const col = () => document.querySelector('[data-stage-card="1-0"]'), ahorro = () => col().querySelector('[data-group="ahorro"]'), destino = (q) => col().querySelector('[data-group="destino"] ' + q);
+      out.casilla = !!destino('input[type=checkbox]');
+      out.primero = [...ahorro().querySelectorAll('label')].slice(0, 2).map(l => l.innerText.trim());
       updateStage(1, 0, 'pensionPlanEnabled', true);
       out.planPuesto = assetsData.some(a => a.id === careers[1].stages[0].planTargetAssetId && a.category === 'pensions');
-      out.resumen = col().querySelector('[data-saving=resumen]').innerText;
+      out.resumen = destino('[data-saving=resumen]').innerText;
       updateStage(1, 0, 'compPensionPct', 0);
-      out.casillaSinEmpresa = !!col().querySelector('input[type=checkbox]');
+      out.casillaSinEmpresa = !!destino('input[type=checkbox]');
       out.etiqueta = document.querySelector('[data-ages-tag]').innerText;
 
       // Totales de deudas y gastos en el desglose.

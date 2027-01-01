@@ -1555,8 +1555,12 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
         </section>
 
         {/* BARRA DE PESTAÑAS */}
+        {/* Los 6 px de aire (px-1.5 / -mx-1.5) son para el recuadro del foco: al desplazarse
+            en horizontal, la barra recorta lo que sobresale y a la primera pestaña le
+            faltaba el lado izquierdo. Igual que en /retiro. */}
+        <div className="no-print max-w-[100rem] mx-auto mb-6">
         <div
-          className="no-print max-w-[100rem] mx-auto flex items-start border-b border-brand-border pb-4 gap-4 sm:gap-8 text-sm font-semibold mb-6 overflow-x-auto no-scrollbar font-sans tab-scroll-hint"
+          className="-mx-1.5 px-1.5 -mt-1.5 pt-1.5 flex items-start border-b border-brand-border pb-4 gap-4 sm:gap-8 text-sm font-semibold overflow-x-auto no-scrollbar font-sans tab-scroll-hint"
           role="tablist"
           aria-label={t.app_title}
         >
@@ -1615,6 +1619,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               </div>
             </Fragment>
           ))}
+        </div>
         </div>
 
         {/* CUERPO PRINCIPAL */}

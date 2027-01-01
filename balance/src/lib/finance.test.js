@@ -9,6 +9,8 @@ import {
   calculateFamilyLoanMonths,
   calculateRealEstateReturns,
   syncLiabilitiesAmortization,
+  mesPasado,
+  conUsoDeInmueble,
   resolveLiability,
   recalcularPrestamoFamiliar,
   parseLocaleNumber,
@@ -2005,4 +2007,26 @@ test('cambiar el valor del oro cambia sus gramos, que es lo que lee Retiro', () 
   const oro = { subcategory: 'stocks', stockClass: 'gold', currency: 'EUR', value: 5000, grams: 50 };
   assert.equal(alEditarActivo(oro, { ...oro, value: 2000 }).grams, 20);
   assert.equal(alEditarActivo(oro, { ...oro, name: 'x' }).grams, 50);
+});
+
+test('una devolución pendiente avisa al mes siguiente, no en el suyo', () => {
+  const hoy = new Date(2027, 0, 31);
+  assert.equal(mesPasado('2027-01', hoy), false);
+  assert.equal(mesPasado('2026-12', hoy), true);
+  assert.equal(mesPasado('2026-12', new Date(2026, 11, 31)), false);
+  assert.equal(mesPasado('', hoy), false, 'sin fecha no hay nada que avisar');
+});
+
+test('un activo convertido en inmueble sin elegir uso es la vivienda habitual, como dice su ficha', () => {
+  assert.equal(conUsoDeInmueble({ subcategory: 'real_estate' }).useType, 'habitual');
+  assert.equal(conUsoDeInmueble({ subcategory: 'real_estate', useType: 'rented' }).useType, 'rented');
+  assert.equal('useType' in conUsoDeInmueble({ subcategory: 'cash' }), false);
+});
+
+test('la vista previa de cargar cuenta las deudas con el euríbor de hoy', () => {
+  const l = { subcategory: 'mortgages', currency: 'EUR', initialPrincipal: 200000, value: 150000, startDate: '2021-05', durationMonths: 300, interestRatePct: 1.1, rateType: 'variable', spreadPct: 0.8 };
+  const hoy = resolveLiability(l, new Date(), { euriborPct: 3 }).value;
+  const r = summarizeImport({ liabilities: [l] }, { assets: [], liabilities: [l] }, 'EUR', RATES, 3);
+  assert.ok(Math.abs(r.liabilityValue.from - hoy) < 0.01 && Math.abs(r.liabilityValue.to - hoy) < 0.01, `${r.liabilityValue.to} frente a ${hoy}`);
+  assert.ok(Math.abs(hoy - 150000) > 1000, 'el saldo guardado era otro');
 });

@@ -411,6 +411,11 @@ export function calculateRealEstateReturns(value, monthlyRent, useType, macroPar
   }
 }
 
+// Un inmueble sin uso escrito es la vivienda habitual, que es lo que enseña la ficha y lo que entiende
+// la importación. Le pasaba a un activo convertido en inmueble: la ficha decía «Vivienda habitual» y el
+// motor lo trataba como vacío, sin exención y sumando el alquiler.
+export const conUsoDeInmueble = (a) => a.subcategory === 'real_estate' && !a.useType ? { ...a, useType: 'habitual' } : a;
+
 // Un inmueble que vino de Retiro (o al que se le escribió aquí) puede llevar lo suyo: gastos del
 // alquiler propios, una revalorización propia o, si no está alquilado, un rendimiento en efectivo
 // propio. Los dos últimos solo valen si están desligados del general (`…Coupled: false`), que es como
@@ -1345,6 +1350,10 @@ function mesActual(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
+// ¿Ha pasado ya ese mes («AAAA-MM»)? Una deuda que debía devolverse y sigue en la lista se pregunta:
+// o está devuelta y sobra, o le falta un mes nuevo.
+export const mesPasado = (ym, now = new Date()) => !!ym && ym < mesActual(now);
+
 // Una hipoteca sin plazo utilizable no tiene cuadro que correr: aquí vale su
 // saldo y paga la cuota que se haya escrito. Retiro, ante lo mismo, deja la
 // deuda viva y le capitaliza los intereses desde la fecha de inicio. Para que
@@ -1907,10 +1916,13 @@ export function gastoMensual(expenses, familyMembers, assets) {
 // enseña antes de hacerlo, para que la sustitución no sea a ciegas.
 const igualesParam = (a, b) => (a ?? null) === (b ?? null);
 
-export function summarizeImport(next, current, baseCurrency, exchangeRates) {
+export function summarizeImport(next, current, baseCurrency, exchangeRates, euriborPct) {
   const sum = (items) => (items || []).reduce(
     (acc, i) => acc + convertToBase(i.value, i.currency, baseCurrency, exchangeRates), 0
   );
+  // Las deudas, por lo que se debe hoy y no por el saldo del día en que se guardaron: en una hipoteca
+  // variable lo mueve el euríbor, y la vista previa decía otra cifra que la pestaña Deudas.
+  const sumDeudas = (items) => sum((items || []).map(l => ({ ...l, value: resolveLiability(l, new Date(), { euriborPct }).value })));
   // La misma cifra que enseña Gastos: por miembros y sin el alquiler si hay vivienda habitual.
   const assetsTrasCargar = next.assets || current.assets || [];
   const miembrosTrasCargar = next.familyMembers ?? current.familyMembers;
@@ -1920,7 +1932,7 @@ export function summarizeImport(next, current, baseCurrency, exchangeRates) {
     assets:      { from: (current.assets || []).length,      to: next.assets ? next.assets.length : (current.assets || []).length },
     liabilities: { from: (current.liabilities || []).length, to: next.liabilities ? next.liabilities.length : (current.liabilities || []).length },
     assetValue:      { from: sum(current.assets),      to: next.assets ? sum(next.assets) : sum(current.assets) },
-    liabilityValue:  { from: sum(current.liabilities), to: next.liabilities ? sum(next.liabilities) : sum(current.liabilities) },
+    liabilityValue:  { from: sumDeudas(current.liabilities), to: sumDeudas(next.liabilities || current.liabilities) },
     // Los gastos solo cambian si el archivo los trae.
     expenses: next.expenses
       ? {

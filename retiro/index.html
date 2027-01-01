@@ -1114,7 +1114,7 @@
               <th class="p-3 text-right tooltip-help" title="Renta bruta anualizada.">Renta Bruta / Año ⓘ</th>
               <th class="p-3 text-right text-rose-400 tooltip-help" title="OPEX en alquilados o Mantenimiento estándar en habitual y vacíos con check.">Mantenimiento + OPEX ⓘ</th>
               <th class="p-3 text-right text-rose-400 tooltip-help" title="Saldo vivo de la hipoteca vinculada y cuota mensual.">Hipoteca Asignada ⓘ</th>
-              <th class="p-3 text-right text-sky-400 font-bold tooltip-help" title="Rentabilidad económica neta real en euros/año (incluye el&#10;capital de hipoteca que cancela deuda y deduce la amortización&#10;del inmueble).">Rentabilidad € / Año ⓘ</th>
+              <th class="p-3 text-right text-sky-400 font-bold tooltip-help" title="Lo que ganas con el inmueble en un año, antes de impuestos:&#10;alquiler menos gastos e intereses de la hipoteca, más lo que se&#10;revaloriza. El capital de la cuota no resta: baja tu deuda.">Rentabilidad € / Año ⓘ</th>
               <th class="p-3 text-right text-emerald-400 font-bold tooltip-help" title="Flujo de caja disponible en mano tras pagar costes y cuota hipotecaria completa.">Cash Flow Neto / Año ⓘ</th>
             </tr>
           </thead>
@@ -1139,6 +1139,7 @@
         <div class="bg-brand-bg/60 border-2 border-sky-500/40 p-4 rounded-xl bg-sky-950/20">
           <span class="text-sky-300 block mb-1 text-[12px] font-bold">Rentabilidad Total (€/año)</span>
           <span class="text-lg font-bold text-sky-400 font-mono" id="reTotalNetReturnEUR">€0</span>
+          <span class="text-[12px] text-slate-400 block" id="reTotalIncomeReturn"></span>
         </div>
 		<div id="reTotalCashFlowCard" class="bg-brand-bg/60 border-2 border-emerald-500/40 p-4 rounded-xl bg-emerald-950/20">
           <span id="reTotalCashFlowTitle" class="text-emerald-300 block mb-1 text-[12px] font-bold">Flujo de Caja Total Año</span>
@@ -10575,7 +10576,7 @@ function updateSafetyMetricsUI(safety, pct) {
       // Lo que se comprará más adelante sale en la lista, pero no suma en unos totales que son de hoy.
       const reList = assetsData.filter(a => a.category === 'real_estate' && enPlan(a)).map(soloScaleAsset);
       let totalVal = 0, totalGross = 0, totalMort = 0;
-      let totalNetReturnEURConsolidated = 0;
+      let totalNetReturnEURConsolidated = 0, totalIncomeReturn = 0;
       let totalCashFlowEURConsolidated = 0;
 
       const rows = reList.map(re => {
@@ -10618,28 +10619,29 @@ function updateSafetyMetricsUI(safety, pct) {
         const annualMortPayment = mortMonthly * 12;
         if (!futura) totalMort += mortBal;
 
-        // Amortización contable del inmueble (3% sobre el 30% del valor total de construcción)
-        const constrRatio = 0.30;
-        const constrAmortizationAnnual = valEUR * constrRatio * 0.03;
+        // Lo que sube de valor en un año, con la misma tasa que la proyección.
+        const appreciation = valEUR * propertyGrowthRate(re, isLand(re) ? getCpiRate() : getPropertyInflationRate());
 
         // Cash Flow Neto
         const netCF = grossRentAnnual - totalCosts - annualMortPayment;
 
-        // Rentabilidad en € / Año: Renta Bruta - OPEX - Intereses - Amortización Contable
-        const netReturnEUR = isRented 
-          ? (grossRentAnnual - opexAnnual - annualMortInterest - constrAmortizationAnnual)
-          : (-totalCosts - annualMortInterest - constrAmortizationAnnual);
+        // Lo que ganas con el inmueble en un año, antes de impuestos. La amortización contable (3 % de la
+        // construcción) no se resta: es una deducción del IRPF, no dinero que se pierda, y contradecía a
+        // una proyección en la que el inmueble se revaloriza. El capital de la cuota tampoco: baja la deuda.
+        const incomeReturn = grossRentAnnual - totalCosts - annualMortInterest;
+        const netReturnEUR = incomeReturn + appreciation;
 
-        if (!futura) { totalNetReturnEURConsolidated += netReturnEUR; totalCashFlowEURConsolidated += netCF; }
+        if (!futura) { totalIncomeReturn += incomeReturn; totalNetReturnEURConsolidated += netReturnEUR; totalCashFlowEURConsolidated += netCF; }
 
         const returnEurTooltip = [
           `Cálculo de Rentabilidad Anual en €:`,
           `• Renta Bruta Anual: +${fmt(grossRentAnnual)}`,
           `• OPEX / Mantenimiento: ${fmtMenos(totalCosts)}`,
           `• Intereses Hipoteca (Coste financiero): ${fmtMenos(annualMortInterest)}`,
-          `• Amortización Contable Inmueble (3% constr.): ${fmtMenos(constrAmortizationAnnual)}`,
+          `• Revalorización del inmueble: ${appreciation < 0 ? '' : '+'}${fmt(appreciation)}`,
           `----------------------------`,
-          `Rentabilidad Económica Neta: ${fmt(netReturnEUR)}`
+          `Rentabilidad antes de impuestos: ${fmt(netReturnEUR)}`,
+          ...(re.useType === 'habitual' ? ['No incluye el alquiler que te ahorras por vivir en ella.'] : [])
         ].join('\n');
 
         const cashFlowTooltip = [
@@ -10671,7 +10673,7 @@ const buyDateStr = re.purchaseDate || (re.purchaseSimYear ? `Dic ${re.purchaseSi
             <td class="p-3 text-right font-bold ${grossRentAnnual > 0 ? 'text-emerald-400' : 'text-slate-500'}">${fmt(grossRentAnnual)}</td>
             <td class="p-3 text-right text-rose-400">${fmtMenos(totalCosts)}</td>
             <td class="p-3 text-right text-rose-400">${mortBal > 0 ? `${fmt(mortBal)} <span class="text-[12px] text-slate-400 block">(${fmtMenos(mortMonthly)}/m)</span>` : '--'}</td>
-            <td class="p-3 text-right font-bold hover-tip ${netReturnEUR >= 0 ? 'text-sky-400' : 'text-rose-400'}" title="${escHtml(returnEurTooltip)}">${fmt(netReturnEUR)}</td>
+            <td class="p-3 text-right font-bold hover-tip ${netReturnEUR >= 0 ? 'text-sky-400' : 'text-rose-400'}" title="${escHtml(returnEurTooltip)}">${fmt(netReturnEUR)}<span class="text-[12px] text-slate-400 font-normal block whitespace-nowrap">${fmt(incomeReturn)} sin revalorizar</span></td>
             <td class="p-3 text-right font-bold hover-tip ${netCF >= 0 ? 'text-emerald-400' : 'text-rose-400'}" title="${escHtml(cashFlowTooltip)}">${fmt(netCF)}</td>
           </tr>
         `;
@@ -10682,6 +10684,7 @@ const buyDateStr = re.purchaseDate || (re.purchaseSimYear ? `Dic ${re.purchaseSi
       document.getElementById('reTotalGrossRent').innerText = fmt(totalGross);
       document.getElementById('reTotalMortgage').innerText = fmt(totalMort);
       document.getElementById('reTotalNetReturnEUR').innerText = fmt(totalNetReturnEURConsolidated);
+      document.getElementById('reTotalIncomeReturn').innerText = `${fmt(totalIncomeReturn)} sin contar la revalorización`;
       
       const cfCard = document.getElementById('reTotalCashFlowCard');
       const cfTitle = document.getElementById('reTotalCashFlowTitle');
@@ -11291,7 +11294,8 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         // la pensión va a medias, justo lo que deja de cobrarse de sueldo.
         const porRetiro = retireAge[k] >= legalAge;
         const pubX = porRetiro ? Math.max(xOf(0), xOf(cutT)) : START_YEAR + Math.max(0, pubStartAge - age0[k]);
-        const pub = { x0: pubX, startAge: pubStartAge, amount: det.grossAnnual, years: det.years, counted: countPublic, hasRight: det.years >= 15, delayYears: det.delayYears, delayPct: det.delayPct };
+        const base = pensionBaseDetails(k, retireAge[k], pubStartAge);
+        const pub = { base, coveragePct: det.coveragePct, x0: pubX, startAge: pubStartAge, amount: det.grossAnnual, years: det.years, counted: countPublic, hasRight: det.years >= 15, delayYears: det.delayYears, delayPct: det.delayPct };
 
         const pensions = otherPensions.filter(p => p.owner === 'p' + k && enPlan(p)).map(p => ({
           id: p.id, name: p.name, type: p.type, amount: otherPensionBaseAnnual(p), taxable: p.taxable,
@@ -11339,8 +11343,8 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
               : `No hay prestación devengada: ${Math.round(total) === 1 ? 'el mes' : `los ${fmtNumber(total, 0)} meses`} sin ingresos.`);
           own.push({ code: 'gap', severity: 'warn', text: `${label}: sin etapa laboral en ${yrs} (antes del retiro a los ${retireAge[k]}). ${cobertura} Añade una etapa o adelanta el retiro.`, advance, advanceLabel: 'adelanta el retiro' });
         }
-        stages.filter(s => s.exceeds).forEach(s => own.push({ code: 'exceeds', severity: 'warn', text: `${label}: la etapa «${s.name}» llega hasta ${yearOf(s.x1)}, pero te retiras a los ${retireAge[k]} (${START_YEAR + iRet}): los años siguientes no cuentan.` }));
-        stages.filter(s => s.afterRetire).forEach(s => own.push({ code: 'afterRetire', severity: 'warn', text: `${label}: la etapa «${s.name}» empieza después del retiro (${START_YEAR + iRet}) y no cuenta para nada.` }));
+        stages.filter(s => s.exceeds).forEach(s => own.push({ code: 'exceeds', bar: true, stage: s.idx, severity: 'warn', text: `${label}: la etapa «${s.name}» llega hasta ${yearOf(s.x1)}, pero te retiras a los ${retireAge[k]} (${START_YEAR + iRet}): los años siguientes no cuentan.` }));
+        stages.filter(s => s.afterRetire).forEach(s => own.push({ code: 'afterRetire', bar: true, stage: s.idx, severity: 'warn', text: `${label}: la etapa «${s.name}» empieza después del retiro (${START_YEAR + iRet}) y no cuenta para nada.` }));
         stages.forEach(s => {
           const r = paroByStage[s.idx];
           if (r && r.paid < r.months - 0.5) own.push({ code: 'paro', severity: 'warn', text: `${label}: el paro de «${s.name}» dura ${mesesTxt(r.months)} y sólo hay prestación devengada para ${fmtNumber(r.paid, 0)}. El resto, sin ingresos.` });
@@ -11406,10 +11410,12 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           const paroTxt = pr ? ` · prestación para ${fmtNumber(pr.paid, 0)} de ${mesesTxt(pr.months)}` : '';
           const title = `${s.name} · ${kindLabel} · de ${START_YEAR + Math.max(0, Math.floor(s.x0 - START_YEAR))} a ${Math.floor(s.x1 - 1e-9)} · ${fmtNumber(s.b - s.a, 1)} años · ${salaryTxt}${paroTxt}${s.exceeds ? ' · LOS AÑOS DESPUÉS DE TU RETIRO NO CUENTAN' : ''}${s.afterRetire ? ' · EMPIEZA TRAS EL RETIRO: NO CUENTA' : ''}`;
           const limit = s.cutX ?? s.x1;
-          let h = `<div class="crono-bar ${cls}${s.afterRetire ? ' crono-ignored' : ''}" data-kind="stage" data-stage-type="${s.type}" data-exceeds="${s.exceeds}" style="left:${pct(s.x0)}%;width:${w(s.x0, limit)}%" title="${escHtml(title)}"><b>${escHtml(s.name)}</b><small>${s.afterRetire ? 'tras tu retiro' : (s.salary === null ? 'Paro' : fmtCompact(s.salary))}</small></div>`;
+          // Lo que sobra tras el retiro lo cuenta la barra que lo pinta, no una lista debajo.
+          const aviso = pp.problems.find(p => p.bar && p.stage === s.idx)?.text;
+          let h = `<div class="crono-bar ${cls}${s.afterRetire ? ' crono-ignored' : ''}" data-kind="stage" data-stage-type="${s.type}" data-exceeds="${s.exceeds}" style="left:${pct(s.x0)}%;width:${w(s.x0, limit)}%" title="${escHtml(s.afterRetire && aviso ? aviso : title)}"><b>${escHtml(s.name)}</b><small>${s.afterRetire ? 'tras tu retiro' : (s.salary === null ? 'Paro' : fmtCompact(s.salary))}</small></div>`;
           // Mientras se cobra el paro del retiro se está en paro: lo recortado se pinta a continuación.
           const cutX = pp.paroSeg ? Math.max(s.cutX, pp.paroSeg.x1) : s.cutX;
-          if (s.exceeds && cutX < s.x1) h += `<div class="crono-bar crono-cut" data-kind="cut" style="left:${pct(cutX)}%;width:${w(cutX, s.x1)}%" title="${escHtml(title)}"><small>tras tu retiro</small></div>`;
+          if (s.exceeds && cutX < s.x1) h += `<div class="crono-bar crono-cut" data-kind="cut" style="left:${pct(cutX)}%;width:${w(cutX, s.x1)}%" title="${escHtml(aviso || title)}"><small>tras tu retiro</small></div>`;
           return h;
         }).join('');
         // El hueco sin etapa, en dos tramos: mientras dura la prestación («Paro») y, sólo después,
@@ -11424,7 +11430,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         const hasSin = !!pp.gap && pp.gap.x1 - sinX0 > 0.02;
         const gapBar = hasSin ? `<div class="crono-bar crono-gap" data-kind="gap" style="left:${pct(sinX0)}%;width:${w(sinX0, pp.gap.x1)}%" title="Sin etapa laboral en ${gapYrs}: ${pp.paroSeg ? 'agotada la prestación por desempleo, sin ingresos' : 'sin prestación por desempleo, sin ingresos'}"></div>` : '';
         const gapNote = pp.gap || pp.paroSeg ? `<div class="crono-lane crono-lane-note" data-lane="gap-note"><div class="crono-note" data-kind="gap-label" style="left:${pct((pp.gap || pp.paroSeg).x0)}%;max-width:${100 - pct((pp.gap || pp.paroSeg).x0)}%">${pp.paroSeg ? `<span class="crono-note-paro">${paroTxt}</span>${hasSin ? ' · <span class="crono-note-gap">después, sin etapa</span>' : ''}` : '<span class="crono-note-gap">sin etapa</span>'}</div></div>` : '';
-        const pubBar = `<div class="crono-bar crono-public${pp.pub.counted && pp.pub.hasRight ? '' : ' crono-ignored'}" data-kind="public" style="left:${pct(pp.pub.x0)}%;width:${w(pp.pub.x0, d.to)}%" title="${escHtml(`Pensión pública de jubilación desde los ${pp.pub.startAge}${pp.pub.delayYears > 0 && pp.pub.hasRight ? `, +${fmtNumber(pp.pub.delayPct, 0)} % por demora` : ''} (${Math.floor(pp.pub.x0)}): ${pp.pub.hasRight ? fmt(pp.pub.amount) + '/año estimada' : 'sin derecho (menos de 15 años cotizados)'}${pp.pub.counted ? '' : ' · desmarcada en Parámetros: no se cuenta'}`)}"><b>Pensión pública</b><small>${pp.pub.hasRight ? fmtCompact(pp.pub.amount) : '—'}</small></div>`;
+        const pubBar = `<div class="crono-bar crono-public${pp.pub.counted && pp.pub.hasRight ? '' : ' crono-ignored'}" data-kind="public" style="left:${pct(pp.pub.x0)}%;width:${w(pp.pub.x0, d.to)}%" title="${escHtml(`Pensión pública de jubilación desde los ${pp.pub.startAge}${pp.pub.delayYears > 0 && pp.pub.hasRight ? `, +${fmtNumber(pp.pub.delayPct, 0)} % por demora` : ''} (${Math.floor(pp.pub.x0)}): ${pp.pub.hasRight ? fmt(pp.pub.amount) + '/año estimada' : 'sin derecho (menos de 15 años cotizados)'}${pp.pub.hasRight ? `\n${fmtNumber(pp.pub.years, 1)} años cotizados: cobras el ${fmtNumber(pp.pub.coveragePct, 1)} % de una base de ${fmt(Math.min(pp.pub.base.base, BASE_MAX_COTIZACION_ANUAL))}/año.${pp.pub.base.gapYears > 0.05 ? `\nLa base es la media de los ${fmtNumber(pp.pub.base.windowYears, 1)} años antes de cobrarla, y en ${fmtNumber(pp.pub.base.gapYears, 1)} no cotizas: por eso baja.` : ''}${pp.pub.base.recentYears < 2 ? '\n⚠️ Exige haber cotizado 2 de los últimos 15 años, o seguir inscrito como demandante de empleo, o un convenio especial. El detalle, en Parámetros.' : ''}` : ''}${pp.pub.counted ? '' : ' · desmarcada en Parámetros: no se cuenta'}`)}"><b>Pensión pública</b><small>${pp.pub.hasRight ? fmtCompact(pp.pub.amount) : '—'}</small></div>`;
         const penLanes = pp.pensions.map(q => `
           <div class="crono-lane" data-lane="pension">
             <div class="crono-bar crono-other" data-kind="pension" data-pension-id="${escHtml(q.id)}" style="left:${pct(q.x0)}%;width:${w(q.x0, q.x1)}%" title="${escHtml(`${q.name || 'Pensión'} · ${OTHER_PENSION_LABELS[q.type]} · ${fmt(q.amount)}/año bruto · desde ${q.startYear}${q.years === null ? ', vitalicia' : ' durante ' + q.years + ' años'}${q.taxable ? '' : ' · exenta de IRPF'}`)}"><b>${escHtml(q.name || 'Pensión')}</b><small>${fmtCompact(q.amount)}</small></div>
@@ -11448,9 +11454,10 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
           </div>`;
       }).join('');
 
-      const problemsHtml = d.problems.length
-        ? `<ul class="crono-problems" role="list">${d.problems.map(p => `<li data-problem="${p.code}" class="${p.severity === 'warn' ? 'crono-warn' : 'crono-info'}"><span aria-hidden="true">${p.severity === 'warn' ? '⚠️' : 'ℹ️'}</span> ${cronoProblemHtml(p)}</li>`).join('')}</ul>`
-        : '<p class="crono-ok" data-problem="none">✅ Sin huecos ni excesos: las etapas encajan con la edad de retiro.</p>';
+      const visibles = d.problems.filter(p => !p.bar);
+      const problemsHtml = visibles.length
+        ? `<ul class="crono-problems" role="list">${visibles.map(p => `<li data-problem="${p.code}" class="${p.severity === 'warn' ? 'crono-warn' : 'crono-info'}"><span aria-hidden="true">${p.severity === 'warn' ? '⚠️' : 'ℹ️'}</span> ${cronoProblemHtml(p)}</li>`).join('')}</ul>`
+        : d.problems.length ? '' : '<p class="crono-ok" data-problem="none">✅ Sin huecos ni excesos: las etapas encajan con la edad de retiro.</p>';
 
       const tableRows = d.persons.flatMap(pp => [
         ...pp.stages.map(s => `<tr><td>${escHtml(pp.name)}</td><td>${escHtml(s.name)}</td><td>${(KIND[s.type] || ['Etapa'])[0]}</td><td>${Math.floor(s.x0)}</td><td>${Math.floor(s.x1 - 1e-9)}</td><td>${s.salary === null ? 'Prestación por desempleo' : fmt(s.salary) + '/año'}</td><td>${s.exceeds ? 'Los años tras el retiro no cuentan' : (s.afterRetire ? 'No cuenta (tras el retiro)' : 'Encaja')}</td></tr>`),

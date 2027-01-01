@@ -7,7 +7,7 @@ export default async function run({ open, assert, near }) {
       const yearFrac0 = getRemainingYearFraction(); // 0,31 en las pruebas
       const p1 = parseInt(document.getElementById('p1_age').value);
       const st0 = careers[1].stages[0];
-      // Sola en la carrera: con otra etapa detrás, sin hueco, el año del despido se trabaja entero (suite 31).
+      // Sola en la carrera: con otra etapa detrás, sin hueco, lo que queda del año del despido se trabaja en ella (suite 31).
       careers[1].stages.length = 1;
       st0.years = 3; st0.endType = 'layoff'; st0.tenureBefore = 10; st0.layoffDays = 33; st0.salary = 60000; st0.salaryIncCoupled = true;
       document.getElementById('retireAge').value = 60; document.getElementById('retireAgeP2').value = 57;
@@ -15,7 +15,7 @@ export default async function run({ open, assert, near }) {
       const rows = [...document.querySelectorAll('#cashflowTableBody tr')];
       const tipOf = (year) => { const tr = rows.find(t => t.querySelector('td')?.innerText.trim().startsWith(String(year))); return tr ? (tr.querySelectorAll('td')[2].getAttribute('title') || '') : ''; };
       const sevYear = [START_YEAR, START_YEAR + 1, START_YEAR + 2, START_YEAR + 3, START_YEAR + 4].find(y => /Indemnización por Despido/.test(tipOf(y)));
-      // Sueldo base P1 de cada año (euros de hoy): año 0 a yearFrac0, dos enteros, el del despido a medias.
+      // Sueldo base P1 de cada año (euros de hoy): año 0 a yearFrac0, dos enteros y los meses que quedan del último.
       const salP1 = (year) => { const m = tipOf(year).match(/P1 \(Tú\):[\s\S]*?Salario Base Dinerario: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; };
       const inf = numParam('inflationParam', 2.0) / 100;
       const real = (year) => salP1(year) / Math.pow(1 + inf, year - START_YEAR);
@@ -24,8 +24,7 @@ export default async function run({ open, assert, near }) {
       const sev = (() => { const m = tipOf(sevYear || START_YEAR).match(/Indemnización por Despido: ([\d.]+)/); return m ? parseFloat(m[1].replace(/\./g, '')) : 0; })();
       const salNominalLayoffYear = 60000 * Math.pow(1 + inf, (sevYear || START_YEAR) - START_YEAR);
       const sevExpected = Math.min(salNominalLayoffYear * 2, 33 * 13 * salNominalLayoffYear / 365);
-      // Los dos motores ven la misma etapa: el optimizador también pone el despido ese año.
-      const at = stageAtYear(careers[1].stages, sevYear - START_YEAR, yearFrac0);
+      const at = careerSegments(careers[1].stages, sevYear - START_YEAR, yearFrac0, 99)[0];
 
       // Salida voluntaria al jubilarse: sin paro. Con despido pactado: con paro.
       const paroAt = (endType) => {
@@ -53,13 +52,13 @@ export default async function run({ open, assert, near }) {
       applyStateObject(state);
       const fixed = liabilitiesData.find(l => l.id === loan.id).monthlyPayment;
       const kept = bigger ? liabilitiesData.find(l => l.id === bigger.id).monthlyPayment : null;
-      return { yearFrac0, startYear: START_YEAR, sevYear, paidYears, sev, sevExpected, atNatural: !!at && at.isNaturalStageEnd, atWorked: at ? at.yearsWorked : null,
+      return { yearFrac0, startYear: START_YEAR, sevYear, paidYears, sev, sevExpected, atNatural: at.ends, atWorked: at.tenure,
         voluntary, layoff, fixed, due: Math.round(due * 100) / 100, kept, biggerSet: bigger ? bigger.monthlyPayment : null };
     });
     assert(r.sevYear === r.startYear + 3, `una etapa de 3 años desde hoy debería terminar en ${r.startYear + 3}, no en ${r.sevYear}`);
-    near(r.paidYears, r.yearFrac0 + 2 + 0.5, 0.02, 'años de sueldo cobrados en una etapa de 3 años');
+    near(r.paidYears, 3, 0.02, 'años de sueldo cobrados en una etapa de 3 años');
     near(r.sev, r.sevExpected, 2, 'indemnización con 10 años previos más los 3 de la etapa');
-    assert(r.atNatural && r.atWorked === 3, `stageAtYear no ve el fin natural con 3 años trabajados: ${JSON.stringify({ n: r.atNatural, w: r.atWorked })}`);
+    assert(r.atNatural && Math.abs(r.atWorked - 13) < 1e-9, `el tramo no acaba con 13 años de antigüedad: ${JSON.stringify({ n: r.atNatural, w: r.atWorked })}`);
     assert(r.voluntary.paro === 0, `salida voluntaria con paro: ${r.voluntary.paro} €`);
     assert(r.layoff.paro > 0, 'el despido pactado al jubilarse no cobra paro');
     assert(r.layoff.evalRealNW > r.voluntary.evalRealNW, 'el optimizador no distingue la salida voluntaria del despido');

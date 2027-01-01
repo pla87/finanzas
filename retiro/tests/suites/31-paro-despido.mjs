@@ -1,18 +1,18 @@
 // La prestación por desempleo tras una etapa de cuenta ajena, y cómo la cuenta el cronograma.
 // Lo que fija esta suite, con cifras contra un cálculo hecho a mano (no contra el propio motor):
 //  - un despido seguido de un hueco sin etapa (o de una etapa de paro) cobra la prestación
-//    devengada: 6 meses el año del despido al 70 %, y los que queden de lo devengado los años
-//    siguientes al 60 %, con el tope mensual; todo ello aparece en la columna Pensión / Paro del
+//    devengada desde el mes en que acaba: los seis primeros al 70 % y los que queden de lo devengado
+//    al 60 %, con el tope mensual; todo ello aparece en la columna Pensión / Paro del
 //    Cash Flow y los dos motores (proyección y optimizador) dan el mismo patrimonio;
 //  - un despido seguido directamente de otra etapa de trabajo NO cobra paro (no se cobra
-//    trabajando) y ese año se trabaja entero; la indemnización sí se paga;
+//    trabajando) y ese año se cobra de las dos; la indemnización sí se paga;
 //  - una salida voluntaria no cobra paro por el tiempo sin trabajo que le sigue (hueco o etapa de
 //    paro), y el devengo ya acumulado sigue ahí para un despido posterior;
-//  - tras el retiro no se cobra paro por un hueco anterior;
+//  - el paro de un hueco anterior al retiro se sigue cobrando después, hasta agotarlo;
 //  - el cronograma cuenta lo mismo que los motores: «Paro (N meses de prestación)» mientras dura
 //    la prestación y «sin etapa» sólo después, con el aviso del hueco diciendo cuánto cubre;
 //  - «adelanta el retiro», en el aviso del hueco, es un botón que pone el retiro en la mayor edad que no deja
-//    meses sin ingresos (el motor no paga prestación en el año del retiro: ver la suite 32): recalcula, se maneja con el teclado,
+//    meses sin ingresos (la suite 32 lo recorre entero): recalcula, se maneja con el teclado,
 //    deja el foco en los avisos y no sale si no hay nada pagado o nada que adelantar;
 //  - el cronograma ya no lleva leyenda: cada cosa va rotulada, con un solo eje «edad (año)» por
 //    participante cuyas marcas no se pisan ni a 390 px.
@@ -96,21 +96,21 @@ export default async function run({ open, assert, near }) {
       assert(e.gap < 2, `${nombre}: los dos motores discrepan ${e.gap.toFixed(2)} €`);
     };
 
-    // 1. Despido y hueco. 6 meses devengados al inicio + 4 por año trabajado (0,31 el primero):
-    //    6 + 1,24 + 4 + 4 + 4 = 19,24 el año del despido (índice 3); 6 al 70 %, y quedan 13,24:
-    //    12 al 60 % el año siguiente y 1,24 el otro.
+    // 1. Despido y hueco. 6 meses devengados al inicio + 4 por cada uno de los 3 años = 18. La etapa acaba
+    //    a los 36 meses de hoy: quedan 3,72 del año del despido (índice 3), 12 del siguiente y 2,28 del otro,
+    //    con los seis primeros al 70 %.
     {
       const b = base(18000, 3);
-      compara('despidoYHueco', [0, 0, 0, 6, 12, 1.24], [0, 0, 0, al70(6, b, 3), al60(12, b, 4), al60(1.24, b, 5)]);
+      compara('despidoYHueco', [0, 0, 0, 3.72, 12, 2.28], [0, 0, 0, al70(3.72, b, 3), al70(2.28, b, 4) + al60(9.72, b, 4), al60(2.28, b, 5)]);
       const c = r.escenarios.despidoYHueco.cron;
-      near(c.paroSeg, 19.24, 1e-9, 'meses de prestación que enseña el cronograma (6 del despido + 13,24 del hueco)');
+      near(c.paroSeg, 18, 1e-9, 'meses de prestación que enseña el cronograma');
       near(c.gapMonths, (0.31 + 10 - 0.5 - 3) * 12, 1e-9, 'meses de hueco hasta el retiro');
     }
-    // 2. El tope mensual (1.575 € de hoy, que sube con la inflación) y los 24 meses de máximo: 6 + 12 + 6.
+    // 2. El tope mensual (1.575 € de hoy, que sube con la inflación) y los 24 meses de máximo: 3,72 + 12 + 8,28.
     {
       const b = base(60000, 3);
       assert(0.70 * b > cap * Math.pow(1 + inf, 3), 'el escenario del tope tiene que topar');
-      compara('tope', [0, 0, 0, 6, 12, 6], [0, 0, 0, al70(6, b, 3), al60(12, b, 4), al60(6, b, 5)]);
+      compara('tope', [0, 0, 0, 3.72, 12, 8.28], [0, 0, 0, al70(3.72, b, 3), al70(2.28, b, 4) + al60(9.72, b, 4), al60(8.28, b, 5)]);
     }
     // 3. Despido seguido directamente de otra etapa: ni un euro de paro, el año se trabaja entero y
     //    la indemnización se cobra igual (33 días × 3 años de la etapa, con tope de 24 mensualidades).
@@ -122,11 +122,11 @@ export default async function run({ open, assert, near }) {
       const dom = r.escenarios.directo.dom;
       assert(dom.paroBars === 0 && dom.gapBars === 0 && dom.nota.length === 0 && !/gap/.test(dom.codes), 'sin hueco, el cronograma no pinta paro ni «sin etapa»: ' + JSON.stringify(dom));
     }
-    // 4. Despido y etapa de paro: 6 + 12 + 6 con 24 meses devengados (el paro se acaba en la etapa).
+    // 4. Despido y etapa de paro de dos años, con 24 meses devengados: la cubre entera y no hay aviso.
     {
       const b = base(18000, 3);
-      compara('etapaParo', [0, 0, 0, 6, 12, 6], [0, 0, 0, al70(6, b, 3), al60(12, b, 4), al60(6, b, 5)]);
-      assert(/paro/.test(r.escenarios.etapaParo.dom.codes), 'una etapa de paro de 24 meses con 18 de prestación lo avisa: ' + r.escenarios.etapaParo.dom.codes);
+      compara('etapaParo', [0, 0, 0, 3.72, 12, 8.28], [0, 0, 0, al70(3.72, b, 3), al70(2.28, b, 4) + al60(9.72, b, 4), al60(8.28, b, 5)]);
+      assert(!/paro/.test(r.escenarios.etapaParo.dom.codes), 'una etapa de paro de 24 meses con 24 de prestación no avisa: ' + r.escenarios.etapaParo.dom.codes);
     }
     // 5. Salida voluntaria: nada, ni en el hueco ni en una etapa de paro, aunque haya 24 meses devengados.
     compara('voluntariaHueco', [], []);
@@ -137,15 +137,15 @@ export default async function run({ open, assert, near }) {
       assert(/voluntaria.*sin ingresos/.test(dom.avisoGap) && !/cubre/.test(dom.avisoGap), 'el aviso del hueco dice que no hay prestación: ' + dom.avisoGap);
     }
     // 6. Voluntaria y luego un despido: el devengo vuelve a contar. 6 + 1,24 + 4·4 (con 4 y 3 años...) = tope 24,
-    //    se pagan 6 el año del despido (índice 5) y 12 + 6 los dos siguientes.
+    //    se pagan 3,72 el año del despido (índice 5) y 12 + 8,28 los dos siguientes.
     {
       const b = base(18000, 5);
-      compara('voluntariaLuegoDespido', [0, 0, 0, 0, 0, 6, 12, 6], [0, 0, 0, 0, 0, al70(6, b, 5), al60(12, b, 6), al60(6, b, 7)]);
+      compara('voluntariaLuegoDespido', [0, 0, 0, 0, 0, 3.72, 12, 8.28], [0, 0, 0, 0, 0, al70(3.72, b, 5), al70(2.28, b, 6) + al60(9.72, b, 6), al60(8.28, b, 7)]);
     }
-    // 7. Retiro dentro del hueco: el año del retiro ya no se cobra paro (6 + 12 y nada más).
+    // 7. Retiro dentro del hueco: se sigue en paro, así que se cobra hasta agotarlo.
     {
       const b = base(18000, 3);
-      compara('retiroEnElHueco', [0, 0, 0, 6, 12, 0, 0], [0, 0, 0, al70(6, b, 3), al60(12, b, 4)]);
+      compara('retiroEnElHueco', [0, 0, 0, 3.72, 12, 2.28, 0], [0, 0, 0, al70(3.72, b, 3), al70(2.28, b, 4) + al60(9.72, b, 4), al60(2.28, b, 5)]);
       const dom = r.escenarios.retiroEnElHueco.dom;
       assert(dom.nota.join() === 'Paro (18 meses de prestación) · después, sin etapa', 'rótulo del paro y del resto del hueco: ' + dom.nota.join());
       assert(/cubre 18 de los 22 meses; el resto, 4 meses, sin ingresos/.test(dom.avisoGap), 'el aviso dice cuánto cubre el paro: ' + dom.avisoGap);
@@ -154,13 +154,12 @@ export default async function run({ open, assert, near }) {
     // 8. El hueco del primer caso en el cronograma: paro primero, «sin etapa» después, y el aviso lo dice.
     {
       const dom = r.escenarios.despidoYHueco.dom;
-      assert(dom.paroBars === 1 && dom.paroMeses === '19' && dom.gapBars === 1 && dom.paroX < dom.gapX, 'primero el paro y luego «sin etapa»: ' + JSON.stringify(dom));
-      assert(dom.nota.join() === 'Paro (19 meses de prestación) · después, sin etapa', 'rótulo del hueco: ' + dom.nota.join());
-      assert(/cubre 19 de los 82 meses; el resto, 63 meses, sin ingresos/.test(dom.avisoGap), 'aviso del hueco: ' + dom.avisoGap);
+      assert(dom.paroBars === 1 && dom.paroMeses === '18' && dom.gapBars === 1 && dom.paroX < dom.gapX, 'primero el paro y luego «sin etapa»: ' + JSON.stringify(dom));
+      assert(dom.nota.join() === 'Paro (18 meses de prestación) · después, sin etapa', 'rótulo del hueco: ' + dom.nota.join());
+      assert(/cubre 18 de los 82 meses; el resto, 64 meses, sin ingresos/.test(dom.avisoGap), 'aviso del hueco: ' + dom.avisoGap);
     }
 
-    // 9. El cronograma cuenta, año a año, lo mismo que los motores (el cronograma duplica la contabilidad
-    //    del paro, y esto es lo que impide que las dos se separen).
+    // 9. El cronograma cuenta, año a año, lo mismo que los motores.
     for (const [nombre, e] of Object.entries(r.escenarios)) {
       e.cron.paroYears.slice(0, e.retire).forEach((m, i) => near(m, e.filas[i].meses, 1e-9, `${nombre}: el cronograma y el motor cobran los mismos meses de prestación en ${e.filas[i].year}`));
     }
@@ -282,21 +281,18 @@ export default async function run({ open, assert, near }) {
       });
       assert(igual, 'la proyección tras pulsar es la del retiro nuevo');
 
-      // b) Despido y hueco con 19,24 meses de prestación. El motor no paga prestación en el propio año del
-      //    retiro, así que retirarse en el hueco (a1 + 4) deja meses sin ingresos aunque haya paro devengado
-      //    (la línea de retiro cae a mitad de ese año y lo pagado ya se ha gastado): la mayor edad sin meses
-      //    sin ingresos es la del año en que acaba la etapa (a1 + 3). Antes proponía a1 + 4 y dejaba 3,7 meses
-      //    descubiertos (la suite 32 lo recorre entero).
+      // b) Despido y hueco con 18 meses de prestación: se cobra hasta los 4,5 años, y la línea de retiro de
+      //    a1 + 4 cae a los 3,81. Queda un hueco de etapa, pero cubierto entero: no se avisa.
       a1 = await montar([{}], 10, 6);
       e = await estado();
       assert(e.boton, 'con paro devengado y hueco también sale: ' + JSON.stringify(e));
       const huecoAntes = e.gapMeses;
       await page.evaluate(() => document.querySelector('#cronogramaProblems [data-advance="1"]').click());   // clic (el de arriba fue con el teclado)
       e = await estado();
-      assert(e.edad === a1 + 3, `retiro a ${a1 + 3} (año en que acaba la etapa), queda ${e.edad}`);
+      assert(e.edad === a1 + 4, `retiro a ${a1 + 4} (con el paro cubriendo hasta ahí), queda ${e.edad}`);
       assert(!e.boton, 'tras pulsar no se vuelve a proponer otro paso: ' + e.codes);
       assert(e.gapMeses < huecoAntes, `el hueco se acorta (${huecoAntes} -> ${e.gapMeses})`);
-      assert(e.gapMeses === 0 && !/gap/.test(e.codes), 'y ya no queda hueco: ' + JSON.stringify(e));
+      assert(!/gap/.test(e.codes), 'y el aviso se va: ' + JSON.stringify(e));
 
       // c) Sin nada pagado antes del retiro (sólo una etapa de paro): no hay botón.
       await montar([{ type: 'unemployed', company: 'Paro', years: 3 }], 10);

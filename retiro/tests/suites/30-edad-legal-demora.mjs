@@ -314,7 +314,7 @@ export default async function run({ open, assert, near }) {
       out.cabeceraEscritorio = cab();
       out.titulos = ['sueldo', 'despido', 'ahorro'].map(g => card().querySelector(`[data-group="${g}"] > div`).textContent.trim());
       out.columnasAutonomo = (set({ type: 'freelance' }), card().querySelector('.etapa-cols').dataset.columnas);
-      out.columnasParo = (set({ type: 'unemployed' }), card().querySelector('.etapa-cols').dataset.columnas);
+      out.columnasParo = (set({ type: 'unemployed' }), card().querySelectorAll('.etapa-cols').length);
       set({ type: 'employed' });
       return out;
     });
@@ -335,7 +335,7 @@ export default async function run({ open, assert, near }) {
     const ye = f.cajasEscritorio;
     assert(ye.every(b => b.y === ye[0].y) && ye[0].x < ye[1].x && ye[1].x < ye[2].x, 'en escritorio Sueldo, Despido y Ahorro van lado a lado: ' + JSON.stringify(ye));
     assert(f.titulos.join() === 'Sueldo,Despido,Ahorro para la jubilación', 'títulos de las columnas: ' + f.titulos.join());
-    assert(f.columnasAutonomo === '1' && f.columnasParo === '1', `autónomo y paro sólo tienen una columna: ${f.columnasAutonomo} ${f.columnasParo}`);
+    assert(f.columnasAutonomo === '1' && f.columnasParo === 0, `autónomo tiene una columna y paro, solo la cabecera: ${f.columnasAutonomo} ${f.columnasParo}`);
     // En móvil (≤ 640 px) se apilan.
     await page.setViewportSize({ width: 390, height: 800 });
     const m = await page.evaluate(() => {

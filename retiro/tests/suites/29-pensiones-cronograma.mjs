@@ -188,6 +188,8 @@ export default async function run({ open, assert, near }) {
       const pinta = () => { runSimulation(); return document.getElementById('cronogramaBody'); };
       const cuenta = (sel) => document.querySelectorAll('#cronogramaBody ' + sel).length;
       const codes = () => [...document.querySelectorAll('#cronogramaProblems [data-problem]')].map(e => e.dataset.problem).join(',');
+      // Lo que sobra tras el retiro se cuenta en el tooltip de su barra: en la lista no sale.
+      const enBarra = () => buildCronograma().problems.filter(p => p.bar && [...document.querySelectorAll('#cronogramaBody .crono-bar')].some(b => b.title === p.text)).map(p => p.code).join(',');
       const arma = (st1, retire, opts = {}) => {
         applyStateObject(JSON.parse(JSON.stringify(SAMPLE_DATA)));
         careers[1].stages = st1.map(s => ({ type: 'employed', company: s.name, years: s.years, salary: 40000, salaryIncCoupled: true, endType: 'layoff', ...s }));
@@ -207,10 +209,10 @@ export default async function run({ open, assert, near }) {
       out.hueco = { gap: cuenta('[data-person="1"] [data-kind="gap"]'), codes: codes(), years: buildCronograma().persons[0].gapYears.join(',') };
       // Exceso: etapa de 40 años y retiro a los 10
       arma([{ name: 'Larga', years: 40 }], p1age + 10);
-      out.exceso = { cut: cuenta('[data-person="1"] [data-kind="cut"]'), codes: codes(), title: document.querySelector('[data-person="1"] [data-kind="stage"]').title };
+      out.exceso = { cut: cuenta('[data-person="1"] [data-kind="cut"]'), codes: enBarra(), lista: codes(), title: document.querySelector('[data-person="1"] [data-kind="stage"]').title };
       // Etapa que empieza tras el retiro
       arma([{ name: 'Uno', years: 4 }, { name: 'Tarde', years: 5 }], p1age + 2);
-      out.tarde = codes();
+      out.tarde = enBarra();
       // Paro que excede lo devengado: 6 meses de paro inicial, 3 años en paro
       arma([{ name: 'Trabajo', years: 1 }, { name: 'Parado', years: 3, type: 'unemployed' }, { name: 'Luego', years: 20 }], p1age + 15, { paro: 6 });
       out.paro = { codes: codes(), unemployed: cuenta('[data-person="1"] [data-stage-type="unemployed"]') };
@@ -237,7 +239,7 @@ export default async function run({ open, assert, near }) {
     assert(errors.length === 0, 'errores de consola en el cronograma: ' + errors.join(' | '));
     assert(c.ok.stages === 2 && c.ok.cut === 0 && c.ok.gap === 0 && c.ok.retire === 1 && c.ok.p1Problems === 0, 'cronograma sin problemas: ' + JSON.stringify(c.ok));
     assert(c.hueco.gap === 1 && c.hueco.codes.includes('gap') && c.hueco.years.split(',').length >= 5, 'el hueco se pinta y se señala: ' + JSON.stringify(c.hueco));
-    assert(c.exceso.cut === 1 && c.exceso.codes.includes('exceeds') && /DESPUÉS DE TU RETIRO NO CUENTAN/.test(c.exceso.title), 'el exceso se pinta y se señala: ' + JSON.stringify(c.exceso));
+    assert(c.exceso.cut === 1 && c.exceso.codes.includes('exceeds') && !c.exceso.lista.includes('exceeds') && /DESPUÉS DE TU RETIRO NO CUENTAN/.test(c.exceso.title), 'el exceso se pinta y se señala: ' + JSON.stringify(c.exceso));
     assert(c.tarde.includes('afterRetire'), 'etapa posterior al retiro señalada: ' + c.tarde);
     assert(c.paro.unemployed === 1 && c.paro.codes.includes('paro'), 'paro que excede lo devengado señalado: ' + JSON.stringify(c.paro));
     assert(c.pens.p1 === 1 && c.pens.p2 === 1 && c.pens.pub === 2 && c.pens.tabla > 6, 'pensiones y tabla resumen: ' + JSON.stringify(c.pens));

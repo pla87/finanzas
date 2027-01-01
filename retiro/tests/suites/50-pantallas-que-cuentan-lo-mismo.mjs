@@ -21,6 +21,10 @@ export default async function run({ open, assert, near }) {
         if (compra) f.realEstateEvents = [{ id: 'c', type: 'buy', assetId: 're_buy_x', name: 'Casa nueva', useType: 'rented', owner: 'p1', year: Y + 3, priceTodayEUR: 150000, rentTodayEUR: 800, opexPct: 15, downPct: 20, expPct: 10, hasMort: true, mortRate: 3, mortYears: 25 }];
         cargaPlan(f); return totales();
       };
+      // 36.000 de alquiler − 5.400 de gastos − 3.000 de intereses = 27.600; más el 2 % de 600.000.
+      const rent = () => [eur($('reTotalNetReturnEUR').innerText), eur($('reTotalIncomeReturn').innerText)];
+      const conSubida = planMinimo({ partner: true, s1: 60000, s2: 30000, cash: 400000, macro: { ...base, propertyInflation: '2', propertyInflationCoupled: false }, liabs: [hip], assets: [piso('mio', 'p1'), piso('comun', 'joint'), piso('suyo', 'p2')] });
+      cargaPlan(conSubida); out.rentab = rent();
       out.pareja = cartera(true); out.sola = cartera(false); out.compra = cartera(true, true);
       out.fila = [...$('realEstateTableBody').rows].find(x => x.innerText.includes('Casa nueva'))?.textContent.replace(/\s+/g, ' ');
 
@@ -48,6 +52,7 @@ export default async function run({ open, assert, near }) {
       return out;
     });
     assert(r.pareja.join() === '600000,36000,100000', `cartera de los dos: ${r.pareja}`);
+    assert(r.rentab.join() === '39600,27600', `rentabilidad con y sin revalorización: ${r.rentab}`);
     assert(r.sola.join() === '300000,18000,50000', `sin pareja, la mitad de lo conjunto y nada del otro: ${r.sola}`);
     assert(r.compra.join() === r.pareja.join() && r.fila.includes('Compra prevista en'), `una compra futura no suma hoy: ${r.compra} · ${r.fila}`);
     assert(r.destino[0] === 'taxOptimized' && r.destino[1] === 'Optimizar impuestos' && /Crecimiento/.test(r.destino[2] || '') && r.destino[3] && r.destino[4] === 0 && !r.avisoFalso, `origen del déficit: ${r.destino} ${r.avisoFalso}`);

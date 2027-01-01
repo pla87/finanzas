@@ -209,9 +209,8 @@ export default async function run({ open, assert, near }) {
       const pub = () => document.querySelector('[data-person="1"] [data-kind="public"]');
       // Retiro a los 68: la etapa llega hasta 2066 y los años siguientes al retiro no cuentan.
       retire(68);
-      const problema = [...document.querySelectorAll('#cronogramaProblems [data-problem="exceeds"]')].map(e => e.textContent.trim());
       out.texto = {
-        problema: problema[0],
+        enLista: document.querySelectorAll('#cronogramaProblems [data-problem="exceeds"]').length,
         barra: document.querySelector('[data-person="1"] [data-kind="cut"] small')?.textContent,
         leyenda: !!document.querySelector('.crono-legend') || /Después de tu retiro \(no cuenta\)/.test(document.getElementById('cronogramaBody').textContent),
         tituloCorte: document.querySelector('[data-person="1"] [data-kind="cut"]')?.title,
@@ -230,11 +229,12 @@ export default async function run({ open, assert, near }) {
       return out;
     });
     assert(errors.length === 0, 'errores de consola en el cronograma: ' + errors.join(' | '));
-    assert(/^Tú: la etapa «Larga» llega hasta \d{4}, pero te retiras a los 68 \(\d{4}\): los años siguientes no cuentan\.$/.test(c.texto.problema) || /la etapa «Larga» llega hasta \d{4}, pero te retiras a los 68 \(\d{4}\): los años siguientes no cuentan\.$/.test(c.texto.problema), 'aviso de la etapa que sigue tras el retiro: ' + c.texto.problema);
+    // El aviso vive en el tooltip del tramo rojo, no en una lista que empuje la página.
+    assert(c.texto.enLista === 0, 'el aviso de la etapa que sigue tras el retiro ya no sale en la lista');
+    assert(/la etapa «Larga» llega hasta \d{4}, pero te retiras a los 68 \(\d{4}\): los años siguientes no cuentan\.$/.test(c.texto.tituloCorte), 'tooltip del tramo tras el retiro: ' + c.texto.tituloCorte);
     assert(c.texto.barra === 'tras tu retiro', 'texto de la barra rayada: ' + c.texto.barra);
     // Sin leyenda: lo que explicaba va rotulado en las propias barras (la 31 repasa el resto).
     assert(!c.texto.leyenda, 'el cronograma ya no lleva leyenda');
-    assert(/DESPUÉS DE TU RETIRO NO CUENTAN/.test(c.texto.tituloCorte), 'el tramo tras el retiro lo explica su título: ' + c.texto.tituloCorte);
     assert(!c.texto.recortada, 'no queda «recortada» ni «el motor la corta» en el cronograma');
     near(c.pub68.x0, c.pub68.retireX, 1e-9, 'la barra de la pensión pública empieza en la línea de retiro (68), ni antes ni a los 67');
     assert(c.pub68.x0 >= c.pub68.esperado, 'y no antes del año del retiro');

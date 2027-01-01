@@ -83,7 +83,8 @@ export default async function run({ open, assert, near }) {
     // 4
     assert(r.euribor.nw[1] < r.euribor.nw[0] - 1000, `subir el euríbor no encarece una hipoteca con el plazo acortado: ${r.euribor.nw}`);
     // 6: 12 meses con sueldo de 5.000 €: siempre el tope.
-    assert(JSON.stringify(r.paro) === JSON.stringify([1225, 1400, 1575, 1575, 1225].map(v => v * 12)), `tope del paro por hijos: ${r.paro}`);
+    // Menos la cotización del trabajador: el 4,7 % de los 5.000 € de base reguladora, 235 € al mes.
+    assert(JSON.stringify(r.paro.map(Math.round)) === JSON.stringify([1225, 1400, 1575, 1575, 1225].map(v => (v - 235) * 12)), `tope del paro por hijos: ${r.paro}`);
     assert(r.indemnizacion[0] < r.indemnizacion[1] - 20000, `con 20 días el tope son 12 mensualidades, no 24: ${r.indemnizacion}`);
     // 7: para sacar 100.000 € netos con todo ganancia, B − impuesto(B) = 100.000, cada uno con su escala y su mínimo.
     const bruto = (partes, neto) => { let a = neto, b = neto * 2; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; const imp = partes * (ahorro(m / partes) - ahorro(5550)); if (m - imp < neto) a = m; else b = m; } return a; };

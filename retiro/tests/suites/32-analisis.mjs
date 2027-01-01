@@ -152,7 +152,10 @@ export default async function run({ open, assert, near, esperaDialogo }) {
         const frac = i === 0 ? f0 : (i === 25 ? 1 - f0 : 1);
         const bruto = 120000 * Math.pow(1.02, i) * frac;
         near(g, bruto, 0.01, `base de cotización del año ${i}`);
-        near(t, Math.min(bruto, tope * Math.pow(1.02, i) * frac) * 0.065, 0.01, `cuota del trabajador del año ${i}`);
+        // Lo que pasa del tope paga la cotización de solidaridad: 0,19 % el primer 10 %, 0,21 % hasta el 50 % y 0,24 % el resto.
+        const T = tope * Math.pow(1.02, i) * frac;
+        const solidaridad = T * 0.1 * 0.0019 + T * 0.4 * 0.0021 + (bruto - 1.5 * T) * 0.0024;
+        near(t, T * 0.065 + solidaridad, 0.01, `cuota del trabajador del año ${i}`);
       });
       assert(ss.log.length === 26, 'hay 26 años con nómina: ' + ss.log.length);
       resumen.push('cuota con tope prorrateado e indexado');

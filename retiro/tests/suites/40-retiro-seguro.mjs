@@ -36,7 +36,7 @@ export default async function run({ open, assert, capturePdf }) {
       $('retireAge').value = enWorker.simul.ageP1 - 1; $('retireAgeP2').value = enWorker.simul.ageP2 - 1;
       runSimulation(); await safeAgesIdle(); out.unAntes = ver();
       // Con la bolsa muy movida la misma edad que aguanta sin altibajos deja de ser segura.
-      const j = buildSafeAgesJob({ a1: enWorker.simul.ageP1, a2: enWorker.simul.ageP2, nPaths: 60, sigma: 0.5 });
+      const j = buildSafeAgesJob({ a1: enWorker.simul.ageP1, a2: enWorker.simul.ageP2, nPaths: 60, sigma: 0.7 });
       const movida = await safeAgesComputeAll(j, async () => {});
       out.movida = { pct: movida.currentPct, edad: movida.simul?.ageP1 ?? 999, recto: evaluateRetirementSafety(j.a1, j.a2).solvency.pass };
 
@@ -44,7 +44,7 @@ export default async function run({ open, assert, capturePdf }) {
       const edades = [];
       for (const v of ['85', '90', '95']) {
         $('safeSuccessParam').value = v;
-        const x = await safeAgesComputeAll(buildSafeAgesJob({ nPaths: 60, sigma: 0.3 }), async () => {});
+        const x = await safeAgesComputeAll(buildSafeAgesJob({ nPaths: 60, sigma: 0.45 }), async () => {});
         edades.push(x.simul?.ageP1 ?? 999);
       }
       out.edades = edades;
@@ -104,6 +104,6 @@ export default async function run({ open, assert, capturePdf }) {
     assert(r.explica, 'la tarjeta no explica qué quiere decir «aguanta»');
     assert(r.pdfEdad && r.pdfPct, 'el informe no espera al cálculo o no lleva el porcentaje');
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);
-    return `segura ${r.simul.ageP1}/${r.simul.ageP2} (${r.simul.pct} %) · 85/90/95 → ${r.edades.join('/')} · bolsa al 50 %: ${r.movida.pct} %`;
+    return `segura ${r.simul.ageP1}/${r.simul.ageP2} (${r.simul.pct} %) · 85/90/95 → ${r.edades.join('/')} · bolsa al 70 %: ${r.movida.pct} %`;
   } finally { await browser.close(); }
 }

@@ -585,7 +585,9 @@ export default async function run({ open, assert, near, capturePdf }) {
       near(r.r6, 0, 0.01, 'reducción con RN 19.747,50');
       near(r.r7, 0, 0.01, 'reducción con RN 25.000');
       near(r.ss, 34000 * 0.065, 0.01, 'cuota obrera con 34.000 € (6,35% + 0,15% de MEI)');
-      near(r.ssTope, 5101.20 * 12 * 0.065, 0.01, 'cuota obrera por encima de la base máxima');
+      // Por encima de la base máxima solo queda la cotización de solidaridad, por tramos (art. 19 bis LGSS).
+      const tope = 5101.20 * 12;
+      near(r.ssTope, tope * 0.065 + tope * 0.1 * 0.0019 + tope * 0.4 * 0.0021 + (100000 - tope * 1.5) * 0.0024, 0.01, 'cuota obrera por encima de la base máxima');
       near(r.pensionTope, 47034.40, 0.01, 'pensión máxima');
       near(r.base, 5101.20 * 12, 0.01, 'base máxima anual de cotización');
       notas.push('IRPF art. 20 y Seguridad Social a 2026');

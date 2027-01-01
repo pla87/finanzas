@@ -328,9 +328,9 @@ function inPage({ seedFrom, n, doRound, dump }) {
         break;
       }
     }
-    // 10. Sin compras nuevas, la deuda solo puede bajar (salvo préstamos sin cuota, que capitalizan,
+    // 10. Sin compras nuevas, la deuda solo puede bajar (salvo préstamos sin cuota o con una menor que el interés, que capitalizan,
     //     y salvo una compra de inmueble con hipoteca, que es deuda nueva legítima).
-    const capitalizing = liabilitiesData.some(l => l.noMonthlyPayment && l.interestRatePct > 0)
+    const capitalizing = liabilitiesData.some(l => l.interestRatePct > 0 && (l.noMonthlyPayment || (l.monthlyPayment > 0 && l.monthlyPayment < l.initialPrincipal * l.interestRatePct / 1200)))
       || realEstateEvents.some(ev => ev.type === 'buy');
     if (!capitalizing) {
       for (let x = 1; x < reports.length; x++) {

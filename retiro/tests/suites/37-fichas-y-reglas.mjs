@@ -12,10 +12,10 @@ export default async function ({ open, assert, near }) {
         { id: 'plan', category: 'pensions', owner: 'p1' }, { id: 'seg', category: 'pensionIns', owner: 'p1' }
       ];
       const st = { compPensionPct: 6, empPensionPct: 12, pensionPlanEnabled: true, planTargetAssetId: 'plan', targetAssetId: 'plan' };
-      out.reparto = splitRetirementSaving(st, 100000, 1, 150000, pens);
-      out.sinEmpresa = splitRetirementSaving({ ...st, compPensionPct: 0 }, 100000, 1, 150000, pens);
+      out.reparto = splitRetirementSaving(st, 100000, 1, 150000, pens, 1);
+      out.sinEmpresa = splitRetirementSaving({ ...st, compPensionPct: 0 }, 100000, 1, 150000, pens, 1);
       // Con poca aportación de la empresa y sueldo bajo, el empleado puede poner 2,5 veces más.
-      out.pequeno = splitRetirementSaving({ ...st, compPensionPct: 1, empPensionPct: 20 }, 30000, 1, 30000, pens);
+      out.pequeno = splitRetirementSaving({ ...st, compPensionPct: 1, empPensionPct: 20 }, 30000, 1, 30000, pens, 1);
 
       // Indemnización: 14 años, 40 días pactados. Exento lo que marca la ley (33 días), y 30 % de reducción.
       out.exenta = taxableSeverance(33 * 10 * 100, 100, 10, 2028);

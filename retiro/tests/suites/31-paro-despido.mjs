@@ -81,8 +81,9 @@ export default async function run({ open, assert, near }) {
     // ---- Cálculo independiente de la prestación ----
     const inf = r.inflacion, cap = r.tope;
     const base = (salHoy, i) => salHoy * Math.pow(1 + inf, i) / 12;      // sueldo mensual del año del despido (i = índice del año)
-    const al70 = (meses, sal, i) => meses * Math.min(cap * Math.pow(1 + inf, i), 0.70 * sal);
-    const al60 = (meses, sal, i) => meses * Math.min(cap * Math.pow(1 + inf, i), 0.60 * sal);
+    // Menos la cotización del trabajador, el 4,7 % de la base reguladora.
+    const al70 = (meses, sal, i) => meses * (Math.min(cap * Math.pow(1 + inf, i), 0.70 * sal) - 0.047 * sal);
+    const al60 = (meses, sal, i) => meses * (Math.min(cap * Math.pow(1 + inf, i), 0.60 * sal) - 0.047 * sal);
     const mes = (esc, year) => esc.filas.find(f => f.year === year);
     const y0 = r.escenarios.despidoYHueco.filas[0].year;
     const compara = (nombre, meses, euros) => {
@@ -109,7 +110,7 @@ export default async function run({ open, assert, near }) {
     {
       const b = base(60000, 3);
       assert(0.70 * b > cap * Math.pow(1 + inf, 3), 'el escenario del tope tiene que topar');
-      compara('tope', [0, 0, 0, 6, 12, 6], [0, 0, 0, 6 * cap * Math.pow(1 + inf, 3), 12 * cap * Math.pow(1 + inf, 4), 6 * cap * Math.pow(1 + inf, 5)]);
+      compara('tope', [0, 0, 0, 6, 12, 6], [0, 0, 0, al70(6, b, 3), al60(12, b, 4), al60(6, b, 5)]);
     }
     // 3. Despido seguido directamente de otra etapa: ni un euro de paro, el año se trabaja entero y
     //    la indemnización se cobra igual (33 días × 3 años de la etapa, con tope de 24 mensualidades).

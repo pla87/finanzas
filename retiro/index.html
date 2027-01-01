@@ -1694,7 +1694,7 @@
               <li>No se modela la plusvalía municipal.</li>
               <li><strong class="text-slate-100">Sin pareja, un activo «Conjunto (50/50)» cuenta el 50%</strong>: valor, alquiler, mantenimiento, hipoteca vinculada y compras o ventas programadas, en la proyección igual que en el punto de partida. La otra mitad es de alguien que no está en el plan. Una deuda sin inmueble vinculado no tiene titular y se cuenta entera.</li>
               <li>Los costes de transacción son fijos: 10% en la compra (ITP, notaría, registro) y 3% en la venta.</li>
-              <li>La amortización deducible del alquiler se calcula sobre el 30% del valor actual como proxy del valor de construcción, en vez de sobre el coste de adquisición.</li>
+              <li>La amortización deducible del alquiler se calcula sobre el 30% del valor actual como proxy del valor de construcción, en vez de sobre el coste de adquisición. Al vender el piso, lo deducido durante el plan se resta de su valor de adquisición, como manda el Reglamento del IRPF (art. 40). Lo amortizado antes de hoy no: si lleva años alquilado, réstalo tú del valor de compra de la ficha.</li>
               <li>El precio de la vivienda evoluciona a la tasa de revalorización inmobiliaria (vinculada al IPC salvo que la desvincules), sin ciclos ni diferencias por zona. El suelo (un solar, una finca) sigue a la inflación, no a la vivienda, y no paga mantenimiento ni da renta.</li>
               <li>Un inmueble alquilado renta lo que diga su ficha: el alquiler menos sus gastos. Los meses vacíos no se restan aparte: inclúyelos en el porcentaje de gastos. Si desmarcas «Estándar» en su revalorización, sigue la tuya y no la general.</li>
               <li><strong class="text-slate-100">Una hipoteca variable paga el euríbor de hoy más su diferencial, congelado durante toda la proyección</strong>, igual que en Balance: su cuota no cambia. Lo que pasaría si el euríbor sube lo mide el escenario «Subida del euríbor» de Robustez, que revisa la cuota cada año.</li>
@@ -1709,7 +1709,7 @@
               <li>Quien lleva más de 13 años sin cotizar al llegar a la edad legal solo conserva el derecho a la pensión si ha seguido inscrito como demandante de empleo o con un convenio especial. La herramienta supone que sí y lo avisa.</li>
               <li>No se aplican coeficientes reductores por jubilación anticipada ni se modela la jubilación parcial o la pensión de viudedad.</li>
               <li>El rescate de planes y seguros tributa como rendimiento del trabajo, encima de las demás rentas de ese año; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
-              <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC.</li>
+              <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC, menos la cotización del trabajador (4,7% de la base reguladora). Quien empieza el plan ya en paro lo cobra como si hubiera ganado 40.000 € al año.</li>
               <li>Los gastos se mantienen constantes en términos reales durante toda la vida, salvo los hijos (que dejan de contar al emanciparse) y los cuidados de mayores (que se activan a la edad que fijes).</li>
               <li>La educación se calcula con precios orientativos por etapa o, si lo eliges, con tu gasto anual: en ese caso es el mismo importe (más inflación) para cada hijo hasta los 23 años, sin encarecerse al llegar a la universidad.</li>
               <li>Un préstamo familiar sin pago mensual se debe entero hasta el mes en que digas que lo devuelves; ese año el dinero sale de tus ahorros. Sin fecha, no se devuelve nunca.</li>
@@ -1804,7 +1804,7 @@
             <input type="number" step="any" min="0" id="modalAssetPurchasePrice" class="w-full bg-brand-bg border border-brand-border rounded-lg p-2.5 text-white font-mono outline-none" placeholder="En blanco: 75% del valor">
           </div>
           <div id="reRentField">
-            <label class="block text-brand-textMuted mb-1">Alquiler Mensual (€)</label>
+            <label class="block text-brand-textMuted mb-1">Alquiler Mensual (<span id="modalAssetRentCur">€</span>)</label>
             <input type="number" step="any" min="0" id="modalAssetRent" class="w-full bg-brand-bg border border-brand-border rounded-lg p-2.5 text-white font-mono outline-none" oninput="syncAssetModalCoupling()">
           </div>
           <div id="reOpexField">
@@ -2926,11 +2926,14 @@ function populateReSellSelect(targetYear) {
 
       let basePrice = 0;
       let curVal = 0;
+      let compra = null, valorInicial = 0; // año de una compra del plan (en índice) y valor de partida
       let titular = null; // quién tributa la plusvalía (cada cónyuge en su declaración)
       const initAsset = assetsData.find(a => a.id === assetId);
       if (initAsset) {
         titular = initAsset;
         basePrice = realEstateAcquisitionCost(initAsset);
+        compra = initAsset.isPurchasedInSim ? initAsset.purchaseSimYear - START_YEAR : null;
+        valorInicial = initAsset.isPurchasedInSim ? Number(initAsset.purchasePrice) || 0 : toEUR(initAsset.value, initAsset.currency);
         // Se vende al cierre del año, como en la proyección. Una compra del plan crece desde que se compra.
         curVal = initAsset.isPurchasedInSim
           ? (Number(initAsset.purchasePrice) || 0) * Math.pow(1 + subida(initAsset), Math.max(0, yr - initAsset.purchaseSimYear))
@@ -2941,6 +2944,7 @@ function populateReSellSelect(targetYear) {
           titular = buyEv;
           const buyElapsed = Math.max(0, buyEv.year - START_YEAR);
           basePrice = buyEv.priceTodayEUR * Math.pow(1 + subida(buyEv), buyElapsed);
+          compra = buyElapsed; valorInicial = basePrice;
           curVal = buyEv.priceTodayEUR * Math.pow(1 + subida(buyEv), elapsed);
         }
       }
@@ -2958,7 +2962,9 @@ function populateReSellSelect(targetYear) {
 
       const buyExp = basePrice * (titular ? buyCostPct(titular) : RE_BUY_COST_PCT);
       const sellExp = curVal * RE_SELL_COST_PCT;
-      const gain = Math.max(0, curVal - basePrice - buyExp - sellExp);
+      // Y la amortización que el alquiler habrá deducido hasta entonces, como en la proyección.
+      const amort = titular ? amortizacionDeducida(titular, compra === null ? 0 : compra + 1, elapsed, getRemainingYearFraction(), (k) => valorInicial * parte * Math.pow(1 + subida(titular), k - (compra ?? 0))) : 0;
+      const gain = Math.max(0, curVal - Math.max(0, basePrice - amort) - buyExp - sellExp);
       // Cada titular tributa SU parte por su escala del ahorro (en un inmueble conjunto, la mitad cada
       // uno): una sola escala para toda la plusvalía la gravaba en tramos más altos de lo que paga
       // una pareja. La vista previa no ve el resto del ahorro del año (dividendos, intereses), que en
@@ -3305,10 +3311,10 @@ function deleteReEvent(id) {
             <div class="text-slate-400 pl-2">• Variación Colchón de Caja:</div>
             <div class="text-right ${d.diffCash >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d.diffCash >= 0 ? '+' : ''}${fmt(d.diffCash)}</div>
 
-            <div class="text-slate-400 pl-2">• Acciones Crecimiento (Aport. ${fmt(d.growthAdded)} | Rentab. ${masMenos(d.growthReval)}):</div>
+            <div class="text-slate-400 pl-2">• Acciones Crecimiento (Aport. ${fmt(d.growthAdded)}${d.growthWithdrawn > 0.5 ? ` | Venta ${fmtMenos(d.growthWithdrawn)}` : ''} | Rentab. ${masMenos(d.growthReval)}):</div>
             <div class="text-right ${d.diffGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d.diffGrowth >= 0 ? '+' : ''}${fmt(d.diffGrowth)}</div>
 
-            <div class="text-slate-400 pl-2">• Acciones Dividendo (Aport. ${fmt(d.divAdded)} | Rentab. ${masMenos(d.divReval)}):</div>
+            <div class="text-slate-400 pl-2">• Acciones Dividendo (Aport. ${fmt(d.divAdded)}${d.divWithdrawn > 0.5 ? ` | Venta ${fmtMenos(d.divWithdrawn)}` : ''} | Rentab. ${masMenos(d.divReval)}):</div>
             <div class="text-right ${d.diffDiv >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d.diffDiv >= 0 ? '+' : ''}${fmt(d.diffDiv)}</div>
 
             <div class="text-slate-400 pl-2">• Planes de Pensiones y Seguros (Aport. + Revalorización):</div>
@@ -3783,11 +3789,12 @@ let familyExpenses = {
     // empleo, el plan se llena primero -antes la empresa y luego el trabajador, hasta el tope legal- y
     // el resto va al seguro. Es la única cuenta: la usan los dos motores y la frase de la ficha.
     // `salary` es el sueldo de ese año (ya prorrateado) y `grossYear` el bruto anual con especie.
-    function splitRetirementSaving(stage, salary, yearFrac, grossYear, pensions) {
+    function splitRetirementSaving(stage, salary, yearFrac, grossYear, pensions, pId) {
       const company = salary * Math.max(0, Number(stage.compPensionPct) || 0) / 100;
       // El trabajador cambia sueldo por ahorro: como mucho el 30 % del salario (art. 26.1 ET).
       const worker = salary * Math.min(30, Math.max(0, Number(stage.empPensionPct) || 0)) / 100;
-      const isCat = (id, category) => !!id && pensions.some(a => a.id === id && a.category === category);
+      // Ni de la pareja: si el producto cambia de titular, la etapa vuelve a «Automático».
+      const isCat = (id, category) => !!id && pensions.some(a => a.id === id && a.category === category && a.owner !== (pId === 1 ? 'p2' : 'p1'));
       const planId = stage.pensionPlanEnabled && company > 0 && isCat(stage.planTargetAssetId, 'pensions') ? stage.planTargetAssetId : '';
       const cap = planId ? EMPLOYMENT_PLAN_CAP * yearFrac : 0;
       const companyPlan = Math.min(company, cap);
@@ -3883,8 +3890,12 @@ let familyExpenses = {
       const cap = PARO_MONTHLY_CAPS_TODAY[Math.min(2, hijos)] * infFactor;
       const monthsAt70 = Math.max(0, Math.min(6 - monthsConsumedBefore, monthsPaid));
       const monthsAt60 = Math.max(0, monthsPaid - monthsAt70);
-      return (Math.min(cap, lastMonthlySalary * 0.70) * monthsAt70)
-           + (Math.min(cap, lastMonthlySalary * 0.60) * monthsAt60);
+      // Cobrando el paro se sigue cotizando: la cuota del trabajador por contingencias comunes, el 4,70 % de la
+      // base reguladora entera (no de la prestación, que lleva tope), se descuenta de lo que se cobra (art. 273
+      // LGSS). No tributa, así que basta con devolver la prestación ya descontada.
+      const cuota = 0.047 * Math.min(lastMonthlySalary, BASE_MAX_COTIZACION_ANUAL * infFactor / 12);
+      return (Math.max(0, Math.min(cap, lastMonthlySalary * 0.70) - cuota) * monthsAt70)
+           + (Math.max(0, Math.min(cap, lastMonthlySalary * 0.60) - cuota) * monthsAt60);
     }
 
     // Coste de adquisición de un inmueble a efectos de la plusvalía. Si no se conoce el precio
@@ -3892,6 +3903,16 @@ let familyExpenses = {
     function realEstateAcquisitionCost(asset) {
       if (Number(asset.purchasePrice) > 0) return Number(asset.purchasePrice);
       return toEUR(asset.value, asset.currency) * 0.75;
+    }
+
+    // Lo que un piso alquilado ha deducido por amortización hasta el índice `hasta`, incluido: al venderlo se
+    // resta del valor de adquisición (art. 40 del Reglamento del IRPF), así que esa parte de la deducción se
+    // devuelve. `valorEn(k)` es el valor del inmueble al empezar el año k. Solo cuenta la deducida en el plan.
+    function amortizacionDeducida(re, desde, hasta, yearFrac0, valorEn) {
+      if (re.useType !== 'rented') return 0;
+      let s = 0;
+      for (let k = desde; k <= hasta; k++) s += valorEn(k) * 0.30 * 0.03 * (k === 0 ? yearFrac0 : 1);
+      return s;
     }
 
     // Edad hasta la que se exige el criterio de crecimiento real tras el retiro.
@@ -4367,7 +4388,8 @@ let familyExpenses = {
       const own = ownRatePct(re, 'cashReturnPct', 'cashReturnCoupled');
       const opexRate = Math.min(1, Math.max(0, (re.opexPct !== undefined ? Number(re.opexPct) || 0 : opexDefault * 100) / 100));
       if (re.useType === 'rented') {
-        const written = Number(re.monthlyRent) || 0;
+        // En la divisa del inmueble, como el valor y como la entiende Balance.
+        const written = toEUR(Number(re.monthlyRent) || 0, re.currency);
         const rentMonth = written > 0 ? written
           : own !== null ? (opexRate < 1 ? baseValue * Math.max(0, own) / 100 / (1 - opexRate) / 12 : 0)
           : baseValue * rentalYield / 12;
@@ -6163,7 +6185,9 @@ let capitalGainsTaxPaid = 0;
         const origCost = realEstateAcquisitionCost(asset);
         const buyExp = origCost * buyCostPct(asset);
         const sellExp = currentSaleVal * RE_SELL_COST_PCT;
-        const gain = Math.max(0, currentSaleVal - origCost - buyExp - sellExp);
+        const spreadBase = land ? inflationRate : propertyInflationRate;
+        const amort = amortizacionDeducida(asset, comprado ? fromIdx + 1 : 0, i, yearFrac0, (k) => startVal * (land ? landFactor : propFactor)(k - fromIdx, fromIdx) * propertySpread(asset, spreadBase, k - fromIdx));
+        const gain = Math.max(0, currentSaleVal - Math.max(0, origCost - amort) - buyExp - sellExp);
         const [gv1, gv2] = repartoPorTitular(asset, hasPartner, gain);
         ventaInmP1 += gv1; ventaInmP2 += gv2;
 
@@ -6243,7 +6267,7 @@ let capitalGainsTaxPaid = 0;
         const curSalBase = sal * mult, curRsus = rsus * mult, curBenefits = benefits * mult;
         const gross = curSalBase + curRsus + curBenefits;
         // Quién pone cuánto y adónde va: ver splitRetirementSaving.
-        const ahorro = splitRetirementSaving(currentStage, curSalBase, yearFrac, (sal + rsus + benefits) / yearFrac, evalIndividualPensions);
+        const ahorro = splitRetirementSaving(currentStage, curSalBase, yearFrac, (sal + rsus + benefits) / yearFrac, evalIndividualPensions, pId);
         const empContribution = ahorro.worker;
         const toPlan = ahorro.companyPlan + ahorro.workerPlan;
         const toIns = ahorro.companyIns + ahorro.workerIns;
@@ -7687,7 +7711,7 @@ const MC_WORKER_DATA = ['hasPartner', 'assetsData', 'liabilitiesData', 'careers'
   'childrenAges', 'realEstateEvents', 'chattelEvents', 'customYearlyRouting', 'exchangeRates', 'otherPensions'];
 const MC_WORKER_FUNCTIONS = () => [
   evaluateRetirementSafety, hijosParaElParo, minimoSobrante, ahorroDelAnio, partesPorTitular, loanPaidInYear, mesesQueQuedan, firstSimMonth, lastRetireAge,
-  repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost,
+  repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost, amortizacionDeducida,
   chattelLifeYears, chattelMaintPct, chattelNominalPrice, chattelBookValueAt, chattelMaintCostAt,
   chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, irpfDeRescates, buyCostPct,
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
@@ -9031,7 +9055,10 @@ if (loan.propertyLink) {
             const origCost = realEstateAcquisitionCost(asset) * saleSh;
             const buyExp = origCost * buyCostPct(asset);
             const sellExp = currentSaleVal * RE_SELL_COST_PCT;
-            const gain = Math.max(0, currentSaleVal - origCost - buyExp - sellExp);
+            const compradoEn = asset.purchaseSimYear !== undefined ? asset.purchaseSimYear - START_YEAR : null;
+            const valorInicial = (compradoEn !== null ? asset.purchasePrice : toEUR(asset.value, asset.currency)) * saleSh;
+            const amort = amortizacionDeducida(asset, compradoEn !== null ? compradoEn + 1 : 0, i, yearFrac0, (k) => valorInicial * Math.pow(1 + reCapGrowth, k - (compradoEn ?? 0)));
+            const gain = Math.max(0, currentSaleVal - Math.max(0, origCost - amort) - buyExp - sellExp);
             const [gv1, gv2] = repartoPorTitular(asset, hasPartner, gain);
             ventaInmP1 += gv1; ventaInmP2 += gv2;
 
@@ -9141,7 +9168,7 @@ if (isPostRetirement || !currentStage) {
             const gross = curSalBase + curRsus + curBenefits;
 
             // Quién pone cuánto y adónde va: ver splitRetirementSaving.
-            const ahorro = splitRetirementSaving(currentStage, curSalBase, yearFrac, (sal + rsus + benefits) / yearFrac, individualPensions);
+            const ahorro = splitRetirementSaving(currentStage, curSalBase, yearFrac, (sal + rsus + benefits) / yearFrac, individualPensions, pId);
             const empContribution = ahorro.worker;
             const toPlan = ahorro.companyPlan + ahorro.workerPlan;
             const toIns = ahorro.companyIns + ahorro.workerIns;
@@ -11681,7 +11708,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
     function savingDestinationHtml(pId, sIdx, st, { sel, lbl, upd, ownIns, ownPlans }) {
       const salary = Number(st.salary) || 0;
       const gross = salary + (Number(st.rsus) || 0) + (Number(st.benefits) || 0) + (Number(st.otherKind) || 0);
-      const s = splitRetirementSaving(st, salary, 1, gross, assetsData);
+      const s = splitRetirementSaving(st, salary, 1, gross, assetsData, Number(pId));
       if (!(s.company + s.worker > 0)) return '';
       const toPlan = s.companyPlan + s.workerPlan, toIns = s.companyIns + s.workerIns;
       const usePlan = s.company > 0 && !!st.pensionPlanEnabled;
@@ -12420,7 +12447,7 @@ function deleteAllAssets() {
       document.getElementById('boxAssetUseReturn').classList.toggle('hidden', !(isRE && draft.useType === 'habitual'));
 
       const cur = document.getElementById('modalAssetCurrency').value || 'EUR';
-      document.getElementById('modalAssetValueCur').innerText = cur === 'EUR' ? '€' : cur;
+      ['modalAssetValueCur', 'modalAssetRentCur'].forEach(id => { document.getElementById(id).innerText = cur === 'EUR' ? '€' : cur; });
       const eq = document.getElementById('modalAssetValueEur');
       eq.classList.toggle('hidden', cur === 'EUR');
       eq.innerText = cur === 'EUR' ? '' : `≈ ${fmt(toEUR(Math.max(0, numParam('modalAssetValue', 0)), cur))} al cambio de hoy`;
@@ -12428,7 +12455,7 @@ function deleteAllAssets() {
       const note = document.getElementById('modalAssetCashNote');
       let txt = '';
       if (byRent && draft.value > 0) {
-        const gross = draft.monthlyRent * 12, net = gross * (1 - draft.opexPct / 100);
+        const gross = toEUR(draft.monthlyRent, draft.currency) * 12, net = gross * (1 - draft.opexPct / 100);
         txt = `% efectivo calculado: ${fmt(gross)} de renta − ${fmt(gross - net)} de gastos = ${fmt(net)} al año, antes de impuestos e hipoteca.`;
       } else if (isRE && draft.useType !== 'rented' && !cashBox.checked) {
         txt = 'Positivo: ingreso anual del inmueble. Negativo: lo que cuesta mantenerlo; sustituye al mantenimiento estándar.';
@@ -12450,6 +12477,11 @@ function toggleAssetModalFields() {
       const ficha = document.getElementById('assetModal');
       if (ficha.dataset.cat !== cat && (cat === 'pensions' || cat === 'pensionIns')) {
         document.getElementById('modalAssetCapReturn').value = standardReturnPctFor(cat, 'capital');
+      }
+      // El efectivo que ya no se pregunta tampoco se hereda: pasar un fondo de dividendo a crecimiento le
+      // dejaba cobrando el 3 % sin que se viera. Solo al cambiar: el que traiga un fichero se respeta.
+      if (ficha.dataset.cat !== cat && cat !== 'real_estate' && !COUPLED_RATE_CATEGORIES.cash.includes(cat)) {
+        document.getElementById('modalAssetCashReturn').value = 0;
       }
       ficha.dataset.cat = cat;
 
@@ -12540,7 +12572,7 @@ let capitalReturnPct = numParam('modalAssetCapReturn', 0);
               if (!cashReturnCoupled && !(extra.monthlyRent > 0)) Object.assign(buyEvent.ownRates, { cashReturnPct, cashReturnCoupled: false });
               if (!capitalReturnCoupled) Object.assign(buyEvent.ownRates, { capitalReturnPct, capitalReturnCoupled: false });
               buyEvent.priceTodayEUR = deflator > 0 ? extra.purchasePrice / deflator : extra.purchasePrice;
-              buyEvent.rentTodayEUR = rentDeflator > 0 ? extra.monthlyRent / rentDeflator : extra.monthlyRent;
+              buyEvent.rentTodayEUR = toEUR(extra.monthlyRent, currency) / (rentDeflator > 0 ? rentDeflator : 1);
             }
           }
         }
@@ -12664,6 +12696,11 @@ function toggleDebtRateType(convert = true) {
   updateDebtModalCalc();
 }
 
+// Lo que determina la cuota de una deuda, tal como está escrito en la ficha.
+function huellaDeuda() {
+  return ['Subcategory', 'Principal', 'Rate', 'RateType', 'Months', 'Start', 'Currency'].map(k => document.getElementById('modalDebt' + k).value).join('|');
+}
+
 // Lo que hay en el formulario, con la forma que guarda el fichero y lee el motor.
 function readDebtModal() {
   const sub = document.getElementById('modalDebtSubcategory').value;
@@ -12687,6 +12724,11 @@ function readDebtModal() {
     monthlyPayment = cuota;
   } else if (sub === 'family_loans') {
     monthlyPayment = noMonthlyPayment ? 0 : cuota;
+  } else {
+    // Una hipoteca o un préstamo no enseñan la cuota, pero un fichero puede traer la suya: se conserva
+    // mientras no se toque nada de lo que la determina.
+    const f = document.getElementById('debtModal').dataset;
+    if (f.cuota && f.huella === huellaDeuda()) monthlyPayment = Number(f.cuota);
   }
   return {
     name: document.getElementById('modalDebtName').value,
@@ -12761,6 +12803,7 @@ function openAddDebtModal(forcedSubcategory) {
     mortgages: { P: 100000, n: 240, r: 2.3, pago: 0 }
   }[sub] || { P: 100000, n: 240, r: 2.3, pago: 0 };
   document.getElementById('modalDebtId').value = '';
+  document.getElementById('debtModal').dataset.cuota = '';
   document.getElementById('modalDebtName').value = '';
   document.getElementById('modalDebtSubcategory').value = sub;
   document.getElementById('modalDebtPropertyLink').value = '';
@@ -12805,6 +12848,8 @@ function editDebtModal(id) {
   document.getElementById('modalDebtNoPayment').checked = !!l.noMonthlyPayment;
   setMonthField('modalDebtRepay', l.repayDate || '');
   toggleDebtModalFields();
+  Object.assign(document.getElementById('debtModal').dataset, { cuota: Number(l.monthlyPayment) > 0 ? l.monthlyPayment : '', huella: huellaDeuda() });
+  updateDebtModalCalc();
   document.getElementById('debtModal').classList.remove('hidden');
   document.getElementById('debtModal').classList.add('flex');
 }
@@ -13519,6 +13564,8 @@ function applyStateObject(parsed) {
     const delFichero = {};
     Object.entries(parsed.exchangeRates).forEach(([k, v]) => { const n = Number(v); if (Number.isFinite(n) && n > 0) delFichero[k] = n; });
     exchangeRates = { ...exchangeRates, ...delFichero, EUR: 1.0 };
+    const rotulo = document.getElementById('fxStatus');
+    if (rotulo && Object.keys(delFichero).length) rotulo.innerText = 'Tipos de cambio del fichero cargado (al recargar la página, los de hoy)';
   }
 
   // Lo que no es de Retiro se conserva para reexportarlo (ver MACRO_KNOWN_KEYS).

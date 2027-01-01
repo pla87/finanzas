@@ -68,6 +68,7 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `46-pantalla-y-cambio-de-anio` | Detalle de la deuda tras amortizar, vista previa de venta, compras futuras en Activos y Pasivos, plan guardado el año anterior (edades, trabajo, decisiones y operaciones viejas) |
 | `47-rescates-y-jubilacion` | IRPF de rescatar planes y seguros, pensión de quien se jubila sin trabajo, edad FIRE con alquileres, gastos de una compra del plan al venderla, colchón en un año de caída, plan que cambia de año |
 | `48-sorteo-informe-y-desgloses` | Monte Carlo que se cancela al cambiar un dato, defensas sobre la misma base, compensación solo antes de la edad de medida, informe a fecha de hoy con el gasto del plan, año sin deuda, globos que suman |
+| `49-altas-y-divisas` | Lo que se escribe en las fichas llega tal cual: alquiler en la divisa del inmueble, fondo que cambia de dividendo a crecimiento, cuota de una hipoteca que venía en el fichero, seguro que cambia de titular. Y dos cuentas aparte: la venta de un piso alquilado con su amortización y el paro con su cotización |
 
 ## Dos detalles que conviene saber
 

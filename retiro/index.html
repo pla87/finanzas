@@ -767,9 +767,9 @@
     <th class="p-2.5 text-right tooltip-help" title="Prestaciones por desempleo (paro) y pensiones públicas.">Pensión / Paro ⓘ</th>
     <th id="cfThOtherPens" class="hidden p-2.5 text-right text-violet-300 tooltip-help" title="Pensiones y rentas periódicas que no son la de jubilación (orfandad, viudedad, incapacidad, alimentos, renta vitalicia...), en bruto. Se definen en la pestaña Empleos.">Otras pensiones ⓘ</th>
     <th class="p-2.5 text-right tooltip-help" title="Rentas brutas de alquiler cobradas menos OPEX directo.">Rentas Inm. (EBIT) ⓘ</th>
-	<th class="p-2.5 text-right text-emerald-400 font-semibold tooltip-help" title="Dividendos e intereses del año una vez descontado el IRPF de la base del ahorro (el bruto y la cuota están en el detalle de la celda).">Div. e Intereses (Neto) ⓘ</th>
-	<th class="p-2.5 text-right text-rose-400 tooltip-help" title="IRPF total del año: base general (trabajo, pensiones, alquileres y actividad) + base del ahorro (dividendos e intereses) + plusvalías por ventas. El desglose está en el detalle de la celda.">IRPF Total ⓘ</th>
-    <th class="p-2.5 text-right text-emerald-400 font-bold tooltip-help" title="Total de entradas líquidas operativas del año (sin contar liberaciones de colchón de caja previo).">Total Efectivo ⓘ</th>
+	<th class="p-2.5 text-right text-emerald-400 font-semibold tooltip-help" title="Dividendos e intereses del año antes de impuestos. Lo que pagan de IRPF está en la columna siguiente.">Div. e Intereses ⓘ</th>
+	<th class="p-2.5 text-right text-rose-400 tooltip-help" title="IRPF de las rentas del año: base general (trabajo, pensiones, alquileres y actividad) + base del ahorro (dividendos e intereses).&#10;El de vender acciones o inmuebles y el de rescatar planes se paga con lo que se vende, no con los ingresos: no está en esta cifra, sino en el detalle de la celda.">IRPF ⓘ</th>
+    <th class="p-2.5 text-right text-emerald-400 font-bold tooltip-help" title="Lo que entra limpio en el año: las columnas anteriores menos el IRPF. Con nómina se descuentan además la Seguridad Social, las acciones de la empresa y los beneficios que no se cobran en dinero, y las aportaciones al plan de empleo (en el detalle de la celda).&#10;No cuenta el colchón de caja que ya había.">Total Efectivo ⓘ</th>
     <th class="p-2.5 text-right text-rose-400 tooltip-help" title="Costes familiares, educación, mantenimiento y servicio de deudas.">Gastos + Deuda ⓘ</th>
     <th class="p-2.5 text-right font-bold tooltip-help" title="Resultado neto operativo del ejercicio (Total Efectivo - Gastos y Deuda).">Excedente Neto ⓘ</th>
     <th class="p-2.5 text-right text-sky-400 font-bold tooltip-help" title="Total neto disponible para invertir o asignar (Excedente Neto&#10;+ Exceso de colchón de caja liberado).">Disponible Invertir ⓘ</th>
@@ -1075,10 +1075,11 @@
         <h4 class="text-[13px] font-semibold text-brand-textMuted uppercase tracking-wider mb-2">Qué se sacude y qué no</h4>
         <ul class="text-[13px] text-brand-textMuted space-y-1.5 list-disc list-inside">
           <li>La crisis golpea la <b>cartera financiera</b> siempre, y los <b>inmuebles y alquileres</b> sólo en los escenarios que lo dicen (2008 y estanflación). Sueldos y tipos del efectivo siguen su trayectoria normal. La deuda no se toca nunca, y eso es a propósito: la hipoteca sigue entera mientras el piso vale menos.</li>
+          <li>Los <b>planes y seguros de jubilación</b> caen con la bolsa en la parte que tienen en acciones. Esa parte se deduce de la rentabilidad que les has puesto: si es la de la bolsa, van enteros; si es la de la renta fija, no se mueven; en medio, en proporción. Un seguro con el interés garantizado debería llevar la rentabilidad de la renta fija.</li>
           <li>Durante la caída se <b>sigue cobrando el dividendo</b>: lo que se hunde es el precio. Es lo que ocurre de verdad, los recortes de dividendo llegan tarde y son parciales.</li>
           <li>Estos escenarios son <b>deterministas</b>: una secuencia concreta de años, no una probabilidad. Dicen "si pasa esto, ocurre aquello", no "hay un X% de que salga bien".</li>
           <li>En esta pestaña <b>aguantar significa no quedarse sin dinero</b>. El patrimonio puede bajar, y mucho, sin que el plan falle.</li>
-          <li>En el sorteo de trayectorias son aleatorias la <b>renta variable</b>, la <b>vivienda</b> y el <b>oro</b>: la vivienda con un 6% de volatilidad anual, una correlación de 0,4 con la bolsa, y el alquiler siguiéndola un año después con la mitad de fuerza; el oro con un 15% y sacudidas propias, sin ir de la mano de la bolsa. La renta fija, también la ligada a inflación, no se sacude. La inflación tampoco: tiene su propio escenario, la estanflación, donde la renta fija ligada a inflación la sigue y el oro hace la mitad de lo que hizo en los años 70. Las sacudidas anuales se reparten según una t de Student de colas gruesas, recortada a ±4 desviaciones, porque sin recorte salían años de −96% que ninguna bolsa ha dado nunca.</li>
+          <li>En el sorteo de trayectorias son aleatorias la <b>renta variable</b> (también la que hay dentro de los planes), la <b>vivienda</b> y el <b>oro</b>: la vivienda con un 6% de volatilidad anual, una correlación de 0,4 con la bolsa, y el alquiler siguiéndola un año después con la mitad de fuerza; el oro con un 15% y sacudidas propias, sin ir de la mano de la bolsa. La renta fija, también la ligada a inflación, no se sacude. La inflación tampoco: tiene su propio escenario, la estanflación, donde la renta fija ligada a inflación la sigue y el oro hace la mitad de lo que hizo en los años 70. Las sacudidas anuales se reparten según una t de Student de colas gruesas, recortada a ±4 desviaciones, porque sin recorte salían años de −96% que ninguna bolsa ha dado nunca.</li>
           <li>Las defensas se valoran con <b>parámetros fijos y declarados</b>, no optimizados: recortar un 10% el gasto tras un año de bolsa peor del −10%, un colchón de 24 meses, de golpe o alcanzado el año del retiro, y un traspaso del 40% de las acciones a renta fija en los diez años previos. Sirven para comparar entre sí, no como recomendación.</li>
           <li>El <b>desapalancamiento progresivo</b> tiene dos versiones: un colchón de caja que crece hasta el retiro, y un traspaso en línea recta del 40% de las acciones a <b>renta fija</b> en los diez años previos, pagando la plusvalía de cada venta. La renta fija rinde el tipo de Parámetros sin sacudidas -no se modela el riesgo de precio de los bonos ante subidas de tipos-, así que la segunda defensa mide exactamente lo que cuesta cambiar rentabilidad por estabilidad, no el azar de otro activo.</li>
           <li>Un porcentaje de éxito <b>no es una probabilidad de la vida real</b>: es la proporción de trayectorias de este modelo, con estos supuestos, en las que el dinero llega. Sirve para comparar un plan con otro, no para prometer nada.</li>
@@ -1606,6 +1607,11 @@
 			</div>
           </div>
 
+          <label class="flex items-center gap-1.5 text-brand-textMuted font-semibold cursor-pointer tooltip-help" title="Marcado, los tramos y mínimos del IRPF, del patrimonio y de las grandes&#10;fortunas suben cada año con el IPC, como los sueldos y las rentas.&#10;Desmarcado se quedan en los de hoy, que es lo más prudente: con los&#10;años se paga cada vez más impuesto por la misma renta real.">
+            <input type="checkbox" id="taxesIndexedParam" checked class="w-4 h-4 rounded border-brand-border bg-brand-bg text-brand-accent" onchange="runSimulation()">
+            Los tramos de los impuestos suben con el IPC ⓘ
+          </label>
+
           <!-- Comunidades Autónomas completas abreviadas -->
           <div>
             <label class="block text-brand-textMuted mb-1 font-semibold">Comunidad Autónoma de Residencia</label>
@@ -1694,9 +1700,9 @@
           <div class="space-y-1.5">
             <strong class="text-brand-accent block text-[13px] font-bold uppercase tracking-wider">Fiscalidad</strong>
             <ul class="list-disc list-inside space-y-1.5 text-[13px] text-slate-300">
-              <li>Los tramos, umbrales y tipos impositivos se mantienen congelados a los valores actuales durante todo el horizonte (no se proyectan cambios legislativos).</li>
+              <li>Los tipos impositivos son los de hoy durante todo el horizonte (no se proyectan cambios legislativos). Los tramos, mínimos y umbrales suben con el IPC, salvo que lo desmarques en Parámetros.</li>
               <li>Cada miembro de la pareja declara por separado: no se simula la tributación conjunta. Cada uno aplica su mínimo personal (más alto desde los 65 y los 75) y la mitad del mínimo por los hijos menores de 25 que siguen en casa, con los importes estatales.</li>
-              <li>No se modela el Impuesto sobre el Patrimonio, relevante por encima de ~700.000 € de patrimonio neto por persona según la comunidad.</li>
+              <li>El Impuesto sobre el Patrimonio y el de Grandes Fortunas se calculan por persona al cierre de cada año y se pagan al siguiente, con el mínimo y la bonificación de tu comunidad y la escala estatal. Los inmuebles cuentan por lo que costaron con sus gastos (si su valor catastral es mayor, la ley manda ese, y aquí saldría de menos). Están exentos los planes de pensiones, los seguros de jubilación (se suponen de empresa) y 300.000 € de la vivienda habitual por persona. Se aplica el límite del 60% de la renta. El que corresponda al año pasado no se cuenta.</li>
               <li>La indemnización por despido está exenta hasta lo que marca la ley (33 días por año trabajado, 45 los anteriores a febrero de 2012), con un máximo de 180.000 €. El resto tributa como sueldo, con una reducción del 30 % si llevabas más de dos años en la empresa.</li>
               <li>El ahorro para la jubilación de cada empleo se reparte así: si marcas el plan de empleo, los primeros 8.500 € al año van al plan (primero lo que pone la empresa y luego lo que pone el empleado, hasta el máximo que le deja la ley según lo que aporte ella) y el resto, al seguro de jubilación. Son límites distintos: en el seguro caben hasta 100.000 € al año entre empresa y empleado sin tributar, y solo el exceso cuenta como sueldo.</li>
               <li>Se asume que el seguro de jubilación de empresa es un instrumento de previsión social empresarial, así que lo que aporta el empleado no tributa al aportarlo y todo tributa como sueldo al cobrarlo.</li>
@@ -1711,6 +1717,7 @@
               <li>La reducción del IRPF por alquiler de vivienda es un porcentaje fijo que fijas tú (50% de fábrica) y vale para todos los pisos. No modela los tramos, que dependen de la fecha del contrato, de la renta, de la zona y de la edad del inquilino: para los contratos firmados desde el 1 de diciembre de 2026 (Real Decreto-ley 29/2026) va del 50% al 100% si no eres gran tenedor, y los firmados entre el 26 de mayo de 2023 y esa fecha siguen con el 50% general y los tramos del 60%, 70% y 90%.</li>
               <li><strong class="text-slate-100">No se aplica la exención por venta de la vivienda habitual</strong> (reinversión, mayores de 65 años): toda venta tributa por su plusvalía.</li>
               <li>No se modela la plusvalía municipal.</li>
+              <li>Los pisos vacíos y las segundas residencias no imputan renta: la ley suma a tu base entre el 1,1% y el 2% de su valor catastral, que aquí no se pide. Los solares sin edificar no imputan nada.</li>
               <li><strong class="text-slate-100">Sin pareja, un activo «Conjunto (50/50)» cuenta el 50%</strong>: valor, alquiler, mantenimiento, hipoteca vinculada y compras o ventas programadas, en la proyección igual que en el punto de partida. La otra mitad es de alguien que no está en el plan. Una deuda sin inmueble vinculado no tiene titular y se cuenta entera.</li>
               <li>Los costes de transacción son fijos: 10% en la compra (ITP, notaría, registro) y 3% en la venta.</li>
               <li>La amortización deducible del alquiler es el 3% anual del coste de adquisición con sus gastos, suponiendo que la construcción es el 30% de ese coste (el resto es suelo, que no se amortiza), hasta agotar lo que costó. Al vender el piso, lo deducido durante el plan se resta de su valor de adquisición, como manda el Reglamento del IRPF (art. 40). Lo amortizado antes de hoy no: si lleva años alquilado, réstalo tú del valor de compra de la ficha.</li>
@@ -2990,7 +2997,8 @@ function populateReSellSelect(targetYear) {
       // una pareja. La vista previa no ve el resto del ahorro del año (dividendos, intereses), que en
       // la proyección sí se apila con la plusvalía: es una estimación, no la cuota definitiva.
       const [gain1, gain2] = repartoPorTitular(titular, hasPartner, gain);
-      const tax = calculateSavingsTax(gain1) + calculateSavingsTax(gain2);
+      const incFiscal = incFiscalDe(readSimParams(), elapsed);
+      const tax = calculateSavingsTax(gain1, 0, incFiscal) + calculateSavingsTax(gain2, 0, incFiscal);
       const net = curVal - sellExp - mortBal - tax; // puede salir negativo: hay que poner dinero
 
       document.getElementById('lblSellValEst').innerText = fmt(curVal);
@@ -3288,6 +3296,11 @@ function deleteReEvent(id) {
 
             <div class="text-slate-300">(-) Aportación Plan Pensiones Individual:</div>
             <div class="text-right text-rose-400">${fmtMenos(d.ppContrib)}</div>
+
+            ${d.wealthTax > 0.5 ? `
+              <div class="text-slate-300" data-rep="patrimonio">(-) Impuesto sobre el patrimonio y grandes fortunas:</div>
+              <div class="text-right text-rose-400">${fmtMenos(d.wealthTax)}</div>
+            ` : ''}
 
             <div class="text-white font-bold border-t border-brand-border/60 pt-1">(=) Total Salidas y Compromisos:</div>
             <div class="text-right text-rose-400 font-bold border-t border-brand-border/60 pt-1">${fmtMenos(d.totalOutflows)}</div>
@@ -3771,7 +3784,8 @@ let familyExpenses = {
     // El salario que cuenta es todo: sueldo, acciones y especie. Lo que pase de ahí, si la relación duró
     // más de dos años, se reduce un 30 % sobre 300.000 € como mucho, y esa cifra baja a partir de 700.000 €
     // (art. 18.2). Antes el exceso tributaba entero y los días pactados de más se daban por exentos.
-    function taxableSeverance(amount, dailyPay, tenure, layoffYear) {
+    function taxableSeverance(amount, dailyPay, tenure, layoffYear, inc = 1) {
+      if (inc !== 1) return inc * taxableSeverance(amount / inc, dailyPay / inc, tenure, layoffYear);
       const before2012 = Math.max(0, tenure - (layoffYear + 0.5 - 2012.12));
       const days45 = before2012 * 45;
       const legalDays = days45 > 720 ? Math.min(1260, days45) : Math.min(720, days45 + (tenure - before2012) * 33);
@@ -3839,6 +3853,14 @@ let familyExpenses = {
     // entero si el titular tenía ya cualquier otra posición apuntada: con la empresa en un plan elegido
     // y el seguro en automático, la aportación del trabajador salía de la nómina y no llegaba a ninguna
     // parte.
+    // Qué parte de un plan o seguro de jubilación está en bolsa. No se pregunta: se deduce de lo que se espera que
+    // rinda. Uno que da lo que la bolsa es bolsa entera; uno que da lo que la renta fija, renta fija; en medio, la mezcla.
+    function parteEnBolsa(ratePct, stockRate, bondRate) {
+      const r = (Number(ratePct) || 0) / 100;
+      if (!(stockRate > bondRate)) return r >= stockRate && r > 0 ? 1 : 0;
+      return Math.min(1, Math.max(0, (r - bondRate) / (stockRate - bondRate)));
+    }
+
     function spreadPensionContributions(pensions, byAssetId, addedP1, addedP2) {
       const out = { ...byAssetId };
       [['p1', addedP1], ['p2', addedP2]].forEach(([owner, amount]) => {
@@ -4012,6 +4034,7 @@ let familyExpenses = {
         surplusDest: document.getElementById('surplusDest')?.value || 'divStocks',
         deficitDest: document.getElementById('deficitDest')?.value || 'divStocks',
         ccaa: document.getElementById('selCCAAParam')?.value || 'madrid',
+        taxesIndexed: document.getElementById('taxesIndexedParam')?.checked !== false,
         childrenEmancipationAge,
         // numParam y no `parseFloat(x) ?? defecto`: un campo vacío da NaN, no null, así que el
         // `??` nunca saltaba y toda la proyección salía NaN (y el autoguardado lo escribía).
@@ -4158,17 +4181,26 @@ let familyExpenses = {
     // Base del ahorro del año, por titular, sobre la que se apilan las plusvalías de vender fondos. Cada uno
     // presenta su declaración, así que la ganancia de un fondo conjunto va a medias; `partes` dice qué parte de
     // cada cartera es del primero, y `restos`, el mínimo personal que no cupo en su base general.
-    function ahorroDelAnio(yearFrac, flujos, puntuales, restos, partes) {
+    function ahorroDelAnio(yearFrac, flujos, puntuales, restos, partes, inc = 1) {
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
-      return { base: flujos.map((f, n) => f * k + puntuales[n]), restos, partes };
+      return { base: flujos.map((f, n) => f * k + puntuales[n]), restos, partes, inc };
     }
     // Parte del primer titular en cada cartera. Sin pareja, todo es suyo.
     function partesPorTitular(activos) {
       const partes = {};
-      for (const c of ['divStocks', 'stocks', 'bonds', 'tips', 'gold']) {
+      for (const c of ['cash', 'divStocks', 'stocks', 'bonds', 'tips', 'gold']) {
         partes[c] = hasPartner ? shareByOwner(activos.filter(a => a.category === c).map(a => ({ owner: a.owner, value: toEUR(a.value, a.currency) })))[0] : 1;
       }
       return partes;
+    }
+
+    // Lo que entra en una cartera cambia de quién es: el excedente del año sale de los dos sueldos y va a medias, y
+    // las acciones de la empresa son de quien las cobra. Con el reparto de hoy fijo para siempre, una cartera que
+    // empezó con 5.000 € de uno cargaba sobre él los dividendos y plusvalías de todo lo ahorrado después entre dos.
+    function entraEnCartera(partes, cartera, antes, entra, del1) {
+      if (!hasPartner || !(entra > 0)) return;
+      const habia = Math.max(0, antes);
+      partes[cartera] = (partes[cartera] * habia + del1) / (habia + entra);
     }
 
     // Impuesto incremental de una plusvalía que se apila sobre el resto de la base del ahorro del
@@ -4176,7 +4208,7 @@ let familyExpenses = {
     // ahorroDelAnio(), o un número si basta con una sola base.
     function savingsTaxOnGain(gain, ahorro, src) {
       if (gain <= 0) return 0;
-      const sube = (base, extra, resto = 0) => extra > 0 ? Math.max(0, calculateSavingsTax(base + extra, resto) - calculateSavingsTax(base, resto)) : 0;
+      const sube = (base, extra, resto = 0) => extra > 0 ? Math.max(0, calculateSavingsTax(base + extra, resto, ahorro?.inc) - calculateSavingsTax(base, resto, ahorro?.inc)) : 0;
       if (!ahorro || !ahorro.base) return sube(Math.max(0, ahorro || 0), gain);
       const p = ahorro.partes[src] ?? 1;
       return sube(ahorro.base[0], gain * p, ahorro.restos[0]) + sube(ahorro.base[1], gain * (1 - p), ahorro.restos[1]);
@@ -4558,7 +4590,13 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     //   vayan a un único cliente (o ser TRADE) y que el 70 % de los ingresos lleven retención, y el
     //   modelo no sabe cuántos clientes tiene el autónomo. Es la versión prudente: tributa más.
     //   Fuentes abiertas: BOE-A-2006-20764 (art. 32) y BOE-A-2007-6820 (art. 30.2.2.ª RIRPF).
-    function getGeneralBaseBreakdown(workIncome, otherGeneralIncome = 0, reductions = 0, otherNonWorkIncome = 0, activityIncome = 0) {
+    function getGeneralBaseBreakdown(workIncome, otherGeneralIncome = 0, reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, inc = 1) {
+      // `inc`: cuánto han subido los tramos y umbrales desde hoy (ver incFiscalDe). Se hace la cuenta en euros
+      // de hoy y se devuelve en los del año.
+      if (inc !== 1) {
+        const b = getGeneralBaseBreakdown(workIncome / inc, otherGeneralIncome / inc, reductions / inc, otherNonWorkIncome / inc, activityIncome / inc);
+        return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v * inc]));
+      }
       const work = Math.max(0, Number(workIncome) || 0);
       const activity = Math.max(0, Number(activityIncome) || 0);
       const other = Math.max(0, Number(otherGeneralIncome) || 0);
@@ -4618,7 +4656,9 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       return { work, other, activity, reductions: red, deductibleExpenses, workReduction, activityExpenses, activityReduction, activityNet, base, workPart: Math.max(0, netWorkIncome - workReduction) + (activityNet - activityReduction) };
     }
 
-    function calculateIRPFTax(workIncome, otherGeneralIncome = 0, ccaa = 'madrid', reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, minimo = MINIMO_PERSONAL) {
+    function calculateIRPFTax(workIncome, otherGeneralIncome = 0, ccaa = 'madrid', reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, minimo = MINIMO_PERSONAL, inc = 1) {
+      // `minimo` llega ya en euros del año; lo demás, como en getGeneralBaseBreakdown.
+      if (inc !== 1) return inc * calculateIRPFTax(workIncome / inc, otherGeneralIncome / inc, ccaa, reductions / inc, otherNonWorkIncome / inc, activityIncome / inc, minimo / inc);
       const { base, workPart } = getGeneralBaseBreakdown(workIncome, otherGeneralIncome, reductions, otherNonWorkIncome, activityIncome);
       if (base <= 0) return 0;
 
@@ -4723,7 +4763,8 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
 
     // `resto` es la parte del mínimo personal que no cupo en la base general: va a la del ahorro, a tipo cero
     // y desde el primer euro (art. 56.2 LIRPF). Es el caso de quien vive de dividendos sin sueldo ni pensión.
-    function calculateSavingsTax(taxableBase, resto = 0) {
+    function calculateSavingsTax(taxableBase, resto = 0, inc = 1) {
+      if (inc !== 1) return inc * calculateSavingsTax(taxableBase / inc, resto / inc);
       const val = Number(taxableBase) || 0;
       if (val <= 0) return 0;
       if (resto > 0) return calculateSavingsTax(val) - calculateSavingsTax(Math.min(val, resto));
@@ -4751,11 +4792,58 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     // pareja, los de los hijos van a medias (art. 61.1.ª). Sin contarlos, una familia con dos hijos pagaba cada
     // año de más el tipo de sus primeros tramos sobre 5.100 €. Las comunidades que suben estos importes en su
     // tramo no están modeladas. Devuelve [P1, P2].
-    function minimoDelHogar(i, edad1, edad2, emancipacion) {
+    function minimoDelHogar(i, edad1, edad2, emancipacion, inc = 1) {
       const propio = (edad) => MINIMO_PERSONAL + (edad >= 65 ? 1150 : 0) + (edad >= 75 ? 1400 : 0);
       const hijos = childrenAges.map(e => Number(e) + i).filter(e => e < Math.min(25, emancipacion)).sort((a, b) => b - a)
         .reduce((s, e, n) => s + [2400, 2700, 4000, 4500][Math.min(n, 3)] + (e < 3 ? 2800 : 0), 0);
-      return hasPartner ? [propio(edad1) + hijos / 2, propio(edad2) + hijos / 2] : [propio(edad1) + hijos, 0];
+      return (hasPartner ? [propio(edad1) + hijos / 2, propio(edad2) + hijos / 2] : [propio(edad1) + hijos, 0]).map(v => v * inc);
+    }
+
+    // Cuánto suben los tramos, mínimos y umbrales de los impuestos hasta el año `i`. Nadie los ha actualizado con
+    // regularidad, pero dejarlos en euros de hoy durante sesenta años, con sueldos y rentas creciendo, hace que
+    // un sueldo medio acabe pagando como uno alto. Se puede desmarcar en Parámetros.
+    function incFiscalDe(P, i) { return P.taxesIndexed ? Math.pow(1 + P.inflation, i) : 1; }
+
+    // Impuesto sobre el Patrimonio (Ley 19/1991) y de Solidaridad de las Grandes Fortunas (Ley 38/2022, art. 3), por
+    // persona y a 31 de diciembre; se paga al año siguiente. Mismas cifras que Balance (lib/wealthTax.js): mínimo
+    // y bonificación de cada comunidad, escala estatal para todas, y el de solidaridad como suelo, que no se
+    // bonifica. Cantabria y La Rioja no cobran el autonómico mientras exista el estatal. Navarra y País Vasco
+    // tienen el suyo: se aproximan con el estatal.
+    //  - Inmuebles: por lo que costaron con sus gastos, no por el mercado (art. 10). Si el valor catastral es mayor
+    //    manda ese, pero no se pregunta.
+    //  - Vivienda habitual: 300.000 € exentos por persona, y su hipoteca se resta solo en la parte no exenta (art. 25).
+    //  - Planes de pensiones y seguros colectivos de empresa: exentos (art. 4.Cinco). Por eso no llegan aquí.
+    //  - Límite: con el IRPF no puede pasar del 60 % de la renta, pero se paga al menos el 20 % de la cuota.
+    // `o`: { saldos, partes, inmuebles: [{owner, valor, habitual}], deudas: [{owner, saldo, habitual}],
+    //        rentas: [{base, cuota}], ccaa, inc }. Devuelve [P1, P2].
+    function impuestoPatrimonio(o) {
+      const escala = (base, tramos) => {
+        let cuota = 0, desde = 0;
+        for (const [hasta, tipo] of tramos) { if (base <= desde) break; cuota += (Math.min(base, hasta) - desde) * tipo; desde = hasta; }
+        return cuota;
+      };
+      const PATRIMONIO = [[167129.45, 0.002], [334252.88, 0.003], [668499.75, 0.005], [1336999.51, 0.009], [2673999.01, 0.013], [5347998.03, 0.017], [10695996.06, 0.021], [Infinity, 0.035]];
+      const SOLIDARIDAD = [[3000000, 0], [5347998.03, 0.017], [10695996.06, 0.021], [Infinity, 0.035]];
+      const [exento, bonificado] = { madrid: [700000, 1], andalucia: [700000, 1], murcia: [700000, 1], extremadura: [500000, 1], cantabria: [700000, 1],
+        rioja: [700000, 1], catalunya: [500000, 0], valencia: [2000000, 0], baleares: [3000000, 0] }[o.ccaa] || [700000, 0];
+      const neto = [0, 0], casa = [0, 0], deudaCasa = [0, 0];
+      const suma = (lista, v, owner) => { const [a, b] = repartoPorTitular({ owner }, hasPartner, v); lista[0] += a; lista[1] += b; };
+      Object.entries(o.saldos).forEach(([c, v]) => { const p = hasPartner ? (o.partes[c] ?? 0.5) : 1; neto[0] += v * p; neto[1] += v * (1 - p); });
+      o.inmuebles.forEach(x => { suma(neto, x.valor, x.owner); if (x.habitual) suma(casa, x.valor, x.owner); });
+      o.deudas.forEach(x => { suma(neto, -x.saldo, x.owner); if (x.habitual) suma(deudaCasa, x.saldo, x.owner); });
+      return [0, 1].map(n => {
+        const casaExenta = Math.min(casa[n], 300000 * o.inc);
+        const noDeducible = casa[n] > 0 ? Math.min(deudaCasa[n], casa[n]) * casaExenta / casa[n] : 0;
+        const computable = Math.max(0, neto[n] - casaExenta + noDeducible) / o.inc;
+        const cuota = o.inc * Math.max(escala(Math.max(0, computable - exento), PATRIMONIO) * (1 - bonificado), escala(Math.max(0, computable - 700000), SOLIDARIDAD));
+        const exceso = Math.max(0, cuota + o.rentas[n].cuota - 0.6 * o.rentas[n].base);
+        return Math.max(cuota * 0.2, cuota - exceso);
+      });
+    }
+    // Lo que el límite del 60 % mira de la renta de una persona: base general más la del ahorro, sin las ganancias
+    // de vender lo que se tenía hace más de un año, y el IRPF de todo ello. El primer año, pasado a año entero.
+    function rentaDelLimite(yearFrac, p, ahorro, cuota) {
+      return { cuota: cuota / yearFrac, base: getGeneralBaseBreakdown(p.work + p.lumpWork, p.rental, p.red, p.otras, p.activity, p.inc).base / yearFrac + ahorro / yearFrac };
     }
 
     // ---- El año truncado ------------------------------------------------------------------------
@@ -4772,13 +4860,13 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     // retiro con medio sueldo y media pensión, el del fin de una etapa): ahí la persona presenta de
     // verdad la declaración de ESE año con su renta real y con los mínimos enteros, y es correcto
     // que paguen menos impuesto por pasar menos meses cobrando.
-    // p = { work, activity, rental, red, otras (flujos), lumpWork, lumpOtras (puntuales), minimo }
+    // p = { work, activity, rental, red, otras (flujos), lumpWork, lumpOtras (puntuales), minimo, inc }
     function irpfAnioFraccionado(yearFrac, p, ccaa) {
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
       const lumpWork = p.lumpWork || 0, lumpOtras = p.lumpOtras || 0;
       const calc = (conPuntuales) => calculateIRPFTax(
         Math.max(0, (p.work || 0) * k + (conPuntuales ? lumpWork : 0)), (p.rental || 0) * k, ccaa,
-        (p.red || 0) * k, (p.otras || 0) * k + (conPuntuales ? lumpOtras : 0), (p.activity || 0) * k, p.minimo);
+        (p.red || 0) * k, (p.otras || 0) * k + (conPuntuales ? lumpOtras : 0), (p.activity || 0) * k, p.minimo, p.inc);
       if (k === 1) return calc(true);
       const flujos = calc(false);
       return yearFrac * flujos + ((lumpWork > 0 || lumpOtras > 0) ? Math.max(0, calc(true) - flujos) : 0);
@@ -4790,15 +4878,15 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       if (ccaa === 'pais_vasco' || ccaa === 'navarra') return 0;
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
       return Math.max(0, (p.minimo ?? MINIMO_PERSONAL) - getGeneralBaseBreakdown((p.work || 0) * k + (p.lumpWork || 0), (p.rental || 0) * k,
-        (p.red || 0) * k, (p.otras || 0) * k + (p.lumpOtras || 0), (p.activity || 0) * k).base);
+        (p.red || 0) * k, (p.otras || 0) * k + (p.lumpOtras || 0), (p.activity || 0) * k, p.inc).base);
     }
 
     // Lo mismo para la base del ahorro (dividendos e intereses = flujo; ganancias de ventas = puntual).
-    function ahorroAnioFraccionado(yearFrac, flujo, puntual = 0, resto = 0) {
+    function ahorroAnioFraccionado(yearFrac, flujo, puntual = 0, resto = 0, inc = 1) {
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
-      if (k === 1) return calculateSavingsTax(flujo + puntual, resto);
-      const anual = calculateSavingsTax(flujo * k, resto);
-      return yearFrac * anual + (puntual > 0 ? Math.max(0, calculateSavingsTax(flujo * k + puntual, resto) - anual) : 0);
+      if (k === 1) return calculateSavingsTax(flujo + puntual, resto, inc);
+      const anual = calculateSavingsTax(flujo * k, resto, inc);
+      return yearFrac * anual + (puntual > 0 ? Math.max(0, calculateSavingsTax(flujo * k + puntual, resto, inc) - anual) : 0);
     }
 
     // Reparte el alquiler neto entre los dos cónyuges según el TITULAR de cada inmueble. Cada uno
@@ -5481,7 +5569,7 @@ function handleUseTypeChange(byUser = false) {
           const indemnizacion = Math.min(anual * (dias <= 20 ? 1 : 2), dias * seg.tenure * (anual / 365));
           r.isSev = true;
           r.sevAmount += indemnizacion;
-          r.sevTaxed += taxableSeverance(indemnizacion, brutoAnual / 365, seg.tenure, START_YEAR + o.i);
+          r.sevTaxed += taxableSeverance(indemnizacion, brutoAnual / 365, seg.tenure, START_YEAR + o.i, o.incFiscal);
         }
       }
       return r;
@@ -6033,22 +6121,9 @@ let nonMortgageInit = 0, mortgageInit = 0;
   let cPensions = evalIndividualPensions.filter(p => p.category === 'pensions').reduce((s, p) => s + p.balance, 0);
   let cPensionIns = evalIndividualPensions.filter(p => p.category === 'pensionIns').reduce((s, p) => s + p.balance, 0);
 
-  let divByOwnerEval = { p1: 0, p2: 0 };
-  evalAssets.filter(a => a.category === 'divStocks').forEach(a => {
-    const val = toEUR(a.value, a.currency);
-    if (a.owner === 'p1') divByOwnerEval.p1 += val;
-    else if (a.owner === 'p2') divByOwnerEval.p2 += val;
-    else {
-      divByOwnerEval.p1 += val / 2;
-      divByOwnerEval.p2 += val / 2;
-    }
-  });
   // Titular de la caja: de él son los intereses (conjunta, mitad y mitad).
   const partesCarteras = partesPorTitular(evalAssets);
   const p1CashShareEval = shareByOwner(evalAssets.filter(a => a.category === 'cash').map(a => ({ owner: a.owner, value: toEUR(a.value, a.currency) })))[0];
-  const totalDivValEval = divByOwnerEval.p1 + divByOwnerEval.p2;
-  const p1DivShareEval = totalDivValEval > 0 ? divByOwnerEval.p1 / totalDivValEval : 0.5;
-  const p2DivShareEval = totalDivValEval > 0 ? divByOwnerEval.p2 / totalDivValEval : 0.5;
 
   // Lotes FIFO: uno por posición inicial, con su coste de adquisición.
   const buildInitialLots = (category) => activeAssets
@@ -6116,12 +6191,16 @@ let nonMortgageInit = 0, mortgageInit = 0;
   // este escenario de retiro no cabe, la compra no ocurre y no lastra el balance.
   const executedChattelsEval = [];
 
+  // Impuesto sobre el patrimonio del cierre anterior: se paga este año. El del cierre pasado no se cuenta.
+  let patrimonioPorPagar = 0;
   for (let i = 0; i < totalSimulationYears; i++) {
     const yr = yearRates[i];
     const yearFrac = (i === 0) ? yearFrac0 : 1.0;
     const ageP1 = p1CurrentAge + i;
     const ageP2 = p2CurrentAge + i;
     const currentSimYear = START_YEAR + i;
+    // Con el IPC de cada año: en la estanflación los tramos suben lo que suban los precios.
+    const incFiscal = P.taxesIndexed ? infIndex[i] : 1;
 
 let capitalGainsTaxPaid = 0;
     const startGrowthVal = cGrowth;
@@ -6325,7 +6404,7 @@ let capitalGainsTaxPaid = 0;
     let yearlyStageContributionsEval = {};
 
     const getLaborSim = (pId, pAge, rAge) => {
-      const r = laborYear(career[pId], careers[pId], { pId, i, yearFrac0, retireIdx: i + rAge - pAge, age: pAge, legalAge, inflation: inflationRate,
+      const r = laborYear(career[pId], careers[pId], { pId, i, yearFrac0, retireIdx: i + rAge - pAge, age: pAge, legalAge, inflation: inflationRate, incFiscal,
         infParo: infIndex[i], hijos: hijosParaElParo(i, childrenEmancipationAge), pensions: evalIndividualPensions });
       Object.entries(r.savings).forEach(([id, v]) => { yearlyStageContributionsEval[id] = (yearlyStageContributionsEval[id] || 0) + v; });
       if (pId === 1) p1PensionInsAddedThisYear += r.looseSavings; else p2PensionInsAddedThisYear += r.looseSavings;
@@ -6405,8 +6484,8 @@ let capitalGainsTaxPaid = 0;
     });
 
     const grossDivFund = cDiv * yr.divYield * yearFrac;
-    grossSavingsP1 += hasPartner ? (grossDivFund * p1DivShareEval) : grossDivFund;
-    grossSavingsP2 += hasPartner ? (grossDivFund * p2DivShareEval) : 0;
+    grossSavingsP1 += hasPartner ? (grossDivFund * partesCarteras.divStocks) : grossDivFund;
+    grossSavingsP2 += hasPartner ? (grossDivFund * (1 - partesCarteras.divStocks)) : 0;
 
     // Los intereses son de quien tiene la caja (titular de cada cuenta; conjunta 50/50), no 50/50 siempre.
     const grossCashYield = Math.max(0, cCash) * yr.cashYield * yearFrac;
@@ -6421,13 +6500,13 @@ let capitalGainsTaxPaid = 0;
     const workFlow2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionP2 + otherPen.taxP2);
     const activity1 = res1.activityIncome || 0, activity2 = res2.activityIncome || 0;
 
-    const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge);
-    const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1 };
-    const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2 };
+    const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge, incFiscal);
+    const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1, inc: incFiscal };
+    const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2, inc: incFiscal };
     const resto1 = minimoSobrante(yearFrac, parts1, ccaa), resto2 = hasPartner ? minimoSobrante(yearFrac, parts2, ccaa) : 0;
 
     // Año truncado (ver irpfAnioFraccionado): el impuesto del ahorro se calcula sobre la renta anualizada.
-    const savingsTaxTotal = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1) + (hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2) : 0);
+    const savingsTaxTotal = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal) + (hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal) : 0);
     const totalNetDivAndInterests = (grossSavingsP1 + grossSavingsP2) - savingsTaxTotal;
 
     // Impuesto de la venta de inmuebles: la ganancia (cada mitad, en un conjunto) se apila sobre la base
@@ -6437,8 +6516,8 @@ let capitalGainsTaxPaid = 0;
       let acum1 = 0, acum2 = 0;
       ventasPend.forEach(v => {
         const n1 = acum1 + v.g1, n2 = acum2 + v.g2;
-        const tax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1))
-          + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2)) : 0);
+        const tax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1, incFiscal))
+          + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2, incFiscal)) : 0);
         acum1 = n1; acum2 = n2;
         capitalGainsTaxPaid += tax;
         // Si la hipoteca vale más que el piso, la diferencia se paga: borrarla subía el patrimonio.
@@ -6446,7 +6525,7 @@ let capitalGainsTaxPaid = 0;
       });
     }
     // Base del ahorro del año, ya anualizada en el primer año, para apilar encima las ventas de fondos.
-    const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras);
+    const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras, incFiscal);
 
     const tax1 = irpfAnioFraccionado(yearFrac, parts1, ccaa);
     const tax2 = irpfAnioFraccionado(yearFrac, parts2, ccaa);
@@ -6526,7 +6605,7 @@ const hasHabitualHome = evalAssets.some(a => a.category === 'real_estate' && a.u
     const chattelMaintAnnualEval = chattelsMaintAt(executedChattelsEval, currentSimYear, inflationRate);
     const curChattelMaint = chattelMaintAnnualEval * yearFrac;
 	const baseLivingCost = curPersonCost + curHomeCost + curFixedAnnuals + curEduCost + curReMaint + curElderCare + curChattelMaint;
-    const baseOutflows = baseLivingCost + yearDebtService + totalPPContrib;
+    const baseOutflows = baseLivingCost + yearDebtService + totalPPContrib + patrimonioPorPagar;
 
     // Cálculo del coste anual completo (12 meses) no distorsionado por el prorrateo del primer año
     const fullYearLiving = (curPersonCostAnnual + flexHomeAnnual + imputedRentAnnual + flexFixedAnnuals + elderCareAnnual + (eduTotal / (yearFrac || 1))) * infFactor + (totalRealEstateMaintAnnual / (yearFrac || 1)) + chattelMaintAnnualEval;
@@ -6584,7 +6663,8 @@ let releasedCashFromBuffer = 0;
       if (p === activeP1PP && ppContribP1 > 0) added += ppContribP1;
       else if (p === activeP2PP && ppContribP2 > 0) added += ppContribP2;
 
-      const rAnnual = (p.ratePct || 0) / 100;
+      // Un plan invertido en bolsa cae con la bolsa: la sacudida del año le llega en la parte que tiene en acciones.
+      const rAnnual = Math.max(-1, (p.ratePct || 0) / 100 + parteEnBolsa(p.ratePct, baseYearRates.stockGrowth, baseYearRates.bondYield) * (yearRates[i].stockGrowth - baseYearRates.stockGrowth));
       const rEffective = rAnnual * yearFrac;
       const growth = (prevBal * rEffective) + (added * (rEffective / 2));
       // Mismo redondeo a céntimos que la proyección: ver forcedPensionRescue().
@@ -6742,6 +6822,9 @@ if (totalInvestableAvailable >= 0) {
     }
 
     const totalGrowthAdded = netRSU1 + netRSU2 + growthSurplusAdded;
+    entraEnCartera(partesCarteras, 'stocks', startGrowthVal - growthWithdrawn, totalGrowthAdded, netRSU1 + growthSurplusAdded / 2);
+    [['divStocks', startDivVal - divWithdrawn, divSurplusAdded], ['bonds', startBondVal - bondWithdrawn, bondSurplusAdded], ['tips', startTipsVal - tipsWithdrawn, tipsSurplusAdded], ['gold', startGoldVal - goldWithdrawn, goldSurplusAdded]]
+      .forEach(([c, antes, entra]) => entraEnCartera(partesCarteras, c, antes, entra, entra / 2));
     const growthReval = (startGrowthVal - (growthWithdrawn / 2)) * yr.stockGrowth * yearFrac + (totalGrowthAdded * (yr.stockGrowth / 2) * yearFrac);
     const divReval = (startDivVal - (divWithdrawn / 2)) * yr.divFundGrowth * yearFrac + (divSurplusAdded * (yr.divFundGrowth / 2) * yearFrac);
     const bondReval = (startBondVal - (bondWithdrawn / 2)) * yr.bondYield * yearFrac + (bondSurplusAdded * (yr.bondYield / 2) * yearFrac);
@@ -6808,6 +6891,15 @@ if (totalInvestableAvailable >= 0) {
     }
 
     cTangibles = tangiblesAtYear(i) + chattelsBookValueAt(executedChattelsEval, currentSimYear, inflationRate);
+    {
+      const casa = (id) => evalAssets.find(a => a.id === id);
+      patrimonioPorPagar = impuestoPatrimonio({ ccaa, inc: incFiscal, partes: partesCarteras,
+        saldos: { cash: cCash, divStocks: cDiv, stocks: cGrowth, bonds: cBonds, tips: cTips, gold: cGold, muebles: cTangibles },
+        inmuebles: evalAssets.filter(a => a.category === 'real_estate' && (!a.isSold || a.soldYear > currentSimYear)).map(a => ({ owner: a.owner, habitual: a.useType === 'habitual', valor: realEstateAcquisitionCost(a) * (1 + buyCostPct(a)) })),
+        deudas: evalLoans.map(l => ({ saldo: l.curBalEUR, owner: casa(l.loan.propertyLink)?.owner, habitual: casa(l.loan.propertyLink)?.useType === 'habitual' })),
+        rentas: [rentaDelLimite(yearFrac, parts1, grossSavingsP1, tax1 + ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal)),
+          rentaDelLimite(yearFrac, parts2, grossSavingsP2, tax2 + ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal))] }).reduce((a, b) => a + b, 0);
+    }
     const liquidPortfolio = Math.max(0, cCash + cGrowth + cDiv + cBonds + cTips + cGold);
     const currentNominalNW = (liquidPortfolio + cPensions + cPensionIns + cRealEstate + cTangibles) - yearDebt;
     // El patrimonio es el del cierre: hasta ahí ha pasado también lo que queda del primer año.
@@ -7310,6 +7402,8 @@ function stressOutcome(a1, a2, overrides) {
 // admite una campana de Gauss, y una t simétrica añade esas colas sin tocar ni la mediana ni la
 // volatilidad objetivo.
 //
+// Los planes y seguros de jubilación se sacuden en la parte que tienen en bolsa (parteEnBolsa).
+//
 // Qué NO es aleatorio: la inflación, la renta fija, los sueldos y el efectivo siguen su
 // trayectoria determinista. Los inmuebles y los alquileres sí tienen sacudidas propias,
 // correlacionadas con la bolsa (mcPropertyShocks). Aquí se mide la volatilidad de la
@@ -7714,7 +7808,7 @@ const MC_WORKER_DATA = ['hasPartner', 'assetsData', 'liabilitiesData', 'careers'
   'childrenAges', 'realEstateEvents', 'chattelEvents', 'customYearlyRouting', 'exchangeRates', 'otherPensions'];
 const MC_WORKER_FUNCTIONS = () => [
   evaluateRetirementSafety, hijosParaElParo, minimoSobrante, ahorroDelAnio, partesPorTitular, loanPaidInYear, mesesQueQuedan, firstSimMonth, lastRetireAge,
-  repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost, amortizacionDeducida, amortizacionDelAnio, minimoDelHogar,
+  repartoPorTitular, pensionUnlockedByOwner, normalizeLegalPensionAge, publicPensionStartAge, publicPensionDelayYears, publicPensionYearFactor, unlockedPensionBalance, parteEnBolsa, spreadPensionContributions, realGrowthRatePct, unemploymentBenefitFor, realEstateAcquisitionCost, amortizacionDeducida, amortizacionDelAnio, minimoDelHogar, incFiscalDe, impuestoPatrimonio, rentaDelLimite, entraEnCartera,
   chattelLifeYears, chattelMaintPct, chattelNominalPrice, chattelBookValueAt, chattelMaintCostAt,
   chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, irpfDeRescates, buyCostPct,
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
@@ -8708,19 +8802,6 @@ let individualPensions = assetsData
           isActivePP: !!a.isActivePP
         }));
 
-      let divByOwner = { p1: 0, p2: 0 };
-      assetsData.filter(a => a.category === 'divStocks' && enPlan(a)).forEach(a => {
-        const val = toEUR(a.value, a.currency);
-        if (a.owner === 'p1') divByOwner.p1 += val;
-        else if (a.owner === 'p2') divByOwner.p2 += val;
-        else {
-          divByOwner.p1 += val / 2;
-          divByOwner.p2 += val / 2;
-        }
-      });
-      const totalInitialDivVal = divByOwner.p1 + divByOwner.p2;
-      let p1DivShare = totalInitialDivVal > 0 ? divByOwner.p1 / totalInitialDivVal : 0.5;
-      let p2DivShare = totalInitialDivVal > 0 ? divByOwner.p2 / totalInitialDivVal : 0.5;
       // Titular de la caja: de él son los intereses (conjunta, mitad y mitad).
       const partesCarteras = partesPorTitular(assetsData.filter(enPlan));
       const p1CashShare = shareByOwner(assetsData.filter(a => a.category === 'cash' && enPlan(a)).map(a => ({ owner: a.owner, value: toEUR(a.value, a.currency) })))[0];
@@ -8872,11 +8953,14 @@ const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
       const reYieldEffectiveParam = P.reRentalYield;
       const defaultDeficitDest = P.deficitDest;
 
+      // Impuesto sobre el patrimonio del cierre anterior (ver el optimizador).
+      let patrimonioPorPagar = 0;
 for (let i = 0; i < totalSimulationYears; i++) {
         const year = START_YEAR + i;
         const yearFrac = (i === 0) ? yearFrac0 : 1.0;
         const ageP1 = careers[1].age + i;
         const ageP2 = careers[2].age + i;
+        const incFiscal = incFiscalDe(P, i);
 
         let capitalGainsTaxPaid = 0;
 		
@@ -9079,7 +9163,7 @@ if (loan.propertyLink) {
         let yearlyStageContributions = {}; // <-- Declara el objeto para almacenar las aportaciones por ID de activo
 
         const getLaborAndParo = (pId, pAge, rAge) => {
-          const r = laborYear(career[pId], careers[pId], { pId, i, yearFrac0, retireIdx: i + rAge - pAge, age: pAge, legalAge, inflation: inflationRate,
+          const r = laborYear(career[pId], careers[pId], { pId, i, yearFrac0, retireIdx: i + rAge - pAge, age: pAge, legalAge, inflation: inflationRate, incFiscal,
             infParo: Math.pow(1 + inflationRate, i), hijos: hijosParaElParo(i, childrenEmancipationAge), pensions: individualPensions });
           Object.entries(r.savings).forEach(([id, v]) => { yearlyStageContributions[id] = (yearlyStageContributions[id] || 0) + v; });
           if (pId === 1) p1PensionInsAddedThisYear += r.looseSavings; else p2PensionInsAddedThisYear += r.looseSavings;
@@ -9170,8 +9254,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         });
 
         const grossDivFromDivFund = cDiv * effRates.divYield * yearFrac;
-        grossSavingsP1 += hasPartner ? (grossDivFromDivFund * p1DivShare) : grossDivFromDivFund;
-        grossSavingsP2 += hasPartner ? (grossDivFromDivFund * p2DivShare) : 0;
+        grossSavingsP1 += hasPartner ? (grossDivFromDivFund * partesCarteras.divStocks) : grossDivFromDivFund;
+        grossSavingsP2 += hasPartner ? (grossDivFromDivFund * (1 - partesCarteras.divStocks)) : 0;
 
         // Los intereses son de quien tiene la caja (titular de cada cuenta; conjunta 50/50).
         const grossCashYield = Math.max(0, cCash) * effRates.cashYield * yearFrac;
@@ -9202,14 +9286,14 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         const taxableIncome1 = Math.max(0, workIncome1 + activity1 + rentalBaseP1 - ppContribP1);
         const taxableIncome2 = Math.max(0, workIncome2 + activity2 + rentalBaseP2 - ppContribP2);
 
-        const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge);
-        const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1 };
-        const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2 };
+        const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge, incFiscal);
+        const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1, inc: incFiscal };
+        const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2, inc: incFiscal };
         const resto1 = minimoSobrante(yearFrac, parts1, ccaa), resto2 = hasPartner ? minimoSobrante(yearFrac, parts2, ccaa) : 0;
 
         // Año truncado: el impuesto se calcula sobre la renta anualizada (ver irpfAnioFraccionado).
-        const ahorroTaxP1 = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1);
-        const ahorroTaxP2 = hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2) : 0;
+        const ahorroTaxP1 = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal);
+        const ahorroTaxP2 = hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal) : 0;
         const savingsTaxTotal = ahorroTaxP1 + ahorroTaxP2;
         const totalNetDivAndInterests = totalGrossSavings - savingsTaxTotal;
 
@@ -9219,8 +9303,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           let acum1 = 0, acum2 = 0;
           ventasPend.forEach(v => {
             const n1 = acum1 + v.g1, n2 = acum2 + v.g2;
-            const plusvaliaTax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1))
-              + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2)) : 0);
+            const plusvaliaTax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1, incFiscal))
+              + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2, incFiscal)) : 0);
             acum1 = n1; acum2 = n2;
             capitalGainsTaxPaid += plusvaliaTax;
             const netFromSale = v.preNet - plusvaliaTax;
@@ -9330,7 +9414,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           const sevEx = res.isSev ? res.sevTaxed : 0;
           const totalTrabajo = (res.salaryBase - act + res.rsus + res.benefits + res.paro + pensionPub + otraPension) * k + sevEx;
           const segSocial = (res.ssWorker || 0) * k;
-          const bd = getGeneralBaseBreakdown(totalTrabajo - segSocial - res.empContribution * k, rentBase * k, ppContrib * k, savingsFlow * k + (otrasRentas - savingsFlow), act * k);
+          const bd = getGeneralBaseBreakdown(totalTrabajo - segSocial - res.empContribution * k, rentBase * k, ppContrib * k, savingsFlow * k + (otrasRentas - savingsFlow), act * k, incFiscal);
           if (k > 1) lines.push(`  (año en curso: cifras anualizadas; la cuota se prorratea ×${fmtNumber(yearFrac, 2)})`);
           lines.push(`  (+) Rendimientos del trabajo: ${fmt(totalTrabajo)}`);
           if (sevEx > 0) lines.push(`      (de ellos, indemnización no exenta tras la reducción: ${fmt(sevEx)})`);
@@ -9349,7 +9433,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
             lines.push(`      (${deducciones.join(' · ')})`);
           }
           lines.push(`  (=) Base liquidable general: ${fmt(bd.base)}`);
-          if (minimo !== MINIMO_PERSONAL && minimoAplica) lines.push(`  • Mínimo personal y familiar, sin impuesto: ${fmt(minimo)}`);
+          if (minimoAplica) lines.push(`  • Mínimo personal y familiar, sin impuesto: ${fmt(minimo)}`);
           lines.push(`  (=) Cuota IRPF general: ${fmt(tax)}`);
           return lines.join('\n');
         };
@@ -9369,11 +9453,14 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           `  • ${personTag(1)}: Base ${fmt(grossSavingsP1)} ➜ Cuota: ${fmt(ahorroTaxP1)}`,
           hasPartner ? `  • ${personTag(2)}: Base ${fmt(grossSavingsP2)} ➜ Cuota: ${fmt(ahorroTaxP2)}` : '',
           `  (=) Cuota base del ahorro: ${fmt(savingsTaxTotal)}`,
+          // La celda lleva solo esto: con el neto de dividendos y el IRPF de las ventas en la misma fila, las columnas no sumaban.
+          `============================`,
+          `IRPF DE LAS RENTAS DEL AÑO: ${fmt(totalConsolidatedIRPF)}`,
+          capitalGainsTaxPaid > 0.5 ? `----------------------------\n• Aparte, el que se paga con lo que se vende o se rescata:` : '',
           irpfVentaInmuebles > 0 ? `  (+) Plusvalía por venta de inmuebles: ${fmt(irpfVentaInmuebles)}` : '',
           capitalGainsTaxPaid - irpfVentaInmuebles - irpfDeLosRescates > 0.5 ? `  (+) Plusvalías por vender carteras: ${fmt(capitalGainsTaxPaid - irpfVentaInmuebles - irpfDeLosRescates)}` : '',
           irpfDeLosRescates > 0.5 ? `  (+) Rescate de planes y seguros (base general): ${fmt(irpfDeLosRescates)}` : '',
-          `============================`,
-          `TOTAL CUOTA IRPF: ${fmt(totalConsolidatedIRPF + capitalGainsTaxPaid)}`
+          capitalGainsTaxPaid > 0.5 ? `TOTAL IRPF DEL AÑO: ${fmt(totalConsolidatedIRPF + capitalGainsTaxPaid)}` : ''
         ].filter(Boolean).join('\n');
 
 		const netDivAndInterestTooltipText = [
@@ -9383,7 +9470,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           `• Intereses Cuentas/Depósitos: +${fmt(grossCashYield)}`,
           `----------------------------`,
           `Total Bruto Ahorro: ${fmt(totalGrossSavings)}`,
-          `IRPF Ahorro (Retenido): ${fmtMenos(savingsTaxTotal)}`,
+          `IRPF Ahorro (va en la columna IRPF): ${fmtMenos(savingsTaxTotal)}`,
           `Total Neto Disponible: ${fmt(totalNetDivAndInterests)}`
         ].filter(Boolean).join('\n');
 
@@ -9432,7 +9519,7 @@ let eduTotal = 0;
     const chattelMaintAnnual = chattelsMaintAt(executedChattels, year, inflationRate);
     const curChattelMaint = chattelMaintAnnual * yearFrac;
 	const baseLivingCost = curPersonCost + curHomeCost + curFixedAnnuals + curEduCost + curReMaint + curElderCare + curChattelMaint;
-    const baseOutflows = baseLivingCost + yearDebtService + totalPPContrib;
+    const baseOutflows = baseLivingCost + yearDebtService + totalPPContrib + patrimonioPorPagar;
 
     // Gastos y servicio de deuda extrapolados a 12 meses completos
     const fullYearLiving = (curPersonCostAnnual + homeCostAnnual + imputedRentAnnual + fixedAnnuals + elderCareAnnual + (eduTotal / (yearFrac || 1))) * infFactor + (totalRealEstateMaintAnnual / (yearFrac || 1)) + chattelMaintAnnual;
@@ -9510,6 +9597,7 @@ const expensesTooltipText = [
           curChattelMaint > 0 ? `(-) Mantenimiento Bienes Muebles: ${fmtMenos(curChattelMaint)}` : '',
           curElderCare > 0 ? `(-) Cuidados de Mayores (${elderCareCount} ${elderCareCount === 1 ? 'persona' : 'personas'}): ${fmtMenos(curElderCare)}` : '',
           totalPPContrib > 0 ? `(-) Aportación Voluntaria Planes Pensiones: ${fmtMenos(totalPPContrib)}` : '',
+          patrimonioPorPagar > 0.5 ? `(-) Impuesto sobre el patrimonio y grandes fortunas (de ${year - 1}): ${fmtMenos(patrimonioPorPagar)}` : '',
           `Total gastos: ${fmtMenos(totalOutflows - yearDebtService)}`,
           `----------------------------`,
           `Total Salidas del Ejercicio: ${fmtMenos(totalOutflows)}`
@@ -9604,7 +9692,7 @@ const netSurplusTooltipText = [
         // Tipo efectivo que soportaría vender toda la cartera, apilando la plusvalía sobre la
         // base del ahorro del año. Solo se usa para las etiquetas del desplegable.
         // (en el primer año, anualizada, y con las ganancias de inmuebles vendidos encima: ver el optimizador)
-        const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras);
+        const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras, incFiscal);
         const dynamicTaxRateGrowth = impliedLotsTaxRate(growthLots, savingsBaseThisYear, 'stocks');
         const pctTaxGrowth = fmtNumber(dynamicTaxRateGrowth * 100, 1);
         const dynamicTaxRateDiv = impliedLotsTaxRate(divLots, savingsBaseThisYear, 'divStocks');
@@ -9876,6 +9964,9 @@ if (totalInvestableAvailable >= 0) {
 // Capitalización con Mid-Year Convention (r / 2). Una cartera vendida entera no deja revalorización (ver
         // settleAfterReturn): lo que se anota es lo que cierra la cuenta, o el desglose no sumaría.
 		const totalGrowthAdded = totalNetRSU + growthSurplusAdded;
+        entraEnCartera(partesCarteras, 'stocks', startGrowthVal - growthWithdrawn, totalGrowthAdded, netRSU1 + growthSurplusAdded / 2);
+        [['divStocks', startDivVal - divWithdrawn, divSurplusAdded], ['bonds', startBondVal - bondWithdrawn, bondSurplusAdded], ['tips', startTipsVal - tipsWithdrawn, tipsSurplusAdded], ['gold', startGoldVal - goldWithdrawn, goldSurplusAdded]]
+          .forEach(([c, antes, entra]) => entraEnCartera(partesCarteras, c, antes, entra, entra / 2));
         const growthReval = growthLots.length ? (startGrowthVal - (growthWithdrawn / 2)) * effRates.stockGrowth * yearFrac + (totalGrowthAdded * (effRates.stockGrowth / 2) * yearFrac) : growthWithdrawn - startGrowthVal - totalGrowthAdded;
         const divReval = divLots.length ? (startDivVal - (divWithdrawn / 2)) * effRates.divFundGrowth * yearFrac + (divSurplusAdded * (effRates.divFundGrowth / 2) * yearFrac) : divWithdrawn - startDivVal - divSurplusAdded;
         const bondReval = bondLots.length ? (startBondVal - (bondWithdrawn / 2)) * effRates.bondYield * yearFrac + (bondSurplusAdded * (effRates.bondYield / 2) * yearFrac) : bondWithdrawn - startBondVal - bondSurplusAdded;
@@ -9945,6 +10036,15 @@ let totalREAtYearEnd = 0;
         ].join('\n');
 
         cTangibles = tangiblesAtYear(i) + chattelsBookValueAt(executedChattels, year, inflationRate);
+        const patrimonioPagado = patrimonioPorPagar;
+        {
+          const casa = (id) => assetsData.find(a => a.id === id);
+          patrimonioPorPagar = impuestoPatrimonio({ ccaa, inc: incFiscal, partes: partesCarteras,
+            saldos: { cash: cCash, divStocks: cDiv, stocks: cGrowth, bonds: cBonds, tips: cTips, gold: cGold, muebles: cTangibles },
+            inmuebles: assetsData.filter(a => a.category === 'real_estate' && enPlan(a) && (!a.isSold || a.soldYear > year)).map(soloScaleAsset).map(a => ({ owner: a.owner, habitual: a.useType === 'habitual', valor: realEstateAcquisitionCost(a) * (1 + buyCostPct(a)) })),
+            deudas: activeLoans.map(l => ({ saldo: l.curBalEUR, owner: casa(l.propertyLink)?.owner, habitual: casa(l.propertyLink)?.useType === 'habitual' })),
+            rentas: [rentaDelLimite(yearFrac, parts1, grossSavingsP1, tax1 + ahorroTaxP1), rentaDelLimite(yearFrac, parts2, grossSavingsP2, tax2 + ahorroTaxP2)] }).reduce((a, b) => a + b, 0);
+        }
         // El rescate forzoso del bloque de déficit vacía planes y seguros, y cPensions/cPensionIns
         // quedan actualizados ahí. Sin este recálculo el balance seguía enseñando el saldo ANTERIOR
         // al rescate: el año en que un plan se vaciaba para tapar un agujero, el patrimonio neto
@@ -10011,6 +10111,7 @@ netLabor: totalNetCashSalaries,
           livingExpenses: baseLivingCost,
           debtService: yearDebtService,
           ppContrib: totalPPContrib,
+          wealthTax: patrimonioPagado,
           totalOutflows: totalOutflows,
           netSurplus: netSurplus,
           // Lo que realmente queda libre ese año: el excedente operativo más el exceso del
@@ -10368,8 +10469,8 @@ cashflowRows.push({
             <td class="p-2.5 text-right text-amber-400 hover-tip" data-col="paro-pension" title="${escHtml(paroPensionTooltipText)}">${fmt(totalParoAndPension)}</td>
             ${hasOtherPensionsCol ? `<td class="p-2.5 text-right text-violet-300 hover-tip" data-col="otras-pensiones" title="${escHtml(otherPensionsTooltipText)}">${fmt(otherPen.total)}</td>` : ''}
             <td class="p-2.5 text-right hover-tip" title="${escHtml(reTooltipText)}">${fmt(netRentalDirect)}</td>
-            <td class="p-2.5 text-right hover-tip" title="${escHtml(netDivAndInterestTooltipText)}">${fmt(totalNetDivAndInterests)}</td>
-            <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(irpfTooltipText())}">${fmtMenos(totalConsolidatedIRPF + capitalGainsTaxPaid)}</td>
+            <td class="p-2.5 text-right hover-tip" title="${escHtml(netDivAndInterestTooltipText)}">${fmt(totalGrossSavings)}</td>
+            <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(irpfTooltipText())}">${fmtMenos(totalConsolidatedIRPF)}</td>
             <td class="p-2.5 text-right text-emerald-400 font-bold hover-tip" title="${escHtml(totalInflowsTooltipText)}">${fmt(totalInflows)}</td>
             <td class="p-2.5 text-right text-rose-400 hover-tip" title="${escHtml(expensesTooltipText)}">${fmtMenos(totalOutflows)}</td>
             <td class="p-2.5 text-right font-bold ${operatingNetSurplus >= 0 ? 'text-emerald-400' : 'text-rose-400'} hover-tip" title="${escHtml(netSurplusTooltipText)}">${fmt(operatingNetSurplus)}</td>
@@ -12831,7 +12932,7 @@ let expDebounceTimer = null;
 // en la otra herramienta. Viven aquí, se rellenan al importar y viajan en el autoguardado porque salen
 // de buildStateObject. Sin esto, cargar un fichero de Balance y volver a guardarlo se los dejaba.
 const MACRO_KNOWN_KEYS = ['stockGrowth', 'divYield', 'cashYield', 'bondYield', 'tipsRealYield', 'goldRealReturn', 'goldPricePerGram',
-  'inflation', 'propertyInflation', 'propertyInflationCoupled', 'pensionGrowthCoupled', 'expenseChange', 'expenseReduction',
+  'inflation', 'propertyInflation', 'propertyInflationCoupled', 'pensionGrowthCoupled', 'taxesIndexed', 'expenseChange', 'expenseReduction',
   'countPublicPension', 'legalPensionAge', 'safeSuccess', 'rentInflation', 'rentInflationCoupled', 'pensionGrowth', 'reRentalYield', 'reMaint',
   'reOpex', 'reDeduction', 'bufferMonths', 'retireAgeP1', 'retireAgeP2', 'surplusDest', 'deficitDest', 'ccaa', 'eduMode', 'eduGuarderia',
   'eduColegio', 'eduUniversidad', 'chartHorizon', 'ppContribution', 'elderCareMonthly', 'elderCareAge', 'childrenEmancipationAge',
@@ -12926,6 +13027,7 @@ function buildStateObject() {
       propertyInflation: getVal('propertyInflationParam'),
       propertyInflationCoupled: document.getElementById('propertyInflationCoupled')?.checked !== false,
       pensionGrowthCoupled: document.getElementById('pensionGrowthCoupled')?.checked !== false,
+      taxesIndexed: document.getElementById('taxesIndexedParam')?.checked !== false,
       expenseChange: numParam('expenseChangeParam', 0),
       countPublicPension: document.getElementById('countPublicPension')?.checked !== false,
       // Edad de jubilación legal (63-70). Sin la clave, 67: los ficheros antiguos y los de Balance.
@@ -13411,6 +13513,8 @@ function applyStateObject(parsed) {
       const desacopladaPorValor = parsed.macro.propertyInflationCoupled === undefined && Number.isFinite(pi) && Math.abs(pi - (Number.isFinite(inf) ? inf : 2.0)) > 1e-9;
       propBox.checked = parsed.macro.propertyInflationCoupled !== false && !desacopladaPorValor;
     }
+    // Sin la clave (ficheros antiguos y de Balance), los tramos suben con el IPC.
+    document.getElementById('taxesIndexedParam').checked = parsed.macro.taxesIndexed !== false;
     const pensBox = document.getElementById('pensionGrowthCoupled');
     if (pensBox) pensBox.checked = parsed.macro.pensionGrowthCoupled !== false;
     const pubPensBox = document.getElementById('countPublicPension');
@@ -14143,6 +14247,7 @@ function generatePDFReport(ventana = null) {
     const pdfParams = [
       ['CCAA', activeCCAA],
       ['Inflación (IPC)', valInf],
+      ['Tramos de impuestos', document.getElementById('taxesIndexedParam')?.checked !== false ? 'Suben con el IPC' : 'Los de hoy'],
       ['Revaloriz. inmobiliaria', pdfTxt('valPropertyInflationParam', '2.0%') + pdfLinked('propertyInflationCoupled')],
       ['Actualiz. alquileres', pdfTxt('valRentInflationParam', '2.0%') + pdfLinked('rentInflationCoupled')],
       ['Acc. crecimiento', valStockG],
@@ -14348,7 +14453,7 @@ function generatePDFReport(ventana = null) {
         <div class="disclaimer-box">
           <strong>Cómo leer esta página:</strong> son escenarios deterministas, una secuencia concreta de años, no una
           probabilidad: dicen "si pasa esto, ocurre aquello", no "hay un X% de que salga bien". La crisis golpea la
-          cartera financiera siempre, y los inmuebles y alquileres sólo en los escenarios que lo dicen; sueldos y tipos del
+          cartera financiera siempre, incluida la parte en acciones de los planes de pensiones, y los inmuebles y alquileres sólo en los escenarios que lo dicen; sueldos y tipos del
           efectivo siguen su trayectoria normal, y la deuda no se toca nunca. Aquí "aguantar" significa no quedarse sin dinero, aunque el patrimonio baje. En las filas
           donde el plan se agota, el coste se queda corto: el patrimonio no baja de cero.
         </div>
@@ -14482,8 +14587,8 @@ function generatePDFReport(ventana = null) {
               <th>Pensión / Paro</th>
               ${otherPensions.some(p => enPlan(p) && otherPensionBaseAnnual(p) > 0) ? '<th>Otras pensiones</th>' : ''}
               <th>Rentas Inm. (EBIT)</th>
-              <th>Div. e Intereses (Neto)</th>
-              <th>IRPF Total</th>
+              <th>Div. e Intereses</th>
+              <th>IRPF</th>
               <th>Total Efectivo</th>
               <th>Gastos + Deuda</th>
               <th>Excedente Neto</th>

@@ -115,7 +115,10 @@ export function wealthTaxDue({
   // Valor, en el patrimonio neto, de bienes exentos distintos de la vivienda:
   // los derechos consolidados de los planes de pensiones (Ley 19/1991, art. 4,
   // apartado Cinco). El patrimonio neto los incluye; la base no.
-  exemptAssets = 0
+  exemptAssets = 0,
+  // Lo que los inmuebles valen en el patrimonio neto por encima de lo que cuentan
+  // en el impuesto (su coste). Puede ser negativo: se compró más caro.
+  unrealizedPropertyGain = 0
 } = {}) {
   const region = WEALTH_TAX_REGIONS[regionKey] || WEALTH_TAX_REGIONS.estatal;
   // Ojo con `null`: `Number(null)` es 0 y pasa por finito, así que sin
@@ -135,7 +138,7 @@ export function wealthTaxDue({
   // El reparto se hace ANTES de exenciones y escala, que es donde está la
   // diferencia. La vivienda habitual también: cada cotitular exenta su parte,
   // hasta el tope por cabeza.
-  const patrimonioPorPersona = (Number(netWorth) || 0) / contribuyentes;
+  const patrimonioPorPersona = ((Number(netWorth) || 0) - (Number(unrealizedPropertyGain) || 0)) / contribuyentes;
   const viviendaPorPersona = Math.max(0, Number(primaryHomeValue) || 0) / contribuyentes;
   const exentosPorPersona = Math.max(0, Number(exemptAssets) || 0) / contribuyentes;
 

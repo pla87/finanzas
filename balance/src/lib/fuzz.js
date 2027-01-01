@@ -196,7 +196,8 @@ export function comprobarEscenario(esc) {
   const wt = c.wealthTax;
   if (!(wt.annual >= 0) || !cerca(wt.monthly, wt.annual / 12)) mal(`cuota de patrimonio rara: ${wt.annual}`);
   if (!cerca(wt.annualPerTaxpayer * wt.taxpayers, wt.annual)) mal('la cuota por contribuyente no suma el total');
-  if (c.netWorth > 0 && wt.annual > c.netWorth) mal('el impuesto se lleva más que el patrimonio entero');
+  // Los inmuebles cuentan por lo que costaron: si se compraron carísimos, la base pasa del patrimonio y la cuota también puede.
+  if (c.netWorth > 0 && wt.annual > Math.max(c.netWorth, wt.taxableBaseTotal)) mal('el impuesto se lleva más que el patrimonio entero');
   const sub = (nw) => wealthTaxDue({ netWorth: nw, primaryHomeValue: 0, regionKey: esc.macroParams.wealthTaxRegion, taxpayers: esc.macroParams.wealthTaxPayers }).annual;
   if (sub(c.netWorth + 100000) < sub(c.netWorth) - 1e-6) mal('más patrimonio paga menos');
   if (c.netWorth > 0) {

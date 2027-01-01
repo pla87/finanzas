@@ -368,7 +368,7 @@ export function calculateFamilyLoanMonths(principal, annualRatePct, payment) {
 // perdía el 3,5 al pasar por aquí. Es uso, no dinero: nunca entra en la caja.
 export const USO_VIVIENDA_HABITUAL_PCT = 3.5;
 
-export function calculateRealEstateReturns(value, monthlyRent, useType, macroParams) {
+export function calculateRealEstateReturns(value, monthlyRent, useType, macroParams, acquisitionCost) {
   const val = Math.max(0, Number(value) || 0);
   const rent = Math.max(0, Number(monthlyRent) || 0);
   // La revalorización puede ser negativa —un mercado a la baja—; los costes no.
@@ -396,8 +396,9 @@ export function calculateRealEstateReturns(value, monthlyRent, useType, macroPar
     const marginalTax = Math.max(0, numeroOr(macroParams.marginalIncomeTaxPct, 37)) / 100;
     const deductionPct = Math.max(0, numeroOr(macroParams.rentalPrimaryHomeDeductionPct, 50)) / 100;
 
-    // Deduct statutory depreciation (estimated on 50% construction value at 3%)
-    const estimatedDepreciation = val * 0.50 * 0.03;
+    // La amortización es el 3 % de lo que costó la construcción, no de lo que vale hoy (art. 14 del Reglamento
+    // del IRPF). Con el mismo supuesto que Retiro: la construcción es el 30 % del coste con sus gastos.
+    const estimatedDepreciation = costeFiscalDeInmueble({ value: val, acquisitionCost }, macroParams) * 0.30 * 0.03;
     const netOperative = annualGrossRent * (1 - opCostPct);
     const taxableBase = Math.max(0, (netOperative - estimatedDepreciation) * (1 - deductionPct));
     const taxAmount = Math.max(0, taxableBase * marginalTax);
@@ -424,7 +425,7 @@ export function rendimientosDeInmueble(a, macroParams) {
   const uso = a.useType || 'habitual';
   const propio = numeroOr(a.opexPct, null);
   const r = calculateRealEstateReturns(a.value, a.monthlyRent, uso,
-    propio === null ? macroParams : { ...macroParams, rentalOperatingCostsPct: propio });
+    propio === null ? macroParams : { ...macroParams, rentalOperatingCostsPct: propio }, a.acquisitionCost);
   if (a.capitalReturnCoupled === false) r.capitalReturnPct = acotar(LIMITE_TASA_ACTIVO, numeroOr(a.capitalReturnPct, r.capitalReturnPct));
   if (a.cashReturnCoupled === false && uso !== 'rented') {
     const bruto = acotar(LIMITE_TASA_ACTIVO, numeroOr(a.cashReturnPct, 0));
@@ -748,6 +749,12 @@ export function assetAcquisitionCost(asset, macroParams) {
 
   const gainPct = clampParam('assumedUnrealizedGainPct', numeroOr(macroParams.assumedUnrealizedGainPct, 30));
   return value / (1 + gainPct / 100);
+}
+
+// Lo que costó un inmueble con sus gastos de compra (un 10 %, como supone Retiro): es la base de la
+// amortización del alquiler y lo que cuenta en el impuesto sobre el patrimonio.
+export function costeFiscalDeInmueble(asset, macroParams) {
+  return assetAcquisitionCost(asset, macroParams) * 1.10;
 }
 
 // Plusvalía latente de un activo: lo que tributaría al venderlo. Solo bolsa e

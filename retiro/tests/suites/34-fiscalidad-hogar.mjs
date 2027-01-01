@@ -102,13 +102,15 @@ export default async function run({ open, assert, near }) {
       // Se vende a precio de cierre: cuatro años y la fracción del año en curso (0,31, fija en el arnés).
       const gananciaVenta = (V0, pp) => { const venta = V0 * Math.pow(1.02, 4.31); return Math.max(0, venta - pp - pp * 0.10 - venta * 0.03); };
       const g = gananciaVenta(300000, 100000);
+      // A los cuatro años los tramos han subido con el IPC del plan.
+      const k = Math.pow(1.02, 4), ahorroIpc = (x) => k * ahorro(x / k);
       const a = await venta(false, 'p1', 0);
       const b = await venta(true, 'joint', 0);
       const c = await venta(true, 'p1', 0);
       assert(a.vendido && b.vendido && c.vendido, 'el inmueble debe haberse vendido');
-      near(a.cap, ahorro(g), 1, 'sin pareja: toda la plusvalía por la escala del ahorro');
-      near(b.cap, 2 * ahorro(g / 2), 1, 'conjunto: la mitad de la plusvalía en cada declaración (cada una por su escala)');
-      near(c.cap, ahorro(g), 1, 'inmueble de P1 con pareja: tributa todo P1');
+      near(a.cap, ahorroIpc(g), 1, 'sin pareja: toda la plusvalía por la escala del ahorro');
+      near(b.cap, 2 * ahorroIpc(g / 2), 1, 'conjunto: la mitad de la plusvalía en cada declaración (cada una por su escala)');
+      near(c.cap, ahorroIpc(g), 1, 'inmueble de P1 con pareja: tributa todo P1');
       assert(b.cap < a.cap - 500, 'el reparto entre dos titulares debe bajar la cuota respecto a una sola escala');
       // Apilada: con 20.000 €/año de dividendos del mismo titular, la plusvalía se suma a esa base y entra
       // en tramos más altos; antes se gravaba sola, como si el ahorro del año fuera cero.
@@ -178,7 +180,8 @@ export default async function run({ open, assert, near }) {
       });
       const inf = Math.pow(1.005, 4);
       const ny = 24000 - e.cuota * inf;
-      near(e.netLabor, ny - cuota(MADRID, ny - Math.min(2000, ny * 0.05)), 2, 'autónomo de 24.000 €: neto tras cuota de autónomos e IRPF de actividad');
+      // Los tramos también han subido esos cuatro años.
+      near(e.netLabor, ny - inf * cuota(MADRID, (ny - Math.min(2000 * inf, ny * 0.05)) / inf), 2, 'autónomo de 24.000 €: neto tras cuota de autónomos e IRPF de actividad');
     }
 
     // ---------------- Escalas autonómicas (punto 10) ----------------

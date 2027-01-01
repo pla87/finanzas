@@ -18,6 +18,8 @@ export default async function run({ open, assert, near }) {
     });
     const punto = await page.evaluate((y) => { const c = nwChartInstance; return { x: c.scales.x.getPixelForValue(c.data.labels.indexOf(String(y))), y: c.chartArea.top + 20 }; }, y0 + 6);
     await page.locator('#nwChart').click({ position: punto });
+    // Chart.js atiende el clic en el fotograma siguiente: mirar en el acto fallaba uno de cada tres intentos.
+    await page.waitForFunction(() => !document.getElementById('yearReportModal').classList.contains('hidden'), null, { timeout: 3000 }).catch(() => {});
     const titulo = () => page.evaluate(() => [document.getElementById('yearReportModal').classList.contains('hidden'), document.getElementById('repYearTitle').innerText]);
     let t = await titulo();
     assert(!t[0] && t[1].startsWith(String(y0 + 6)), `el clic en la gráfica no abre su año: ${t}`);

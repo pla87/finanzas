@@ -3861,10 +3861,15 @@ let familyExpenses = {
     // permitía recortar y el signo iba al revés, de ahí la migración al cargar planes antiguos.
     // El cambio de gastos, también en euros al mes: el mismo gasto que mueve el motor (por persona, del
     // hogar y anual prorrateado) con el hogar de hoy y a precios de hoy.
+    // Los hijos que aún no se han emancipado: son los que gastan en el plan.
+    function hijosEnCasa() {
+      const edad = numParam('exp_childrenEmancipationAge', 25);
+      return childrenAges.filter(e => Number(e) < edad).length;
+    }
     function pintarCambioDeGastos() {
       const pct = numParam('expenseChangeParam', 0), g = familyExpenses;
       const suma = (...ks) => ks.reduce((s, k) => s + (Number(g[k]) || 0), 0);
-      const personas = (hasPartner ? 2 : 1) + childrenAges.length;
+      const personas = (hasPartner ? 2 : 1) + hijosEnCasa();
       const mes = suma('food', 'clothes', 'supplies_p', 'transport', 'other_p') * personas
         + suma('supplies_h', 'subs', 'otherHouse') + suma('housekeeper', 'vacations', 'vehicle', 'otherFixed') / 12;
       const signo = pct > 0 ? '+' : '';
@@ -8781,7 +8786,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       ` });
 
       const totalAdults = hasPartner ? 2 : 1;
-      const totalFamilyMembers = totalAdults + childrenAges.length;
+      const totalFamilyMembers = totalAdults + hijosEnCasa();
 
       const expenseCut = P.expenseChangeFactor;
       const personCostMonthlySingle = ((Number(familyExpenses.food)||0) + (Number(familyExpenses.clothes)||0) + (Number(familyExpenses.supplies_p)||0) + (Number(familyExpenses.transport)||0) + (Number(familyExpenses.other_p)||0)) * expenseCut;
@@ -10018,7 +10023,9 @@ if (totalInvestableAvailable >= 0) {
           const usedSources = Object.keys(SOURCE_NAMES).filter(k => (withdrawnAmountsBySource[k] || 0) > 0);
           const preferredKey = yearChoice === 'growthStocks' ? 'stocks' : yearChoice;
           const unexpected = usedSources.filter(k => k !== preferredKey);
-          actualSourcesNote = unexpected.length
+          actualSourcesNote = yearChoice === 'taxOptimized'
+            ? (usedSources.length ? `<div class="text-[12px] text-brand-textMuted mt-0.5 whitespace-nowrap">➜ usado: ${usedSources.map(k => SOURCE_NAMES[k]).join(', ')}</div>` : '')
+            : unexpected.length
             ? `<div class="text-[12px] text-amber-300 mt-0.5 whitespace-nowrap" title="Tu elección no tenía saldo suficiente este año, así que el déficit se&#10;cubrió con las siguientes fuentes en el orden de la cascada.">➜ usado: ${unexpected.map(k => SOURCE_NAMES[k]).join(' + ')}</div>`
             : '';
 
@@ -10478,6 +10485,7 @@ if (ageP1 <= chartMaxAge) {
         } else {
           selectOptions = `
             <select title="De dónde sale el dinero para cubrir el déficit de este año.&#10;Los planes y seguros de jubilación solo se pueden rescatar a partir de&#10;los 67 años del titular o tras dos años seguidos sin trabajar." class="bg-brand-bg border border-rose-500/40 text-rose-400 text-[13px] rounded px-1.5 py-1 w-auto max-w-[270px] truncate cursor-pointer outline-none" onchange="customYearlyRouting[${year}]=this.value; runSimulation();">
+              <option value="taxOptimized" ${(yearChoice==='taxOptimized')?'selected':''}>Optimizar impuestos</option>
               <option value="divStocks" ${(yearChoice==='divStocks')?'selected':''}>${labelOptDiv}</option>
               <option value="stocks" ${(yearChoice==='stocks'||yearChoice==='growthStocks')?'selected':''}>${labelOptGrowth}</option>
               ${cBonds > 50 || yearChoice === 'bonds' ? `<option value="bonds" ${(yearChoice==='bonds')?'selected':''}>${labelOptBonds}</option>` : ''}
@@ -10761,27 +10769,30 @@ function updateSafetyMetricsUI(safety, pct) {
       const tbody = document.getElementById('realEstateTableBody');
       if (!tbody) return;
 
-      const reList = assetsData.filter(a => a.category === 'real_estate');
+      // La cartera de hoy con las reglas del plan: sin pareja, la mitad de lo conjunto y nada de la otra persona.
+      // Lo que se comprará más adelante sale en la lista, pero no suma en unos totales que son de hoy.
+      const reList = assetsData.filter(a => a.category === 'real_estate' && enPlan(a)).map(soloScaleAsset);
       let totalVal = 0, totalGross = 0, totalMort = 0;
       let totalNetReturnEURConsolidated = 0;
       let totalCashFlowEURConsolidated = 0;
 
       const rows = reList.map(re => {
         const valEUR = toEUR(re.value, re.currency);
-        totalVal += valEUR;
+        const futura = !!re.isPurchasedInSim;
+        if (!futura) totalVal += valEUR;
 
         const isRented = re.useType === 'rented';
         const cash = propertyCash(re, valEUR, valEUR, numParam('reRentalYieldParam', 3.8) / 100, reMaintPct, reOpexDefault);
         const monthlyRent = cash.rentMonth;
         const grossRentAnnual = isRented ? monthlyRent * 12 : cash.income;
-        totalGross += grossRentAnnual;
+        if (!futura) totalGross += grossRentAnnual;
 
         const opexAnnual = isRented ? grossRentAnnual * cash.opexRate : 0;
         const maintAnnual = cash.cost;
         const totalCosts = maintAnnual + opexAnnual;
 
         // Hipoteca vinculada
-		const linkedMortgages = liabilitiesData.filter(l => l.propertyLink === re.id).map(l => loanForEngine(l));
+		const linkedMortgages = liabilitiesData.filter(l => l.propertyLink === re.id).map(l => soloScaleLoan(loanForEngine(l), assetsData));
         let mortBal = 0;
         let mortMonthly = 0;
         let annualMortInterest = 0;
@@ -10803,7 +10814,7 @@ function updateSafetyMetricsUI(safety, pct) {
         });
 
         const annualMortPayment = mortMonthly * 12;
-        totalMort += mortBal;
+        if (!futura) totalMort += mortBal;
 
         // Amortización contable del inmueble (3% sobre el 30% del valor total de construcción)
         const constrRatio = 0.30;
@@ -10817,8 +10828,7 @@ function updateSafetyMetricsUI(safety, pct) {
           ? (grossRentAnnual - opexAnnual - annualMortInterest - constrAmortizationAnnual)
           : (-totalCosts - annualMortInterest - constrAmortizationAnnual);
 
-        totalNetReturnEURConsolidated += netReturnEUR;
-        totalCashFlowEURConsolidated += netCF;
+        if (!futura) { totalNetReturnEURConsolidated += netReturnEUR; totalCashFlowEURConsolidated += netCF; }
 
         const returnEurTooltip = [
           `Cálculo de Rentabilidad Anual en €:`,
@@ -10846,7 +10856,7 @@ function updateSafetyMetricsUI(safety, pct) {
         else useBadge = '<span class="px-2 py-0.5 rounded text-[12px] bg-amber-500/20 text-amber-400 font-sans">Vacío</span>';
 
 const buyDateStr = re.purchaseDate || (re.purchaseSimYear ? `Dic ${re.purchaseSimYear}` : 'Inicial');
-        const sellDateStr = re.soldYear ? `<span class="text-amber-400 font-bold">Vendido en ${re.soldYear}</span>` : '<span class="text-emerald-400">En cartera</span>';
+        const sellDateStr = re.soldYear ? `<span class="text-amber-400 font-bold">Vendido en ${re.soldYear}</span>` : futura ? `<span class="text-sky-400">Compra prevista en ${re.purchaseSimYear}</span>` : '<span class="text-emerald-400">En cartera</span>';
 
         return `
           <tr class="hover:bg-brand-bg/40 ${re.isSold ? 'opacity-60' : ''}">
@@ -10854,7 +10864,7 @@ const buyDateStr = re.purchaseDate || (re.purchaseSimYear ? `Dic ${re.purchaseSi
             <td class="p-3 font-sans text-slate-300 text-[13px]">${buyDateStr}</td>
             <td class="p-3 font-sans text-[13px]">${sellDateStr}</td>
             <td class="p-3 font-sans">${useBadge}</td>
-            <td class="p-3 text-right font-bold text-white">${fmt(valEUR)}</td>
+            <td class="p-3 text-right font-bold text-white">${fmt(valEUR)}${futura ? `<span class="text-[12px] text-slate-400 font-normal block">en ${re.purchaseSimYear}, no suma</span>` : ''}</td>
             <td class="p-3 text-right">${isRented ? fmt(monthlyRent) + '/m' : '--'}</td>
             <td class="p-3 text-right font-bold ${grossRentAnnual > 0 ? 'text-emerald-400' : 'text-slate-500'}">${fmt(grossRentAnnual)}</td>
             <td class="p-3 text-right text-rose-400">${fmtMenos(totalCosts)}</td>
@@ -11573,6 +11583,13 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         stages.forEach(s => {
           const r = paroByStage[s.idx];
           if (r && r.paid < r.months - 0.5) own.push({ code: 'paro', severity: 'warn', text: `${label}: el paro de «${s.name}» dura ${mesesTxt(r.months)} y sólo hay prestación devengada para ${fmtNumber(r.paid, 0)}. El resto, sin ingresos.` });
+        });
+        // El plan va por años: una etapa de meses desaparece si no está viva al empezar ninguno, o pesa un año entero.
+        stages.filter(s => !s.afterRetire && Number(c.stages[s.idx].years) < 1).forEach(s => {
+          let contado = 0;
+          for (let i = 0; i <= iRet; i++) { const at = stageAtYear(c.stages, i, yf0); if (at && at.stage === c.stages[s.idx]) contado += i === 0 ? yf0 : 1; }
+          if (Math.abs(contado - Number(c.stages[s.idx].years)) < 0.2) return;
+          own.push({ code: 'corta', severity: 'warn', text: `${label}: la etapa «${s.name}» dura ${mesesTxt(Number(c.stages[s.idx].years) * 12)}, y el plan va por años: ${contado > 0 ? `la cuenta como ${mesesTxt(contado * 12)}` : 'no la cuenta'}. Redondéala a años enteros o súmala a la de al lado.` });
         });
         if (!pub.hasRight && countPublic) own.push({ code: 'sinPension', severity: 'info', text: `${label}: con ${fmtNumber(det.years, 1)} años cotizados no llega a los 15 que dan derecho a pensión pública de jubilación.` });
         problems.push(...own);
@@ -14298,8 +14315,8 @@ function generatePDFReport(ventana = null) {
 
     // 7. Gastos Mensuales y Parámetros Clave
     const totalAdults = hasPartner ? 2 : 1;
-    const emancipa = numParam('exp_childrenEmancipationAge', 25), cambio = readSimParams().expenseChangeFactor;
-    const totalFamilyMembers = totalAdults + childrenAges.filter(e => Number(e) < emancipa).length;
+    const cambio = readSimParams().expenseChangeFactor;
+    const totalFamilyMembers = totalAdults + hijosEnCasa();
     const personCostMonthly = ((Number(familyExpenses.food)||0) + (Number(familyExpenses.clothes)||0) + (Number(familyExpenses.supplies_p)||0) + (Number(familyExpenses.transport)||0) + (Number(familyExpenses.other_p)||0)) * totalFamilyMembers * cambio;
     const homeCostMonthly = ((Number(familyExpenses.supplies_h)||0) + (Number(familyExpenses.subs)||0) + (Number(familyExpenses.otherHouse)||0)) * cambio;
     const fixedAnnualMonthly = ((Number(familyExpenses.housekeeper)||0) + (Number(familyExpenses.vacations)||0) + (Number(familyExpenses.vehicle)||0) + (Number(familyExpenses.otherFixed)||0)) / 12 * cambio;

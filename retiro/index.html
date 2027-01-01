@@ -11469,7 +11469,9 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
               avail -= paid;
               if (st) {
                 const r = paroByStage[c.stages.indexOf(st)] || (paroByStage[c.stages.indexOf(st)] = { months: 0, paid: 0 });
-                r.months += 12 * yf; r.paid += paid;
+                // El año del retiro solo cuenta hasta la línea de retiro, como en mesesSinIngresos: si no, el
+                // aviso seguía ahí después de pulsar «adelanta el retiro».
+                r.months += i < iLast ? 12 * yf : Math.max(0, 12 * (yf - 0.5)); r.paid += paid;
               } else gapPaid += paid;
             } else if (st.type === 'employed') {
               blocked = false;
@@ -12171,7 +12173,7 @@ const liabSections = [
                             ${linkedProp && linkedProp.isSold ? `<span class="block text-[12px] text-amber-400 font-bold">⚠️ Cancelada por venta en año ${linkedProp.soldYear}</span>` : ''}
                             ${cuotaCorta ? `<span class="block text-[12px] text-amber-400 font-bold" title="El interés de este mes (${fmt(interesMensual)}) es mayor que la cuota (${fmt(amort.monthlyPayment)}), así que el saldo sube en vez de bajar y la deuda no se acaba nunca. Revisa la cuota, el tipo o el plazo: si son correctos, la proyección los da por buenos y arrastrará esta deuda creciendo hasta el final.">⚠️ La cuota no cubre los intereses (${fmt(interesMensual)}/mes): el saldo crece</span>` : ''}
                           </td>
-                          ${sec.isFamily ? `<td class="p-2.5 text-slate-300 font-sans">${l.noMonthlyPayment ? '<span class="text-amber-400 font-semibold">Sin pago mensual</span>' + (l.repayDate ? `<span class="block text-[12px] text-brand-textMuted">Se devuelve en ${mesCorto(le.repayDate)}</span>` : '') : `${l.durationMonths || 12} meses`}</td>` : ''}
+                          ${sec.isFamily ? `<td class="p-2.5 text-slate-300 font-sans">${l.noMonthlyPayment ? '<span class="text-amber-400 font-semibold">Sin pago mensual</span>' + (l.repayDate ? (l.repayDate < CURRENT_START_DATE ? `<span class="block text-[12px] text-amber-400" title="Si ya la has devuelto, borra la deuda y descuenta el dinero de tu caja.&#10;Si no, cambia el mes: mientras tanto el plan la paga en ${mesCorto(le.repayDate)}.">Tocaba en ${mesCorto(l.repayDate)}: ¿devuelta?</span>` : `<span class="block text-[12px] text-brand-textMuted">Se devuelve en ${mesCorto(le.repayDate)}</span>`) : '') : `${l.durationMonths || 12} meses`}</td>` : ''}
                           ${sec.isRemaining ? `<td class="p-2.5 text-slate-300 font-sans">${Number.isFinite(amort.monthsRemaining) ? `${amort.monthsRemaining} meses` : '—'}</td>` : ''}
                           ${sec.isAmortizable ? `
                             <td class="p-2.5 text-right text-slate-300">${fmt(toEUR(l.initialPrincipal, l.currency))}</td>

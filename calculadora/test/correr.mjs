@@ -35,6 +35,7 @@ const SUITES = [
   ['revision2',      'segunda revisión: residuo de deuda, año 1 único, lectura de importes, enlaces, comparador y guardado'],
   ['financiacion',  'tasación, base de la hipoteca, préstamo sólo de intereses, reordenar el comparador, coste de financiación, rótulos de las deudas y gráfica con todas las opciones'],
   ['revision3',      'tercera revisión: primer número de un texto, campo ilegible, ROCE del año 1, KPI legibles, móvil, idioma en el enlace y deshacer el reseteo'],
+  ['revision4',      'cuarta revisión: recortes a media cifra, comisión de una deuda apagada, oferta del enlace, tasación vaciada y nombre sin cambiar'],
 ];
 
 const soloEstas = process.argv.slice(2);

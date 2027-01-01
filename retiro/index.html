@@ -954,7 +954,7 @@
         <p class="text-[13px] text-brand-textMuted mb-3">
           Los escenarios de arriba dicen «si pasa esto, ocurre aquello». Esto contesta otra cosa: de todas las
           secuencias de años que la bolsa podría dar, ¿en cuántas se acaba el dinero? Se sortean dos mil
-          trayectorias completas, en segundo plano para que la pestaña no se congele, y se cuenta. Tu <b>6% sigue siendo el resultado típico</b>: la mediana de las
+          trayectorias completas, en segundo plano para que la pestaña no se congele, y se cuenta. Tu <b>rentabilidad de Parámetros sigue siendo el resultado típico</b>: la mediana de las
           rentabilidades sorteadas es exactamente la del plan determinista, así que la volatilidad abre el abanico
           sin mover el centro. El patrimonio mediano no cae justo encima de la línea determinista porque el plan
           reacciona al camino -aportas, desinviertes y pagas impuestos según cómo venga cada año-, pero la sigue de
@@ -5520,6 +5520,11 @@ function handleUseTypeChange(byUser = false) {
       return valid.includes(fallback) ? fallback : 'stocks';
     }
 
+    // Lo mismo al revés: un año fijado como «Amortizar» que acaba en déficit no dice de dónde sacar el dinero.
+    function deficitSourceFor(override, fallback) {
+      return ['taxOptimized', 'divStocks', 'stocks', 'growthStocks', 'bonds', 'tips', 'gold', 'cash', 'pensionIns', 'pensions'].includes(override) ? override : fallback;
+    }
+
     // Meses de vida del préstamo al CIERRE del año `year`. Cero (o menos, acotado a cero) si
     // todavía no ha empezado: es la señal de que este año no hay cuota que cobrar.
     function loanMonthsElapsedAtYearEnd(loan, year) {
@@ -6567,7 +6572,7 @@ let releasedCashFromBuffer = 0;
     let tipsSurplusAdded = 0, tipsWithdrawn = 0, goldSurplusAdded = 0, goldWithdrawn = 0;
     const yearChoice = totalInvestableAvailable >= 0
       ? surplusDestFor(customYearlyRouting[currentSimYear], defaultSurplusDest)
-      : (customYearlyRouting[currentSimYear] || defaultDeficitDest);
+      : deficitSourceFor(customYearlyRouting[currentSimYear], defaultDeficitDest);
 
 if (totalInvestableAvailable >= 0) {
       let totalInvestable = totalInvestableAvailable;
@@ -7535,18 +7540,19 @@ function onMcSigmaInput() {
   const help = document.getElementById('mcSigmaHelp');
   if (help) {
     const p = mcPortfolioSigma();
-    // Con volatilidad s, dos tercios de los años caen dentro de ±s en logaritmos.
-    const bad = Math.round(100 * (Math.exp(-s) - 1));
-    const good = Math.round(100 * (Math.exp(s) - 1));
     // Al anclar la MEDIANA en el parámetro de rentabilidad, la MEDIA queda por encima, y cuánto
     // depende de la volatilidad: exp(s²/2). Conviene verlo aquí, antes de sortear nada, porque
     // es lo que explica que con volatilidades altas el 10% mejor de las trayectorias se dispare.
     const rBase = numParam('stockGrowthParam', 6.0) / 100;
+    // Alrededor de la rentabilidad típica, no del cero. Con las colas gruesas del sorteo caen dentro de ±s tres
+    // de cada cuatro años, no dos de cada tres.
+    const bad = Math.round(100 * ((1 + rBase) * Math.exp(-s) - 1));
+    const good = Math.round(100 * ((1 + rBase) * Math.exp(s) - 1));
     const impliedMean = (1 + rBase) * Math.exp(s * s / 2) - 1;
     const origin = p.derived
       ? `Tu mezcla de fondos apunta a un <b>${Math.round(p.sigma * 100)}%</b>.`
       : `Sin renta variable en cartera se parte del ${Math.round(MC_SIGMA_FALLBACK * 100)}% de una cartera global.`;
-    help.innerHTML = `${origin} Con un ${Math.round(s * 100)}%, dos de cada tres años terminan entre el ${bad}% y el +${good}%.
+    help.innerHTML = `${origin} Con un ${Math.round(s * 100)}%, tres de cada cuatro años terminan entre el ${bad > 0 ? '+' : ''}${bad}% y el +${good}%.
       Tu ${fmtNumber(rBase * 100, 1)}% sigue siendo la rentabilidad <b>típica</b>, y a esta volatilidad eso implica una
       rentabilidad <b>media</b> del ${fmtNumber(impliedMean * 100, 1)}%: la media siempre queda por encima de la típica,
       y cuanto más movido el mercado, más.`;
@@ -7590,6 +7596,9 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
   const seriesByPath = [];
   let survived = 0;
   const ruinYears = [];
+  // Las defensas se sortean sobre las primeras trayectorias: se comparan con el plan en esas mismas.
+  let okBase = 0;
+  const finalesBase = [];
   for (let p = 0; p < nPaths; p += MC_CHUNK) {
     if (isCancelled()) return null;
     const end = Math.min(nPaths, p + MC_CHUNK);
@@ -7597,6 +7606,7 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
       const r = evaluateRetirementSafety(a1, a2, opts(mcPathOverrides(shocks[k], sigma, nYears, propShocks[k], goldShocks[k])));
       seriesByPath.push(r.series || []);
       if (r.ruin.pass) survived++; else ruinYears.push(r.ruin.failYear);
+      if (k < defencePaths) { if (r.ruin.pass) okBase++; finalesBase.push(atHorizon(r.series || [])); }
     }
     await tick(end - p);
   }
@@ -7607,7 +7617,9 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
   // resultado -lo que pasa en el 10% de trayectorias peores- sigue diciendo mucho.
   const matrix = [];
   for (const age of matrixAges) {
-    const partnerAge = hasPartner ? Math.min(lastRetireAge(careers[2].age), a2 + (age - a1)) : 0;
+    // La primera fila es el plan tal cual, aunque el titular ya pase de los 70 y su retiro sea anterior a hoy.
+    const plan = age === matrixAges[0];
+    const partnerAge = !hasPartner ? 0 : plan ? a2 : Math.min(lastRetireAge(careers[2].age), a2 + (age - matrixAges[0]));
     const row = { age, partnerAge, cells: [] };
     for (const sg of sigmas) {
       if (isCancelled()) return null;
@@ -7616,7 +7628,7 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
       for (let p = 0; p < matrixPaths; p += MC_CHUNK) {
         const end = Math.min(matrixPaths, p + MC_CHUNK);
         for (let k = p; k < end; k++) {
-          const r = evaluateRetirementSafety(age, partnerAge, opts(mcPathOverrides(shocks[k], sg, nYears, propShocks[k], goldShocks[k])));
+          const r = evaluateRetirementSafety(plan ? a1 : age, partnerAge, opts(mcPathOverrides(shocks[k], sg, nYears, propShocks[k], goldShocks[k])));
           if (r.ruin.pass) ok++;
           lows.push(atHorizon(r.series || []));
         }
@@ -7652,7 +7664,9 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
     });
   }
 
-  return { seriesByPath, survived, ruinYears, matrix, defenceRuns, matrixPaths, defencePaths };
+  finalesBase.sort((x, z) => x - z);
+  const defenceBase = { success: okBase / defencePaths, p10: Math.round(mcPercentile(finalesBase, 0.10)), p50: Math.round(mcPercentile(finalesBase, 0.50)) };
+  return { seriesByPath, survived, ruinYears, matrix, defenceRuns, defenceBase, matrixPaths, defencePaths };
 }
 
 // ---- El Worker ---------------------------------------------------------------------------------
@@ -7682,7 +7696,7 @@ const MC_WORKER_FUNCTIONS = () => [
   simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
   contributionTimeline, pensionBaseDetails, taxableSeverance, wasEmployedAtRetirement, stageAtYear, stageWorksNextYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
-  loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor,
+  loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor, deficitSourceFor,
   variableRatePct, nextMonthOf, lumpRepaymentEUR, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
   makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll, safeAgesComputeAll
 ];
@@ -7819,7 +7833,7 @@ async function runMonteCarlo(overrides = {}) {
 }
 
 // Percentiles año a año a partir de las trayectorias completas.
-function buildMcSummary({ sigma, phi, nPaths, seriesByPath, survived, ruinYears, matrix, matrixAges, a1, a2, defenceRuns, matrixPaths, defencePaths }) {
+function buildMcSummary({ sigma, phi, nPaths, seriesByPath, survived, ruinYears, matrix, matrixAges, a1, a2, defenceRuns, defenceBase, matrixPaths, defencePaths }) {
   const maxLen = seriesByPath.reduce((m, s) => Math.max(m, s.length), 0);
   const years = [];
   const bands = { p10: [], p25: [], p50: [], p75: [], p90: [] };
@@ -7862,7 +7876,7 @@ function buildMcSummary({ sigma, phi, nPaths, seriesByPath, survived, ruinYears,
     deterministicNW: det.realNW, deterministicRuin: det.failYear,
     matrix, matrixAges, matrixSigmas: MC_MATRIX_SIGMAS, matrixPaths: matrixPaths || MC_MATRIX_PATHS,
     defencePaths: defencePaths || nPaths,
-    defenceRuns: defenceRuns || [],
+    defenceRuns: defenceRuns || [], defenceBase,
     ranAt: new Date().toISOString()
   };
 }
@@ -7981,12 +7995,12 @@ function renderMonteCarlo(r) {
   // --- Comparación de defensas ---------------------------------------------------------------
   const dBody = document.getElementById('mcDefenceBody');
   if (dBody) {
-    const baseP50 = r.bands.p50[r.hIdx], baseP10 = r.bands.p10[r.hIdx];
+    const { success: baseOk, p50: baseP50, p10: baseP10 } = r.defenceBase;
     const rows = [{ id: 'none', name: 'Sin defensa', detail: 'Tu plan tal cual.',
-                    success: r.successRate, p50: baseP50, p10: baseP10, base: true }]
+                    success: baseOk, p50: baseP50, p10: baseP10, base: true }]
                  .concat(r.defenceRuns || []);
     dBody.innerHTML = rows.map(d => {
-      const dPts = 100 * (d.success - r.successRate);
+      const dPts = 100 * (d.success - baseOk);
       const cost = d.p50 - baseP50;
       const gain10 = d.p10 - baseP10;
       const okCls = dPts > 0.05 ? 'text-emerald-400' : (dPts < -0.05 ? 'text-rose-400' : 'text-brand-textMuted');
@@ -8008,7 +8022,7 @@ function renderMonteCarlo(r) {
       else {
         cands.sort((a, b) => (b.success - a.success) || (b.p50 - a.p50));
         const best = cands[0];
-        const dPts = 100 * (best.success - r.successRate);
+        const dPts = 100 * (best.success - baseOk);
         // Cuando la cartera de mercado se agota antes de la edad de medida, lo que queda es
         // vivienda y pensiones, que no son aleatorias: el patrimonio sale idéntico en todas las
         // trayectorias y compararlo no dice nada. En ese caso el titular habla solo de puntos.
@@ -8022,9 +8036,13 @@ function renderMonteCarlo(r) {
                  Las cifras de patrimonio salen iguales en todas las filas porque a los ${r.horizonAge} la cartera ya se ha
                  agotado en casi todas las trayectorias y lo que queda -vivienda y pensiones- no depende de la bolsa:
                  aquí lo único que distingue a una defensa de otra es cuántas trayectorias llegan.`)
-          : `Con esta volatilidad tu plan no necesita ninguna de las defensas: ya llega en el ${fmtNumber(100 * r.successRate, 1)}%
+          : baseOk >= 0.95
+            ? `Con esta volatilidad tu plan no necesita ninguna de las defensas: ya llega en el ${fmtNumber(100 * baseOk, 1)}%
              de las trayectorias y ninguna defensa mejora eso de forma apreciable, así que solo restarían patrimonio.
-             Sube la volatilidad o adelanta la edad de retiro para ver cuándo empiezan a compensar.`;
+             Sube la volatilidad o adelanta la edad de retiro para ver cuándo empiezan a compensar.`
+            : `Ninguna de estas defensas arregla el plan: sin ellas llega en el ${fmtNumber(100 * baseOk, 1)}% de las trayectorias
+             y con ellas no llega en más. Hace falta gastar menos, ahorrar más o retirarse más tarde.`;
+        if (r.defencePaths < r.nPaths) note.innerHTML += ` Todas las filas, también la de «Sin defensa», salen de las mismas ${fmtNumber(r.defencePaths)} trayectorias, por eso su porcentaje puede variar un poco del de arriba.`;
       }
     }
   }
@@ -8071,7 +8089,8 @@ function selectStressScenario(id) {
 // las cifras del último sorteo dejan de ser comparables, así que se descartan en vez de quedarse
 // en pantalla midiendo una edad que ya no es la elegida.
 function onRobHorizonInput() {
-  if (mcLastResult) {
+  // También si está corriendo: el primer sorteo aún no tiene resultado, y acababa pintando el de antes.
+  if (mcLastResult || mcRunning) {
     mcLastResult = null;
     cancelMonteCarlo();
     document.getElementById('mcResults')?.classList.add('hidden');
@@ -8287,14 +8306,18 @@ function renderRobustnessTab() {
     }
     return out;
   };
-  const compensa = (list) => list.some(r => r.age > firstAge && !r.baseFail && !r.fail && r.crisisNW >= list[0].baseNW);
+  // Solo se compara donde la crisis cabe entera antes de la edad de medida: retirándose más tarde todavía no
+  // ha pasado, y salía que trabajar unos años más la «compensaba».
+  const seMide = (r) => r.age + sc.years.length - 1 <= horizonAge;
+  const compensa = (list) => list.some(r => r.age > firstAge && seMide(r) && !r.baseFail && !r.fail && r.crisisNW >= list[0].baseNW);
   let rows = buildRows(1);
   if (firstAge < 45 && !compensa(rows) && firstAge + ROWS <= 70) rows = buildRows(2);
   // Nunca vacía: con una edad por encima de 70 hay una sola fila (la de hoy) y no se puede retrasar
   // el retiro; el mensaje de abajo lo explica en vez de comparar con edades que ya no existen.
   const lastAge = rows[rows.length - 1].age;
   const target = rows[0].baseNW;
-  const breakEven = rows.find(r => r.age > rows[0].age && r.crisisNW >= target);
+  const breakEven = rows.find(r => r.age > rows[0].age && seMide(r) && !r.fail && r.crisisNW >= target);
+  const medibles = rows.filter(seMide);
 
   const headline = document.getElementById('robDelayHeadline');
   if (rows.length === 1 && p1InitAge >= 70) {
@@ -8337,11 +8360,16 @@ function renderRobustnessTab() {
         <b class="text-white">${fmtCompact(breakEven.crisisNW)}</b>, más que los ${fmtCompact(target)} que tendrías
         retirándote a los ${rows[0].age} si no pasara nada.
       </div>`;
+  } else if (medibles.length < 2) {
+    headline.innerHTML = `<div class="text-xs bg-brand-accent/10 border border-brand-accent/30 text-slate-300 rounded-lg p-3">
+        Con la edad de medida en los <b>${horizonAge}</b> no da tiempo a que la crisis ocurra y a comparar con retirarte más
+        tarde. <b>Sube la edad de medida</b> para ver cuántos años de trabajo la compensan.
+      </div>`;
   } else {
     const worst = rows[0];
-    const best = rows[rows.length - 1];
+    const best = medibles[medibles.length - 1];
     headline.innerHTML = `<div class="text-xs bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-lg p-3">
-        Ni trabajando hasta los <b>${lastAge}</b> se recupera del todo lo que cuesta esta crisis: llegarías con
+        Ni trabajando hasta los <b>${best.age}</b> se recupera del todo lo que cuesta esta crisis: llegarías con
         <b>${fmtCompact(best.crisisNW)}</b> frente a los <b>${fmtCompact(worst.baseNW)}</b> que tendrías retirándote
         a los ${worst.age} si no pasara nada. Aun así, cada año de más suma.
       </div>`;
@@ -9156,6 +9184,7 @@ const ssWorker = calculateWorkerSocialSecurity(curSalBase, yearFrac * mult, incF
 return {
               grossLabor: gross + imputedEmployerPremium,
               taxableLabor,
+              ssWorker,
               empContribution,
               paro: halfYearParo,
               paroMonths: paidParoMonths,
@@ -9438,20 +9467,22 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           const act = res.activityIncome || 0;
           const sevEx = res.isSev ? res.sevTaxed : 0;
           const totalTrabajo = (res.salaryBase - act + res.rsus + res.benefits + res.paro + pensionPub + otraPension) * k + sevEx;
-          const bd = getGeneralBaseBreakdown(totalTrabajo, rentBase * k, ppContrib * k, savingsFlow * k + (otrasRentas - savingsFlow), act * k);
+          const segSocial = (res.ssWorker || 0) * k;
+          const bd = getGeneralBaseBreakdown(totalTrabajo - segSocial - res.empContribution * k, rentBase * k, ppContrib * k, savingsFlow * k + (otrasRentas - savingsFlow), act * k);
           if (k > 1) lines.push(`  (año en curso: cifras anualizadas; la cuota se prorratea ×${fmtNumber(yearFrac, 2)})`);
           lines.push(`  (+) Rendimientos del trabajo: ${fmt(totalTrabajo)}`);
           if (sevEx > 0) lines.push(`      (de ellos, indemnización no exenta tras la reducción: ${fmt(sevEx)})`);
           if (act > 0) lines.push(`  (+) Actividad económica (autónomo): ${fmt(act * k)}${bd.activityExpenses > 0 ? ` (${fmtMenos(bd.activityExpenses)} difícil justificación${bd.activityReduction > 0 ? `, ${fmtMenos(bd.activityReduction)} art. 32.2.3º` : ''})` : ''}`);
           if (rentBase > 0) lines.push(`  (+) Capital inmobiliario (neto): ${fmt(rentBase * k)}`);
           const deducciones = [
+            segSocial > 0 ? `Seguridad Social ${fmt(segSocial)}` : '',
             res.empContribution > 0 ? `seguro empleo ${fmt(res.empContribution * k)}` : '',
             ppContrib > 0 ? `plan pensiones ${fmt(ppContrib * k)}` : '',
             bd.deductibleExpenses > 0 ? `art. 19 ${fmt(bd.deductibleExpenses)}` : '',
             bd.workReduction > 0 ? `art. 20 ${fmt(bd.workReduction)}` : ''
           ].filter(Boolean);
           if (deducciones.length) {
-            const totalDed = (res.empContribution + ppContrib) * k + bd.deductibleExpenses + bd.workReduction;
+            const totalDed = segSocial + (res.empContribution + ppContrib) * k + bd.deductibleExpenses + bd.workReduction;
             lines.push(`  (-) Reducciones y gastos: ${fmtMenos(totalDed)}`);
             lines.push(`      (${deducciones.join(' · ')})`);
           }
@@ -9496,7 +9527,7 @@ const irpfTooltipText = [
           ...reBreakdownLines,
           `----------------------------`,
           `Renta Neta Operativa (EBIT): ${fmt(netRentalDirect)}`,
-          `(Tributa en Base General con 50% reducción habitual)`
+          `(Tributa en Base General con la reducción del ${fmtNumber(P.reDeduction * 100, 0)}% por vivienda habitual del inquilino)`
         ].join('\n');
 
         // 4. Salidas y Gastos del Ejercicio
@@ -9593,6 +9624,7 @@ const totalInflowsTooltipText = [
           otherPen.total > 0 ? `      (incluye otras pensiones: ${fmt(otherPen.total)} brutas)` : '',
           `(+) Dividendos e Intereses Netos: +${fmt(totalNetDivAndInterests)}`,
           `(+) Rentas Inmobiliarias Operativas: +${fmt(netRentalDirect)}`,
+          unpaidGeneralTax > 0.5 ? `(-) IRPF que no cubre la nómina: ${fmtMenos(unpaidGeneralTax)}` : '',
           `----------------------------`,
           `Total Entradas Efectivas: ${fmt(totalInflows)}`
         ].filter(Boolean).join('\n');
@@ -9685,7 +9717,7 @@ const netSurplusTooltipText = [
 
         let yearChoice = totalInvestableAvailable >= 0
           ? surplusDestFor(customYearlyRouting[year], defaultSurplusDest)
-          : (customYearlyRouting[year] || defaultDeficitDest);
+          : deficitSourceFor(customYearlyRouting[year], defaultDeficitDest);
 
         let growthSurplusAdded = 0;
         let divSurplusAdded = 0;
@@ -9814,7 +9846,7 @@ if (totalInvestableAvailable >= 0) {
           // eso aquí. Sin este paso, un año en déficit gastaba dos veces la misma caja y el resto del gasto salía gratis.
           if (releasedCashFromBuffer > 0) cCash = minCashRequired;
           else if (requiredCashToBuffer > 0) cCash += requiredCashToBuffer;
-          let preferredChoice = customYearlyRouting[year] || defaultDeficitDest;
+          let preferredChoice = deficitSourceFor(customYearlyRouting[year], defaultDeficitDest);
 
 
           // 1. Usar efectivo por encima del colchón de seguridad configurado
@@ -10024,7 +10056,9 @@ let totalREAtYearEnd = 0;
           }
         });
 
-        if (bankDebtRemaining === 0 && !debtFreeYearAchieved) {
+        // El primer año sin deuda después del último con ella: una compra futura puede traer hipoteca.
+        if (bankDebtRemaining > 0) debtFreeYearAchieved = debtFreeAgeAchieved = null;
+        else if (!debtFreeYearAchieved) {
           debtFreeYearAchieved = year;
           debtFreeAgeAchieved = ageP1;
         }
@@ -10075,8 +10109,8 @@ let totalREAtYearEnd = 0;
           Math.abs(diffGold) >= 1 ? `  - Oro: ${diffGold >= 0 ? '+' : ''}${fmt(diffGold)}` : '',
           Math.abs(diffPens) >= 1 ? `  - Pensiones y Seguros: ${diffPens >= 0 ? '+' : ''}${fmt(diffPens)}` : '',
           Math.abs(diffRE) >= 1 ? `  - Inmobiliario: ${diffRE >= 0 ? '+' : ''}${fmt(diffRE)}` : '',
-          Math.abs(diffDebt) >= 1 ? `  - Deuda: ${diffDebt <= 0 ? '-' : '+'}${fmt(Math.abs(diffDebt))} (Amortización)` : '',
-          capitalGainsTaxPaid > 0 ? `  - IRPF Plusvalías Desinversión: ${fmtMenos(capitalGainsTaxPaid)}` : '',
+          Math.abs(cTangibles - prevTangibles) >= 1 ? `  - Bienes Muebles: ${cTangibles >= prevTangibles ? '+' : ''}${fmt(cTangibles - prevTangibles)}` : '',
+          Math.abs(diffDebt) >= 1 ? `  - Deuda: ${diffDebt <= 0 ? '+' : '-'}${fmt(Math.abs(diffDebt))} (${diffDebt <= 0 ? 'Amortización' : 'Deuda nueva'})` : '',
           `----------------------------`,
           `Patrimonio Neto al Cierre de ${year}: ${fmt(nominalNW)}`
         ].filter(Boolean).join('\n');
@@ -10624,7 +10658,8 @@ let minGrowthRateSeen = Infinity;
       const next3yExpensesData = [];
       for (let k = 0; k < expensesData.length; k++) {
         const infDiv = Math.pow(1 + inflationRate, k);
-        const deflatedAnnualExpense = expensesData[k] / infDiv;
+        // El primer año solo trae los meses que quedan: se pone a doce meses.
+        const deflatedAnnualExpense = expensesData[k] / infDiv / (k === 0 ? yearFrac0 : 1);
         next3yExpensesData.push(Math.round(deflatedAnnualExpense * 3));
       }
 
@@ -10642,7 +10677,7 @@ renderCharts(
       // El sorteo de Monte Carlo también deja de valer, pero cuesta segundos: no se relanza solo.
       // Se descarta el resultado y se esconde para que nadie lea cifras de unos datos que ya no
       // están, y el usuario vuelve a pulsar Calcular cuando quiera.
-      if (mcLastResult) {
+      if (mcLastResult || mcRunning) {
         mcLastResult = null;
         cancelMonteCarlo();
         document.getElementById('mcResults')?.classList.add('hidden');
@@ -13572,6 +13607,8 @@ function applyStateObject(parsed) {
     delPlan('eduGuarderia', parsed.macro.eduGuarderia, 'publica');
     delPlan('eduColegio', parsed.macro.eduColegio, 'concertado');
     delPlan('eduUniversidad', parsed.macro.eduUniversidad, 'publica');
+    // La edad elegida antes de teclear otra era del plan anterior.
+    ['retireAge', 'retireAgeP2'].forEach(id => { const e = document.getElementById(id); if (e) { delete e.dataset.elegida; delete e.dataset.movida; } });
     delPlan('chartHorizonSelect', parsed.macro.chartHorizon, 'auto');
     delPlan('param_ppContribution', parsed.macro.ppContribution, 1500);
     delPlan('exp_elderCareMonthly', parsed.macro.elderCareMonthly, 500);
@@ -14117,8 +14154,9 @@ function generatePDFReport(ventana = null) {
     };
 
     // 5. Posición Inicial (Activos)
-    const activeAssets = assetsData.filter(a => hasPartner || a.owner !== 'p2');
-    const activeLiabs = liabilitiesData.filter(l => {
+    // La posición es la de hoy: lo que el plan comprará más adelante no está, ni su hipoteca.
+    const activeAssets = assetsData.filter(a => (hasPartner || a.owner !== 'p2') && !a.isPurchasedInSim);
+    const activeLiabs = liabilitiesData.filter(l => !esHipotecaDeCompra(l)).filter(l => {
       if (!hasPartner && l.propertyLink) {
         const prop = assetsData.find(a => a.id === l.propertyLink);
         if (prop && prop.owner === 'p2') return false;
@@ -14144,7 +14182,7 @@ function generatePDFReport(ventana = null) {
       }
     });
 
-    const cashYieldParam = document.getElementById('cashYieldParam')?.value || '0';
+    const rentaCaja = totalLiquidezHoy > 0 ? activeAssets.filter(a => a.category === 'cash').reduce((s, a) => s + toEUR(a.value, a.currency) * (!hasPartner && a.owner === 'joint' ? 0.5 : 1) * effectiveAssetRatePct(a, 'cash').pct, 0) / totalLiquidezHoy : 0;
 
     const cashGroupRowHtml = `
       <tr style="background: #f0fdf4; border-left: 3.5px solid #10b981;">
@@ -14153,7 +14191,7 @@ function generatePDFReport(ventana = null) {
         </td>
         <td style="text-align: center; color: #64748b;">EUR</td>
         <td style="font-weight: 700; color: #047857;">${fmt(totalLiquidezHoy)}</td>
-        <td style="color: #059669; font-weight: 700;">${cashYieldParam}%</td>
+        <td style="color: #059669; font-weight: 700;">${fmtNumber(rentaCaja, 1)}%</td>
         <td style="color: #0284c7;">0%</td>
         <td style="color: #7c3aed;">0%</td>
       </tr>
@@ -14213,11 +14251,15 @@ function generatePDFReport(ventana = null) {
 
     // 7. Gastos Mensuales y Parámetros Clave
     const totalAdults = hasPartner ? 2 : 1;
-    const totalFamilyMembers = totalAdults + childrenAges.length;
-    const personCostMonthly = ((Number(familyExpenses.food)||0) + (Number(familyExpenses.clothes)||0) + (Number(familyExpenses.supplies_p)||0) + (Number(familyExpenses.transport)||0) + (Number(familyExpenses.other_p)||0)) * totalFamilyMembers;
-    const homeCostMonthly = (Number(familyExpenses.supplies_h)||0) + (Number(familyExpenses.subs)||0) + (Number(familyExpenses.otherHouse)||0);
-    const fixedAnnualMonthly = ((Number(familyExpenses.housekeeper)||0) + (Number(familyExpenses.vacations)||0) + (Number(familyExpenses.vehicle)||0) + (Number(familyExpenses.otherFixed)||0)) / 12;
-    const totalGastosMensualesVida = personCostMonthly + homeCostMonthly + fixedAnnualMonthly;
+    const emancipa = numParam('exp_childrenEmancipationAge', 25), cambio = readSimParams().expenseChangeFactor;
+    const totalFamilyMembers = totalAdults + childrenAges.filter(e => Number(e) < emancipa).length;
+    const personCostMonthly = ((Number(familyExpenses.food)||0) + (Number(familyExpenses.clothes)||0) + (Number(familyExpenses.supplies_p)||0) + (Number(familyExpenses.transport)||0) + (Number(familyExpenses.other_p)||0)) * totalFamilyMembers * cambio;
+    const homeCostMonthly = ((Number(familyExpenses.supplies_h)||0) + (Number(familyExpenses.subs)||0) + (Number(familyExpenses.otherHouse)||0)) * cambio;
+    const fixedAnnualMonthly = ((Number(familyExpenses.housekeeper)||0) + (Number(familyExpenses.vacations)||0) + (Number(familyExpenses.vehicle)||0) + (Number(familyExpenses.otherFixed)||0)) / 12 * cambio;
+    // El total es el que gasta el plan este año; lo que no está en las tres primeras líneas (alquiler, educación,
+    // cuidados, mantenimiento) va en la cuarta. Sin ella, el informe decía menos gasto y más meses de colchón.
+    const totalGastosMensualesVida = annualReportsData[START_YEAR].livingExpenses / getRemainingYearFraction() / 12;
+    const otrosGastosMensuales = Math.max(0, totalGastosMensualesVida - personCostMonthly - homeCostMonthly - fixedAnnualMonthly);
     const totalSalidasMensuales = totalGastosMensualesVida + cuotaTotalMensual;
     const runwayMonthsNum = totalSalidasMensuales > 0 ? (totalLiquidezHoy / totalSalidasMensuales) : 0;
     const runwayMonths = runwayMonthsNum.toFixed(1);
@@ -14292,12 +14334,12 @@ function generatePDFReport(ventana = null) {
       const m = mcLastResult;
       if (!m) return '';
       const matrixHead = m.matrixSigmas.map(s => `<th>${Math.round(s * 100)}%</th>`).join('');
-      const baseP50pdf = m.bands.p50[m.hIdx], baseP10pdf = m.bands.p10[m.hIdx];
+      const { success: baseOkPdf, p50: baseP50pdf, p10: baseP10pdf } = m.defenceBase;
       const defenceRows = (m.defenceRuns && m.defenceRuns.length)
-        ? [`<tr><td><b>Sin defensa</b></td><td>${fmtNumber(100 * m.successRate, 1)}%</td><td>${fmt(baseP50pdf)}</td><td>${fmt(baseP10pdf)}</td><td>--</td></tr>`]
+        ? [`<tr><td><b>Sin defensa</b></td><td>${fmtNumber(100 * baseOkPdf, 1)}%</td><td>${fmt(baseP50pdf)}</td><td>${fmt(baseP10pdf)}</td><td>--</td></tr>`]
             .concat(m.defenceRuns.map(d => `<tr>
               <td>${d.name}</td>
-              <td>${fmtNumber(100 * d.success, 1)}% (${100 * (d.success - m.successRate) >= 0 ? '+' : ''}${fmtNumber(100 * (d.success - m.successRate), 1)})</td>
+              <td>${fmtNumber(100 * d.success, 1)}% (${d.success - baseOkPdf >= 0 ? '+' : ''}${fmtNumber(100 * (d.success - baseOkPdf), 1)})</td>
               <td>${fmt(d.p50)}</td>
               <td>${fmt(d.p10)}</td>
               <td>${fmt(d.p50 - baseP50pdf)}</td>
@@ -14723,7 +14765,7 @@ function generatePDFReport(ventana = null) {
           <div class="kpi-card green">
             <div class="kpi-title">PATRIMONIO NETO</div>
             <div class="kpi-val" style="color: #047857;">${fmt(startingNWNum)}</div>
-            <div class="kpi-sub">ROE: 6,0% | LTV: ${ltvRatio}%</div>
+            <div class="kpi-sub">LTV: ${ltvRatio}%</div>
           </div>
           <div class="kpi-card blue">
             <div class="kpi-title">TOTAL ACTIVOS</div>
@@ -14790,6 +14832,7 @@ function generatePDFReport(ventana = null) {
                 <tr><td style="text-align: left;">1. Gastos mensuales por persona (${totalFamilyMembers} miembros)</td><td style="font-weight: 700;">${fmtMenos(personCostMonthly)}/m</td></tr>
                 <tr><td style="text-align: left;">2. Gastos mensuales por hogar</td><td style="font-weight: 700;">${fmtMenos(homeCostMonthly)}/m</td></tr>
                 <tr><td style="text-align: left;">3. Gastos anuales familiares (prorrateo mensual)</td><td style="font-weight: 700;">${fmtMenos(fixedAnnualMonthly)}/m</td></tr>
+                ${otrosGastosMensuales >= 0.5 ? `<tr><td style="text-align: left;">4. Alquiler, educación, cuidados y mantenimiento</td><td style="font-weight: 700;">${fmtMenos(otrosGastosMensuales)}/m</td></tr>` : ''}
                 <tr style="background: #f1f5f9; font-weight: 800;"><td style="text-align: left;">Total Gastos de Vida Mensuales</td><td style="color: #e11d48;">${fmtMenos(totalGastosMensualesVida)}/m</td></tr>
                 <tr style="background: #e2e8f0; font-weight: 800;"><td style="text-align: left;">(=) Salidas Totales Mensuales (Vida + Deuda)</td><td style="color: #e11d48;">${fmtMenos(totalSalidasMensuales)}/m</td></tr>
               </tbody>

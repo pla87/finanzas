@@ -16,6 +16,7 @@
 //    por cuenta ajena (arts. 19 y 20);
 //  - Ceuta y Melilla: escala del art. 65 y deducción del 60 % de la cuota (art. 68.4 LIRPF); Asturias
 //    y Canarias, las escalas de sus leyes de 2025.
+import { ANIO } from '../harness.mjs';
 import { instalaPlanMinimo } from '../plan-minimo.mjs';
 
 // --- Oráculo independiente -------------------------------------------------------------------
@@ -86,7 +87,7 @@ export default async function run({ open, assert, near }) {
 
     // ---------------- Venta de inmueble: titular y apilado (punto 4) ----------------
     {
-      const y0 = new Date().getFullYear();
+      const y0 = ANIO;
       const venta = async (partner, owner, divAnual) => page.evaluate(([partner, owner, divAnual, y0]) => {
         const caja = { id: 'c1', name: 'Caja', category: 'cash', owner: 'p1', currency: 'EUR', value: 50000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 };
         const piso = { id: 're1', name: 'Piso', category: 'real_estate', owner, currency: 'EUR', value: 300000, purchasePrice: 100000, purchaseDate: '2010-01', monthlyRent: 0, useType: 'vacant', cashReturnPct: 0, useReturnPct: 0, opexPct: 0, hasMaint: false };

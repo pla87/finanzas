@@ -31,9 +31,15 @@ export function launchOptions() {
 // separadas por segundos ya difieren en el octavo decimal. Se congela para que las pruebas
 // midan el código y no el paso del tiempo, y se recalcula una vez para que las tablas queden
 // coherentes con esa fracción.
+// La fecha del navegador va con esa fracción: 0,31 de año por delante es septiembre. Con la del reloj, las
+// pruebas que pasaban en diciembre fallaban el 1 de enero. RETIRO_FECHA=2028-09-10 las pasa en otro año.
+const FECHA = process.env.RETIRO_FECHA || '2026-09-10';
+export const ANIO = Number(FECHA.slice(0, 4));
+
 export async function open({ waitMs = 1500, onDialog = null, pinClock = true } = {}) {
   const browser = await chromium.launch(launchOptions());
   const page = await browser.newPage();
+  if (pinClock) await page.clock.setFixedTime(new Date(`${FECHA}T12:00:00`));
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   if (onDialog) page.on('dialog', onDialog);

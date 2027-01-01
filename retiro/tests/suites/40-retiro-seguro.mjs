@@ -104,6 +104,6 @@ export default async function run({ open, assert, capturePdf }) {
     assert(r.explica, 'la tarjeta no explica qué quiere decir «aguanta»');
     assert(r.pdfEdad && r.pdfPct, 'el informe no espera al cálculo o no lleva el porcentaje');
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);
-    return `segura ${r.simul.ageP1}/${r.simul.ageP2} (${r.simul.pct} %) · 85/90/95 → ${r.edades.join('/')} · bolsa al 35 %: ${r.movida.pct} %`;
+    return `segura ${r.simul.ageP1}/${r.simul.ageP2} (${r.simul.pct} %) · 85/90/95 → ${r.edades.join('/')} · bolsa al 50 %: ${r.movida.pct} %`;
   } finally { await browser.close(); }
 }

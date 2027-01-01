@@ -26,7 +26,6 @@ export const TRANSLATIONS = {
     app_subtitle: 'Radiografía de tu patrimonio hoy: qué tienes, qué debes y cuánto de tu vida pagan tus activos.',
     click_to_edit: '💡 Haz clic sobre cualquier fila para editarla',
     btn_feedback: 'Sugerencias',
-    btn_share: 'Compartir',
     btn_help: 'Ayuda',
     btn_clear_samples: '🧹 Quitar los ejemplos',
     confirm_clear_samples: 'Se eliminarán todas las filas marcadas como (EJEMPLO) para que empieces con un balance limpio. ¿Continuar?',
@@ -86,7 +85,7 @@ export const TRANSLATIONS = {
     desc_net_worth: 'El patrimonio neto es la diferencia entre tus activos (lo que tienes) y tus deudas (lo que debes).',
     desc_expenses: 'Control y optimización de gastos familiares por categorías.',
     desc_ai: 'Evaluación cuantitativa integral con desglose de solvencia, apalancamiento, liquidez y diversificación',
-    desc_charts: 'Visualización gráfica de distribución de activos, deuda, flujos de caja y gastos',
+    desc_charts: 'Visualización gráfica de distribución de activos, deuda y gastos',
 
     sec_cash: '1. Liquidez y Cuentas Bancarias',
     sec_stocks: '2. Inversión Cotizada (Bolsa y Fondos)',
@@ -431,8 +430,7 @@ export const TRANSLATIONS = {
 
     chart_assets_title: '1. Distribución de Activos',
     chart_liab_title: '2. Estructura de Pasivos y Deuda',
-    chart_cashflow_title: '3. Desglose del Flujo de Caja Mensual',
-    chart_expenses_title: '4. Distribución de Gastos Familiares',
+    chart_expenses_title: '3. Distribución de Gastos Familiares',
 
     params_title: 'Parámetros, fiscalidad e importar/exportar datos',
     params_subtitle: 'Ajusta las variables macroeconómicas, fiscalidad y gestiona copias de seguridad de tus datos',
@@ -544,7 +542,6 @@ export const TRANSLATIONS = {
     disclaimer_title: 'Aviso legal',
     disclaimer_body: 'Esta herramienta tiene fines exclusivamente informativos y de simulación cuantitativa. No constituye asesoramiento financiero, fiscal ni legal.',
     affiliate_disclosure: 'En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.',
-    share_balance_cta: 'Compartir Balance Personal',
     report_title: 'Informe Integral de Patrimonio',
     report_step: 'Paso {n}/7 hacia la Libertad Financiera',
     report_generated_on: 'Generado el',
@@ -611,7 +608,6 @@ export const TRANSLATIONS = {
     app_subtitle: 'A snapshot of your wealth today: what you own, what you owe, and how much of your life your assets pay for.',
     click_to_edit: '💡 Click any row to edit values',
     btn_feedback: 'Feedback',
-    btn_share: 'Share',
     btn_help: 'Help',
     btn_clear_samples: '🧹 Clear the examples',
     confirm_clear_samples: 'This removes every row marked (EJEMPLO) so you can start from a clean balance sheet. Continue?',
@@ -671,7 +667,7 @@ export const TRANSLATIONS = {
     desc_net_worth: 'Net worth is the difference between your assets (what you own) and your debts (what you owe).',
     desc_expenses: 'Control and optimization of family expenses by category.',
     desc_ai: 'Full algorithmic evaluation with weighted score breakdown across critical risk areas',
-    desc_charts: 'Graphical breakdown of assets, liabilities, cash flows, and expense allocations',
+    desc_charts: 'Graphical breakdown of assets, liabilities, and expense allocations',
 
     sec_cash: '1. Liquidity & Bank Accounts',
     sec_stocks: '2. Public Investments (Stocks & ETFs)',
@@ -1017,8 +1013,7 @@ export const TRANSLATIONS = {
 
     chart_assets_title: '1. Asset Allocation',
     chart_liab_title: '2. Debt & Liabilities Structure',
-    chart_cashflow_title: '3. Monthly Cash Flow Dynamics',
-    chart_expenses_title: '4. Living Expense Allocation',
+    chart_expenses_title: '3. Living Expense Allocation',
 
     params_title: 'Parameters, Tax Settings & Export/Load Data',
     params_subtitle: 'Adjust macroeconomic variables, fiscal assumptions and manage backups of your data',
@@ -1130,7 +1125,6 @@ export const TRANSLATIONS = {
     disclaimer_title: 'Disclaimer',
     disclaimer_body: 'This tool is for informational and quantitative simulation purposes only. It does not constitute financial, tax, or legal advice.',
     affiliate_disclosure: 'As an Amazon Associate I earn from qualifying purchases.',
-    share_balance_cta: 'Share Personal Balance Sheet',
     report_title: 'Consolidated Wealth Report',
     report_step: 'Step {n}/7 to Financial Freedom',
     report_generated_on: 'Generated on',

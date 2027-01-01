@@ -217,6 +217,7 @@
        (textos y cifras). Se ve igual en pantalla y en el PDF, donde no hay color de fondo. */
     #cashflowTab thead, #projectionTab thead { position: sticky; top: 0; z-index: 5; }
     #cashflowTab :is(th, td):first-child, #cashflowTab td:nth-child(2), #projectionTab td:nth-child(2) { white-space: nowrap; }
+    .col-vacia { display: none; }
     .row-void td, .row-void th { text-decoration: line-through; opacity: 0.7; }
     .highlight-retire-p1 { background-color: rgba(59, 130, 246, 0.15); border-left: 4px solid #3b82f6; }
     .highlight-retire-p2 { background-color: rgba(16, 185, 129, 0.15); border-left: 4px solid #10b981; }
@@ -574,10 +575,7 @@
   <main class="max-w-[100rem] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
     <div class="bg-brand-card border border-brand-border rounded-xl p-6 space-y-5 flex flex-col justify-between">
       <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-brand-border pb-3">
-          <h2 class="text-base font-bold text-white">Objetivo de Jubilación</h2>
-          <span class="text-xs text-brand-accent font-semibold px-2 py-0.5 rounded bg-brand-accent/10 border border-brand-accent/20">FIRE Simulator</span>
-        </div>
+        <h2 class="text-base font-bold text-white border-b border-brand-border pb-3">Objetivo de Jubilación</h2>
 
         <div class="space-y-4">
           <div>
@@ -672,11 +670,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="pt-3 border-t border-brand-border text-xs text-slate-400 flex justify-between items-center">
-        <span>Comunidad Autónoma:</span>
-        <strong id="lblActiveCCAA" class="text-white">MADRID</strong>
       </div>
     </div>
 
@@ -1615,7 +1608,7 @@
           <!-- Comunidades Autónomas completas abreviadas -->
           <div>
             <label class="block text-brand-textMuted mb-1 font-semibold">Comunidad Autónoma de Residencia</label>
-            <select id="selCCAAParam" class="w-full bg-brand-bg border border-brand-border rounded-lg px-3 py-2 text-xs text-white cursor-pointer" onchange="document.getElementById('lblActiveCCAA').innerText = this.options[this.selectedIndex].text.toUpperCase(); runSimulation();">
+            <select id="selCCAAParam" class="w-full bg-brand-bg border border-brand-border rounded-lg px-3 py-2 text-xs text-white cursor-pointer" onchange="runSimulation();">
               <option value="madrid" selected>Madrid</option>
               <option value="andalucia">Andalucía</option>
               <option value="aragon">Aragón</option>
@@ -10649,6 +10642,8 @@ let minGrowthRateSeen = Infinity;
       const cfHtmlFinal = cashflowRows.map(paintRow).join('');
       
       document.getElementById('cashflowTableBody').innerHTML = cfHtmlFinal;
+      ocultaColumnasVacias('cashflowTab', 2, 5);
+      ocultaColumnasVacias('projectionTab', 2, 9);
       renderRealEstateTab(reMaintPct, reOpexDefault);
       renderCareerStages();
       renderOtherPensions();
@@ -13605,12 +13600,6 @@ function applyStateObject(parsed) {
       document.getElementById('mcMeanRev').checked = parsed.macro.mcMeanRev === true;
     }
     seedRoutingSelectValues();
-
-    const activeCCAA = document.getElementById('lblActiveCCAA');
-    if (activeCCAA) {
-      const sel = document.getElementById('selCCAAParam');
-      activeCCAA.innerText = sel ? sel.options[sel.selectedIndex].text.toUpperCase() : 'MADRID';
-    }
   }
 
   // 6. Sincronización visual completa
@@ -14263,7 +14252,7 @@ function generatePDFReport(ventana = null) {
     const valInf = document.getElementById('valInflationParam')?.innerText || '2,0%';
     const valReRent = document.getElementById('valReRentalYieldParam')?.innerText || '3,8%';
     const valReDed = document.getElementById('param_reDeduction')?.value || '50.0';
-    const activeCCAA = document.getElementById('lblActiveCCAA')?.innerText || 'MADRID';
+    const activeCCAA = (document.getElementById('selCCAAParam')?.selectedOptions[0]?.text || 'Madrid').toUpperCase();
 
     // Lista completa de parámetros del modelo. Se lee del DOM en vez de repetir valores para que el
     // informe no se quede atrás cuando se añade o se renombra un parámetro.
@@ -14901,6 +14890,20 @@ function generatePDFReport(ventana = null) {
   } catch (err) {
     console.error('Error general al generar el PDF:', err);
     alert('Ocurrió un error al preparar el informe PDF. Revisa la consola para más detalles.');
+  }
+}
+
+// Una columna a cero todos los años solo estorba: se esconde, y vuelve en cuanto un año tiene algo. Solo las partidas,
+// de la columna `desde` a la `hasta`: los totales se quedan siempre. Las celdas siguen en la tabla, y el PDF, que no
+// conoce esta clase, las imprime todas.
+function ocultaColumnasVacias(tabId, desde, hasta) {
+  const tabla = document.querySelector(`#${tabId} table`);
+  const ths = [...tabla.tHead.rows[0].cells].filter(th => !th.classList.contains('hidden'));
+  const filas = [...tabla.tBodies[0].rows];
+  const ultima = hasta + (tabId === 'cashflowTab' && ths.some(th => th.id === 'cfThOtherPens') ? 1 : 0);
+  for (let c = desde; c <= ultima; c++) {
+    const vacia = filas.length > 0 && filas.every(tr => !/[1-9]/.test(tr.cells[c]?.textContent || ''));
+    [ths[c], ...filas.map(tr => tr.cells[c])].forEach(el => el?.classList.toggle('col-vacia', vacia));
   }
 }
 

@@ -31,12 +31,16 @@ export function revisaGlobos() {
     const det = L.filter(l => l.startsWith('  •') && / €/.test(l));
     cmp(y, 'alquileres, pisos', suma(det.map(l => num(l.slice(l.lastIndexOf(': ')))[0])), val(L, /^\(\+\) Renta Bruta/), det.length);
     L = titulo(C[5]);
-    cmp(y, 'dividendos', val(L, /^Total Neto/), cel(5));
+    cmp(y, 'dividendos', val(L, /^Total Bruto/), cel(5));
     cmp(y, 'dividendos, bruto', suma(L.filter(l => l.startsWith('•')).map(mov)), val(L, /^Total Bruto/), 3);
-    cmp(y, 'dividendos, neto', val(L, /^Total Bruto/) - Math.abs(val(L, /^IRPF/)), cel(5), 2);
+    cmp(y, 'dividendos, neto', cel(5) - Math.abs(val(L, /^IRPF/)), val(L, /^Total Neto/), 2);
     L = titulo(C[6]);
-    cmp(y, 'IRPF', val(L, /^TOTAL/), Math.abs(cel(6)));
-    cmp(y, 'IRPF, suma', suma(L.filter(l => /Cuota IRPF general|Cuota base del ahorro|\(\+\) Plusvalía|\(\+\) Rescate/.test(l)).map(l => num(l).at(-1))), Math.abs(cel(6)), 5);
+    cmp(y, 'IRPF', val(L, /^IRPF DE LAS RENTAS/), Math.abs(cel(6)));
+    cmp(y, 'IRPF, suma', suma(L.filter(l => /Cuota IRPF general|Cuota base del ahorro/.test(l)).map(l => num(l).at(-1))), Math.abs(cel(6)), 5);
+    if (linea(L, /^TOTAL IRPF/)) cmp(y, 'IRPF con ventas', Math.abs(cel(6)) + suma(L.filter(l => /\(\+\) Plusvalía|\(\+\) Rescate/.test(l)).map(l => num(l).at(-1))), val(L, /^TOTAL IRPF/), 5);
+    // Sin nómina no hay cotizaciones ni acciones por medio: las columnas de la fila suman a la vista.
+    const otrasCelda = otras ? num(r.cells[4].innerText)[0] ?? 0 : 0;
+    if (cel(2) === 0 && cel(7) > 0) cmp(y, 'fila', cel(3) + otrasCelda + cel(4) + cel(5) - Math.abs(cel(6)), cel(7), 5);
     for (const [i, que, total] of [[7, 'entradas', /^Total Entradas/], [8, 'salidas', /^Total Salidas/], [9, 'excedente', /^Excedente Neto/], [10, 'disponible', /^Total Neto/]]) {
       L = titulo(C[i]);
       cmp(y, que, val(L, total), cel(i));

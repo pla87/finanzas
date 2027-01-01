@@ -26,7 +26,7 @@ import {
   lifeCoverage,
   convertToBase,
   assetClassOf,
-  pensionTypeOf,
+  costeFiscalDeInmueble,
   numeroOr,
   gastoMensual
 } from './finance.js';
@@ -222,14 +222,21 @@ export function computeBalance({
   // inmensa mayoría de los balances sale cero y no cambia nada.
   // Los derechos consolidados de los planes de pensiones están exentos (Ley
   // 19/1991, art. 4, apartado Cinco). Siguen en el patrimonio neto, pero no en
-  // la base del impuesto. Los seguros de ahorro no figuran en esa lista.
+  // la base del impuesto. Los seguros colectivos con los que la empresa cubre
+  // la jubilación están en la misma lista, y los de aquí se suponen de ese tipo,
+  // como en Retiro.
   const pensionPlansBase = assets.reduce(
-    (sum, a) => sum + (a.subcategory === 'pensions' && pensionTypeOf(a) === 'plan' ? toBase(a.value, a.currency) : 0), 0
+    (sum, a) => sum + (a.subcategory === 'pensions' ? toBase(a.value, a.currency) : 0), 0
   );
+  // Un inmueble no cuenta por su precio de mercado sino por lo que costó con sus
+  // gastos, salvo que el valor catastral sea mayor (art. 10), que no se pregunta.
+  const costeFiscal = (lista) => lista.reduce((sum, a) => sum + toBase(costeFiscalDeInmueble(a, macroParams), a.currency), 0);
+  const viviendasHabituales = inmuebles.filter(a => a.useType === 'habitual');
   const wealthTax = wealthTaxDue({
     netWorth,
     exemptAssets: pensionPlansBase,
-    primaryHomeValue: primaryHomeAssetVal,
+    unrealizedPropertyGain: valorDe(inmuebles) - costeFiscal(inmuebles),
+    primaryHomeValue: costeFiscal(viviendasHabituales),
     primaryHomeDebt,
     regionKey: macroParams.wealthTaxRegion,
     exemption: macroParams.wealthTaxExemption,

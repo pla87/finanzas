@@ -10,7 +10,7 @@ import { buildAudit } from './audit.js';
 import { buildAssumptions } from './assumptions.js';
 import { wealthTaxDue } from './wealthTax.js';
 import {
-  DEFAULT_MACRO_PARAMS, savingsTaxOnIncome, resolveLiability, syncAssetRatesToMacro, calculateRealEstateReturns,
+  DEFAULT_MACRO_PARAMS, savingsTaxOnIncome, resolveLiability, syncAssetRatesToMacro, calculateRealEstateReturns, rendimientosDeInmueble,
   assetGrossLiquidation, deserializeMacro, serializeMacro, clampParam,
   parseImportPayload, serializeLiabilities, deserializeLiabilities,
   deserializeAssets, restoreDeleted, listaDeObjetos, summarizeImport, evaluarEntrada, MAX_CONTRIBUYENTES
@@ -103,7 +103,8 @@ test('patrimonio: los derechos consolidados de un plan de pensiones están exent
   assert.equal(conPlan.netWorth, 2000000, 'el patrimonio neto sigue contándolo');
   assert.equal(conPlan.wealthTax.exemptAssetsTotal, 2000000);
   const conSeguro = computeBalance(base({ assets: [seguro] }));
-  assert.ok(conSeguro.wealthTax.annual > 0, 'el seguro de ahorro sí');
+  // Los seguros colectivos de empresa están en la misma lista (art. 4.Cinco, letra e), y los de aquí se suponen de ese tipo.
+  assert.equal(conSeguro.wealthTax.annual, 0, 'el seguro de jubilación, tampoco');
 });
 
 test('patrimonio: los supuestos explican la exención de los planes', () => {
@@ -318,4 +319,22 @@ test('las rentabilidades y los tipos de un fichero ajeno entran con rango', () =
   assert.equal(a.capitalReturnPct, -100);
   const [l] = deserializeLiabilities([{ id: 'y', name: 'D', subcategory: 'short_term', value: 1, interestRatePct: 1e21 }]);
   assert.equal(l.interestRatePct, 100);
+});
+
+// --- Inmuebles: lo que costaron, no lo que valen ---
+
+test('inmuebles: la amortización del alquiler sale del coste con sus gastos y no del valor', () => {
+  const piso = (o) => ({ id: 'x', name: 'Piso', subcategory: 'real_estate', useType: 'rented', currency: 'EUR', value: 200000, monthlyRent: 1000, acquisitionCost: 100000, ...o });
+  // 12.000 de renta − 15 % = 10.200; amortización, 3 % del 30 % de 110.000 = 990; la mitad exenta, al 37 %.
+  const neto = 10200 - (10200 - 990) * 0.5 * 0.37;
+  assert.ok(Math.abs(rendimientosDeInmueble(piso(), DEFAULT_MACRO_PARAMS).netAnnualCashflow - neto) < 0.01);
+  // Que se revalorice no cambia la deducción.
+  assert.ok(Math.abs(rendimientosDeInmueble(piso({ value: 400000 }), DEFAULT_MACRO_PARAMS).netAnnualCashflow - neto) < 0.01);
+});
+
+test('patrimonio: un inmueble cuenta por lo que costó con sus gastos', () => {
+  const casa = (o) => computeBalance(base({ assets: [{ id: 'x', name: 'Piso', subcategory: 'real_estate', useType: 'vacant', currency: 'EUR', value: 3000000, monthlyRent: 0, acquisitionCost: 1000000, ...o }] })).wealthTax;
+  // 1.000.000 + 10 % − 700.000 de mínimo.
+  assert.ok(Math.abs(casa().taxableBase - 400000) < 0.01);
+  assert.equal(casa({ value: 5000000 }).taxableBase, casa().taxableBase);
 });

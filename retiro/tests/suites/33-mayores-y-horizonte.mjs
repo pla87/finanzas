@@ -8,6 +8,7 @@
 //  - la proyección dura hasta que el MÁS JOVEN cumple 100 (antes, hasta que el más viejo: una pareja
 //    de 40 y 75 años perdía 35 años de la vida del joven), el mayor sigue cobrando su pensión y
 //    gastando después de los 100, y las dos tablas y el optimizador sin DOM cuentan los mismos años.
+import { ANIO } from '../harness.mjs';
 import { instalaPlanMinimo } from '../plan-minimo.mjs';
 
 export default async function run({ open, assert }) {
@@ -80,7 +81,7 @@ export default async function run({ open, assert }) {
       const quiebra = p.proj.find(r => r.endRealNW <= 0);
       return { ultima: p.anios[p.anios.length - 1], quiebra: quiebra ? quiebra.y : null };
     });
-    assert(veredicto.ultima === new Date().getFullYear() + 60, `40/75: acaba el año ${veredicto.ultima}`);
+    assert(veredicto.ultima === ANIO + 60, `40/75: acaba el año ${veredicto.ultima}`);
 
     assert(errors.length === 0, 'errores de consola: ' + errors.join(' | '));
     return `75/40, 40/75, 75/75, 100/30: carga completa y sin excepciones · horizonte = el más joven cumple 100 (${out.map(o => o.filas).join('/')} filas)`;

@@ -1,5 +1,6 @@
 // Más cuentas hechas aparte: lo que tributa un rescate, la pensión de quien ya no trabaja, la edad FIRE con
 // alquileres, los gastos de una compra del plan, el colchón en un año de caída y el plan que cambia de año.
+import { ANIO } from '../harness.mjs';
 import { instalaPlanMinimo } from '../plan-minimo.mjs';
 
 const ahorro = (b) => { let c = 0, p = 0; for (const [h, r] of [[6000, .19], [50000, .21], [200000, .23], [300000, .27], [Infinity, .30]]) { if (b > p) c += (Math.min(b, h) - p) * r; p = h; } return c; };
@@ -93,7 +94,7 @@ export default async function run({ open, assert, near }) {
     assert(r.euribor < 2, `hipoteca variable a mitad de año: ${r.euribor}`);
     // Lo que no se vendió a mitad de precio vale el doble al año siguiente.
     assert(r.colchon.con > r.colchon.sin + 0.25 * r.colchon.gasto, `colchón en un año de caída: ${JSON.stringify(r.colchon)}`);
-    assert(r.barras[0] === new Date().getFullYear() + 1 && r.barras[1] === r.barras[0] + 1, `primer año del barrido: ${r.barras}`);
+    assert(r.barras[0] === ANIO + 1 && r.barras[1] === r.barras[0] + 1, `primer año del barrido: ${r.barras}`);
     assert(r.yaRetirado.stages.length === 1 && r.yaRetirado.stages[0].type === 'unemployed' && r.yaRetirado.cotizados === 20, `ya retirado: ${JSON.stringify(r.yaRetirado)}`);
     near(r.dosDias.stages[0].years, 4.99, 1e-6, 'dos días de trabajo'); assert(r.dosDias.cotizados === 21 && r.dosDias.stages[0].tenureBefore < 3.02, `dos días: ${JSON.stringify(r.dosDias)}`);
     assert(r.acabada.stages[0].type === 'unemployed', `etapa acabada: ${JSON.stringify(r.acabada)}`);

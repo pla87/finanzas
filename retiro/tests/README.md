@@ -67,13 +67,16 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `45-cuentas-aparte` | Los motores contra cuentas hechas aparte: cuadro de cuotas mes a mes, art. 20, mínimo personal sobre el ahorro, plusvalías por titular y apiladas, tope del paro por hijos, indemnización de 12 mensualidades, base reguladora con subida propia, inflación hasta el cierre |
 | `46-pantalla-y-cambio-de-anio` | Detalle de la deuda tras amortizar, vista previa de venta, compras futuras en Activos y Pasivos, plan guardado el año anterior (edades, trabajo, decisiones y operaciones viejas) |
 | `47-rescates-y-jubilacion` | IRPF de rescatar planes y seguros, pensión de quien se jubila sin trabajo, edad FIRE con alquileres, gastos de una compra del plan al venderla, colchón en un año de caída, plan que cambia de año |
+| `48-sorteo-informe-y-desgloses` | Monte Carlo que se cancela al cambiar un dato, defensas sobre la misma base, compensación solo antes de la edad de medida, informe a fecha de hoy con el gasto del plan, año sin deuda, globos que suman |
 
 ## Dos detalles que conviene saber
 
 **El reloj se congela.** `getRemainingYearFraction()` lee `new Date()` en cada llamada, así que
 dos ejecuciones separadas por segundos ya difieren en el octavo decimal. El arnés la fija en
 0,31 y recalcula una vez antes de empezar, para que las pruebas midan el código y no el paso
-del tiempo.
+del tiempo. Con ella va la fecha del navegador, el 10 de septiembre de 2026: con la del día, tres suites
+que pasaban en diciembre fallaban el 1 de enero. `RETIRO_FECHA=2028-09-10 npm test` las pasa en otro año (la 40
+tiene umbrales ajustados al plan de ejemplo de 2026).
 
 **Hay un fuzzer, y no entra en `npm test`.** Las suites de arriba prueban casos elegidos a mano.
 `tests/fuzz.mjs` hace lo contrario: genera planes completos al azar con semilla (edades, etapas

@@ -359,6 +359,8 @@ test('un balance sano acumula méritos en todas las dimensiones', () => {
   assert.ok(idsDe(a, 'runway').includes('runway_solid'));
   assert.ok(idsDe(a, 'coverage').includes('coverage_half'));
   assert.ok(idsDe(a, 'coverage').includes('coverage_positive'));
+  // Unos céntimos no son un mérito: se leería «0 € al mes».
+  assert.ok(!idsDe(buildAudit({ ...BASE, monthlyPassiveCashflow: 0.3 }), 'coverage').includes('coverage_positive'));
 });
 
 test('un balance en apuros no recibe felicitaciones que no ha ganado', () => {

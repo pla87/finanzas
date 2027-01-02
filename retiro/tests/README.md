@@ -78,6 +78,7 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `56-caja-prima-e-informe` | La caja que se ahorra es de los dos, aunque los primeros euros fueran de uno: sin eso pagaba él solo los intereses y el patrimonio. El globo del sueldo bruto suma también con una prima de empresa de más de 100.000 €, y la página de balance del informe no dice un paso que no calcula ni escribe porcentajes con punto |
 | `57-segundo-paro` | El segundo paro de una carrera: lo que sobró del primero no se suma a lo que se gana después, se elige el que da más meses (art. 269.3 LGSS). Al reabrir el viejo se sigue por el mes en que iba, con menos de un año de trabajo no nace otro, y los dos motores cobran lo mismo |
 | `58-ficha-de-venta` | Vender un piso: la ficha enseña los gastos de venta y suma, da el mismo valor e hipoteca que la proyección y no ofrece pisos de una pareja que no está en el plan. Robustez dice el año de retiro de cada uno |
+| `59-ya-jubilados` | Quien ya estaba jubilado: gráficas y cronograma no le inventan año de retiro ni empleo, la edad segura y Robustez hablan de hoy, y una deuda más larga que la proyección no es «permanente» |
 
 ## Dos detalles que conviene saber
 

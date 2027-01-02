@@ -216,6 +216,9 @@
     /* Años posteriores a la quiebra total: no llegan a ocurrir, así que se tachan enteros
        (textos y cifras). Se ve igual en pantalla y en el PDF, donde no hay color de fondo. */
     #cashflowTab thead, #projectionTab thead { position: sticky; top: 0; z-index: 5; }
+    /* Con 12 columnas, a 1440 px el desplegable de la última salía cortado por la derecha. */
+    #cashflowTab :is(th, td) { padding-left: 7px; padding-right: 7px; }
+    @media (max-width: 1400px) { #cashflowTab :is(th, td) { padding-left: 5px; padding-right: 5px; } }
     #cashflowTab :is(th, td):first-child, #cashflowTab td:nth-child(2), #projectionTab td:nth-child(2) { white-space: nowrap; }
     .col-vacia { display: none; }
     .row-void td, .row-void th { text-decoration: line-through; opacity: 0.7; }
@@ -1103,7 +1106,7 @@
 				<th class="p-3 tooltip-help" title="Fecha de adquisición">Fecha Compra ⓘ</th>
 				<th class="p-3 tooltip-help" title="Fecha de venta o estado actual">Fecha Venta ⓘ</th>
 				<th class="p-3 tooltip-help" title="Uso: Habitual, Alquilado, Vacío o Suelo.">Tipo de Uso ⓘ</th>
-				<th class="p-3 text-right tooltip-help" title="Valor de tasación actual estimado (en blanco).">Valoración Actual ⓘ</th>
+				<th class="p-3 text-right tooltip-help" title="Valor de tasación actual estimado.">Valoración Actual ⓘ</th>
               <th class="p-3 text-right tooltip-help" title="Renta bruta mensual cobrada.">Renta Mensual ⓘ</th>
               <th class="p-3 text-right tooltip-help" title="Renta bruta anualizada.">Renta Bruta / Año ⓘ</th>
               <th class="p-3 text-right text-rose-400 tooltip-help" title="OPEX en alquilados o Mantenimiento estándar en habitual y vacíos con check.">Mantenimiento + OPEX ⓘ</th>
@@ -2842,7 +2845,8 @@ function updateReBuyNominalEstimate() {
       const lblReq = document.getElementById('lblReBuyRequiredToday');
       if (lblReq) lblReq.innerText = `${fmtMenos(requiredToday)} (${fmt(requiredToday * infFactor)} nom.)`;
       const lblMort = document.getElementById('lblReBuyNewMortgage');
-      if (lblMort) lblMort.innerText = fmt(newMortgageToday * infFactor);
+      // En euros de hoy, como las líneas de al lado: sola y en nominales no casaba con ellas.
+      if (lblMort) lblMort.innerText = `${fmt(newMortgageToday)} (${fmt(newMortgageToday * infFactor)} nom.)`;
       
       const resValEl = document.getElementById('lblReBuyResidualVal');
       const errMsg = document.getElementById('lblReBuyErrorMsg');
@@ -7223,7 +7227,9 @@ function renderSafeAges(r) {
     elAge.innerText = 'Calculando…';
     elAge.className = 'text-base sm:text-lg font-bold text-brand-textMuted';
   } else {
-    elAge.innerText = '70+ años (requiere más ahorro)';
+    // A quien ya ha pasado de los 70 no le queda edad que probar: o aguanta hoy o no.
+    const yaMayores = careers[1].age >= 70 && (!hasPartner || careers[2].age >= 70);
+    elAge.innerText = yaMayores ? 'No aguanta (requiere más ahorro)' : '70+ años (requiere más ahorro)';
     elAge.className = 'text-base sm:text-lg font-bold text-rose-400';
   }
 
@@ -7405,9 +7411,14 @@ function robustnessHorizonAge() {
   const raw = parseInt(document.getElementById('robHorizonInput')?.value);
   const v = Number.isFinite(raw) ? raw : ROBUSTNESS_HORIZON_DEFAULT;
   // Medir el patrimonio a una edad que ya has pasado no dice nada, y por encima de 100 la
-  // proyección no llega.
-  return Math.min(100, Math.max(p1InitAge + 1, v));
+  // proyección no llega. Con 72 años y los 65 de partida se medía a los 73, un año después de la crisis.
+  return v > p1InitAge ? Math.min(100, v) : Math.min(100, p1InitAge + 10);
 }
+
+// Edades de retiro para enseñar. A quien ya estaba jubilado se le pone la de hoy: por dentro su deslizador se
+// queda un año por debajo, y se leía «71» en el plan de alguien de 72.
+const edadVista = (k, a) => Math.max(Number(a) || 0, Number(careers[k]?.age) || 0);
+const edadesVistas = (a1, a2) => hasPartner ? `${edadVista(1, a1)} / ${edadVista(2, a2)}` : `${edadVista(1, a1)}`;
 
 function robustnessAges() {
   const p1InitAge = parseInt(document.getElementById('p1_age')?.value) || Number(careers[1]?.age) || 38;
@@ -8079,7 +8090,7 @@ function renderMonteCarlo(r) {
       <div class="text-2xl font-bold">${fmtNumber(pct, 1)}%<span class="text-xs font-normal opacity-70"> (${fmtNumber(100 * r.ci.lo, 1)}–${fmtNumber(100 * r.ci.hi, 1)}%)</span></div>
       <div class="text-[13px] mt-0.5">
         de las ${r.nPaths} trayectorias llegan al final sin quedarse sin dinero, retirándote a los
-        <b>${r.ages.a1}${hasPartner ? ' / ' + r.ages.a2 : ''}</b> con una volatilidad del ${Math.round(r.sigma * 100)}%${r.phi ? ' y reversión a la media' : ''}. Plan <b>${tone.word}</b>.
+        <b>${edadesVistas(r.ages.a1, r.ages.a2)}</b> con una volatilidad del ${Math.round(r.sigma * 100)}%${r.phi ? ' y reversión a la media' : ''}. Plan <b>${tone.word}</b>.
         ${r.nRuined ? `En las ${r.nRuined} que fallan, el dinero se acaba de mediana en <b>${r.medianRuinYear}</b> y como pronto en ${r.earliestRuinYear}.` : ''}
       </div>
       <div class="text-[13px] mt-1.5 opacity-80">
@@ -8233,7 +8244,7 @@ function renderMonteCarlo(r) {
       return `<td class="p-2 ${cls}"><div class="font-semibold">${fmtNumber(v, 0)}%</div><div class="text-[11px] opacity-75">${fmtCompact(c.p10)}</div></td>`;
     }).join('');
     const isCurrent = i === 0;
-    const ageTxt = hasPartner ? `${row.age} / ${row.partnerAge}` : `${row.age}`;
+    const ageTxt = edadesVistas(row.age, row.partnerAge);
     return `<tr class="border-b border-brand-border/50">
       <td class="p-2 text-left font-semibold ${isCurrent ? 'text-brand-accent' : 'text-slate-300'}">${ageTxt}${isCurrent ? ' <span class="text-[11px] uppercase">tu plan</span>' : ''}</td>
       ${cells}</tr>`;
@@ -8382,8 +8393,8 @@ function renderRobustnessTab() {
   if (lbl) {
     lbl.innerText = hasPartner
       // Cada uno con su año: «45 / 44 (2033)» hacía creer que los dos se retiran el mismo.
-      ? `Sobre tu plan actual: retiro a los ${a1} (${START_YEAR + retireIdx}) y a los ${a2} (${anioRetiroP2})${anioRetiroP2 !== START_YEAR + retireIdx ? `. La crisis se cuenta desde el retiro de «${careers[1].name}»` : ''}`
-      : `Sobre tu plan actual: retiro a los ${a1} (${START_YEAR + retireIdx})`;
+      ? `Sobre tu plan actual: retiro a los ${edadVista(1, a1)} (${START_YEAR + retireIdx}) y a los ${edadVista(2, a2)} (${anioRetiroP2})${anioRetiroP2 !== START_YEAR + retireIdx ? `. La crisis se cuenta desde el retiro de «${careers[1].name}»` : ''}`
+      : `Sobre tu plan actual: retiro a los ${edadVista(1, a1)} (${START_YEAR + retireIdx})`;
   }
 
   chips.innerHTML = STRESS_SCENARIOS.map(s => {
@@ -8561,7 +8572,7 @@ function renderRobustnessTab() {
     else if (r.baseFail) { verdict = `Sin dinero en ${r.fail || r.baseFail}, y en ${r.baseFail} aunque no hubiera crisis`; vcls = 'text-rose-400'; }
     else if (r.fail) { verdict = `Sin dinero en ${r.fail}`; vcls = 'text-rose-400'; }
     else { verdict = 'Aguanta (no se acaba el dinero)'; vcls = 'text-emerald-400'; }
-    const ageTxt = hasPartner ? `${r.age} / ${r.partnerAge}` : `${r.age}`;
+    const ageTxt = edadesVistas(r.age, r.partnerAge);
     return `<tr class="border-b border-brand-border/50 ${isCurrent ? 'bg-brand-accent/5' : ''}">
       <td class="p-2 font-semibold ${isCurrent ? 'text-brand-accent' : 'text-slate-300'}">${ageTxt}${isCurrent ? ' <span class="text-[11px] uppercase">tu plan</span>' : ''}</td>
       <td class="p-2 text-right ${r.baseFail ? 'text-rose-400' : ''}" ${r.baseFail ? `title="Este plan ya se agota en ${r.baseFail} sin ninguna crisis."` : ''}>${fmtCompact(r.baseNW)}${r.baseFail ? ' ⚠️' : ''}</td>
@@ -8755,9 +8766,10 @@ function renderRobustnessTab() {
       // 100): antes se cortaba siempre en 70 y las décadas de desacumulación, que son las que
       // deciden un retiro temprano, no llegaban a dibujarse.
       const horizonChoice = document.getElementById('chartHorizonSelect')?.value || 'auto';
-      const chartMaxAge = horizonChoice === 'auto'
+      // Sin pasar de la última edad proyectada: el título prometía «hasta los 101» y la línea acababa en 100.
+      const chartMaxAge = Math.min(careers[1].age + totalSimulationYears - 1, horizonChoice === 'auto'
         ? safetyEvaluationMaxAge(oldestInitAge)
-        : Math.max(oldestInitAge + 1, parseInt(horizonChoice) || 70);
+        : Math.max(oldestInitAge + 1, parseInt(horizonChoice) || 70));
       const bufferMonths = P.bufferMonths;
 
 // Copias escaladas por soloScaleAsset (sin pareja, lo conjunto cuenta el 50%): de aquí salen
@@ -8887,6 +8899,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       const fireTempYears = [];
       let debtFreeYearAchieved = null;
       let debtFreeAgeAchieved = null;
+      let huboDeudaBancaria = false;
       // Dos quiebras distintas: la de liquidez (sin acciones ni caja, pero aún con
       // inmuebles que vender) y la total (ya sin inmuebles). Ambas son irreversibles: una vez
       // declaradas no se vuelven atrás aunque un año posterior reciba rentas o dividendos.
@@ -8961,6 +8974,7 @@ const labels = [], nominalNWData = [], deflatedNWData = [], debtData = [], inflo
       document.querySelectorAll('[data-ages-tag]').forEach(el => { el.innerText = hasPartner ? `${personTag(1)} / ${personTag(2)}` : ''; });
       document.getElementById('penExplainP1Title').innerText = `Participante 1 (${careers[1].name})`;
       document.getElementById('penExplainP2Title').innerText = `Participante 2 (${careers[2].name})`;
+      document.getElementById('penExplainP2Title').parentElement.classList.toggle('hidden', !hasPartner);
 
 const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
         if (pDetails.years < 15) {
@@ -9644,7 +9658,7 @@ const expensesTooltipText = [
           `RESUMEN TOTAL DE SALIDAS Y COMPROMISOS:`,
           ...(yearDebtService > 0 ? [`DEUDAS`, ...(yearDebtService - yearLumpRepaid > 0.5 ? [`(-) Hipotecas y préstamos: ${fmtMenos(yearDebtService - yearLumpRepaid)}`] : []), ...(yearLumpRepaid > 0 ? [`(-) Préstamos devueltos de una vez: ${fmtMenos(yearLumpRepaid)}`] : []), `Total deudas: ${fmtMenos(yearDebtService)}`, ` `] : [`DEUDAS: sin cuotas este año`, ` `]),
           `GASTOS`,
-          curPersonCost > 0 ? `(-) Gastos Personales (${curFamilyMembers} miembros): ${fmtMenos(curPersonCost)}` : '',
+          curPersonCost > 0 ? `(-) Gastos Personales (${curFamilyMembers} ${curFamilyMembers === 1 ? 'miembro' : 'miembros'}): ${fmtMenos(curPersonCost)}` : '',
           curHomeCost > 0 ? `(-) Gastos del Hogar (Suministros y Apps): ${fmtMenos(curHomeCost)}${imputedRentMonthly > 0 ? ` (Incluye Alquiler: ${fmt(imputedRentAnnual * infFactor * yearFrac)})` : ''}` : '',
           curFixedAnnuals > 0 ? `(-) Fijos Familiares (Servicio, Viajes, Coche): ${fmtMenos(curFixedAnnuals)}` : '',
           curEduCost > 0 ? `(-) Educación de los Hijos: ${fmtMenos(curEduCost)}` : '',
@@ -10070,6 +10084,7 @@ let totalREAtYearEnd = 0;
         activeLoans.forEach(loan => {
           if (loan.subcategory === 'mortgages' || loan.subcategory === 'personal_loans') {
             bankDebtRemaining += loan.curBalEUR;
+            huboDeudaBancaria = true;
           }
           if (loan.curBalEUR > 0) {
             const cuota = loanAfterPrepayments(loan, loanExtraPrepayments, loanScale).cuota / (exchangeRates[loan.currency] || 1);
@@ -10583,9 +10598,11 @@ cashflowRows.push({
         }
       }
 
-      document.getElementById('kpiDebtFreeAge').innerText = debtFreeAgeAchieved ? `${debtFreeAgeAchieved} años` : 'Deuda Permanente';
+      // Quien no debe nada ni va a deber no «termina» de pagar este año. Y la que acaba después del último año
+      // proyectado no es «permanente»: se dice hasta dónde se ha mirado.
+      document.getElementById('kpiDebtFreeAge').innerText = !huboDeudaBancaria ? 'Sin deuda' : debtFreeAgeAchieved ? `${debtFreeAgeAchieved} años` : `Después de ${START_YEAR + totalSimulationYears - 1}`;
       // La edad es la del Participante 1: con pareja, «58 años» a secas se leía como la de ambos.
-      document.getElementById('kpiDebtFreeYear').innerText = debtFreeYearAchieved ? `Año: ${debtFreeYearAchieved}${hasPartner ? ` · edad de ${personTag(1)}` : ''}` : 'No saldada';
+      document.getElementById('kpiDebtFreeYear').innerText = !huboDeudaBancaria ? 'Ni hoy ni prevista' : debtFreeYearAchieved ? `Año: ${debtFreeYearAchieved}${hasPartner ? ` · edad de ${personTag(1)}` : ''}` : 'Fuera de la proyección';
 
 // Evaluación precisa del Criterio de Crecimiento Real Anual ≥ 0%
 let minGrowthRateSeen = Infinity;
@@ -10962,7 +10979,8 @@ if (nwChartInstance) nwChartInstance.destroy();
           label: {
             display: true,
             z: 10,
-            content: `Retiro ${careers[1].name} (${retYrP1})`,
+            // A quien ya estaba jubilado al empezar no se le pregunta cuándo fue: el año sería inventado.
+            content: retYrP1 < START_YEAR ? `${careers[1].name}: ya jubilado/a` : `Retiro ${careers[1].name} (${retYrP1})`,
             position: 'start',
             backgroundColor: 'rgba(37, 99, 235, 0.95)',
             color: '#ffffff',
@@ -10984,7 +11002,7 @@ if (retYrP2 && hasPartner && retYrP2 <= START_YEAR + (chartMaxAge - careers[2].a
           label: {
             display: true,
             z: 10,
-            content: `Retiro ${careers[2].name} (${retYrP2})`,
+            content: retYrP2 < START_YEAR ? `${careers[2].name}: ya jubilado/a` : `Retiro ${careers[2].name} (${retYrP2})`,
             position: 'center',
             backgroundColor: 'rgba(5, 150, 105, 0.95)',
             color: '#ffffff',
@@ -11423,9 +11441,10 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
       const problems = [];
       const persons = ids.map(k => {
         const c = careers[k];
-        const iRet = Math.max(0, retireAge[k] - age0[k]);
+        // Negativo: ya estaba jubilado al empezar y no trabaja ningún mes, como en los dos motores.
+        const iRet = Math.max(-1, retireAge[k] - age0[k]);
         // Se trabaja hasta la mitad del año de retiro (o de lo que queda de año, si es este).
-        const cutT = iRet === 0 ? yf0 / 2 : yf0 + iRet - 0.5;
+        const cutT = iRet < 0 ? 0 : iRet === 0 ? yf0 / 2 : yf0 + iRet - 0.5;
         const stages = [];
         let acc = 0;
         (c.stages || []).forEach((st, idx) => {
@@ -11547,7 +11566,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
         });
         if (!pub.hasRight && countPublic) own.push({ code: 'sinPension', severity: 'info', text: `${label}: con ${fmtNumber(det.years, 1)} años cotizados no llega a los 15 que dan derecho a pensión pública de jubilación.` });
         problems.push(...own);
-        return { id: k, name: label, age: age0[k], retireAge: retireAge[k], retireYear: START_YEAR + iRet, retireX: Math.max(xOf(0), xOf(cutT)), stages, gap, gapYears, pub, pensions, problems: own, paro: paroByStage, paroYears, paroSeg, gapTotalMonths };
+        return { id: k, name: label, age: age0[k], retireAge: retireAge[k], retireYear: START_YEAR + Math.max(0, iRet), retireX: Math.max(xOf(0), xOf(cutT)), stages, gap, gapYears, pub, pensions, problems: own, paro: paroByStage, paroYears, paroSeg, gapTotalMonths };
       });
       otherPensions.filter(p => !enPlan(p)).forEach(p => problems.push({ code: 'sinPareja', severity: 'info', text: `«${p.name || 'Pensión'}» es de ${personTag(2)} y sin pareja no cuenta.` }));
       return { from, to, today: xOf(0), persons, problems };
@@ -11632,11 +11651,12 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
             <div class="crono-bar crono-other" data-kind="pension" data-pension-id="${escHtml(q.id)}" style="left:${pct(q.x0)}%;width:${w(q.x0, q.x1)}%" title="${escHtml(`${q.name || 'Pensión'} · ${OTHER_PENSION_LABELS[q.type]} · ${fmt(q.amount)}/año bruto · desde ${q.startYear}${q.years === null ? ', vitalicia' : ' durante ' + q.years + ' años'}${q.taxable ? '' : ' · exenta de IRPF'}`)}"><b>${escHtml(q.name || 'Pensión')}</b><small>${fmtCompact(q.amount)}</small></div>
           </div>`).join('');
         // Cerca del borde derecho el rótulo va a la izquierda de la línea, o se cortaría.
-        const retire = `<i class="crono-retire${pct(pp.retireX) > 80 ? ' crono-retire-izq' : ''}${pp.paroSeg && pp.paroSeg.x1 > pp.retireX ? ' crono-retire-abajo' : ''}" data-kind="retire" style="left:${pct(pp.retireX)}%" title="${escHtml(`Retiro a los ${pp.retireAge} (${pp.retireYear})`)}"><span>Retiro ${pp.retireAge}</span></i>`;
+        const ya = pp.retireAge < pp.age;
+        const retire = `<i class="crono-retire${pct(pp.retireX) > 80 ? ' crono-retire-izq' : ''}${pp.paroSeg && pp.paroSeg.x1 > pp.retireX ? ' crono-retire-abajo' : ''}" data-kind="retire" style="left:${pct(pp.retireX)}%" title="${escHtml(ya ? 'Ya jubilado/a' : `Retiro a los ${pp.retireAge} (${pp.retireYear})`)}"><span>${ya ? 'Ya jubilado/a' : `Retiro ${pp.retireAge}`}</span></i>`;
         rows.push(...pp.stages.map(s => ({ person: pp.name, ...s })));
         return `
           <div class="crono-person" data-person="${pp.id}">
-            <div class="crono-name"><span class="crono-dot ${pp.id === 1 ? 'p1' : 'p2'}"></span>${escHtml(pp.name)} <small>· ${pp.age} años · retiro a los ${pp.retireAge} (${pp.retireYear})</small><span class="crono-axis-hint">edad (año)</span></div>
+            <div class="crono-name"><span class="crono-dot ${pp.id === 1 ? 'p1' : 'p2'}"></span>${escHtml(pp.name)} <small>· ${pp.age} años · ${ya ? 'ya jubilado/a' : `retiro a los ${pp.retireAge} (${pp.retireYear})`}</small><span class="crono-axis-hint">edad (año)</span></div>
             <div class="crono-plot">
               <div class="crono-lanes">
               ${grid}${todayLine}${retire}
@@ -11962,7 +11982,7 @@ const currentInfPct = numParam('inflationParam', 2.0);
                       <th class="p-2.5 tooltip-help" title="Titular del activo.">Titular ⓘ</th>
                       ${sec.hasUse ? '<th class="p-2.5 tooltip-help" title="Tipo de uso.">Uso ⓘ</th>' : ''}
                       ${sec.isPP ? '<th class="p-2.5 text-center font-sans tooltip-help" title="Plan que recibe tu aportación individual de cada año (el importe se cambia en Familia y Gastos).">Aporta ' + fmt(numParam('param_ppContribution', 1500)) + ' ⓘ</th>' : ''}
-                      <th class="p-2.5 text-right tooltip-help" title="Valoración actual (en blanco).">Valor Actual ⓘ</th>
+                      <th class="p-2.5 text-right tooltip-help" title="Valoración actual.">Valor Actual ⓘ</th>
                       <th class="p-2.5 text-right tooltip-help" title="Rentabilidad en efectivo.">Rdto. Efectivo (%) ⓘ</th>
                       <th class="p-2.5 text-right tooltip-help" title="Efectivo generado al año.">Efectivo Anual ⓘ</th>
                       ${sec.hasUse ? '<th class="p-2.5 text-right tooltip-help" title="Rendimiento por uso.">% Uso ⓘ</th>' : ''}
@@ -14056,8 +14076,20 @@ function generatePDFReport(ventana = null) {
     const kpiSimulSuccess = safeLastResult?.simul ? `El dinero no se acaba en el ${safeLastResult.simul.pct} % de los futuros` : `Se pide el ${safeSuccessTarget()} % de los futuros`;
 
     // 1. Captura de Gráficas de Página 1
-    const nwImg = nwChartInstance ? nwChartInstance.toBase64Image() : '';
-    const cfImg = cfChartInstance ? cfChartInstance.toBase64Image() : '';
+    // Los gráficos de la pantalla, con los colores del papel: con el tema oscuro, la rejilla salía casi negra. Y
+    // sin animación: si aún se estaba pintando, el informe se llevaba el gráfico a medias.
+    const fotoDeGrafico = (g) => {
+      if (!g) return '';
+      // Los ejes se releen cada vez: Chart.js los sustituye en cada actualización.
+      const ejes = () => Object.values(g.options.scales), antes = ejes().map(e => [e.grid.color, e.ticks.color]);
+      const pinta = (c) => { ejes().forEach((e, i) => { [e.grid.color, e.ticks.color] = c || antes[i]; }); g.update('none'); };
+      pinta(['#e2e8f0', '#334155']);
+      const img = g.toBase64Image();
+      pinta(null);
+      return img;
+    };
+    const nwImg = fotoDeGrafico(nwChartInstance);
+    const cfImg = fotoDeGrafico(cfChartInstance);
 
     // 2. Renderizado auxiliar de Gráfica de Activos Deflactados (Página 2 - Todos los activos visibles)
     let deflatedImg = '';
@@ -14448,7 +14480,7 @@ function generatePDFReport(ventana = null) {
     const robustnessPdfPage = (() => {
       const r = robLastAnalysis;
       if (!r) return '';
-      const agesTxt = hasPartner ? `${r.ages.a1} / ${r.ages.a2}` : `${r.ages.a1}`;
+      const agesTxt = edadesVistas(r.ages.a1, r.ages.a2);
       const scRows = r.scenarioRuns.map(s => {
         const cost = s.realNW - r.baseNW;
         const pct = r.baseNW > 0 ? (100 * cost / r.baseNW) : 0;
@@ -14483,7 +14515,7 @@ function generatePDFReport(ventana = null) {
         </div>
 
         <div class="params-grid" style="grid-template-columns: repeat(3, 1fr);">
-          <div class="params-item"><span>Edad de retiro analizada</span><strong>${hasPartner ? `${r.ages.a1} (${r.retireYear}) y ${r.ages.a2} (${r.retireYearP2})` : `${agesTxt} (${r.retireYear})`}</strong></div>
+          <div class="params-item"><span>Edad de retiro analizada</span><strong>${hasPartner ? `${edadVista(1, r.ages.a1)} (${r.retireYear}) y ${edadVista(2, r.ages.a2)} (${r.retireYearP2})` : `${agesTxt} (${r.retireYear})`}</strong></div>
           <div class="params-item"><span>La crisis empieza en</span><strong>${r.retireYear}, el año del retiro</strong></div>
           <div class="params-item"><span>Patrimonio medido a los</span><strong>${r.horizonAge} años, en € de hoy</strong></div>
         </div>
@@ -14578,7 +14610,7 @@ function generatePDFReport(ventana = null) {
           .assump-group { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; background: #f8fafc; break-inside: avoid; }
           .assump-group h4 { margin: 0 0 3px 0; font-size: 8.5px; text-transform: uppercase; color: #1e3a8a; letter-spacing: 0.3px; }
           .assump-group ul { margin: 0; padding-left: 11px; }
-          .assump-group li { font-size: 7.5px; line-height: 1.4; margin-bottom: 3px; color: #334155; }
+          .assump-group li { font-size: 7.5px; line-height: 1.3; margin-bottom: 1.5px; color: #334155; }
 
           .disclaimer-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 10px; margin-top: 8px; font-size: 7.5px; color: #475569; }
           .footer-line { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 7.5px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 3px; }
@@ -14589,7 +14621,7 @@ function generatePDFReport(ventana = null) {
         <div class="header">
           <div>
             <h1>Simulador de Retiro FIRE — Plan Estratégico</h1>
-            <p>Titulares: <strong>${p1Name}</strong> (${p1Age}a) ${hasPartner ? `& <strong>${p2Name}</strong> (${p2Age}a)` : ''} | Retiro: ${numParam('retireAge', 45)}a${hasPartner ? ` / ${numParam('retireAgeP2', 45)}a` : ''} | Emisión: ${reportDate}</p>
+            <p>Titulares: <strong>${p1Name}</strong> (${p1Age}a) ${hasPartner ? `& <strong>${p2Name}</strong> (${p2Age}a)` : ''} | Retiro: ${edadVista(1, numParam('retireAge', 45))}a${hasPartner ? ` / ${edadVista(2, numParam('retireAgeP2', 45))}a` : ''} | Emisión: ${reportDate}</p>
           </div>
           <span class="badge-brand">pacolucena.com/retiro</span>
         </div>
@@ -14848,7 +14880,7 @@ function generatePDFReport(ventana = null) {
             <div class="section-title" style="margin-top: 6px;">3. RESUMEN GASTOS MENSUALES FAMILIARES</div>
             <table>
               <tbody>
-                <tr><td style="text-align: left;">1. Gastos mensuales por persona (${totalFamilyMembers} miembros)</td><td style="font-weight: 700;">${fmtMenos(personCostMonthly)}/m</td></tr>
+                <tr><td style="text-align: left;">1. Gastos mensuales por persona (${totalFamilyMembers} ${totalFamilyMembers === 1 ? 'miembro' : 'miembros'})</td><td style="font-weight: 700;">${fmtMenos(personCostMonthly)}/m</td></tr>
                 <tr><td style="text-align: left;">2. Gastos mensuales por hogar</td><td style="font-weight: 700;">${fmtMenos(homeCostMonthly)}/m</td></tr>
                 <tr><td style="text-align: left;">3. Gastos anuales familiares (prorrateo mensual)</td><td style="font-weight: 700;">${fmtMenos(fixedAnnualMonthly)}/m</td></tr>
                 ${otrosGastosMensuales >= 0.5 ? `<tr><td style="text-align: left;">4. Alquiler, educación, cuidados y mantenimiento</td><td style="font-weight: 700;">${fmtMenos(otrosGastosMensuales)}/m</td></tr>` : ''}

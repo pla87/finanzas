@@ -334,7 +334,8 @@ export function buildAudit(input) {
     else if (coveragePct >= 25) covStrengths.push(bien('coverage_quarter', round1(coveragePct), 'pct'));
     // Que los activos den caja neta positiva es un hito en sí mismo, aunque
     // todavía cubra poco. Es antes de las cuotas, y el texto lo dice: con ellas puede salir en rojo.
-    if (monthlyPassiveCashflow > 0) covStrengths.push(bien('coverage_positive', monthlyPassiveCashflow, 'currency'));
+    // En euros enteros, que es como se lee: con unos céntimos felicitaba por ganar «0 € al mes».
+    if (Math.round(monthlyPassiveCashflow) > 0) covStrengths.push(bien('coverage_positive', monthlyPassiveCashflow, 'currency'));
   }
   dims.push({
     id: 'coverage', axis: 'support', max: 55,

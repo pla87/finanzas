@@ -114,7 +114,7 @@ export default async function run({ open, assert }) {
         out.hasPartner = hasPartner;
         return out;
       });
-      if (r.hasPartner && !/Permanente/.test(r.fin)) assert(/edad de P1/.test(r.fin), `fin de deuda aclara P1: ${r.fin}`);
+      if (r.hasPartner && !/Después de|Sin deuda/.test(r.fin)) assert(/edad de P1/.test(r.fin), `fin de deuda aclara P1: ${r.fin}`);
       // Gastos desorbitados: FIRE no se alcanza.
       const f = await page.evaluate(() => {
         const el = document.getElementById('exp_hasPartner'); el.value = 'no'; togglePartnerAndRun();

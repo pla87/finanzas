@@ -292,6 +292,14 @@ html, body {
     margin-bottom: 9px !important;
   }
 
+  /* Una tabla larga se parte entre hojas: entera saltaba a la segunda y dejaba la primera casi en blanco. */
+  .pdf-section:has(tbody tr:nth-child(13)) {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  tr { break-inside: avoid !important; }
+  thead { display: table-header-group; }
+
   .pdf-card {
     border: 1px solid #cbd5e1 !important;
     border-radius: 7px !important;

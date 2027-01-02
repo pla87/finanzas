@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2027-01-01T03:22:04+00:00",
+  "generatedAt": "2027-01-02T02:58:21+00:00",
   "staleRates": [],
   "staleTickers": [],
   "euribor": {
-    "ratePct": 3.314,
-    "period": "2026-11",
+    "ratePct": 3.335,
+    "period": "2026-12",
     "stale": false
   },
   "rates": {
     "EUR": 1.0,
-    "USD": 1.0552,
-    "JPY": 171.786,
-    "GBP": 0.8315,
-    "CHF": 0.9214,
-    "HKD": 8.2671,
+    "USD": 1.0597,
+    "JPY": 172.123,
+    "GBP": 0.8343,
+    "CHF": 0.9207,
+    "HKD": 8.3097,
     "PHP": 68.02
   },
   "tickers": {
@@ -31,7 +31,7 @@
         "rawSymbol": "ACX.MC",
         "name": "ACERINOX, S.A.",
         "price": 15.8,
-        "divYield": 3.93,
+        "divYield": 3.92,
         "currency": "EUR"
       },
       {
@@ -47,7 +47,7 @@
         "rawSymbol": "AENA.MC",
         "name": "AENA, S.M.E., S.A.",
         "price": 27.8,
-        "divYield": 3.88,
+        "divYield": 3.92,
         "currency": "EUR"
       },
       {
@@ -55,7 +55,7 @@
         "rawSymbol": "AMS.MC",
         "name": "AMADEUS IT GROUP, S.A.",
         "price": 61.2,
-        "divYield": 2.5,
+        "divYield": 2.52,
         "currency": "EUR"
       },
       {
@@ -79,7 +79,7 @@
         "rawSymbol": "SAN.MC",
         "name": "BANCO SANTANDER S.A.",
         "price": 10.78,
-        "divYield": 2.35,
+        "divYield": 2.36,
         "currency": "EUR"
       },
       {
@@ -111,7 +111,7 @@
         "rawSymbol": "ENG.MC",
         "name": "ENAGAS,S.A.",
         "price": 17.6,
-        "divYield": 5.65,
+        "divYield": 5.68,
         "currency": "EUR"
       },
       {
@@ -127,7 +127,7 @@
         "rawSymbol": "FER.MC",
         "name": "FERROVIAL N.V.",
         "price": 57.62,
-        "divYield": 2.54,
+        "divYield": 2.55,
         "currency": "EUR"
       },
       {
@@ -143,7 +143,7 @@
         "rawSymbol": "GRF.MC",
         "name": "GRIFOLS S.A.",
         "price": 10.33,
-        "divYield": 2.26,
+        "divYield": 2.25,
         "currency": "EUR"
       },
       {
@@ -159,7 +159,7 @@
         "rawSymbol": "IBE.MC",
         "name": "ACCIONES IBERDROLA",
         "price": 23.75,
-        "divYield": 2.85,
+        "divYield": 2.86,
         "currency": "EUR"
       },
       {
@@ -173,9 +173,9 @@
       {
         "ticker": "ITX",
         "rawSymbol": "ITX.MC",
-        "name": "Industria de Diseño Textil, S.A.",
+        "name": "INDUSTRIA DE DISE...O TEXTIL S.",
         "price": 59.4,
-        "divYield": 2.01,
+        "divYield": 2.02,
         "currency": "EUR"
       },
       {
@@ -183,7 +183,7 @@
         "rawSymbol": "COL.MC",
         "name": "COLONIAL SFL, SOCIMI. S.A.",
         "price": 5.08,
-        "divYield": 6.25,
+        "divYield": 6.3,
         "currency": "EUR"
       },
       {
@@ -191,7 +191,7 @@
         "rawSymbol": "LOG.MC",
         "name": "COMPA...IA DE DISTRIBUCION INTE",
         "price": 37.66,
-        "divYield": 5.4,
+        "divYield": 5.39,
         "currency": "EUR"
       },
       {
@@ -199,7 +199,7 @@
         "rawSymbol": "MAP.MC",
         "name": "MAPFRE, S.A.",
         "price": 4.16,
-        "divYield": 4.59,
+        "divYield": 4.58,
         "currency": "EUR"
       },
       {
@@ -207,7 +207,7 @@
         "rawSymbol": "MEL.MC",
         "name": "MELIA HOTELS INTERNATIONAL, S.A",
         "price": 11.56,
-        "divYield": 1.49,
+        "divYield": 1.5,
         "currency": "EUR"
       },
       {
@@ -215,7 +215,7 @@
         "rawSymbol": "MRL.MC",
         "name": "MERLIN PROPERTIES SOCIMI, S.A.",
         "price": 11.42,
-        "divYield": 3.47,
+        "divYield": 3.5,
         "currency": "EUR"
       },
       {
@@ -223,7 +223,7 @@
         "rawSymbol": "NTGY.MC",
         "name": "NATURGY ENERGY GROUP, S.A.",
         "price": 31.6,
-        "divYield": 5.58,
+        "divYield": 5.6,
         "currency": "EUR"
       },
       {
@@ -231,7 +231,7 @@
         "rawSymbol": "PUIG.MC",
         "name": "PUIG BRANDS, S.A. CLASE B",
         "price": 21.3,
-        "divYield": 1.96,
+        "divYield": 1.98,
         "currency": "EUR"
       },
       {
@@ -239,7 +239,7 @@
         "rawSymbol": "RED.MC",
         "name": "REDEIA CORPORACION, S.A.",
         "price": 16.96,
-        "divYield": 4.7,
+        "divYield": 4.72,
         "currency": "EUR"
       },
       {
@@ -247,7 +247,7 @@
         "rawSymbol": "REP.MC",
         "name": "REPSOL,  S.A.",
         "price": 29.45,
-        "divYield": 3.87,
+        "divYield": 3.8,
         "currency": "EUR"
       },
       {
@@ -255,7 +255,7 @@
         "rawSymbol": "ROVI.MC",
         "name": "LABORATORIOS FARMACEUTICOS ROVI",
         "price": 68.3,
-        "divYield": 1.41,
+        "divYield": 1.4,
         "currency": "EUR"
       },
       {
@@ -263,7 +263,7 @@
         "rawSymbol": "SCYR.MC",
         "name": "SACYR, S.A.",
         "price": 4.58,
-        "divYield": 3.24,
+        "divYield": 3.26,
         "currency": "EUR"
       },
       {
@@ -279,7 +279,7 @@
         "rawSymbol": "TEF.MC",
         "name": "TELEFONICA,S.A.",
         "price": 3.75,
-        "divYield": 3.99,
+        "divYield": 4.01,
         "currency": "EUR"
       },
       {
@@ -305,7 +305,7 @@
         "rawSymbol": "MSFT",
         "name": "Microsoft Corporation",
         "price": 457.31,
-        "divYield": 0.85,
+        "divYield": 0.86,
         "currency": "USD"
       },
       {
@@ -345,7 +345,7 @@
         "rawSymbol": "AVGO",
         "name": "Broadcom Inc.",
         "price": 386.85,
-        "divYield": 0.73,
+        "divYield": 0.74,
         "currency": "USD"
       },
       {
@@ -369,7 +369,7 @@
         "rawSymbol": "ASML",
         "name": "ASML Holding N.V. - New York Re",
         "price": 1354.29,
-        "divYield": 0.68,
+        "divYield": 0.69,
         "currency": "USD"
       }
     ],
@@ -395,7 +395,7 @@
         "rawSymbol": "V",
         "name": "Visa Inc.",
         "price": 434.24,
-        "divYield": 0.7,
+        "divYield": 0.72,
         "currency": "USD"
       },
       {
@@ -411,7 +411,7 @@
         "rawSymbol": "MA",
         "name": "Mastercard Incorporated",
         "price": 663.6,
-        "divYield": 0.59,
+        "divYield": 0.6,
         "currency": "USD"
       },
       {
@@ -427,7 +427,7 @@
         "rawSymbol": "PG",
         "name": "Procter & Gamble Company (The)",
         "price": 172.63,
-        "divYield": 2.5,
+        "divYield": 2.52,
         "currency": "USD"
       },
       {
@@ -443,7 +443,7 @@
         "rawSymbol": "HD",
         "name": "Home Depot, Inc. (The)",
         "price": 319.86,
-        "divYield": 2.87,
+        "divYield": 2.91,
         "currency": "USD"
       },
       {
@@ -451,7 +451,7 @@
         "rawSymbol": "XOM",
         "name": "ExxonMobil Holdings Corporation",
         "price": 163.73,
-        "divYield": 2.65,
+        "divYield": 2.61,
         "currency": "USD"
       }
     ],
@@ -461,7 +461,7 @@
         "rawSymbol": "MC.PA",
         "name": "LVMH",
         "price": 367.45,
-        "divYield": 3.51,
+        "divYield": 3.54,
         "currency": "EUR"
       },
       {
@@ -477,7 +477,7 @@
         "rawSymbol": "RMS.PA",
         "name": "HERMES INTL",
         "price": 1193.5,
-        "divYield": 1.5,
+        "divYield": 1.51,
         "currency": "EUR"
       },
       {
@@ -485,7 +485,7 @@
         "rawSymbol": "SAP.DE",
         "name": "SAP SE                        I",
         "price": 195.5,
-        "divYield": 1.29,
+        "divYield": 1.28,
         "currency": "EUR"
       },
       {
@@ -501,7 +501,7 @@
         "rawSymbol": "TTE.PA",
         "name": "TOTALENERGIES",
         "price": 80.45,
-        "divYield": 4.46,
+        "divYield": 4.47,
         "currency": "EUR"
       },
       {
@@ -517,7 +517,7 @@
         "rawSymbol": "SAN.PA",
         "name": "SANOFI",
         "price": 100.78,
-        "divYield": 4.1,
+        "divYield": 4.09,
         "currency": "EUR"
       },
       {
@@ -543,7 +543,7 @@
         "rawSymbol": "AZN.L",
         "name": "ASTRAZENECA PLC ORD SHS $0.25",
         "price": 138.74,
-        "divYield": 1.73,
+        "divYield": 1.72,
         "currency": "GBP"
       },
       {
@@ -551,7 +551,7 @@
         "rawSymbol": "SHEL.L",
         "name": "SHELL PLC ORD EUR0.07",
         "price": 39.24,
-        "divYield": 3.09,
+        "divYield": 3.07,
         "currency": "GBP"
       },
       {
@@ -567,7 +567,7 @@
         "rawSymbol": "ULVR.L",
         "name": "UNILEVER PLC ORD 3.5P",
         "price": 50.74,
-        "divYield": 3.06,
+        "divYield": 3.08,
         "currency": "GBP"
       },
       {
@@ -599,7 +599,7 @@
         "rawSymbol": "REL.L",
         "name": "RELX PLC ORD 14 51/116P",
         "price": 33.54,
-        "divYield": 2.04,
+        "divYield": 2.05,
         "currency": "GBP"
       },
       {
@@ -607,7 +607,7 @@
         "rawSymbol": "DGE.L",
         "name": "DIAGEO PLC ORD 28 101/108P",
         "price": 18.89,
-        "divYield": 2.38,
+        "divYield": 2.41,
         "currency": "GBP"
       },
       {

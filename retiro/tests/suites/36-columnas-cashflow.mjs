@@ -42,6 +42,19 @@ export default async function run({ open, assert, near, capturePdf }) {
     assert(Math.abs(r.irpf - r.total) <= 1, `«IRPF» (${r.irpf}) coincide con el total de su detalle (${r.total})`);
     assert(r.irpf > r.ahorro, 'el IRPF incluye algo más que el ahorro (la base general del sueldo)');
 
+    // Una partida a cero todos los años no ocupa columna, y vuelve con el primer saldo. Cabecera y celdas, a la vez.
+    const col = await page.evaluate(() => {
+      const caja = { id: 'c1', name: 'Caja', category: 'cash', owner: 'p1', currency: 'EUR', value: 300000, cashReturnPct: 0, useReturnPct: 0, capitalReturnPct: 0 };
+      const ve = (assets) => {
+        cargaPlan(planMinimo({ assets })); switchTab('projectionTab');
+        const t = document.querySelector('#projectionTab table'), i = [...t.tHead.rows[0].cells].findIndex(x => /Renta Fija/.test(x.textContent));
+        const ocultas = [t.tHead.rows[0].cells[i], ...[...t.tBodies[0].rows].map(f => f.cells[i])].map(x => getComputedStyle(x).display === 'none');
+        return ocultas.every(Boolean) ? 'oculta' : ocultas.some(Boolean) ? 'a medias' : 'visible';
+      };
+      return [ve([caja]), ve([caja, { ...caja, id: 'b', name: 'Bonos', category: 'bonds', value: 10000 }]), ve([caja])];
+    });
+    assert(col.join() === 'oculta,visible,oculta', 'columna de renta fija sin saldo, con saldo y otra vez sin él: ' + col);
+
     // PDF: mismas cabeceras.
     await capturePdf(page);
     await page.evaluate(() => generatePDFReport());

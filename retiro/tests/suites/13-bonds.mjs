@@ -55,7 +55,7 @@ export default async function run({ open, assert, near, capturePdf }) {
     assert(r.surplusOk, 'el excedente no entra entero en renta fija cuando es el destino');
     assert(r.deficitOk, 'el déficit no sale de renta fija (o no paga plusvalía) cuando es el origen');
     assert(r.selHasBonds, 'el desplegable de déficit no ofrece la renta fija');
-    assert(r.coupled && Math.abs(r.effAt5 - 5) < 1e-9 && r.label === '5.0%', `la posición no sigue al parámetro: ${r.effAt5}% (${r.label})`);
+    assert(r.coupled && Math.abs(r.effAt5 - 5) < 1e-9 && r.label === '5,0%', `la posición no sigue al parámetro: ${r.effAt5}% (${r.label})`);
     assert(String(r.stateHasBond) === '5', `el fichero guardado no lleva el tipo de renta fija: ${r.stateHasBond}`);
     assert(r.summaryHasBonds, 'el resumen de categorías no lista la renta fija');
 

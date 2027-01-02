@@ -50,7 +50,7 @@ export default async function run({ open, assert, near }) {
     near(r.amort[2], 33000, 0.01, 'tope: lo que costó la construcción'); near(r.amort[3], 495, 0.01, 'primer año, medio'); near(r.amort[4], 0, 0.01, 'agotada');
     near(r.min[0], 5550 + (2400 + 2700 + 2800) / 2, 0.01, 'mínimo con un hijo menor de tres'); near(r.min[1], 5550 + 5100 / 2, 0.01, 'mínimo con dos hijos');
     near(r.min[2][0], 6700, 0.01, 'a los 65, sin hijos en casa'); near(r.min[2][1], 8100, 0.01, 'a los 75'); near(r.min[3], 5550 + 5100, 0.01, 'sin pareja, los hijos enteros');
-    near(r.ss, 40000 * 0.065, 0.01, 'las acciones cotizan');
+    near(r.ss, 40000 * 0.0652, 0.01, 'las acciones cotizan');
     near(r.venta[0], r.venta[1], 2, 'vista previa de la venta'); assert(r.venta[1] > 1000, `la venta tributa: ${r.venta}`);
     assert(r.dif.every(d => d < 2), `los dos motores: ${r.dif}`);
     assert(errors.length === 0, `errores de consola: ${errors.join(' | ')}`);

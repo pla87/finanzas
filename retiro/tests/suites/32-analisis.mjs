@@ -144,7 +144,7 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       return { log: log.slice(0, 26), f0: getRemainingYearFraction() };
     });
     {
-      const f0 = ss.f0, tope = 5101.2 * 12;
+      const f0 = ss.f0, tope = 5340.96 * 12;
       // Esperado sin mirar el motor: año i, sueldo de hoy x 1,02^i x fracción trabajada; el tope es la base máxima
       // anual por esa misma fracción y por la inflación. Año 0: 0,31; años 1..24: entero; año 25: los 0,69 que faltan
       // para cumplir los 25 años de la etapa.
@@ -152,10 +152,10 @@ export default async function run({ open, assert, near, esperaDialogo }) {
         const frac = i === 0 ? f0 : (i === 25 ? 1 - f0 : 1);
         const bruto = 120000 * Math.pow(1.02, i) * frac;
         near(g, bruto, 0.01, `base de cotización del año ${i}`);
-        // Lo que pasa del tope paga la cotización de solidaridad: 0,19 % el primer 10 %, 0,21 % hasta el 50 % y 0,24 % el resto.
+        // Lo que pasa del tope paga la cotización de solidaridad: 0,23 % el primer 10 %, 0,25 % hasta el 50 % y 0,29 % el resto.
         const T = tope * Math.pow(1.02, i) * frac;
-        const solidaridad = T * 0.1 * 0.0019 + T * 0.4 * 0.0021 + (bruto - 1.5 * T) * 0.0024;
-        near(t, T * 0.065 + solidaridad, 0.01, `cuota del trabajador del año ${i}`);
+        const solidaridad = T * 0.1 * 0.0023 + T * 0.4 * 0.0025 + (bruto - 1.5 * T) * 0.0029;
+        near(t, T * 0.0652 + solidaridad, 0.01, `cuota del trabajador del año ${i}`);
       });
       assert(ss.log.length === 26, 'hay 26 años con nómina: ' + ss.log.length);
       resumen.push('cuota con tope prorrateado e indexado');

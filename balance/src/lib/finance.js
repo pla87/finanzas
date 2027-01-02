@@ -3,6 +3,7 @@
 // para poder ejercitarlas desde `npm test`.
 
 import { COUNTRY_PRESETS } from './presets.js';
+import { DEFAULT_EXCHANGE_RATES } from './constants.js';
 
 export const DEFAULT_MACRO_PARAMS = {
   inflationPct: 2.0,
@@ -412,6 +413,20 @@ export function calculateRealEstateReturns(value, monthlyRent, useType, macroPar
   }
 }
 
+// IRPF de un piso vacío o una segunda residencia: la ley suma a la base un porcentaje de su valor catastral
+// (art. 85 LIRPF, con la escala que trae desde 2027 el Real Decreto-ley 29/2026). El catastral no se pregunta: se
+// usa la regla para cuando falta, la mitad de lo que costó. La escala va sobre la suma de todos los de cada
+// titular; aquí se aplica piso a piso, que con uno o dos da lo mismo o casi. Retiro hace la suma.
+function impuestoDeVacio(asset, macroParams) {
+  // Los tramos están en euros y el piso puede estar en pesos: se pasan con el cambio de fábrica, que para saber en
+  // qué tramo cae sobra.
+  const cambio = Number(DEFAULT_EXCHANGE_RATES[asset.currency]) || 1;
+  const v = assetAcquisitionCost(asset, macroParams) * 0.5 / cambio;
+  const renta = Math.min(v, 100000) * 0.011 + Math.max(0, Math.min(v, 500000) - 100000) * 0.015
+    + Math.max(0, Math.min(v, 1000000) - 500000) * 0.02 + Math.max(0, v - 1000000) * 0.03;
+  return renta * cambio * Math.max(0, numeroOr(macroParams.marginalIncomeTaxPct, 37)) / 100;
+}
+
 // Un inmueble sin uso escrito es la vivienda habitual, que es lo que enseña la ficha y lo que entiende
 // la importación. Le pasaba a un activo convertido en inmueble: la ficha decía «Vivienda habitual» y el
 // motor lo trataba como vacío, sin exención y sumando el alquiler.
@@ -434,6 +449,9 @@ export function rendimientosDeInmueble(a, macroParams) {
     const neto = bruto > 0 ? bruto * (1 - Math.max(0, numeroOr(macroParams.marginalIncomeTaxPct, 37)) / 100) : bruto;
     r.netAnnualCashflow = Math.max(0, Number(a.value) || 0) * neto / 100;
   }
+  // Un piso vacío no da dinero, pero tributa. El % se queda en lo escrito o en el mantenimiento, sin este impuesto: es
+  // el que viaja en el fichero, y Retiro ya lo cobra por su cuenta. La lista enseña el neto.
+  if (!['habitual', 'rented', 'land'].includes(uso) && r.netAnnualCashflow <= 0) r.netAnnualCashflow -= impuestoDeVacio(a, macroParams);
   return r;
 }
 

@@ -338,3 +338,16 @@ test('patrimonio: un inmueble cuenta por lo que costó con sus gastos', () => {
   assert.ok(Math.abs(casa().taxableBase - 400000) < 0.01);
   assert.equal(casa({ value: 5000000 }).taxableBase, casa().taxableBase);
 });
+
+test('inmuebles: un piso vacío tributa por la renta que la ley le imputa, y un solar no', () => {
+  const de = (o) => rendimientosDeInmueble({ id: 'x', name: 'Piso', subcategory: 'real_estate', useType: 'vacant', currency: 'EUR', value: 400000, acquisitionCost: 400000, ...o }, { ...DEFAULT_MACRO_PARAMS, realEstateMaintenancePct: 0 }).netAnnualCashflow;
+  // La mitad de 400.000 son 200.000: el 1,1 % de 100.000 más el 1,5 % de otros 100.000 = 2.600 €, al 37 %.
+  assert.ok(Math.abs(de() + 2600 * 0.37) < 0.01, `${de()}`);
+  assert.ok(Math.abs(de({ useType: 'land' })) < 0.01);
+  assert.ok(Math.abs(de({ useType: 'habitual' })) < 0.01);
+  // En otra divisa, los tramos siguen siendo de euros: 10 millones de pesos son poco más de 100.000 €.
+  assert.ok(Math.abs(de({ currency: 'PHP', value: 1e7, acquisitionCost: 1e7 }) + 1e7 * 0.5 * 0.011 * 0.37) < 1);
+  // Con un rendimiento propio a cero sigue vacío; si da dinero, tributa por lo que da.
+  assert.ok(Math.abs(de({ cashReturnCoupled: false, cashReturnPct: 0 }) + 962) < 0.01);
+  assert.ok(Math.abs(de({ cashReturnCoupled: false, cashReturnPct: 2 }) - 8000 * 0.63) < 0.01);
+});

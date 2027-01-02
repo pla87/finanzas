@@ -67,7 +67,13 @@ import { ContactEmailButton } from './components/ContactEmail.jsx';
 import { COUNTRY_PRESETS, isPresetBasket } from './lib/presets.js';
 
 
-// --- COMPONENTE TARTA SVG VECTORIAL (Cheese Split) ---
+// El % que enseña la lista es el del importe que tiene al lado. En un inmueble con rendimiento propio, lo escrito es
+// bruto: un vacío al 0 % salía con 0 % y un importe en negativo, por el IRPF que se le imputa.
+const pctEfectivo = (a, macroParams) => a.subcategory === 'real_estate' && Number(a.value) > 0
+  ? (rendimientosDeInmueble(a, macroParams).netAnnualCashflow / a.value) * 100
+  : Number(a.cashReturnPct) || 0;
+
+// --- COMPONENTE TARTA SVG VECTORIAL ---
 function PieChartSVG({ data, total, formatCurrency, formatNumber, emptyText = 'Sin datos registrados' }) {
 if (!total || total <= 0 || !data || data.length === 0) {
 return (
@@ -116,7 +122,7 @@ return (
       )}
     </svg>
     {total > 0 && (
-      <div className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center shadow-inner pointer-events-none">
+      <div className="absolute inset-0 m-auto w-24 h-24 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center shadow-inner pointer-events-none">
         <span className="text-[12px] uppercase font-bold text-slate-500 dark:text-slate-400">Total</span>
         <span className="text-[13px] font-black font-mono">{formatCurrency(total)}</span>
       </div>
@@ -1582,12 +1588,12 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               { id: 'expenses', label: `🛒 ${t.tab_expenses}` },
               { id: 'params', label: `⚙️ ${t.tab_params}` }
             ] },
-            { group: t.tab_group_results, share: true, tabs: [
+            { group: t.tab_group_results, tabs: [
               { id: 'net_worth', label: `💎 ${t.tab_net_worth}` },
               { id: 'ai', label: `🔍 ${t.tab_ai}` },
               { id: 'charts', label: `📊 ${t.tab_charts}` }
             ] }
-          ].map(({ group, share, tabs }, i) => (
+          ].map(({ group, tabs }, i) => (
             <Fragment key={group}>
               {i > 0 && <span aria-hidden="true" className="self-stretch w-px bg-brand-border shrink-0 mb-2" />}
               <div className="shrink-0">
@@ -1606,15 +1612,6 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       {tab.label}
                     </button>
                   ))}
-                  {share && (
-                    <button
-                      onClick={() => setShowShareModal(true)}
-                      className="text-brand-accent hover:text-brand-accent/80 transition pb-2 whitespace-nowrap"
-                      title={t.modal_share_title}
-                    >
-                      {`🔗 ${t.btn_share}`}
-                    </button>
-                  )}
                 </div>
               </div>
             </Fragment>
@@ -1852,12 +1849,12 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                                   <td 
                                     onClick={() => { setEditingAsset(a); setTickerQuery(a.ticker || ''); setIsNewAsset(false); }}
                                     className={`p-2.5 text-right font-mono font-bold whitespace-nowrap px-3 cursor-pointer ${
-                                      Number(a.cashReturnPct || 0) < 0 
+                                      pctEfectivo(a, macroParams) < 0 
                                         ? 'text-rose-700 dark:text-rose-400' 
                                         : 'text-emerald-700 dark:text-emerald-400'
                                     }`}
                                   >
-                                    {formatNumber(a.cashReturnPct)}%
+                                    {formatNumber(pctEfectivo(a, macroParams))}%
                                   </td>
                                 )}
 
@@ -2325,7 +2322,17 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
             {/* PESTAÑA 4: GASTOS FAMILIARES */}
             {activeTab === 'expenses' && (
               <div className="space-y-6">
-                <TabHeader icon="🛒" title={t.tab_expenses} description={t.desc_expenses} isDark={isDark} />
+                <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                  <TabHeader icon="🛒" title={t.tab_expenses} description={t.desc_expenses} isDark={isDark} />
+                  <div className="sm:text-right font-sans shrink-0">
+                    <div className={`text-lg font-extrabold ${themeClasses.textTitle}`}>
+                      {t.exp_total_monthly}: <span className="font-mono">{formatCurrency(calculations.totalMonthlyExpenses)}</span>{t.per_month_short}
+                    </div>
+                    <div className={`text-xs ${themeClasses.textMuted}`}>
+                      {t.exp_total_annual}: <strong className={`${themeClasses.textTitle} font-bold font-mono`}>{formatCurrency(calculations.totalMonthlyExpenses * 12)}</strong> {t.per_year}
+                    </div>
+                  </div>
+                </div>
                 {expensesSample && COUNTRY_PRESETS[expensesSample] && (
                   <div role="status" className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold font-sans flex items-start gap-2">
                     <span aria-hidden="true">⚠️</span>
@@ -2496,53 +2503,6 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </div>
                         </div>
                       ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* RESUMEN TOTAL DE GASTOS */}
-                <div className={`border border-sky-500/30 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 ${isDark ? 'bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/30' : 'bg-gradient-to-br from-white via-sky-50 to-white'}`}>
-                  <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b ${themeClasses.headerBorder} pb-3`}>
-                    <div>
-                      <span className="text-xs uppercase font-bold text-sky-700 dark:text-sky-400 tracking-wider font-sans">{t.card_expenses_summary}</span>
-                      <h4 className={`text-lg font-extrabold ${themeClasses.textTitle} font-sans`}>
-                        {t.exp_total_monthly}: <span className="font-mono text-slate-950 dark:text-white">{formatCurrency(calculations.totalMonthlyExpenses)}</span>{t.per_month_short}
-                      </h4>
-                    </div>
-                    <div className={`text-xs ${themeClasses.textMuted} font-sans`}>
-                      {t.exp_total_annual}: <strong className={`${themeClasses.textTitle} font-bold font-mono`}>{formatCurrency(calculations.totalMonthlyExpenses * 12)}</strong> {t.per_year}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.exp_group_person_monthly}</span>
-                      <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 font-mono">
-                        {formatCurrency(calculations.sumPersonMonthly * validFamilyMembers)}{t.per_month_short}
-                      </div>
-                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
-                        {formatNumber(validFamilyMembers, 0)} {t.people_short} × {formatCurrency(calculations.sumPersonMonthly)}{t.per_month_short}
-                      </span>
-                    </div>
-
-                    <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.exp_group_household_monthly}</span>
-                      <div className="text-base font-bold text-sky-700 dark:text-sky-400 font-mono">
-                        {formatCurrency(calculations.sumHouseholdMonthly)}{t.per_month_short}
-                      </div>
-                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
-                        {formatCurrency(calculations.sumHouseholdMonthly * 12)} {t.per_year}
-                      </span>
-                    </div>
-
-                    <div className={`p-3 rounded-xl border ${themeClasses.cardInner}`}>
-                      <span className={`${themeClasses.textMuted} block mb-1 font-bold font-sans`}>{t.exp_group_family_annual}</span>
-                      <div className="text-base font-bold text-purple-700 dark:text-purple-400 font-mono">
-                        {formatCurrency(calculations.sumFamilyAnnual)} {t.per_year}
-                      </div>
-                      <span className={`text-[13px] ${themeClasses.textMuted} font-sans`}>
-                        {formatCurrency(calculations.sumFamilyAnnual / 12)}{t.per_month_short}
-                      </span>
                     </div>
                   </div>
                 </div>
@@ -2743,39 +2703,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                     />
                   </div>
 
-                  {/* 3. Dinámica Flujo de Caja Mensual */}
-                  <div className={`border p-5 sm:p-6 rounded-2xl space-y-4 ${themeClasses.card}`}>
-                    <h4 className={`font-bold text-xs uppercase tracking-wider text-sky-700 dark:text-sky-400 font-sans border-b ${themeClasses.headerBorder} pb-2`}>
-                      {t.chart_cashflow_title}
-                    </h4>
-                    <div className="space-y-3 text-xs pt-1">
-                      {[
-                        { label: t.wf_gross_cash, value: calculations.monthlyPassiveCashflow, color: calculations.monthlyPassiveCashflow >= 0 ? 'bg-emerald-500' : 'bg-rose-500', isPositive: calculations.monthlyPassiveCashflow >= 0 },
-                        { label: t.wf_debt_service, value: calculations.monthlyDebtPayments, color: 'bg-rose-500', isPositive: false },
-                        ...(calculations.monthlyWealthTax > 0 ? [{ label: t.wf_wealth_tax, value: calculations.monthlyWealthTax, color: 'bg-fuchsia-500', isPositive: false }] : []),
-                        { label: t.wf_living_costs, value: calculations.totalMonthlyExpenses, color: 'bg-amber-500', isPositive: false },
-                        { label: t.wf_final_net_cash, value: calculations.netMonthlyCashflow, color: calculations.netMonthlyCashflow >= 0 ? 'bg-emerald-600' : 'bg-rose-600', isPositive: calculations.netMonthlyCashflow >= 0 }
-                      ].map((b, i) => {
-                        const maxVal = Math.max(calculations.monthlyPassiveCashflow, calculations.totalMonthlyExpenses + calculations.monthlyDebtPayments + calculations.monthlyWealthTax, 1);
-                        const widthPct = Math.min(100, Math.max(8, (Math.abs(b.value) / maxVal) * 100));
-                        return (
-                          <div key={i} className="space-y-1">
-                            <div className="flex justify-between items-center text-[13px] font-sans">
-                              <span className="truncate font-medium">{b.label}</span>
-                              <span className={`font-mono font-bold ${b.isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
-                                {b.isPositive ? '+' : (Math.round(Math.abs(b.value)) === 0 ? '' : '-')}{formatCurrency(Math.abs(b.value))}{t.per_month_short}
-                              </span>
-                            </div>
-                            <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
-                              <div className={`h-full rounded-full ${b.color}`} style={{ width: `${widthPct}%` }}></div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 4. Distribución Gastos Familiares */}
+                  {/* 3. Distribución Gastos Familiares */}
                   <div className={`border p-5 sm:p-6 rounded-2xl space-y-4 ${themeClasses.card}`}>
                     <h4 className={`font-bold text-xs uppercase tracking-wider text-purple-700 dark:text-purple-400 font-sans border-b ${themeClasses.headerBorder} pb-2`}>
                       {t.chart_expenses_title}
@@ -3717,7 +3645,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 {' · '}<ContactEmailButton label={t.contact_label} copiedLabel={t.contact_copied} />
               </p>
             </div>
-            {/* Ayuda & Share Links */}
+            {/* Ayuda */}
             <div className="flex justify-center items-center gap-3 pt-1 text-xs">
               <button
                 onClick={() => setShowOnboardingModal(true)}
@@ -3725,14 +3653,6 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
               >
                 <span>💡</span>
                 <span>{t.btn_help}</span>
-              </button>
-              <span className="text-slate-400 dark:text-slate-600">•</span>
-             <button
-                onClick={() => setShowShareModal(true)}
-                className="inline-flex items-center gap-1 font-semibold text-brand-textMuted hover:text-brand-accent transition underline underline-offset-4"
-              >
-                <span>🔗</span>
-                <span>{t.share_balance_cta}</span>
               </button>
             </div>
           </div>
@@ -3867,8 +3787,8 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           </td>
                           <td className="text-center font-mono">{a.currency}</td>
                           <td className="text-right font-mono font-bold">{formatCurrency(a.value, a.currency)}</td>
-                          <td className={`text-right font-mono ${Number(a.cashReturnPct || 0) < 0 ? 'pdf-rose' : 'pdf-green'}`}>
-                            {formatNumber(a.cashReturnPct)}%
+                          <td className={`text-right font-mono ${pctEfectivo(a, macroParams) < 0 ? 'pdf-rose' : 'pdf-green'}`}>
+                            {formatNumber(pctEfectivo(a, macroParams))}%
                           </td>                              <td className="text-right font-mono pdf-sky">{formatNumber(a.useReturnPct)}%</td>
                           <td className="text-right font-mono pdf-purple">{formatNumber(a.capitalReturnPct)}%</td>
                         </tr>
@@ -4558,11 +4478,11 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                           <div className="flex justify-between items-center font-sans">
                             <span className={themeClasses.textMuted}>{t.col_cash_pct} {t.net_after_tax}</span>
                             <strong className={`font-bold font-mono ${
-                              r.cashReturnPct < 0 
+                              pctEfectivo(editingAsset, macroParams) < 0 
                                 ? 'text-rose-700 dark:text-rose-400' 
                                 : 'text-emerald-700 dark:text-emerald-400'
                             }`}>
-                              {formatNumber(r.cashReturnPct)}%
+                              {formatNumber(pctEfectivo(editingAsset, macroParams))}%
                             </strong>
                           </div>
                             <div className="flex justify-between items-center font-sans">

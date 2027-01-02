@@ -597,3 +597,12 @@ test('motor: la hipoteca de la vivienda cuenta igual con el vínculo bien, huér
   const dos = cuota([casa, piso, fondo], [hipoteca(250000, 'casa'), hipoteca(50000, 'piso')]);
   assert.equal(cuota([casa, piso, fondo], [hipoteca(250000, ''), hipoteca(50000, 'piso')]), dos);
 });
+
+test('hitos: uno que va a medias no dice que ya cumple por sí solo', () => {
+  // 100 €/m de intereses contra 150 €/m de cuota: cubre más de la mitad (ámbar por su cuenta), pero la caja sale en rojo.
+  const r = computeBalance(sinGastoNiDeuda([
+    { id: 'c', name: 'Caja', subcategory: 'cash', currency: 'EUR', value: 50000, cashReturnPct: 3 }
+  ], { liabilities: [{ id: 'p', name: 'Préstamo', subcategory: 'personal_loans', currency: 'EUR', outstandingPrincipal: 10000, initialPrincipal: 10000, interestRate: 0, monthlyPayment: 150, durationMonths: 67 }] }));
+  assert.ok(r.monthlyPassiveCashflow >= r.monthlyDebtPayments * 0.5 && r.assetCashflowSurplus < 0, `${r.monthlyPassiveCashflow} ${r.monthlyDebtPayments}`);
+  assert.equal(r.milestoneDetails[3].meetsOwnCriteria, false);
+});

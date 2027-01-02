@@ -689,7 +689,7 @@
                 <option value="100">100 años</option>
               </select>
             </h2>
-            <p class="text-[13px] text-brand-textMuted">Las líneas discontinuas son el retiro de cada uno. Haz clic en un año para ver todos sus datos.</p>
+            <p class="text-[13px] text-brand-textMuted">Las líneas discontinuas marcan el retiro. Haz clic en un año para ver todos sus datos.</p>
           </div>
 <div class="flex items-center gap-3 text-xs flex-wrap">
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Nominal</span>
@@ -4838,7 +4838,7 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       // En Navarra y País Vasco no es base que no tributa, sino cuota que no se paga. La de los mayores de 65 del País
       // Vasco (393 €, y solo con rentas bajas) no está.
       const nav = ccaa === 'navarra', foral = esForal(ccaa);
-      const porHijo = nav ? [507, 538, 769, 1030, 1167] : foral ? [703, 870, 1464, 1731, 2262] : [2400, 2700, 4000, 4500, 4500];
+      const porHijo = nav ? [507, 538, 769, 1030, 1167] : foral ? [703, 870, 1464, 1731, 2261] : [2400, 2700, 4000, 4500, 4500];
       const pequeno = nav ? [3, 676] : foral ? [6, 406] : [3, 2800];
       const propio = (edad) => nav ? 1138 + (edad >= 75 ? 614 : edad >= 65 ? 277 : 0) : foral ? 1664 : MINIMO_PERSONAL + (edad >= 65 ? 1150 : 0) + (edad >= 75 ? 1400 : 0);
       const hijos = childrenAges.map(e => Number(e) + i).filter(e => e < Math.min(25, emancipacion)).sort((a, b) => b - a)
@@ -7503,7 +7503,11 @@ function robustnessHorizonAge() {
   const v = Number.isFinite(raw) ? raw : ROBUSTNESS_HORIZON_DEFAULT;
   // Medir el patrimonio a una edad que ya has pasado no dice nada, y por encima de 100 la
   // proyección no llega. Con 72 años y los 65 de partida se medía a los 73, un año después de la crisis.
-  return v > p1InitAge ? Math.min(100, v) : Math.min(100, p1InitAge + 10);
+  if (v <= p1InitAge) return Math.min(100, p1InitAge + 10);
+  // Con los 65 de partida, a quien se retira a los 65 o más tarde se le medía antes de que empezase la crisis: todo
+  // salía intacto hasta que subía la edad a mano. Si la edad la ha elegido él, se respeta y se le avisa.
+  const retiro = parseInt(document.getElementById('retireAge')?.value) || 0;
+  return v === ROBUSTNESS_HORIZON_DEFAULT && retiro >= v ? Math.min(100, retiro + 10) : Math.min(100, v);
 }
 
 // Edades de retiro para enseñar. A quien ya estaba jubilado se le pone la de hoy: por dentro su deslizador se
@@ -8471,6 +8475,9 @@ function renderRobustnessTab() {
       warnEl.innerHTML = `Estás midiendo el patrimonio a los <b>${horizonAge}</b>, antes de jubilarte a los <b>${a1}</b>.
         Como la crisis empieza el año del retiro, se está midiendo un momento en el que aún no ha pasado nada y todo
         parecerá intacto. Sube la edad de medida para que los números signifiquen algo.`;
+    } else if (p1InitAge < ROBUSTNESS_HORIZON_DEFAULT && a1 >= ROBUSTNESS_HORIZON_DEFAULT && parseInt(document.getElementById('robHorizonInput')?.value) === ROBUSTNESS_HORIZON_DEFAULT) {
+      warnEl.classList.remove('hidden');
+      warnEl.innerHTML = `A los ${ROBUSTNESS_HORIZON_DEFAULT} todavía no habría empezado la crisis, que llega el año de tu retiro: se mide a los <b>${horizonAge}</b>. Cambia la edad si quieres otra.`;
     }
   }
   const hint = document.getElementById('mcCostHint');
@@ -8641,6 +8648,12 @@ function renderRobustnessTab() {
     headline.innerHTML = `<div class="text-xs bg-brand-accent/10 border border-brand-accent/30 text-slate-300 rounded-lg p-3">
         Con la edad de medida en los <b>${horizonAge}</b> no da tiempo a que la crisis ocurra y a comparar con retirarte más
         tarde. <b>Sube la edad de medida</b> para ver cuántos años de trabajo la compensan.
+      </div>`;
+  } else if (medibles[medibles.length - 1].baseNW <= rows[0].baseNW * 1.001) {
+    // Un rentista, o quien ya no tiene empleos puestos: «cada año de más suma» era falso.
+    headline.innerHTML = `<div class="text-xs bg-brand-accent/10 border border-brand-accent/30 text-slate-300 rounded-lg p-3">
+        En este plan <b>retrasar el retiro no suma</b>: no hay ningún empleo que dé para ahorrar después de los ${rows[0].age}.
+        Con esta crisis el dinero no se acaba, y llegas a los ${horizonAge} con <b>${fmtCompact(rows[0].crisisNW)}</b> en vez de <b>${fmtCompact(rows[0].baseNW)}</b>.
       </div>`;
   } else {
     const worst = rows[0];
@@ -8857,9 +8870,10 @@ function renderRobustnessTab() {
       // 100): antes se cortaba siempre en 70 y las décadas de desacumulación, que son las que
       // deciden un retiro temprano, no llegaban a dibujarse.
       const horizonChoice = document.getElementById('chartHorizonSelect')?.value || 'auto';
+      // En automático, al menos diez años de retiro: a quien se jubila a los 67 le enseñaba tres.
       // Sin pasar de la última edad proyectada: el título prometía «hasta los 101» y la línea acababa en 100.
       const chartMaxAge = Math.min(careers[1].age + totalSimulationYears - 1, horizonChoice === 'auto'
-        ? safetyEvaluationMaxAge(oldestInitAge)
+        ? Math.max(safetyEvaluationMaxAge(oldestInitAge), 10 + Math.max(retireAgeP1, hasPartner ? careers[1].age + retireAgeP2 - careers[2].age : 0))
         : Math.max(oldestInitAge + 1, parseInt(horizonChoice) || 70));
       const bufferMonths = P.bufferMonths;
 

@@ -10320,7 +10320,7 @@ netLabor: totalNetCashSalaries,
           publicPension: publicPensionAnnual,
           publicPensionP1: publicPensionAnnualP1,
           publicPensionP2: publicPensionAnnualP2,
-          complementoP1: complemento[0], complementoP2: complemento[1],
+          complementoP1: complemento[0], complementoP2: complemento[1], sobreTopeP1: fueraDelTope[0], sobreTopeP2: fueraDelTope[1],
           // Prestación por desempleo bruta del año, por persona (la parte «Paro» de la columna
           // Pensión / Paro del Cash Flow) y los meses de prestación que se han cobrado.
           paroP1: res1.paro, paroP2: res2.paro,
@@ -10707,6 +10707,11 @@ cashflowRows.push({
         const el = document.querySelector(`#penExplainP${k}Body [data-complemento]`);
         if (!el || !P.countPublicPension) return;
         const con = Object.values(annualReportsData).filter(a => a['publicPensionP' + k] > 0), suyos = con.filter(a => a['complementoP' + k] > 0.5);
+        const topada = con.filter(a => a['sobreTopeP' + k] > 0.5);
+        if (topada.length) {
+          const menos = topada.reduce((s, a) => s + a['sobreTopeP' + k] / Math.pow(1 + inflationRate, a.year - START_YEAR), 0) / topada.length;
+          el.textContent = `➜ Se cobran unos ${fmt(menos)}/año de hoy menos: con tu otra pensión pública pasas de la máxima, que es para la suma de las dos.`;
+        }
         if (!suyos.length) return;
         const media = suyos.reduce((s, a) => s + a['complementoP' + k] / Math.pow(1 + inflationRate, a.year - START_YEAR), 0) / suyos.length;
         el.textContent = `➜ Más el complemento a mínimos: unos ${fmt(media)}/año de hoy, ${suyos.length === con.length ? 'todos los años' : `${suyos.length} de los ${con.length} años`} de pensión. Lo da la Seguridad Social a quien no llega a la pensión mínima y tiene pocas rentas más.`;

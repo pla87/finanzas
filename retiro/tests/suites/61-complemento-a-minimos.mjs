@@ -51,6 +51,7 @@ export default async function run({ open, assert }) {
     assert(sola.pension > 36000, `hace falta una pensión alta: ${sola.pension}`);
     cerca(conV.pension, Math.min(sola.pension, 48734 - 14000), 1, 'jubilación y viudedad, juntas, no pasan de la máxima');
     cerca(conR.pension, sola.pension, 1, 'una renta privada no gasta ese tope');
+    assert(/pasas de la máxima/.test(conV.texto) && !/pasas de la máxima/.test(conR.texto), 'y la ficha de la pensión lo cuenta: ' + conV.texto.slice(-200));
     assert(conV.gap < 2, `los dos motores, con el tope: ${conV.gap}`);
     cerca(r.conRenta.pension, 14266, 1, 'una renta privada de 7.000 € no quita complemento');
     assert(r.conViudedad.gap < 2 && r.conRenta.gap < 2, `los dos motores, con otra pensión: ${r.conViudedad.gap} y ${r.conRenta.gap}`);

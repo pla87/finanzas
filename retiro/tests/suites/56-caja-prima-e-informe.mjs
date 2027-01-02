@@ -36,12 +36,15 @@ export default async function run({ open, assert, near }) {
       const f = planMinimo({ macro: { reMaint: '0.6', reOpex: 12.5 } });
       f.chattelEvents = [{ id: 'm', year: START_YEAR + 1, name: 'Coche', priceTodayEUR: 1000, lifeYears: 8, maintPct: 2.5 }];
       f.realEstateEvents = [{ id: 'b', type: 'buy', assetId: 'n', name: 'Otra', year: START_YEAR + 2, useType: 'vacant', owner: 'p1', priceTodayEUR: 1000, rentTodayEUR: 0, opexPct: 0, downPct: 22.5, expPct: 10, hasMort: true, mortRate: 3.25, mortYears: 10 }];
-      cargaPlan(f); pedirInforme();
+      cargaPlan(f);
+      const colores = () => [nwChartInstance, cfChartInstance].flatMap(g => Object.values(g.options.scales).flatMap(e => [e.grid.color, e.ticks.color])).join();
+      out.colores = [colores()]; pedirInforme(); window.__colores = colores;
       return out;
     });
     await page.waitForFunction(() => window.__pdf && window.__pdf.length > 20000, null, { timeout: 60000 });
     const pdf = await page.evaluate(() => new DOMParser().parseFromString(window.__pdf, 'text/html').body.textContent);
 
+    assert(await page.evaluate(() => window.__colores()) === r.colores[0], 'el informe deja los gráficos de la pantalla con los colores del papel');
     near(r.caja[0] / r.caja[1], 1, 0.0005, `de quién eran los primeros 100 €: ${r.caja}`);
     assert(r.dif < 2, `los dos motores: ${r.dif}`);
     assert(r.prima > 0, `el globo del bruto no nombra la prima: ${r.globo}`);

@@ -3403,7 +3403,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
           <div className={`flex justify-between items-center ${themeClasses.textTitle}`}>
                   <span className="font-sans">{t.wf_debt_service}</span>
                   <span className={`font-mono font-bold ${calculations.monthlyDebtPayments > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
-                    {formatCost(calculations.monthlyDebtPayments)}
+                    {formatCost(calculations.monthlyDebtPayments)}{t.per_month_short}
                   </span>
                 </div>
 
@@ -3413,7 +3413,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                       <span className="font-sans">{t.wf_wealth_tax} ⓘ</span>
                     </Tooltip>
                     <span className="font-mono font-bold text-rose-700 dark:text-rose-400">
-                      {formatCost(calculations.monthlyWealthTax)}
+                      {formatCost(calculations.monthlyWealthTax)}{t.per_month_short}
                     </span>
                   </div>
                 )}
@@ -3430,7 +3430,7 @@ const shareUrl = typeof window !== 'undefined' ? window.location.href.split('#')
                 <div className={`flex justify-between items-center ${themeClasses.textTitle}`}>
                   <span className="font-sans">{t.wf_living_costs}</span>
                   <span className={`font-mono font-semibold ${-calculations.totalMonthlyExpenses < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
-                    {formatCost(calculations.totalMonthlyExpenses)}
+                    {formatCost(calculations.totalMonthlyExpenses)}{t.per_month_short}
                   </span>
                 </div>
 

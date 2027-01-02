@@ -44,12 +44,17 @@ export default async function run({ open, assert, near, capturePdf }) {
       f.realEstateEvents = [{ id: 'c', type: 'buy', assetId: 're_buy_x', name: 'Casa', useType: 'rented', owner: 'p1', year: Y + 8, priceTodayEUR: 200000, rentTodayEUR: 800, opexPct: 15, downPct: 20, expPct: 10, hasMort: true, mortRate: 2.5, mortYears: 25 }];
       cargaPlan(f);
       const d = informe();
-      out.gasto = [celda(d, 'Total Gastos de Vida Mensuales'), annualReportsData[Y].livingExpenses / getRemainingYearFraction() / 12, celda(d, '(1 miembros)')];
+      out.gasto = [celda(d, 'Total Gastos de Vida Mensuales'), annualReportsData[Y].livingExpenses / getRemainingYearFraction() / 12, celda(d, '(1 miembro)')];
       out.compraEnInforme = [...d.querySelectorAll('td')].some(x => /Vivienda|Inmueble/.test(x.textContent) && /Casa/.test(x.textContent));
       out.caja = [...d.querySelectorAll('tr')].find(x => x.textContent.includes('Cuentas Bancarias y Depósitos')).children[3].textContent;
       // 6. Sin deudas hoy pero con una hipoteca por venir, el año sin deuda es el de después.
       const conDeuda = Object.values(annualReportsData).filter(x => x.endDebt > 1).at(-1).year;
       out.libre = [$('kpiDebtFreeYear').innerText, conDeuda + 1];
+
+      // 6 bis. Sin deuda ni hoy ni prevista no hay un año en que se termine, y sin pareja no se enseña su pensión.
+      const visible = id => !document.getElementById(id).parentElement.classList.contains('hidden');
+      cargaPlan(planMinimo({ age1: 40, ret1: 55, macro: base }));
+      out.solo = [$('kpiDebtFreeAge').innerText, visible('penExplainP1Title'), visible('penExplainP2Title')];
 
       // 7. Cargar un plan no hereda la edad de retiro que se había movido en el anterior.
       cargaPlan(planMinimo({ age1: 40, ret1: 55, macro: base }));
@@ -94,6 +99,7 @@ export default async function run({ open, assert, near, capturePdf }) {
     near(r.gasto[0], -r.gasto[1], 1, 'gasto mensual del informe'); assert(r.gasto[2] !== null, 'el hijo emancipado cuenta en el informe');
     assert(!r.compraEnInforme, 'el informe da por comprado un inmueble futuro'); assert(/^3,0/.test(r.caja), `rentabilidad de la caja en el informe: ${r.caja}`);
     assert(r.libre[0].includes(String(r.libre[1])), `año sin deuda bancaria: ${r.libre}`);
+    assert(r.solo.join() === 'Sin deuda,true,false', `sin deuda y sin pareja: ${r.solo}`);
     assert(r.retiro[0] === '60' && r.retiro[1] === '60', `edad de retiro tras cargar: ${r.retiro}`);
     near(r.irpf[0], r.irpf[1], 1, 'base liquidable del globo');
     near(r.nw[0], r.nw[1], 4, 'desglose del patrimonio'); assert(r.entradas[2] > 100, 'el caso tiene IRPF sin nómina'); near(r.entradas[0], r.entradas[1], 3, 'desglose de las entradas');

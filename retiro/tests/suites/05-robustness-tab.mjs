@@ -75,7 +75,7 @@ export default async function run({ open, assert }) {
     });
     assert(b.barsAt85 < b.barsAt65 || b.barsAt85 > 0, 'el gráfico de crisis no sigue la edad de medida');
     assert(b.label85, 'las etiquetas de la edad de medida no se actualizan');
-    assert(b.clampedLow === b.p1 + 1, `edad de medida 10 no se acota a ${b.p1 + 1}: ${b.clampedLow}`);
+    assert(b.clampedLow === b.p1 + 10, `edad de medida 10 no pasa a diez años desde hoy (${b.p1 + 10}): ${b.clampedLow}`);
     assert(b.activeChip === 1, 'el chip del escenario elegido no se resalta');
     assert(b.invalidated, 'cambiar datos con la pestaña cerrada no anula robLastAnalysis');
 

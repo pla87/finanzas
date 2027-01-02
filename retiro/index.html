@@ -759,7 +759,7 @@
   <tr>
     <th class="p-2.5 tooltip-help" title="Año calendario proyectado.">Año ⓘ</th>
     <th class="p-2.5 text-center tooltip-help" title="Edad de cada participante en cada año proyectado.">Edad <span data-ages-tag></span> ⓘ</th>
-    <th class="p-2.5 text-right tooltip-help" title="Suma de sueldos brutos dinerarios, RSUs, beneficios e indemnizaciones.">Bruto Laboral ⓘ</th>
+    <th class="p-2.5 text-right tooltip-help" title="Suma de sueldos brutos dinerarios, RSUs, beneficios e indemnizaciones. Lo de un autónomo, ya sin sus gastos ni su cuota.">Bruto Laboral ⓘ</th>
     <th class="p-2.5 text-right tooltip-help" title="Prestaciones por desempleo (paro) y pensiones públicas.">Pensión / Paro ⓘ</th>
     <th id="cfThOtherPens" class="hidden p-2.5 text-right text-violet-300 tooltip-help" title="Pensiones y rentas periódicas que no son la de jubilación (orfandad, viudedad, incapacidad, alimentos, renta vitalicia...), en bruto. Se definen en la pestaña Empleos.">Otras pensiones ⓘ</th>
     <th class="p-2.5 text-right tooltip-help" title="Rentas brutas de alquiler cobradas menos OPEX directo.">Rentas Inm. (EBIT) ⓘ</th>
@@ -1697,12 +1697,13 @@
             <strong class="text-brand-accent block text-[13px] font-bold uppercase tracking-wider">Fiscalidad</strong>
             <ul class="list-disc list-inside space-y-1.5 text-[13px] text-slate-300">
               <li>Los tipos impositivos son los de hoy durante todo el horizonte (no se proyectan cambios legislativos). Los tramos, mínimos y umbrales suben con el IPC, salvo que lo desmarques en Parámetros.</li>
-              <li>Cada miembro de la pareja declara por separado: no se simula la tributación conjunta. Cada uno aplica su mínimo personal (más alto desde los 65 y los 75) y la mitad del mínimo por los hijos menores de 25 que siguen en casa, con los importes estatales.</li>
+              <li>Cada miembro de la pareja declara por separado: no se simula la tributación conjunta. Cada uno aplica su mínimo personal (más alto desde los 65 y los 75) y la mitad del mínimo por los hijos menores de 25 que siguen en casa, con los importes estatales. Navarra y País Vasco usan su propia escala y restan de la cuota sus deducciones.</li>
               <li>El Impuesto sobre el Patrimonio y el de Grandes Fortunas se calculan por persona al cierre de cada año y se pagan al siguiente, con el mínimo y la bonificación de tu comunidad y la escala estatal. Los inmuebles cuentan por lo que costaron con sus gastos (si su valor catastral es mayor, la ley manda ese, y aquí saldría de menos). Están exentos los planes de pensiones, los seguros de jubilación (se suponen de empresa) y 300.000 € de la vivienda habitual por persona. Se aplica el límite del 60% de la renta. El que corresponda al año pasado no se cuenta.</li>
+              <li>No se aplican las deducciones por maternidad, familia numerosa, discapacidad, donativos o alquiler, ni las que cada comunidad añade por su cuenta. Sí se aplica la de sueldos de hasta 23.172 € brutos. Si te tocan, pagarás algo menos de lo que sale.</li>
               <li>La indemnización por despido está exenta hasta lo que marca la ley (33 días por año trabajado, 45 los anteriores a febrero de 2012), con un máximo de 180.000 €. El resto tributa como sueldo, con una reducción del 30 % si llevabas más de dos años en la empresa.</li>
               <li>El ahorro para la jubilación de cada empleo se reparte así: si marcas el plan de empleo, los primeros 8.500 € al año van al plan (primero lo que pone la empresa y luego lo que pone el empleado, hasta el máximo que le deja la ley según lo que aporte ella) y el resto, al seguro de jubilación. Son límites distintos: en el seguro caben hasta 100.000 € al año entre empresa y empleado sin tributar, y solo el exceso cuenta como sueldo.</li>
               <li>Se asume que el seguro de jubilación de empresa es un instrumento de previsión social empresarial, así que lo que aporta el empleado no tributa al aportarlo y todo tributa como sueldo al cobrarlo.</li>
-              <li>La cuota de autónomos es un importe anual fijo, no un tramo por ingresos reales.</li>
+              <li>La cuota de autónomos es la mínima del tramo de 2027 que toca por lo que ganas, sin tarifa plana, y la pensión se calcula con esa misma base. Si cotizas por más, pagarás más cuota y cobrarás más pensión de lo que sale aquí.</li>
             </ul>
           </div>
 
@@ -1727,8 +1728,9 @@
           <div class="space-y-1.5">
             <strong class="text-brand-accent block text-[13px] font-bold uppercase tracking-wider">Pensiones, trabajo y gastos</strong>
             <ul class="list-disc list-inside space-y-1.5 text-[13px] text-slate-300">
-              <li>La base reguladora usa los años inmediatamente anteriores a cobrar la pensión (de 25 a 29, según el calendario de la ley), se haya cotizado o no: los 4 primeros años sin cotizar cuentan con la base mínima y el resto con la mitad; las lagunas de un autónomo cuentan cero. Por eso retirarse muy pronto baja mucho la pensión pública. Los años ya cotizados antes de hoy no tienen salario en el modelo y se aproximan con el salario actual.</li>
+              <li>La base reguladora usa los años inmediatamente anteriores a cobrar la pensión (de 25 a 29, según el calendario de la ley), se haya cotizado o no: los 4 primeros años sin cotizar cuentan con la base mínima y el resto con la mitad; las lagunas de un autónomo cuentan cero. Por eso retirarse muy pronto baja mucho la pensión pública. Los años ya cotizados antes de hoy no tienen salario en el modelo y se aproximan con el salario actual, o con 40.000 € si no has puesto ningún empleo.</li>
               <li>Quien lleva más de 13 años sin cotizar al llegar a la edad legal solo conserva el derecho a la pensión si ha seguido inscrito como demandante de empleo o con un convenio especial. La herramienta supone que sí y lo avisa.</li>
+              <li>Si la pensión pública se queda por debajo de la mínima (14.266 € al año quien vive solo, 13.542 € en pareja, 20.089 € con el cónyuge a cargo), se le suma el complemento a mínimos los años en que tus otras rentas lo permiten: con más de 9.773 € al año entre alquileres, dividendos, ganancias y rescates empieza a bajar. De las ventas y los rescates se miran los del año anterior. Exige vivir en España.</li>
               <li>No se aplican coeficientes reductores por jubilación anticipada ni se modela la jubilación parcial o la pensión de viudedad.</li>
               <li>El rescate de planes y seguros tributa como rendimiento del trabajo, encima de las demás rentas de ese año; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
               <li>El trabajo y el paro se cuentan por meses: cada etapa dura lo que pone su ficha desde hoy, y el año del retiro se trabaja hasta la mitad. Tras el último empleo, o al retirarse antes de la edad legal desde un empleo, se cobra el paro acumulado (salvo salida voluntaria).</li>
@@ -3000,8 +3002,8 @@ function populateReSellSelect(targetYear) {
       // la proyección sí se apila con la plusvalía: es una estimación, no la cuota definitiva.
       const [gain1, gain2] = gananciaQueTributa(initAsset || { useType: titular?.useType, owner: titular?.owner, id: assetId, purchaseSimYear: titular?.year }, gain,
         [careers[1].age + elapsed, careers[2].age + elapsed], yr, curVal - sellExp - mortBal, e => e.priceTodayEUR * Math.pow(1 + getPropertyInflationRate(), Math.max(0, e.year - START_YEAR)));
-      const incFiscal = incFiscalDe(readSimParams(), elapsed);
-      const tax = calculateSavingsTax(gain1, 0, incFiscal) + calculateSavingsTax(gain2, 0, incFiscal);
+      const incFiscal = incFiscalDe(readSimParams(), elapsed), ccaa = document.getElementById('selCCAAParam')?.value;
+      const tax = calculateSavingsTax(gain1, 0, incFiscal, ccaa) + calculateSavingsTax(gain2, 0, incFiscal, ccaa);
       const net = curVal - sellExp - mortBal - tax; // puede salir negativo: hay que poner dinero
 
       document.getElementById('lblSellValEst').innerText = fmt(curVal);
@@ -3694,7 +3696,20 @@ let familyExpenses = {
     const MINIMO_PERSONAL = 5550;   // art. 57 LIRPF
     // Tope mensual del paro en 2026: sin hijos a cargo, con uno y con dos o más (175 %, 200 % y 225 % del IPREM con pagas extra).
     const PARO_MONTHLY_CAPS_TODAY = [1225, 1400, 1575];
-    const AUTONOMO_ANNUAL_QUOTA_TODAY = 4200;
+    // Cuota de autónomos de 2027, según lo que se gana: [rendimiento neto mensual hasta, base mínima del tramo]. Son
+    // las tablas de 2025, prorrogadas, y el 31,60 % con el MEI en 1 punto (Real Decreto-ley 46/2026, art. 3). Se
+    // supone la base mínima, que es la que elige casi todo el mundo.
+    const TRAMOS_AUTONOMO = [[670, 653.59], [900, 718.95], [1166.70, 849.67], [1300, 950.98], [1700, 960.78], [1850, 1143.79], [2030, 1209.15],
+      [2330, 1274.51], [2760, 1356.21], [3190, 1437.91], [3620, 1519.61], [4050, 1601.31], [6000, 1732.03], [Infinity, 1928.10]];
+    const TIPO_AUTONOMO = 0.316;
+    // Base de cotización ANUAL de quien ingresa `ingresos` y gasta `gastos` al año, en euros de hoy. Al rendimiento
+    // se le quita un 7 % de gastos genéricos antes de mirar la tabla (art. 308 LGSS). De esta base salen la cuota
+    // y la pensión: antes la cuota era fija (4.200 €) y la pensión contaba con el 70 % de lo facturado, así que con
+    // 60.000 € se cotizaba por 13.300 y se cobraba como si fueran 42.000.
+    function baseAutonomo(ingresos, gastos) {
+      const mes = Math.max(0, (Number(ingresos) || 0) - (Number(gastos) || 0)) * 0.93 / 12;
+      return 12 * TRAMOS_AUTONOMO.find(([hasta]) => hasta === null || mes <= hasta)[1];
+    }
     // Costes de transacción inmobiliaria (ITP/notaría/registro en la compra, agencia en la venta).
     // Art. 17.1.f LIRPF: por encima de este importe anual, la prima que paga la empresa a un
     // seguro colectivo de jubilación se imputa obligatoriamente como rendimiento del trabajo.
@@ -4129,6 +4144,7 @@ let familyExpenses = {
       const ya = [0, 0], base = [...cuotas];
       const cuota = (k, extra) => irpfAnioFraccionado(yearFrac, { ...partes[k], lumpWork: (partes[k].lumpWork || 0) + ya[k] + extra }, ccaa);
       return {
+        ya,
         sube: (bruto, parte1) => [parte1, 1 - parte1].reduce((s, q, k) => s + (bruto * q > 0 ? Math.max(0, cuota(k, bruto * q) - base[k]) : 0), 0),
         anota: (bruto, parte1) => [parte1, 1 - parte1].forEach((q, k) => { if (bruto * q > 0) { base[k] = cuota(k, bruto * q); ya[k] += bruto * q; } })
       };
@@ -4188,9 +4204,9 @@ let familyExpenses = {
     // Base del ahorro del año, por titular, sobre la que se apilan las plusvalías de vender fondos. Cada uno
     // presenta su declaración, así que la ganancia de un fondo conjunto va a medias; `partes` dice qué parte de
     // cada cartera es del primero, y `restos`, el mínimo personal que no cupo en su base general.
-    function ahorroDelAnio(yearFrac, flujos, puntuales, restos, partes, inc = 1) {
+    function ahorroDelAnio(yearFrac, flujos, puntuales, restos, partes, inc = 1, ccaa = '') {
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
-      return { base: flujos.map((f, n) => f * k + puntuales[n]), restos, partes, inc };
+      return { base: flujos.map((f, n) => f * k + puntuales[n]), restos, partes, inc, ccaa };
     }
     // Parte del primer titular en cada cartera. Sin pareja, todo es suyo.
     function partesPorTitular(activos) {
@@ -4215,7 +4231,7 @@ let familyExpenses = {
     // ahorroDelAnio(), o un número si basta con una sola base.
     function savingsTaxOnGain(gain, ahorro, src) {
       if (gain <= 0) return 0;
-      const sube = (base, extra, resto = 0) => extra > 0 ? Math.max(0, calculateSavingsTax(base + extra, resto, ahorro?.inc) - calculateSavingsTax(base, resto, ahorro?.inc)) : 0;
+      const sube = (base, extra, resto = 0) => extra > 0 ? Math.max(0, calculateSavingsTax(base + extra, resto, ahorro?.inc, ahorro?.ccaa) - calculateSavingsTax(base, resto, ahorro?.inc, ahorro?.ccaa)) : 0;
       if (!ahorro || !ahorro.base) return sube(Math.max(0, ahorro || 0), gain);
       const p = ahorro.partes[src] ?? 1;
       return sube(ahorro.base[0], gain * p, ahorro.restos[0]) + sube(ahorro.base[1], gain * (1 - p), ahorro.restos[1]);
@@ -4595,11 +4611,11 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     //   vayan a un único cliente (o ser TRADE) y que el 70 % de los ingresos lleven retención, y el
     //   modelo no sabe cuántos clientes tiene el autónomo. Es la versión prudente: tributa más.
     //   Fuentes abiertas: BOE-A-2006-20764 (art. 32) y BOE-A-2007-6820 (art. 30.2.2.ª RIRPF).
-    function getGeneralBaseBreakdown(workIncome, otherGeneralIncome = 0, reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, inc = 1) {
+    function getGeneralBaseBreakdown(workIncome, otherGeneralIncome = 0, reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, inc = 1, ccaa = '') {
       // `inc`: cuánto han subido los tramos y umbrales desde hoy (ver incFiscalDe). Se hace la cuenta en euros
       // de hoy y se devuelve en los del año.
       if (inc !== 1) {
-        const b = getGeneralBaseBreakdown(workIncome / inc, otherGeneralIncome / inc, reductions / inc, otherNonWorkIncome / inc, activityIncome / inc);
+        const b = getGeneralBaseBreakdown(workIncome / inc, otherGeneralIncome / inc, reductions / inc, otherNonWorkIncome / inc, activityIncome / inc, 1, ccaa);
         return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v * inc]));
       }
       const work = Math.max(0, Number(workIncome) || 0);
@@ -4608,7 +4624,7 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       const red = Math.max(0, Number(reductions) || 0);
 
       // 1. Gastos deducibles generales por rendimientos del trabajo (Art. 19.2.f LIRPF: 2.000 €)
-      const deductibleExpenses = Math.min(2000, work);
+      const deductibleExpenses = esForal(ccaa) ? 0 : Math.min(2000, work);
       const netWorkIncome = Math.max(0, work - deductibleExpenses);
 
       // 2. Reducción por obtención de rendimientos del trabajo (Art. 20 LIRPF). Solo procede si
@@ -4636,7 +4652,11 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       let workReduction = 0;
       // El rendimiento que se compara con los tramos es ANTES de los 2.000 € del art. 19.2.f: el art. 20 solo
       // manda restar los gastos de las letras a) a e), que son la Seguridad Social.
-      if (netWorkIncome > 0 && other + nonWork + activityNet <= 6500) {
+      if (ccaa === 'pais_vasco') {
+        // Bonificación del trabajo (art. 23 NF 13/2013): 8.000 € hasta 18.800 y bajando hasta 3.000 € desde 25.000,
+        // que es también lo que queda a quien tiene más de 7.500 € de otras rentas.
+        workReduction = Math.min(work, other + nonWork + activityNet > 7500 ? 3000 : 8000 - 5000 * Math.min(1, Math.max(0, work - 18800) / 6200));
+      } else if (!esForal(ccaa) && netWorkIncome > 0 && other + nonWork + activityNet <= 6500) {
         if (work <= 14852) {
           workReduction = 7302;
         } else if (work <= 17673.52) {
@@ -4650,7 +4670,7 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       // Art. 32.2.3.º: rentas no exentas < 12.000 € incluida la actividad (suma del trabajo neto, la
       // actividad neta y el resto). Conjuntamente con el art. 20 no puede pasar de 3.700 €.
       let activityReduction = 0;
-      if (activityNet > 0) {
+      if (activityNet > 0 && !esForal(ccaa)) {
         const rentas = (netWorkIncome - workReduction) + activityNet + other + nonWork;
         if (rentas < 12000) {
           const r = rentas <= 8000 ? 1620 : 1620 - 0.405 * (rentas - 8000);
@@ -4661,11 +4681,47 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       return { work, other, activity, reductions: red, deductibleExpenses, workReduction, activityExpenses, activityReduction, activityNet, base, workPart: Math.max(0, netWorkIncome - workReduction) + (activityNet - activityReduction) };
     }
 
-    function calculateIRPFTax(workIncome, otherGeneralIncome = 0, ccaa = 'madrid', reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, minimo = MINIMO_PERSONAL, inc = 1) {
+    // Navarra y País Vasco tienen su propio IRPF: escala, ahorro, rebaja por trabajar y, en vez de mínimos que
+    // restan de la base, deducciones que restan de la cuota. Cifras de 2027: Ley Foral 22/2026 (arts. 59, 60 y 62
+    // del texto refundido navarro) y Norma Foral 6/2026 de Bizkaia, cuya escala es la misma en los tres territorios.
+    const TRAMOS_FORALES = {
+      pais_vasco: {
+        general: [[18630, 0.23], [37260, 0.28], [55890, 0.35], [79800, 0.40], [110510, 0.45], [147290, 0.46], [214690, 0.47], [Infinity, 0.49]],
+        ahorro: [[7500, 0.19], [15000, 0.20], [30000, 0.22], [50000, 0.24], [90000, 0.255], [120000, 0.26], [240000, 0.265], [300000, 0.27], [Infinity, 0.28]]
+      },
+      navarra: {
+        general: [[4681, 0.13], [10532, 0.22], [22234, 0.25], [37446, 0.28], [53829, 0.365], [70056, 0.415], [93238, 0.44], [145395, 0.47], [203348, 0.49], [348230, 0.505], [Infinity, 0.52]],
+        ahorro: [[6000, 0.20], [10000, 0.22], [15000, 0.24], [200000, 0.26], [300000, 0.27], [Infinity, 0.28]]
+      }
+    };
+    function esForal(ccaa) { return ccaa === 'pais_vasco' || ccaa === 'navarra'; }
+    // El último tramo llega sin límite (al Worker viaja como nulo).
+    function cuotaPorTramos(tramos, base) {
+      let cuota = 0, desde = 0;
+      for (const [tope, tipo] of tramos) {
+        const hasta = tope ?? Infinity;
+        if (base <= desde) break;
+        cuota += (Math.min(base, hasta) - desde) * tipo; desde = hasta;
+      }
+      return cuota;
+    }
+
+    function calculateIRPFTax(workIncome, otherGeneralIncome = 0, ccaa = 'madrid', reductions = 0, otherNonWorkIncome = 0, activityIncome = 0, minimo = ccaa === 'pais_vasco' ? 1664 : ccaa === 'navarra' ? 1138 : MINIMO_PERSONAL, inc = 1) {
       // `minimo` llega ya en euros del año; lo demás, como en getGeneralBaseBreakdown.
       if (inc !== 1) return inc * calculateIRPFTax(workIncome / inc, otherGeneralIncome / inc, ccaa, reductions / inc, otherNonWorkIncome / inc, activityIncome / inc, minimo / inc);
-      const { base, workPart } = getGeneralBaseBreakdown(workIncome, otherGeneralIncome, reductions, otherNonWorkIncome, activityIncome);
+      const { base, workPart } = getGeneralBaseBreakdown(workIncome, otherGeneralIncome, reductions, otherNonWorkIncome, activityIncome, 1, ccaa);
       if (base <= 0) return 0;
+      if (esForal(ccaa)) {
+        // Aquí `minimo` es lo que se resta de la cuota (ver minimoDelHogar).
+        let resta = minimo;
+        if (ccaa === 'navarra') {
+          const trabajo = Math.max(0, Number(workIncome) || 0), rentas = base + Math.max(0, Number(otherNonWorkIncome) || 0);
+          // Por trabajar (art. 62.5) y por rentas bajas (art. 62.9): hasta 1.344 € más, que se acaban en 32.000 €.
+          if (trabajo > 0) resta += trabajo <= 12500 ? 1400 : trabajo <= 17500 ? 1400 - 0.14 * (trabajo - 12500) : trabajo <= 35000 ? 700 : trabajo <= 50000 ? 700 - 0.02 * (trabajo - 35000) : 400;
+          resta += 1344 * Math.min(1, Math.max(0, 32000 - rentas) / 14500);
+        }
+        return Math.max(0, cuotaPorTramos(TRAMOS_FORALES[ccaa].general, base) - resta);
+      }
 
       const stateBrackets = [
         { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.120 },
@@ -4691,31 +4747,32 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       // sobre la suma de cuotas de lo obtenido allí se deduce el 60 % (art. 68.4 LIRPF, BOE-A-2006-20764; ejemplo
       // en el manual de Renta 2025 de la AEAT, cap. 16): antes el modelo usaba la mitad de la escala y no
       // deducía nada (pagaba un 75 % del impuesto de una comunidad normal; ahora, entre el 80 % y el 200 % de la
-      // escala estatal, según qué parte de la base sea trabajo o actividad). Sin tocar: País Vasco y Navarra (forales). La escala se supone constante hacia delante.
+      // escala estatal, según qué parte de la base sea trabajo o actividad). La escala se supone constante hacia delante.
+      // Puestas al día el 2-ene-2027 con lo aprobado a finales de 2026: Andalucía (Ley 5/2026), Aragón (Ley 1/2026),
+      // Canarias (Ley 11/2026, suben los límites), Castilla y León (Ley 1/2026), Extremadura (Ley 3/2026), Galicia
+      // (Ley 8/2026) y Comunitat Valenciana (Ley 5/2026, disp. transitoria 3.ª: la escala de 2027). Madrid tiene
+      // anunciado medio punto menos en todos los tramos, pero a esa fecha no consta publicado: no se aplica.
       const regionalRates = {
         madrid: [ { cap: 13362.22, rate: 0.085 }, { cap: 19004.63, rate: 0.107 }, { cap: 35425.68, rate: 0.128 }, { cap: 57320.4, rate: 0.174 }, { cap: Infinity, rate: 0.205 } ],
-        andalucia: [ { cap: 13000, rate: 0.095 }, { cap: 21100, rate: 0.120 }, { cap: 35200, rate: 0.150 }, { cap: 60000, rate: 0.185 }, { cap: Infinity, rate: 0.225 } ],
-        aragon: [ { cap: 13072.5, rate: 0.095 }, { cap: 21210, rate: 0.12 }, { cap: 36960, rate: 0.15 }, { cap: 52500, rate: 0.185 }, { cap: 60000, rate: 0.205 }, { cap: 80000, rate: 0.23 }, { cap: 90000, rate: 0.24 }, { cap: 130000, rate: 0.25 }, { cap: Infinity, rate: 0.255 } ],
+        andalucia: [ { cap: 13000, rate: 0.0925 }, { cap: 21100, rate: 0.1175 }, { cap: 35200, rate: 0.1475 }, { cap: 60000, rate: 0.1825 }, { cap: Infinity, rate: 0.225 } ],
+        aragon: [ { cap: 13073, rate: 0.0925 }, { cap: 21210, rate: 0.1175 }, { cap: 36960, rate: 0.1475 }, { cap: 52500, rate: 0.1825 }, { cap: 60000, rate: 0.205 }, { cap: 80000, rate: 0.23 }, { cap: 90000, rate: 0.24 }, { cap: 130000, rate: 0.25 }, { cap: Infinity, rate: 0.255 } ],
         asturias: [ { cap: 12450, rate: 0.09 }, { cap: 17707.2, rate: 0.12 }, { cap: 33007.2, rate: 0.14 }, { cap: 53407.2, rate: 0.192 }, { cap: 70000, rate: 0.215 }, { cap: 90000, rate: 0.225 }, { cap: 175000, rate: 0.25 }, { cap: Infinity, rate: 0.26 } ],
         baleares: [ { cap: 10000, rate: 0.09 }, { cap: 18000, rate: 0.1125 }, { cap: 30000, rate: 0.1425 }, { cap: 48000, rate: 0.175 }, { cap: 70000, rate: 0.19 }, { cap: 90000, rate: 0.2175 }, { cap: 120000, rate: 0.2275 }, { cap: 175000, rate: 0.2375 }, { cap: Infinity, rate: 0.2475 } ],
-        canarias: [ { cap: 13748, rate: 0.09 }, { cap: 19422, rate: 0.115 }, { cap: 35924, rate: 0.14 }, { cap: 57566, rate: 0.185 }, { cap: 93268, rate: 0.235 }, { cap: 123745, rate: 0.25 }, { cap: Infinity, rate: 0.26 } ],
+        canarias: [ { cap: 14064, rate: 0.09 }, { cap: 19869, rate: 0.115 }, { cap: 36750, rate: 0.14 }, { cap: 58890, rate: 0.185 }, { cap: 95413, rate: 0.235 }, { cap: 126591, rate: 0.25 }, { cap: Infinity, rate: 0.26 } ],
         cantabria: [ { cap: 13000, rate: 0.085 }, { cap: 21000, rate: 0.11 }, { cap: 35200, rate: 0.145 }, { cap: 60000, rate: 0.18 }, { cap: 90000, rate: 0.225 }, { cap: Infinity, rate: 0.245 } ],
         clm: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.120 }, { cap: 35200, rate: 0.150 }, { cap: 60000, rate: 0.185 }, { cap: Infinity, rate: 0.225 } ],
-        cyl: [ { cap: 12450, rate: 0.09 }, { cap: 20200, rate: 0.12 }, { cap: 35200, rate: 0.14 }, { cap: 53407.2, rate: 0.185 }, { cap: Infinity, rate: 0.215 } ],
+        cyl: [ { cap: 12450, rate: 0.0875 }, { cap: 20200, rate: 0.12 }, { cap: 35200, rate: 0.14 }, { cap: 53407.2, rate: 0.185 }, { cap: Infinity, rate: 0.215 } ],
         catalunya: [ { cap: 12500, rate: 0.095 }, { cap: 22000, rate: 0.125 }, { cap: 33000, rate: 0.16 }, { cap: 53000, rate: 0.19 }, { cap: 90000, rate: 0.215 }, { cap: 120000, rate: 0.235 }, { cap: 175000, rate: 0.245 }, { cap: Infinity, rate: 0.255 } ],
-        extremadura: [ { cap: 12450, rate: 0.08 }, { cap: 20200, rate: 0.1 }, { cap: 24200, rate: 0.16 }, { cap: 35200, rate: 0.175 }, { cap: 60000, rate: 0.21 }, { cap: 80200, rate: 0.235 }, { cap: 99200, rate: 0.24 }, { cap: 120200, rate: 0.245 }, { cap: Infinity, rate: 0.25 } ],
-        galicia: [ { cap: 12985.35, rate: 0.09 }, { cap: 21068.6, rate: 0.1165 }, { cap: 35200, rate: 0.149 }, { cap: 60000, rate: 0.184 }, { cap: Infinity, rate: 0.225 } ],
+        extremadura: [ { cap: 12450, rate: 0.075 }, { cap: 20200, rate: 0.095 }, { cap: 24200, rate: 0.16 }, { cap: 35200, rate: 0.175 }, { cap: 60000, rate: 0.21 }, { cap: 80200, rate: 0.235 }, { cap: 99200, rate: 0.24 }, { cap: 120200, rate: 0.245 }, { cap: Infinity, rate: 0.25 } ],
+        galicia: [ { cap: 12985.35, rate: 0.0875 }, { cap: 21068.6, rate: 0.114 }, { cap: 35200, rate: 0.1465 }, { cap: 60000, rate: 0.1815 }, { cap: Infinity, rate: 0.225 } ],
         rioja: [ { cap: 12450, rate: 0.08 }, { cap: 20200, rate: 0.106 }, { cap: 35200, rate: 0.136 }, { cap: 40000, rate: 0.178 }, { cap: 50000, rate: 0.183 }, { cap: 60000, rate: 0.19 }, { cap: 120000, rate: 0.245 }, { cap: Infinity, rate: 0.27 } ],
         murcia: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.112 }, { cap: 34000, rate: 0.133 }, { cap: 60000, rate: 0.179 }, { cap: Infinity, rate: 0.225 } ],
-        valencia: [ { cap: 12000, rate: 0.09 }, { cap: 22000, rate: 0.12 }, { cap: 32000, rate: 0.15 }, { cap: 42000, rate: 0.175 }, { cap: 52000, rate: 0.2 }, { cap: 62000, rate: 0.225 }, { cap: 72000, rate: 0.25 }, { cap: 100000, rate: 0.265 }, { cap: 150000, rate: 0.275 }, { cap: 200000, rate: 0.285 }, { cap: Infinity, rate: 0.295 } ],
+        valencia: [ { cap: 12000, rate: 0.087 }, { cap: 22000, rate: 0.116 }, { cap: 32000, rate: 0.145 }, { cap: 42000, rate: 0.169 }, { cap: 52000, rate: 0.193 }, { cap: 62000, rate: 0.218 }, { cap: 72000, rate: 0.243 }, { cap: 100000, rate: 0.26 }, { cap: 150000, rate: 0.2725 }, { cap: 200000, rate: 0.2825 }, { cap: Infinity, rate: 0.2925 } ],
         // Ceuta y Melilla: su escala autonómica es la del art. 65 LIRPF (DA 32.ª), con los tipos enteros
         // (9,5 / 12 / 15 / 18,5 / 22,5 %), y sobre la suma de las cuotas estatal y autonómica de lo
         // obtenido allí se deduce el 60 % (art. 68.4 LIRPF). La deducción se aplica más abajo.
         ceuta_melilla: [ { cap: 12450, rate: 0.095 }, { cap: 20200, rate: 0.120 }, { cap: 35200, rate: 0.150 }, { cap: 60000, rate: 0.185 }, { cap: Infinity, rate: 0.225 } ]
       };
-
-      // Las forales no tienen mínimos sino deducciones en cuota: ahí se deja el personal como aproximación.
-      const minimoPersonal = (ccaa === 'pais_vasco' || ccaa === 'navarra') ? MINIMO_PERSONAL : minimo;
 
       const calcBracket = (bArray, amount) => {
         let tax = 0, prev = 0;
@@ -4728,31 +4785,10 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
         return tax;
       };
 
-      if (ccaa === 'pais_vasco') {
-        const pvascoBrackets = [
-          { cap: 16000, rate: 0.23 }, { cap: 33000, rate: 0.28 },
-          { cap: 48000, rate: 0.35 }, { cap: 70000, rate: 0.39 },
-          { cap: 95000, rate: 0.42 }, { cap: 125000, rate: 0.45 },
-          { cap: 180000, rate: 0.47 }, { cap: Infinity, rate: 0.49 }
-        ];
-        return Math.max(0, calcBracket(pvascoBrackets, base) - calcBracket(pvascoBrackets, minimoPersonal));
-      }
-
-      if (ccaa === 'navarra') {
-        const navBrackets = [
-          { cap: 4500, rate: 0.13 }, { cap: 10000, rate: 0.22 },
-          { cap: 20500, rate: 0.25 }, { cap: 34000, rate: 0.33 },
-          { cap: 56000, rate: 0.39 }, { cap: 85000, rate: 0.45 },
-          { cap: 130000, rate: 0.48 }, { cap: 190000, rate: 0.50 },
-          { cap: Infinity, rate: 0.52 }
-        ];
-        return Math.max(0, calcBracket(navBrackets, base) - calcBracket(navBrackets, minimoPersonal));
-      }
-
 	const reg = (regionalRates && regionalRates[ccaa]) ? regionalRates[ccaa] : (regionalRates ? regionalRates['madrid'] : []);
       const taxBase = calcBracket(stateBrackets, base) + calcBracket(reg, base);
       // El mínimo personal solo descuenta cuota hasta el límite de la base imponible real
-      const effectiveMinimo = Math.min(base, minimoPersonal);
+      const effectiveMinimo = Math.min(base, minimo);
       const taxMinimo = calcBracket(stateBrackets, effectiveMinimo) + calcBracket(reg, effectiveMinimo);
       const cuota = Math.max(0, taxBase - taxMinimo);
       if (ccaa === 'ceuta_melilla') {
@@ -4768,10 +4804,11 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
 
     // `resto` es la parte del mínimo personal que no cupo en la base general: va a la del ahorro, a tipo cero
     // y desde el primer euro (art. 56.2 LIRPF). Es el caso de quien vive de dividendos sin sueldo ni pensión.
-    function calculateSavingsTax(taxableBase, resto = 0, inc = 1) {
-      if (inc !== 1) return inc * calculateSavingsTax(taxableBase / inc, resto / inc);
+    function calculateSavingsTax(taxableBase, resto = 0, inc = 1, ccaa = '') {
+      if (inc !== 1) return inc * calculateSavingsTax(taxableBase / inc, resto / inc, 1, ccaa);
       const val = Number(taxableBase) || 0;
       if (val <= 0) return 0;
+      if (esForal(ccaa)) return cuotaPorTramos(TRAMOS_FORALES[ccaa].ahorro, val);
       if (resto > 0) return calculateSavingsTax(val) - calculateSavingsTax(Math.min(val, resto));
       const brackets = [
         { cap: 6000, rate: 0.19 },
@@ -4797,10 +4834,15 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     // pareja, los de los hijos van a medias (art. 61.1.ª). Sin contarlos, una familia con dos hijos pagaba cada
     // año de más el tipo de sus primeros tramos sobre 5.100 €. Las comunidades que suben estos importes en su
     // tramo no están modeladas. Devuelve [P1, P2].
-    function minimoDelHogar(i, edad1, edad2, emancipacion, inc = 1) {
-      const propio = (edad) => MINIMO_PERSONAL + (edad >= 65 ? 1150 : 0) + (edad >= 75 ? 1400 : 0);
+    function minimoDelHogar(i, edad1, edad2, emancipacion, inc = 1, ccaa = '') {
+      // En Navarra y País Vasco no es base que no tributa, sino cuota que no se paga. La de los mayores de 65 del País
+      // Vasco (393 €, y solo con rentas bajas) no está.
+      const nav = ccaa === 'navarra', foral = esForal(ccaa);
+      const porHijo = nav ? [507, 538, 769, 1030, 1167] : foral ? [703, 870, 1464, 1731, 2262] : [2400, 2700, 4000, 4500, 4500];
+      const pequeno = nav ? [3, 676] : foral ? [6, 406] : [3, 2800];
+      const propio = (edad) => nav ? 1138 + (edad >= 75 ? 614 : edad >= 65 ? 277 : 0) : foral ? 1664 : MINIMO_PERSONAL + (edad >= 65 ? 1150 : 0) + (edad >= 75 ? 1400 : 0);
       const hijos = childrenAges.map(e => Number(e) + i).filter(e => e < Math.min(25, emancipacion)).sort((a, b) => b - a)
-        .reduce((s, e, n) => s + [2400, 2700, 4000, 4500][Math.min(n, 3)] + (e < 3 ? 2800 : 0), 0);
+        .reduce((s, e, n) => s + porHijo[Math.min(n, 4)] + (e < pequeno[0] ? pequeno[1] : 0), 0);
       return (hasPartner ? [propio(edad1) + hijos / 2, propio(edad2) + hijos / 2] : [propio(edad1) + hijos, 0]).map(v => v * inc);
     }
 
@@ -4830,7 +4872,7 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       const PATRIMONIO = [[167129.45, 0.002], [334252.88, 0.003], [668499.75, 0.005], [1336999.51, 0.009], [2673999.01, 0.013], [5347998.03, 0.017], [10695996.06, 0.021], [Infinity, 0.035]];
       const SOLIDARIDAD = [[3000000, 0], [5347998.03, 0.017], [10695996.06, 0.021], [Infinity, 0.035]];
       const [exento, bonificado] = { madrid: [700000, 1], andalucia: [700000, 1], murcia: [700000, 1], extremadura: [500000, 1], cantabria: [700000, 1],
-        rioja: [700000, 1], catalunya: [500000, 0], valencia: [2000000, 0], baleares: [3000000, 0] }[o.ccaa] || [700000, 0];
+        rioja: [700000, 1], galicia: [700000, 0.5], catalunya: [500000, 0], valencia: [2000000, 0], baleares: [3000000, 0] }[o.ccaa] || [700000, 0];
       const neto = [0, 0], casa = [0, 0], deudaCasa = [0, 0];
       const suma = (lista, v, owner) => { const [a, b] = repartoPorTitular({ owner }, hasPartner, v); lista[0] += a; lista[1] += b; };
       Object.entries(o.saldos).forEach(([c, v]) => { const p = hasPartner ? (o.partes[c] ?? 0.5) : 1; neto[0] += v * p; neto[1] += v * (1 - p); });
@@ -4848,7 +4890,7 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     // Lo que el límite del 60 % mira de la renta de una persona: base general más la del ahorro, sin las ganancias
     // de vender lo que se tenía hace más de un año, y el IRPF de todo ello. El primer año, pasado a año entero.
     function rentaDelLimite(yearFrac, p, ahorro, cuota) {
-      return { cuota: cuota / yearFrac, base: getGeneralBaseBreakdown(p.work + p.lumpWork, p.rental, p.red, p.otras, p.activity, p.inc).base / yearFrac + ahorro / yearFrac };
+      return { cuota: cuota / yearFrac, base: getGeneralBaseBreakdown(p.work + p.lumpWork, p.rental, p.red, p.otras, p.activity, p.inc, p.ccaa).base / yearFrac + ahorro / yearFrac };
     }
 
     // ---- El año truncado ------------------------------------------------------------------------
@@ -4872,26 +4914,40 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
       const calc = (conPuntuales) => calculateIRPFTax(
         Math.max(0, (p.work || 0) * k + (conPuntuales ? lumpWork : 0)), (p.rental || 0) * k, ccaa,
         (p.red || 0) * k, (p.otras || 0) * k + (conPuntuales ? lumpOtras : 0), (p.activity || 0) * k, p.minimo, p.inc);
-      if (k === 1) return calc(true);
-      const flujos = calc(false);
-      return yearFrac * flujos + ((lumpWork > 0 || lumpOtras > 0) ? Math.max(0, calc(true) - flujos) : 0);
+      const neta = (conPuntuales) => { const cuota = calc(conPuntuales); return cuota - deduccionSueldoBajo(k, p, conPuntuales, cuota, ccaa); };
+      if (k === 1) return neta(true);
+      const flujos = neta(false);
+      return yearFrac * flujos + ((lumpWork > 0 || lumpOtras > 0) ? Math.max(0, neta(true) - flujos) : 0);
+    }
+
+    // Deducción por sueldos bajos (disp. adicional 61.ª LIRPF, Real Decreto-ley 38/2026): 1.033,58 € a quien gana como
+    // mucho el salario mínimo de 2027, y 20 céntimos menos por cada euro de más, hasta los 23.171,89 €. Solo por
+    // trabajar para otro (`empleo`, en bruto), con 6.500 € como mucho de lo demás: pensión, paro, alquileres,
+    // dividendos, ventas o rescates. No devuelve más de lo que se paga por ese sueldo. En las forales no existe.
+    function deduccionSueldoBajo(k, p, conPuntuales, cuota, ccaa) {
+      const inc = p.inc || 1, bruto = (p.empleo || 0) * k / inc;
+      if (!(bruto > 0) || bruto >= 23171.89 || !(cuota > 0) || esForal(ccaa)) return 0;
+      const ajenas = Math.max(0, p.rental || 0) * k + (p.activity || 0) * k, otroTrabajo = (p.otroTrabajo || 0) * k + (conPuntuales ? p.lumpWork || 0 : 0);
+      if ((ajenas + otroTrabajo + (p.otras || 0) * k + (conPuntuales ? p.lumpOtras || 0 : 0)) / inc > 6500) return 0;
+      const sueldo = Math.max(0, (p.work || 0) - (p.otroTrabajo || 0)) * k;
+      return Math.min(inc * (1033.58 - 0.2 * Math.max(0, bruto - 18004)), cuota * sueldo / Math.max(1, sueldo + otroTrabajo + ajenas));
     }
 
     // Mínimo personal que no cabe en la base general del año (ver calculateSavingsTax). Las forales no lo
     // aplican como mínimo sino como deducción en cuota: ahí no sobra nada.
     function minimoSobrante(yearFrac, p, ccaa) {
-      if (ccaa === 'pais_vasco' || ccaa === 'navarra') return 0;
+      if (esForal(ccaa)) return 0;
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
       return Math.max(0, (p.minimo ?? MINIMO_PERSONAL) - getGeneralBaseBreakdown((p.work || 0) * k + (p.lumpWork || 0), (p.rental || 0) * k,
         (p.red || 0) * k, (p.otras || 0) * k + (p.lumpOtras || 0), (p.activity || 0) * k, p.inc).base);
     }
 
     // Lo mismo para la base del ahorro (dividendos e intereses = flujo; ganancias de ventas = puntual).
-    function ahorroAnioFraccionado(yearFrac, flujo, puntual = 0, resto = 0, inc = 1) {
+    function ahorroAnioFraccionado(yearFrac, flujo, puntual = 0, resto = 0, inc = 1, ccaa = '') {
       const k = (yearFrac > 0 && yearFrac < 1) ? 1 / yearFrac : 1;
-      if (k === 1) return calculateSavingsTax(flujo + puntual, resto, inc);
-      const anual = calculateSavingsTax(flujo * k, resto, inc);
-      return yearFrac * anual + (puntual > 0 ? Math.max(0, calculateSavingsTax(flujo * k + puntual, resto, inc) - anual) : 0);
+      if (k === 1) return calculateSavingsTax(flujo + puntual, resto, inc, ccaa);
+      const anual = calculateSavingsTax(flujo * k, resto, inc, ccaa);
+      return yearFrac * anual + (puntual > 0 ? Math.max(0, calculateSavingsTax(flujo * k + puntual, resto, inc, ccaa) - anual) : 0);
     }
 
     // Reparte el alquiler neto entre los dos cónyuges según el TITULAR de cada inmueble. Cada uno
@@ -4956,6 +5012,26 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     const BASE_MAX_COTIZACION_ANUAL = 5340.96 * 12;
     const BASE_MIN_COTIZACION_ANUAL = 1500.30 * 12;
     const PENSION_MAXIMA_INICIAL = 48734;
+
+    // Complemento a mínimos de 2027 (art. 59 LGSS y Real Decreto-ley 46/2026), en euros al año: a quien tiene derecho
+    // a pensión y pocas rentas más se le sube hasta la mínima. Ni pasa del tope (la pensión no contributiva, y un
+    // 70 % más con el cónyuge a cargo), ni deja que pensión y rentas sumen más que la mínima y el límite juntos.
+    const MINIMA_PENSION = {
+      solo: { minima: 14266, limite: 9773, tope: 10045 },
+      pareja: { minima: 13542.20, limite: 9773, tope: 10045 },
+      aCargo: { minima: 20088.60, limite: 11399, tope: 17076.50 }
+    };
+    // `pensiones` y `otras` son [P1, P2] en euros del año entero; `g`, lo que han subido las pensiones desde hoy.
+    // El cónyuge está a cargo si no tiene pensión y las rentas de los dos, sin contarla, no llegan al límite.
+    function complementoMinimos(pensiones, otras, g, pareja) {
+      return pensiones.map((p, n) => {
+        if (!(p > 0)) return 0;
+        const juntas = otras[0] + otras[1];
+        const aCargo = pareja && !(pensiones[1 - n] > 0) && juntas < MINIMA_PENSION.aCargo.limite * g;
+        const m = MINIMA_PENSION[aCargo ? 'aCargo' : pareja ? 'pareja' : 'solo'];
+        return Math.max(0, Math.min(m.minima * g - p, (m.limite + m.minima) * g - p - (aCargo ? juntas : otras[n]), m.tope * g));
+      });
+    }
 
     // `delayYears`: años completos trabajados después de la edad legal. Cada uno suma un 4% a la
     // pensión (art. 210.2 LGSS). Se aplica sobre la pensión calculada y el resultado respeta la
@@ -5397,7 +5473,7 @@ function handleUseTypeChange(byUser = false) {
       const baseFor = (st, enAnios = 0) => {
         const s = (Number(st.salary) || 0) * (st.salaryIncCoupled !== false ? 1 : Math.pow((1 + (Number(st.salaryInc) || 0) / 100) / (1 + ipc), enAnios));
         if (st.type === 'employed') return Math.min(BASE_MAX_COTIZACION_ANUAL, s);
-        if (st.type === 'freelance') return Math.min(BASE_MAX_COTIZACION_ANUAL, Math.max(12000, s * 0.70));
+        if (st.type === 'freelance') return baseAutonomo(s, st.freelanceExpenses);
         return null;
       };
       const past = Math.max(0, Number(pObj.cotizados) || 0);
@@ -5589,7 +5665,8 @@ function handleUseTypeChange(byUser = false) {
         if (st.type === 'freelance') {
           // Rendimiento de actividad económica, no del trabajo: va aparte (activityIncome) para que no
           // reciba el gasto del art. 19.2.f ni la reducción del art. 20 (ver getGeneralBaseBreakdown).
-          const neto = Math.max(0, anual - (Number(st.freelanceExpenses) || 0) * inc - AUTONOMO_ANNUAL_QUOTA_TODAY * inc) * seg.len;
+          const cuota = baseAutonomo(anual / inc, st.freelanceExpenses) * TIPO_AUTONOMO * inc;
+          const neto = Math.max(0, anual - (Number(st.freelanceExpenses) || 0) * inc - cuota) * seg.len;
           r.grossLabor += neto; r.activityIncome += neto; r.salaryBase += neto;
           continue;
         }
@@ -6247,6 +6324,7 @@ let nonMortgageInit = 0, mortgageInit = 0;
 
   // Impuesto sobre el patrimonio del cierre anterior: se paga este año. El del cierre pasado no se cuenta.
   let patrimonioPorPagar = 0;
+  let rentasPrevias = null;
   for (let i = 0; i < totalSimulationYears; i++) {
     const yr = yearRates[i];
     const yearFrac = (i === 0) ? yearFrac0 : 1.0;
@@ -6477,8 +6555,8 @@ let capitalGainsTaxPaid = 0;
     const ppContribP2 = hasPartner ? Math.min(evalIndividualPensions.some(p => p.category === 'pensions' && p.owner === 'p2') ? ppAnnualContribution * yearFrac : 0, res2.taxableLabor + (res2.activityIncome || 0)) : 0;
     const totalPPContrib = ppContribP1 + ppContribP2;
 
-    const publicPensionP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP1, ageP1, careers[1]?.stages, i, yearFrac0) : 0;
-    const publicPensionP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP2, ageP2, careers[2]?.stages, i, yearFrac0) : 0;
+    let publicPensionP1 = (ageP1 >= pubStartP1 && P.countPublicPension) ? p1PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP1, ageP1, careers[1]?.stages, i, yearFrac0) : 0;
+    let publicPensionP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP2, ageP2, careers[2]?.stages, i, yearFrac0) : 0;
     // Otras pensiones (orfandad, viudedad, renta...). Ver runSimulation(): la misma función.
     const otherPen = otherPensionsAt(otherPensions, currentSimYear, yearFrac, inflationRate);
 
@@ -6546,6 +6624,16 @@ let capitalGainsTaxPaid = 0;
     grossSavingsP1 += hasPartner ? (grossCashYield * partesCarteras.cash) : grossCashYield;
     grossSavingsP2 += hasPartner ? (grossCashYield * (1 - partesCarteras.cash)) : 0;
 
+    // Complemento a mínimos: los sueldos, las otras pensiones y los alquileres, los de este año; dividendos, ventas y
+    // rescates, los del pasado, porque los de este dependen de cuánto falte después de cobrarlo.
+    {
+      const g = Math.pow(1 + pensionGrowthRate, i), ahorro = rentasPrevias || [grossSavingsP1 / yearFrac, grossSavingsP2 / yearFrac];
+      const pisos = rentalBaseByOwner(rentalItems, hasPartner, 0);
+      const otras = [res1, res2].map((x, n) => (x.taxableLabor + (x.activityIncome || 0) + x.paro + otherPen['p' + (n + 1)] + pisos[n] + vaciosImp[n] * yearFrac) / yearFrac + ahorro[n]);
+      const enteras = [publicPensionP1 > 0 ? p1PenDetails.grossAnnual * g : 0, publicPensionP2 > 0 ? p2PenDetails.grossAnnual * g : 0];
+      const [c1, c2] = complementoMinimos(enteras, otras, g, hasPartner).map((c, n) => c > 0 ? c * [publicPensionP1, publicPensionP2][n] / enteras[n] : 0);
+      publicPensionP1 += c1; publicPensionP2 += c2;
+    }
     // Trabajo = flujo del año; lo que tributa de la indemnización es una renta puntual. La
     // actividad (autónomo) va aparte: no es rendimiento del trabajo.
     const sevExcess1 = res1.isSev ? res1.sevTaxed : 0;
@@ -6554,13 +6642,13 @@ let capitalGainsTaxPaid = 0;
     const workFlow2 = Math.max(0, res2.taxableLabor + res2.paro + publicPensionP2 + otherPen.taxP2);
     const activity1 = res1.activityIncome || 0, activity2 = res2.activityIncome || 0;
 
-    const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge, incFiscal);
-    const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1, inc: incFiscal };
-    const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2, inc: incFiscal };
+    const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge, incFiscal, ccaa);
+    const parts1 = { work: workFlow1, empleo: res1.taxableLabor + (res1.ssWorker || 0) + (res1.empContribution || 0), otroTrabajo: res1.paro + publicPensionP1 + otherPen.taxP1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1, inc: incFiscal, ccaa };
+    const parts2 = { work: workFlow2, empleo: res2.taxableLabor + (res2.ssWorker || 0) + (res2.empContribution || 0), otroTrabajo: res2.paro + publicPensionP2 + otherPen.taxP2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2, inc: incFiscal, ccaa };
     const resto1 = minimoSobrante(yearFrac, parts1, ccaa), resto2 = hasPartner ? minimoSobrante(yearFrac, parts2, ccaa) : 0;
 
     // Año truncado (ver irpfAnioFraccionado): el impuesto del ahorro se calcula sobre la renta anualizada.
-    const savingsTaxTotal = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal) + (hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal) : 0);
+    const savingsTaxTotal = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal, ccaa) + (hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal, ccaa) : 0);
     const totalNetDivAndInterests = (grossSavingsP1 + grossSavingsP2) - savingsTaxTotal;
 
     // Impuesto de la venta de inmuebles: la ganancia (cada mitad, en un conjunto) se apila sobre la base
@@ -6570,8 +6658,8 @@ let capitalGainsTaxPaid = 0;
       let acum1 = 0, acum2 = 0;
       ventasPend.forEach(v => {
         const n1 = acum1 + v.g1, n2 = acum2 + v.g2;
-        const tax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1, incFiscal))
-          + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2, incFiscal)) : 0);
+        const tax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1, incFiscal, ccaa) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1, incFiscal, ccaa))
+          + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2, incFiscal, ccaa) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2, incFiscal, ccaa)) : 0);
         acum1 = n1; acum2 = n2;
         capitalGainsTaxPaid += tax;
         // Si la hipoteca vale más que el piso, la diferencia se paga: borrarla subía el patrimonio.
@@ -6579,7 +6667,8 @@ let capitalGainsTaxPaid = 0;
       });
     }
     // Base del ahorro del año, ya anualizada en el primer año, para apilar encima las ventas de fondos.
-    const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras, incFiscal);
+    let rescatado = [0, 0];
+    const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras, incFiscal, ccaa);
 
     const tax1 = irpfAnioFraccionado(yearFrac, parts1, ccaa);
     const tax2 = irpfAnioFraccionado(yearFrac, parts2, ccaa);
@@ -6797,6 +6886,7 @@ if (totalInvestableAvailable >= 0) {
       // La plusvalía se apila sobre la base del ahorro ya generada por dividendos, intereses y
       // ventas de inmuebles (savingsBaseThisYear, calculada arriba).
       const irpfRescates = irpfDeRescates(yearFrac, [parts1, parts2], [tax1, tax2], ccaa);
+      rescatado = irpfRescates.ya;
 
       // 1. Usar exceso de caja por encima del colchón
       if (cCash > minCashRequired && neededNet > 0) {
@@ -6949,12 +7039,13 @@ if (totalInvestableAvailable >= 0) {
     cTangibles = tangiblesAtYear(i) + chattelsBookValueAt(executedChattelsEval, currentSimYear, inflationRate);
     {
       const casa = (id) => evalAssets.find(a => a.id === id);
+      rentasPrevias = savingsBaseThisYear.base.map((b, n) => b + rescatado[n]);
       patrimonioPorPagar = impuestoPatrimonio({ ccaa, inc: incFiscal, partes: partesCarteras,
         saldos: { cash: cCash, divStocks: cDiv, stocks: cGrowth, bonds: cBonds, tips: cTips, gold: cGold, muebles: cTangibles },
         inmuebles: evalAssets.filter(a => a.category === 'real_estate' && (!a.isSold || a.soldYear > currentSimYear)).map(a => ({ owner: a.owner, habitual: a.useType === 'habitual', valor: realEstateAcquisitionCost(a) * (1 + buyCostPct(a)) })),
         deudas: evalLoans.map(l => ({ saldo: l.curBalEUR, owner: casa(l.loan.propertyLink)?.owner, habitual: casa(l.loan.propertyLink)?.useType === 'habitual' })),
-        rentas: [rentaDelLimite(yearFrac, parts1, grossSavingsP1, tax1 + ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal)),
-          rentaDelLimite(yearFrac, parts2, grossSavingsP2, tax2 + ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal))] }).reduce((a, b) => a + b, 0);
+        rentas: [rentaDelLimite(yearFrac, parts1, grossSavingsP1, tax1 + ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal, ccaa)),
+          rentaDelLimite(yearFrac, parts2, grossSavingsP2, tax2 + ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal, ccaa))] }).reduce((a, b) => a + b, 0);
     }
     const liquidPortfolio = Math.max(0, cCash + cGrowth + cDiv + cBonds + cTips + cGold);
     const currentNominalNW = (liquidPortfolio + cPensions + cPensionIns + cRealEstate + cTangibles) - yearDebt;
@@ -7861,7 +7952,7 @@ async function mcComputeAll(job, tick, isCancelled = () => false) {
 // por eso la lista puede ser explícita sin ser frágil.
 const MC_WORKER_CONSTANTS = () => ({
   START_YEAR, LEGAL_PENSION_AGE, DEFAULT_LEGAL_PENSION_AGE, LEGAL_PENSION_AGE_MIN, LEGAL_PENSION_AGE_MAX, DELAYED_RETIREMENT_BONUS_PER_YEAR, RE_BUY_COST_PCT, RE_SELL_COST_PCT,
-  AUTONOMO_ANNUAL_QUOTA_TODAY, EMPLOYER_PREMIUM_IMPUTATION_CAP, EMPLOYMENT_PLAN_CAP, PARO_MONTHLY_CAPS_TODAY, MINIMO_PERSONAL,
+  TRAMOS_AUTONOMO, TIPO_AUTONOMO, TRAMOS_FORALES, EMPLOYER_PREMIUM_IMPUTATION_CAP, EMPLOYMENT_PLAN_CAP, PARO_MONTHLY_CAPS_TODAY, MINIMO_PERSONAL, MINIMA_PENSION,
   CHATTEL_DEFAULT_LIFE_YEARS, CHATTEL_DEFAULT_MAINT_PCT, EDU_LAST_AGE,
   BASE_MAX_COTIZACION_ANUAL, BASE_MIN_COTIZACION_ANUAL, PENSION_MAXIMA_INICIAL, DEFAULT_EXCHANGE_RATES,
   DEFAULT_EURIBOR_12M_PCT, CURRENT_START_DATE,
@@ -7876,8 +7967,8 @@ const MC_WORKER_FUNCTIONS = () => [
   chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, irpfDeRescates, buyCostPct,
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
   impliedLotsTaxRate, liquidWithdrawalOrder, forcedPensionRescue, sellLotsForNet, toEUR, isLand, ownRatePct, propertyGrowthRate, propertySpread, propertyCash, defaultSavingTargets, workerPlanMax, splitRetirementSaving, realEstateValueAtYearEnd, calculateLoanAmortizationExact,
-  calculateWorkerSocialSecurity, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
-  simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, rentaImputada, gananciaQueTributa, shareByOwner,
+  calculateWorkerSocialSecurity, baseAutonomo, complementoMinimos, esForal, cuotaPorTramos, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
+  simulationYears, irpfAnioFraccionado, deduccionSueldoBajo, ahorroAnioFraccionado, rentalBaseByOwner, rentaImputada, gananciaQueTributa, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
   contributionTimeline, pensionBaseDetails, taxableSeverance, careerSegments, workedShare, nuevaCuentaDeParo, ganaParo, cobraParo, newCareerState, careerStep, laborYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
   loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor, deficitSourceFor,
@@ -8992,9 +9083,11 @@ const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
           <div>• Porcentaje regulador alcanzado: <strong>${fmtNumber(pDetails.coveragePct, 1)}%</strong></div>
           <div>• Base reguladora anual estimada: <strong>${fmt(pDetails.baseRegulatoryAnnual)}/año</strong> (los ${fmtNumber(bd.windowYears, 1)} años justo antes de los ${startAge}${bd.gapYears > 0.05 ? `; <strong>${fmtNumber(bd.gapYears, 1)} de ellos sin cotizar</strong>, que cuentan con la base mínima los 4 primeros y con la mitad el resto` : ''})</div>
           ${bd.recentYears < 2 ? `<div class="text-amber-400">⚠️ Para cobrarla hace falta haber cotizado 2 años dentro de los 15 anteriores, y aquí no los hay. Se conserva el derecho si desde que acaba el paro sigues inscrito como demandante de empleo sin interrupciones, o con un convenio especial con la Seguridad Social (art. 205.1 LGSS). La proyección supone que lo haces.</div>` : ''}
+          ${(pObj.stages || []).some(s => s.type === 'employed' || s.type === 'freelance') ? '' : '<div class="text-amber-400">⚠️ No has puesto ningún empleo, así que tus años cotizados cuentan con una base de 40.000 €. Si ganabas otra cosa, tu pensión será distinta: mírala en tu vida laboral o en «Tu Seguridad Social».</div>'}
           <div>• Pensión base calculada: <strong>${fmt(pDetails.computed)}/año</strong> ${pDetails.capped ? '<span class="text-amber-400">(Topada a pensión máx.)</span>' : ''}</div>
           ${pDetails.delayYears > 0 ? `<div>• Jubilación demorada: <strong>${pDetails.delayYears} ${pDetails.delayYears === 1 ? 'año' : 'años'}</strong> trabajados después de los ${legalAge} → <strong>+${fmtNumber(pDetails.delayPct, 0)} %</strong> sobre la pensión (art. 210.2 LGSS)</div>` : ''}
           <div class="${colorClass} font-bold pt-1">➜ Pensión inicial (desde los ${startAge}): ${fmt(pDetails.grossAnnual)}/año (${fmt(pDetails.grossAnnual / 14)} en 14 pagas)</div>
+          <div data-complemento></div>
         `;
       };
 
@@ -9022,6 +9115,8 @@ const renderPensionExplanation = (pDetails, pObj, colorClass, startAge, bd) => {
 
       // Impuesto sobre el patrimonio del cierre anterior (ver el optimizador).
       let patrimonioPorPagar = 0;
+      // Ahorro y rescates del año anterior, por persona: lo que se mira para el complemento a mínimos.
+      let rentasPrevias = null;
 for (let i = 0; i < totalSimulationYears; i++) {
         const year = START_YEAR + i;
         const yearFrac = (i === 0) ? yearFrac0 : 1.0;
@@ -9250,7 +9345,7 @@ if (loan.propertyLink) {
         const p1TotalLaborAndSev = res1.grossLabor + (res1.isSev ? res1.sevAmount : 0);
         const p2TotalLaborAndSev = res2.grossLabor + (res2.isSev ? res2.sevAmount : 0);
         const totalGrossLabor = p1TotalLaborAndSev + p2TotalLaborAndSev;
-        const totalParoAndPension = res1.paro + res2.paro + publicPensionAnnual;
+        let totalParoAndPension = res1.paro + res2.paro + publicPensionAnnual;
         
       // 1. Rendimientos Inmobiliarios (Cálculo previo necesario para la Base General de IRPF)
         let totalGrossRentAnnual = 0;
@@ -9341,6 +9436,18 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         // art. 20. Las exentas (`taxable` falso) cobran en caja pero no suman aquí.
         const otrasRentasP1 = grossSavingsP1 + ventaInmP1;
         const otrasRentasP2 = grossSavingsP2 + ventaInmP2;
+        let complemento = [0, 0];
+        // Complemento a mínimos: los sueldos, las otras pensiones y los alquileres, los de este año; dividendos, ventas y
+        // rescates, los del pasado, porque los de este dependen de cuánto falte después de cobrarlo.
+        {
+          const g = Math.pow(1 + pensionGrowthRate, i), ahorro = rentasPrevias || [grossSavingsP1 / yearFrac, grossSavingsP2 / yearFrac];
+          const pisos = rentalBaseByOwner(rentalItems, hasPartner, 0);
+          const otras = [res1, res2].map((x, n) => (x.taxableLabor + (x.activityIncome || 0) + x.paro + otherPen['p' + (n + 1)] + pisos[n] + vaciosImp[n] * yearFrac) / yearFrac + ahorro[n]);
+          const enteras = [publicPensionAnnualP1 > 0 ? p1PenDetails.grossAnnual * g : 0, publicPensionAnnualP2 > 0 ? p2PenDetails.grossAnnual * g : 0];
+          const [c1, c2] = complementoMinimos(enteras, otras, g, hasPartner).map((c, n) => c > 0 ? c * [publicPensionAnnualP1, publicPensionAnnualP2][n] / enteras[n] : 0);
+          publicPensionAnnualP1 += c1; publicPensionAnnualP2 += c2; complemento = [c1, c2];
+          publicPensionAnnual += c1 + c2; totalParoAndPension += c1 + c2;
+        }
         // Trabajo = flujo del año; lo que tributa de la indemnización es renta puntual. La
         // actividad (autónomo) va aparte: no es rendimiento del trabajo (ver el optimizador).
         const sevExcess1 = res1.isSev ? res1.sevTaxed : 0;
@@ -9353,14 +9460,14 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         const taxableIncome1 = Math.max(0, workIncome1 + activity1 + rentalBaseP1 - ppContribP1);
         const taxableIncome2 = Math.max(0, workIncome2 + activity2 + rentalBaseP2 - ppContribP2);
 
-        const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge, incFiscal);
-        const parts1 = { work: workFlow1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1, inc: incFiscal };
-        const parts2 = { work: workFlow2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2, inc: incFiscal };
+        const [minimo1, minimo2] = minimoDelHogar(i, ageP1, ageP2, childrenEmancipationAge, incFiscal, ccaa);
+        const parts1 = { work: workFlow1, empleo: res1.taxableLabor + (res1.ssWorker || 0) + (res1.empContribution || 0), otroTrabajo: res1.paro + publicPensionAnnualP1 + otherPen.taxP1, activity: activity1, rental: rentalBaseP1, red: ppContribP1, otras: grossSavingsP1, lumpWork: sevExcess1, lumpOtras: ventaInmP1, minimo: minimo1, inc: incFiscal, ccaa };
+        const parts2 = { work: workFlow2, empleo: res2.taxableLabor + (res2.ssWorker || 0) + (res2.empContribution || 0), otroTrabajo: res2.paro + publicPensionAnnualP2 + otherPen.taxP2, activity: activity2, rental: rentalBaseP2, red: ppContribP2, otras: grossSavingsP2, lumpWork: sevExcess2, lumpOtras: ventaInmP2, minimo: minimo2, inc: incFiscal, ccaa };
         const resto1 = minimoSobrante(yearFrac, parts1, ccaa), resto2 = hasPartner ? minimoSobrante(yearFrac, parts2, ccaa) : 0;
 
         // Año truncado: el impuesto se calcula sobre la renta anualizada (ver irpfAnioFraccionado).
-        const ahorroTaxP1 = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal);
-        const ahorroTaxP2 = hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal) : 0;
+        const ahorroTaxP1 = ahorroAnioFraccionado(yearFrac, grossSavingsP1, 0, resto1, incFiscal, ccaa);
+        const ahorroTaxP2 = hasPartner ? ahorroAnioFraccionado(yearFrac, grossSavingsP2, 0, resto2, incFiscal, ccaa) : 0;
         const savingsTaxTotal = ahorroTaxP1 + ahorroTaxP2;
         const totalNetDivAndInterests = totalGrossSavings - savingsTaxTotal;
 
@@ -9370,8 +9477,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           let acum1 = 0, acum2 = 0;
           ventasPend.forEach(v => {
             const n1 = acum1 + v.g1, n2 = acum2 + v.g2;
-            const plusvaliaTax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1, incFiscal))
-              + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2, incFiscal) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2, incFiscal)) : 0);
+            const plusvaliaTax = (ahorroAnioFraccionado(yearFrac, grossSavingsP1, n1, resto1, incFiscal, ccaa) - ahorroAnioFraccionado(yearFrac, grossSavingsP1, acum1, resto1, incFiscal, ccaa))
+              + (hasPartner ? (ahorroAnioFraccionado(yearFrac, grossSavingsP2, n2, resto2, incFiscal, ccaa) - ahorroAnioFraccionado(yearFrac, grossSavingsP2, acum2, resto2, incFiscal, ccaa)) : 0);
             acum1 = n1; acum2 = n2;
             capitalGainsTaxPaid += plusvaliaTax;
             const netFromSale = v.preNet - plusvaliaTax;
@@ -9434,7 +9541,10 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
 		
           if (totalWithSev <= 0) return `• ${pName}:\n  - Sin actividad laboral`;
           const lines = [`• ${pName}:`];
-          if (res.salaryBase > 0) lines.push(`  (+) Salario Base Dinerario: ${fmt(res.salaryBase)}`);
+          // Lo de un autónomo ya viene sin sus gastos ni su cuota: llamarlo salario bruto confundía.
+          const act = res.activityIncome || 0;
+          if (res.salaryBase - act > 0.5) lines.push(`  (+) Salario Base Dinerario: ${fmt(res.salaryBase - act)}`);
+          if (act > 0) lines.push(`  (+) Autónomo, quitados los gastos y la cuota: ${fmt(act)}`);
           if (res.rsus > 0) lines.push(`  (+) Retribución en Acciones (RSUs): ${fmt(res.rsus)}`);
           if (res.benefits > 0) lines.push(`  (+) Beneficios Sociales / Especie: ${fmt(res.benefits)}`);
           if (res.primaImputada > 0.5) lines.push(`  (+) Prima del seguro por encima de ${fmt(EMPLOYER_PREMIUM_IMPUTATION_CAP)} de hoy (tributa y no se cobra): ${fmt(res.primaImputada)}`);
@@ -9453,8 +9563,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
 
         const paroPensionTooltipText = [
           `DESGLOSE PRESTACIONES Y PENSIONES PÚBLICAS:`,
-          `• ${personTag(1)}: ${fmt(res1.paro + publicPensionAnnualP1)} (Paro: ${fmt(res1.paro)} [${fmtNumber(res1.paroMonths, 1)}m] | Pensión ${pubStartP1}a: ${fmt(publicPensionAnnualP1)})`,
-          hasPartner ? `• ${personTag(2)}: ${fmt(res2.paro + publicPensionAnnualP2)} (Paro: ${fmt(res2.paro)} [${fmtNumber(res2.paroMonths, 1)}m] | Pensión ${pubStartP2}a: ${fmt(publicPensionAnnualP2)})` : '',
+          `• ${personTag(1)}: ${fmt(res1.paro + publicPensionAnnualP1)} (Paro: ${fmt(res1.paro)} [${fmtNumber(res1.paroMonths, 1)}m] | Pensión ${pubStartP1}a: ${fmt(publicPensionAnnualP1)}${complemento[0] > 0.5 ? `, con ${fmt(complemento[0])} de complemento a mínimos` : ''})`,
+          hasPartner ? `• ${personTag(2)}: ${fmt(res2.paro + publicPensionAnnualP2)} (Paro: ${fmt(res2.paro)} [${fmtNumber(res2.paroMonths, 1)}m] | Pensión ${pubStartP2}a: ${fmt(publicPensionAnnualP2)}${complemento[1] > 0.5 ? `, con ${fmt(complemento[1])} de complemento a mínimos` : ''})` : '',
           `----------------------------`,
           `Total Pensión / Paro Percibido: ${fmt(totalParoAndPension)}`
         ].filter(Boolean).join('\n');
@@ -9469,8 +9579,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           `No cotiza a la Seguridad Social ni genera derecho a pensión.`
         ].join('\n');
 
-     const minimoAplica = ccaa !== 'pais_vasco' && ccaa !== 'navarra';
-     const buildMiniDeclaracion = (pName, res, pAge, pensionPub, ppContrib, rentBase, taxableInc, tax, otraPension = 0, otrasRentas = 0, savingsFlow = 0, minimo = MINIMO_PERSONAL, imputada = 0) => {
+     const minimoAplica = !esForal(ccaa);
+     const buildMiniDeclaracion = (pName, res, pAge, pensionPub, ppContrib, rentBase, taxableInc, tax, otraPension = 0, otrasRentas = 0, savingsFlow = 0, minimo = MINIMO_PERSONAL, imputada = 0, partes = null) => {
           if (taxableInc <= 0 && tax <= 0 && res.grossLabor <= 0 && res.paro <= 0 && pensionPub <= 0 && otraPension <= 0) {
             return `• ${pName} — BASE GENERAL:\n  - Sin rendimientos íntegros`;
           }
@@ -9482,7 +9592,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           const sevEx = res.isSev ? res.sevTaxed : 0;
           const totalTrabajo = (res.salaryBase - act + res.rsus + res.benefits + res.paro + pensionPub + otraPension) * k + sevEx;
           const segSocial = (res.ssWorker || 0) * k;
-          const bd = getGeneralBaseBreakdown(totalTrabajo - segSocial - res.empContribution * k, rentBase * k, ppContrib * k, savingsFlow * k + (otrasRentas - savingsFlow), act * k, incFiscal);
+          const bd = getGeneralBaseBreakdown(totalTrabajo - segSocial - res.empContribution * k, rentBase * k, ppContrib * k, savingsFlow * k + (otrasRentas - savingsFlow), act * k, incFiscal, ccaa);
           if (k > 1) lines.push(`  (año en curso: cifras anualizadas; la cuota se prorratea ×${fmtNumber(yearFrac, 2)})`);
           lines.push(`  (+) Rendimientos del trabajo: ${fmt(totalTrabajo)}`);
           if (sevEx > 0) lines.push(`      (de ellos, indemnización no exenta tras la reducción: ${fmt(sevEx)})`);
@@ -9496,7 +9606,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
             res.empContribution > 0 ? `seguro empleo ${fmt(res.empContribution * k)}` : '',
             ppContrib > 0 ? `plan pensiones ${fmt(ppContrib * k)}` : '',
             bd.deductibleExpenses > 0 ? `art. 19 ${fmt(bd.deductibleExpenses)}` : '',
-            bd.workReduction > 0 ? `art. 20 ${fmt(bd.workReduction)}` : ''
+            bd.workReduction > 0 ? `${minimoAplica ? 'art. 20' : 'bonificación del trabajo'} ${fmt(bd.workReduction)}` : ''
           ].filter(Boolean);
           if (deducciones.length) {
             const totalDed = segSocial + (res.empContribution + ppContrib) * k + bd.deductibleExpenses + bd.workReduction;
@@ -9504,7 +9614,9 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
             lines.push(`      (${deducciones.join(' · ')})`);
           }
           lines.push(`  (=) Base liquidable general: ${fmt(bd.base)}`);
-          if (minimoAplica) lines.push(`  • Mínimo personal y familiar, sin impuesto: ${fmt(minimo)}`);
+          lines.push(minimoAplica ? `  • Mínimo personal y familiar, sin impuesto: ${fmt(minimo)}` : `  • Deducción personal y familiar, de la cuota: ${fmt(minimo)}`);
+          const porSueldoBajo = partes ? irpfAnioFraccionado(yearFrac, { ...partes, empleo: 0 }, ccaa) - tax : 0;
+          if (porSueldoBajo > 0.5) lines.push(`  (-) Deducción por sueldo bajo: ${fmtMenos(porSueldoBajo)}`);
           lines.push(`  (=) Cuota IRPF general: ${fmt(tax)}`);
           return lines.join('\n');
         };
@@ -9516,8 +9628,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         const irpfTooltipText = () => [
           `LIQUIDACIÓN IRPF CONSOLIDADA (${ccaa.toUpperCase()}):`,
           `----------------------------`,
-          buildMiniDeclaracion(personTag(1), res1, ageP1, publicPensionAnnualP1, ppContribP1, rentalBaseP1, taxableIncome1, tax1, otherPen.taxP1, otrasRentasP1, grossSavingsP1, minimo1, vaciosImp[0] * yearFrac),
-          hasPartner ? `----------------------------\n` + buildMiniDeclaracion(personTag(2), res2, ageP2, publicPensionAnnualP2, ppContribP2, rentalBaseP2, taxableIncome2, tax2, otherPen.taxP2, otrasRentasP2, grossSavingsP2, minimo2, vaciosImp[1] * yearFrac) : '',
+          buildMiniDeclaracion(personTag(1), res1, ageP1, publicPensionAnnualP1, ppContribP1, rentalBaseP1, taxableIncome1, tax1, otherPen.taxP1, otrasRentasP1, grossSavingsP1, minimo1, vaciosImp[0] * yearFrac, parts1),
+          hasPartner ? `----------------------------\n` + buildMiniDeclaracion(personTag(2), res2, ageP2, publicPensionAnnualP2, ppContribP2, rentalBaseP2, taxableIncome2, tax2, otherPen.taxP2, otrasRentasP2, grossSavingsP2, minimo2, vaciosImp[1] * yearFrac, parts2) : '',
           `----------------------------`,
           `• BASE IMPONIBLE DEL AHORRO (Capital Mobiliario):`,
           `  (+) Dividendos e intereses brutos: ${fmt(totalGrossSavings)}`,
@@ -9763,7 +9875,7 @@ const netSurplusTooltipText = [
         // Tipo efectivo que soportaría vender toda la cartera, apilando la plusvalía sobre la
         // base del ahorro del año. Solo se usa para las etiquetas del desplegable.
         // (en el primer año, anualizada, y con las ganancias de inmuebles vendidos encima: ver el optimizador)
-        const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras, incFiscal);
+        const savingsBaseThisYear = ahorroDelAnio(yearFrac, [grossSavingsP1, grossSavingsP2], [ventaInmP1, ventaInmP2], [resto1, resto2], partesCarteras, incFiscal, ccaa);
         const dynamicTaxRateGrowth = impliedLotsTaxRate(growthLots, savingsBaseThisYear, 'stocks');
         const pctTaxGrowth = fmtNumber(dynamicTaxRateGrowth * 100, 1);
         const dynamicTaxRateDiv = impliedLotsTaxRate(divLots, savingsBaseThisYear, 'divStocks');
@@ -10112,6 +10224,7 @@ let totalREAtYearEnd = 0;
         const patrimonioPagado = patrimonioPorPagar;
         {
           const casa = (id) => assetsData.find(a => a.id === id);
+          rentasPrevias = savingsBaseThisYear.base.map((b, n) => b + irpfRescates.ya[n]);
           patrimonioPorPagar = impuestoPatrimonio({ ccaa, inc: incFiscal, partes: partesCarteras,
             saldos: { cash: cCash, divStocks: cDiv, stocks: cGrowth, bonds: cBonds, tips: cTips, gold: cGold, muebles: cTangibles },
             inmuebles: assetsData.filter(a => a.category === 'real_estate' && enPlan(a) && (!a.isSold || a.soldYear > year)).map(soloScaleAsset).map(a => ({ owner: a.owner, habitual: a.useType === 'habitual', valor: realEstateAcquisitionCost(a) * (1 + buyCostPct(a)) })),
@@ -10173,6 +10286,7 @@ netLabor: totalNetCashSalaries,
           publicPension: publicPensionAnnual,
           publicPensionP1: publicPensionAnnualP1,
           publicPensionP2: publicPensionAnnualP2,
+          complementoP1: complemento[0], complementoP2: complemento[1],
           // Prestación por desempleo bruta del año, por persona (la parte «Paro» de la columna
           // Pensión / Paro del Cash Flow) y los meses de prestación que se han cobrado.
           paroP1: res1.paro, paroP2: res2.paro,
@@ -10553,6 +10667,16 @@ cashflowRows.push({
         `
       });
     }
+
+      // Cuántos años se cobra el complemento a mínimos no se sabe hasta haberlos simulado todos.
+      [1, 2].forEach(k => {
+        const el = document.querySelector(`#penExplainP${k}Body [data-complemento]`);
+        if (!el || !P.countPublicPension) return;
+        const con = Object.values(annualReportsData).filter(a => a['publicPensionP' + k] > 0), suyos = con.filter(a => a['complementoP' + k] > 0.5);
+        if (!suyos.length) return;
+        const media = suyos.reduce((s, a) => s + a['complementoP' + k] / Math.pow(1 + inflationRate, a.year - START_YEAR), 0) / suyos.length;
+        el.textContent = `➜ Más el complemento a mínimos: unos ${fmt(media)}/año de hoy, ${suyos.length === con.length ? 'todos los años' : `${suyos.length} de los ${con.length} años`} de pensión. Lo da la Seguridad Social a quien no llega a la pensión mínima y tiene pocas rentas más.`;
+      });
 
       document.getElementById('kpiRetireNW').innerText = fmtCompact(retireNW || nominalNWData[nominalNWData.length - 1]);
       document.getElementById('kpiRetireRealNW').innerText = `Real: ${fmtCompact(retireRealNW || deflatedNWData[deflatedNWData.length - 1])}`;
@@ -11823,7 +11947,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
                     <input type="number" step="any" min="0" value="${(st.benefits||0) + (st.otherKind||0)}" class="${num}" onchange="${upd('benefits', 'parseFloat(this.value)||0')}">
                   </div>` : `
                   <div>
-                    <label class="${lbl}">Gastos deducibles (€/año)</label>
+                    <label class="${lbl} tooltip-help" title="Sin contar la cuota de autónomos, que se calcula sola con lo que ganas.">Gastos deducibles (€/año) ⓘ</label>
                     <input type="number" step="any" min="0" value="${st.freelanceExpenses || 0}" class="${num}" onchange="${upd('freelanceExpenses', 'parseFloat(this.value)||0')}">
                   </div>`}
                 </div>
@@ -13481,7 +13605,12 @@ function applyStateObject(parsed) {
     }
 
     if (parsed.childrenAges) {
-      childrenAges = parsed.childrenAges;
+      childrenAges = parsed.childrenAges.slice(0, 5);
+      // Con más de cinco, el selector se quedaba en blanco y el plan seguía sin ningún hijo.
+      if (parsed.childrenAges.length > 5) {
+        avisoHogarRecortado = (hasPartner ? 2 : 1) + parsed.childrenAges.length;
+        hogarRecortado = { miembros: avisoHogarRecortado, actual: (hasPartner ? 2 : 1) + 5 };
+      }
       const countEl = document.getElementById('exp_childrenCount');
       if (countEl) countEl.value = String(childrenAges.length);
     }
@@ -13635,7 +13764,7 @@ function applyStateObject(parsed) {
     delPlan('surplusDest', parsed.macro.surplusDest, 'divStocks');
     delPlan('deficitDest', parsed.macro.deficitDest, 'divStocks');
     // Balance llama a la comunidad de otra manera y solo tiene algunas.
-    const ccaaDeBalance = { madrid: 'madrid', andalucia: 'andalucia', aragon: 'aragon', baleares: 'baleares', cataluna: 'catalunya', extremadura: 'extremadura', murcia: 'murcia', valencia: 'valencia' }[parsed.macro.wealthRegion];
+    const ccaaDeBalance = { madrid: 'madrid', andalucia: 'andalucia', aragon: 'aragon', baleares: 'baleares', cataluna: 'catalunya', extremadura: 'extremadura', murcia: 'murcia', valencia: 'valencia', cantabria: 'cantabria', rioja: 'rioja', galicia: 'galicia' }[parsed.macro.wealthRegion];
     delPlan('selCCAAParam', parsed.macro.ccaa || ccaaDeBalance, 'madrid');
     delPlan('eduGuarderia', parsed.macro.eduGuarderia, 'publica');
     delPlan('eduColegio', parsed.macro.eduColegio, 'concertado');

@@ -186,7 +186,8 @@ export default async function run({ open, assert, near, esperaDialogo }) {
     });
     {
       const inc = (i) => Math.pow(1.02, i);
-      const neto = (i, f) => Math.max(0, 60000 * inc(i) - 5000 * inc(i) - 4200 * inc(i)) * f;
+      // 55.000 € netos son 4.262,50 € al mes tras el 7 %: base de 1.732,03 € y cuota del 31,6 %.
+      const neto = (i, f) => Math.max(0, 60000 * inc(i) - 5000 * inc(i) - 6567.86 * inc(i)) * f;
       const tiene = (v, x) => v.some(y => Math.abs(y - x) < 0.01);
       assert(tiene(frl.retiro.vistos, neto(10, 0.5)) && !tiene(frl.retiro.vistos, neto(10, 1)), 'el año del retiro, el autónomo cobra medio año (gastos y cuota incluidos)');
       assert(tiene(frl.finSinNada.vistos, neto(5, 0.69)) && !tiene(frl.finSinNada.vistos, neto(5, 1)), 'el año en que acaba su etapa y sigue un hueco, los meses trabajados');
@@ -343,28 +344,28 @@ export default async function run({ open, assert, near, esperaDialogo }) {
     // ---------------------------------------------------------------- 13: legales
     const ley = await page.evaluate(() => {
       const out = {};
-      // Cuota íntegra autonómica (AEAT, Manual de Renta 2025, cap. 15) en límites de tramo, despejada de la cuota
+      // Cuota íntegra autonómica (AEAT, Manual de Renta 2025, cap. 15, y lo que cada comunidad ha cambiado para 2026 y 2027) en límites de tramo, despejada de la cuota
       // total: cuota(B) = E(B) + A(B) - E(5550) - A(5550). E es la escala estatal (art. 63 LIRPF).
       const E = (b) => { const t = [[12450, .095], [20200, .12], [35200, .15], [60000, .185], [300000, .225], [Infinity, .245]]; let c = 0, p = 0; for (const [cap, r] of t) { if (b > p) { c += (Math.min(b, cap) - p) * r; p = cap; } } return c; };
       const casos = {
         // [base, cuota íntegra autonómica de la AEAT, tipo del primer tramo]
         catalunya: [[12500, 1187.5], [22000, 2375], [33000, 4135], [53000, 7935], [90000, 15890], [175000, 36415]],
-        aragon: [[13072.5, 1241.89], [21210, 2218.39], [36960, 4580.89], [52500, 7455.79], [130000, 25993.29]],
+        aragon: [[13073, 1209.25], [21210, 2165.35], [36960, 4488.48], [52500, 7324.52], [130000, 25862.02]],
         asturias: [[17707.2, 1751.36], [33007.2, 3893.36], [53407.2, 7810.16], [175000, 37127.62]],
         baleares: [[10000, 900], [30000, 3510], [70000, 10840], [175000, 35077.5]],
-        canarias: [[13748, 1237.32], [35924, 4200.11], [93268, 16593.85]],
+        canarias: [[14064, 1265.76], [36750, 4296.68], [95413, 16975.48]],
         cantabria: [[13000, 1105], [35200, 4044], [90000, 15258]],
-        cyl: [[20200, 2050.5], [35200, 4150.5], [53407.2, 7518.83]],
-        extremadura: [[20200, 1771], [35200, 4336], [120200, 23996]],
-        galicia: [[12985.35, 1168.68], [35200, 4215.96], [60000, 8779.16]],
+        cyl: [[20200, 2019.38], [35200, 4119.38], [53407.2, 7487.71]],
+        extremadura: [[20200, 1670], [35200, 4235], [120200, 23895]],
+        galicia: [[12985.35, 1136.22], [35200, 4127.96], [60000, 8629.16]],
         rioja: [[20200, 1817.5], [40000, 4711.9], [120000, 23141.9]],
         murcia: [[20200, 2050.75], [34000, 3886.15], [60000, 8540.15]],
-        valencia: [[12000, 1080], [32000, 3780], [72000, 12280], [200000, 47700]],
+        valencia: [[12000, 1044.0], [32000, 3654.0], [72000, 11884.0], [200000, 46914.0]],
         madrid: [[13362.22, 1135.79], [35425.68, 3841.42], [57320.4, 7651.1]],
-        andalucia: [[13000, 1235], [35200, 4322], [60000, 8910]],
+        andalucia: [[13000, 1202.5], [35200, 4234.0], [60000, 8760.0]],
         clm: [[12450, 1182.75], [35200, 4362.75], [60000, 8950.75]]
       };
-      const primerTipo = { catalunya: .095, aragon: .095, asturias: .09, baleares: .09, canarias: .09, cantabria: .085, cyl: .09, extremadura: .08, galicia: .09, rioja: .08, murcia: .095, valencia: .09, madrid: .085, andalucia: .095, clm: .095 };
+      const primerTipo = { catalunya: .095, aragon: .0925, asturias: .09, baleares: .09, canarias: .09, cantabria: .085, cyl: .0875, extremadura: .075, galicia: .0875, rioja: .08, murcia: .095, valencia: .087, madrid: .085, andalucia: .0925, clm: .095 };
       out.escalas = [];
       for (const [c, filas] of Object.entries(casos)) {
         const A5550 = 5550 * primerTipo[c];

@@ -30,7 +30,7 @@ function mulberry32(a) {
 
 const MONEDAS = ['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'GBp'];
 const PAISES = ['es_urban', 'es_avg', 'us_avg', 'uk_avg'];
-const REGIONES = ['estatal', 'madrid', 'andalucia', 'cataluna', 'baleares', 'valencia', 'otra'];
+const REGIONES = ['estatal', 'madrid', 'andalucia', 'cataluna', 'baleares', 'valencia', 'galicia', 'rioja', 'otra'];
 
 // `duro` es la proporción de casos raros: ceros, cifras enormes, campos
 // ausentes. Todo lo que genera es alcanzable desde las fichas —los importes

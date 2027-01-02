@@ -64,7 +64,9 @@ export const SOLIDARITY_EXEMPTION = 700000;
 // impuesto y el ITSGF); aquí se modela como 100 % más el suelo de solidaridad,
 // que da lo mismo. Extremadura: el mínimo general es de 500.000 € y la
 // bonificación es del 100 % de la cuota minorada (art. 14 y 15 bis del DL
-// 1/2018). Aragón vuelve a los 700.000 € estatales.
+// 1/2018). Aragón vuelve a los 700.000 € estatales. Cantabria y La Rioja, como Madrid: no cobran
+// el suyo y queda el suelo de solidaridad. Galicia bonifica la mitad. Las tres se añadieron el
+// 2-ene-2027, contrastadas en dos guías fiscales, no en el manual de la AEAT.
 export const WEALTH_TAX_REGIONS = {
   estatal:     { name_es: 'Régimen estatal (por defecto)', name_en: 'State regime (default)', exemption: 700000, bonificationPct: 0 },
   madrid:      { name_es: 'Madrid', name_en: 'Madrid', exemption: 700000, bonificationPct: 100 },
@@ -73,6 +75,9 @@ export const WEALTH_TAX_REGIONS = {
   murcia:      { name_es: 'Murcia', name_en: 'Murcia', exemption: 700000, bonificationPct: 100 },
   cataluna:    { name_es: 'Cataluña', name_en: 'Catalonia', exemption: 500000, bonificationPct: 0 },
   valencia:    { name_es: 'Comunidad Valenciana', name_en: 'Valencia', exemption: 2000000, bonificationPct: 0 },
+  galicia:     { name_es: 'Galicia', name_en: 'Galicia', exemption: 700000, bonificationPct: 50 },
+  cantabria:   { name_es: 'Cantabria', name_en: 'Cantabria', exemption: 700000, bonificationPct: 100 },
+  rioja:       { name_es: 'La Rioja', name_en: 'La Rioja', exemption: 700000, bonificationPct: 100 },
   aragon:      { name_es: 'Aragón', name_en: 'Aragon', exemption: 700000, bonificationPct: 0 },
   baleares:    { name_es: 'Illes Balears', name_en: 'Balearic Islands', exemption: 3000000, bonificationPct: 0 },
   otra:        { name_es: 'Otra comunidad (ajústalo abajo)', name_en: 'Other region (adjust below)', exemption: 700000, bonificationPct: 0 }

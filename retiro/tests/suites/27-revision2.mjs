@@ -263,6 +263,12 @@ export default async function run({ open, assert, near, capturePdf, esperaDialog
       const aviso7 = dialogos.join(' | ');
       assert(/recort/i.test(aviso9) && /9/.test(aviso9), `un hogar de 9 no cabe y debe avisar del recorte: ${aviso9}`);
       assert(!/recort/i.test(aviso7), `un hogar de 7 sí cabe: ${aviso7}`);
+      const ocho = await page.evaluate(() => {
+        const s = JSON.parse(JSON.stringify(buildStateObject())); s.hasPartner = true; s.childrenAges = [1, 2, 3, 4, 5, 6, 7, 8]; s.familyMembers = 10;
+        const aviso = applyStateObject(s);
+        return [childrenAges.join(), exp_childrenCount.value, String(aviso), buildStateObject().familyMembers];
+      });
+      assert(ocho[0] === '1,2,3,4,5' && ocho[1] === '5' && /recort/.test(ocho[2]) && ocho[3] === 10, `ocho hijos con sus edades se quedan en cinco, no en ninguno: ${ocho}`);
       assert(errors.length === 0, 'errores de página: ' + errors.join(' | '));
       notas.push('aviso de hogar recortado');
     } finally { await browser.close(); }

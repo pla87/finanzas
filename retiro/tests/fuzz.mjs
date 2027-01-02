@@ -79,7 +79,8 @@ function inPage({ seedFrom, n, doRound, dump }) {
         const type = s === 0 ? pick(['employed', 'employed', 'employed', 'freelance']) : pick(['employed', 'freelance', 'unemployed']);
         st.push({
           type, company: 'E' + s, years: ri(1, 25),
-          salary: type === 'unemployed' ? 0 : ri(0, 12) * 20000,
+          // La mitad, sueldos bajos: ahí viven la cuota de autónomos, la deducción y el complemento a mínimos.
+          salary: type === 'unemployed' ? 0 : chance(0.5) ? ri(0, 30) * 1000 : ri(0, 12) * 20000,
           rsus: type === 'employed' && chance(0.4) ? ri(0, 5) * 10000 : 0,
           salaryInc: rf(0, 5), salaryIncCoupled: chance(0.7),
           benefits: chance(0.5) ? ri(0, 12000) : 0, otherKind: 0,
@@ -232,7 +233,7 @@ function inPage({ seedFrom, n, doRound, dump }) {
       bufferMonths: ri(3, 6), retireAgeP1, retireAgeP2,
       surplusDest: pick(['divStocks', 'growthStocks', 'splitStocks', 'growth90_cash10', 'growth50_cash50', 'bonds', 'tips', 'gold', 'cash', 'debt', 'debtQuota']),
       deficitDest: pick(['divStocks', 'stocks', 'bonds', 'tips', 'gold', 'cash', 'taxOptimized']),
-      ccaa: pick(['madrid', 'andalucia', 'catalunya', 'galicia', 'pais_vasco', 'valencia', 'canarias', 'ceuta_melilla']),
+      ccaa: pick(['madrid', 'andalucia', 'catalunya', 'galicia', 'pais_vasco', 'navarra', 'valencia', 'canarias', 'ceuta_melilla']),
       eduGuarderia: pick(['publica', 'privada']), eduColegio: pick(['publico', 'concertado', 'privado']),
       eduUniversidad: pick(['publica', 'privada_std', 'prestigio']), chartHorizon: 'auto',
       ppContribution: pick([0, 1500, 4250, 8500]), elderCareMonthly: ri(0, 3000), elderCareAge: ri(70, 95),

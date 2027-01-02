@@ -117,7 +117,8 @@ test('patrimonio: la tabla autonómica coincide con lo contrastado en fuente ofi
   const esperado = {
     estatal: [700000, 0], madrid: [700000, 100], andalucia: [700000, 100],
     extremadura: [500000, 100], murcia: [700000, 100], cataluna: [500000, 0],
-    valencia: [2000000, 0], aragon: [700000, 0], baleares: [3000000, 0], otra: [700000, 0]
+    valencia: [2000000, 0], aragon: [700000, 0], baleares: [3000000, 0],
+    galicia: [700000, 50], cantabria: [700000, 100], rioja: [700000, 100], otra: [700000, 0]
   };
   assert.deepEqual(Object.keys(WEALTH_TAX_REGIONS).sort(), Object.keys(esperado).sort());
   for (const [clave, [exento, bonif]] of Object.entries(esperado)) {

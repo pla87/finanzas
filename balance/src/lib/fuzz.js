@@ -53,10 +53,10 @@ export function escenarioAleatorio(seed, { duro = 0.15 } = {}) {
       id: `a${i}`, name: `activo ${i}`, subcategory: sub,
       currency: prob(0.8) ? baseCurrency : elige(MONEDAS),
       value: raro() ? elige([0, 0.01, 1e9]) : Math.round(uni(500, 900000)),
-      cashReturnPct: raro() ? elige([0, 100]) : Math.round(uni(0, 8) * 100) / 100,
+      cashReturnPct: (raro() ? elige([0, 100]) : Math.round(uni(0, 8) * 100) / 100) * (sub === 'pensions' ? 0 : 1),
       useReturnPct: 0,
       // El azar se consume igual con el efectivo, para no mover las semillas clavadas; pero se guarda a 0,
-      // como hace su ficha.
+      // como hace su ficha. Con el rendimiento en efectivo de un plan de pensiones, arriba, lo mismo.
       capitalReturnPct: (raro() ? elige([-20, 0, 50]) : Math.round(uni(-2, 9) * 100) / 100) * (sub === 'cash' ? 0 : 1),
       monthlyRent: 0,
       useType: 'habitual'
@@ -68,6 +68,7 @@ export function escenarioAleatorio(seed, { duro = 0.15 } = {}) {
     if (sub === 'stocks') {
       // A veces sin subtipo, como un balance guardado antes de que existiera.
       if (!raro()) a.stockClass = elige(['growth', 'dividend', 'bonds', 'tips', 'gold']);
+      if (a.stockClass === 'bonds') a.capitalReturnPct = 0; // como su ficha: un bono solo da el cupón
       const cotiza = !a.stockClass || a.stockClass === 'growth' || a.stockClass === 'dividend';
       a.stockType = cotiza && prob(0.6) ? 'shares' : 'fund';
       if (a.stockType === 'shares') a.ticker = `T${i}`;

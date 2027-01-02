@@ -1712,7 +1712,7 @@
               <li>No se modela la plusvalía municipal.</li>
               <li>Los pisos vacíos y las segundas residencias tributan aunque no den dinero: la ley suma a tu base entre el 1,1% y el 3% del valor catastral de todos ellos (escala de 2027). Como el catastral no se pide, se toma la mitad de lo que costaron. Un solar sin edificar no imputa nada: márcalo como «Suelo».</li>
               <li><strong class="text-slate-100">Sin pareja, un activo «Conjunto (50/50)» cuenta el 50%</strong>: valor, alquiler, mantenimiento, hipoteca vinculada y compras o ventas programadas, en la proyección igual que en el punto de partida. La otra mitad es de alguien que no está en el plan. Una deuda sin inmueble vinculado no tiene titular y se cuenta entera.</li>
-              <li>Los costes de transacción son fijos: 10% en la compra (ITP, notaría, registro) y 3% en la venta.</li>
+              <li>Comprar cuesta un 10% más que el precio (ITP, notaría, registro), salvo que pongas otro porcentaje al programar la compra. Vender cuesta un 3%.</li>
               <li>La amortización deducible del alquiler es el 3% anual del coste de adquisición con sus gastos, suponiendo que la construcción es el 30% de ese coste (el resto es suelo, que no se amortiza), hasta agotar lo que costó. Al vender el piso, lo deducido durante el plan se resta de su valor de adquisición, como manda el Reglamento del IRPF (art. 40). Lo amortizado antes de hoy no: si lleva años alquilado, réstalo tú del valor de compra de la ficha.</li>
               <li>El precio de la vivienda evoluciona a la tasa de revalorización inmobiliaria (vinculada al IPC salvo que la desvincules), sin ciclos ni diferencias por zona. El suelo (un solar, una finca) sigue a la inflación, no a la vivienda, y no paga mantenimiento ni da renta.</li>
               <li>Un inmueble alquilado renta lo que diga su ficha: el alquiler menos sus gastos. Los meses vacíos no se restan aparte: inclúyelos en el porcentaje de gastos. Si desmarcas «Estándar» en su revalorización, sigue la tuya y no la general.</li>
@@ -1729,7 +1729,7 @@
               <li>No se aplican coeficientes reductores por jubilación anticipada ni se modela la jubilación parcial o la pensión de viudedad.</li>
               <li>El rescate de planes y seguros tributa como rendimiento del trabajo, encima de las demás rentas de ese año; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
               <li>El trabajo y el paro se cuentan por meses: cada etapa dura lo que pone su ficha desde hoy, y el año del retiro se trabaja hasta la mitad. Tras el último empleo, o al retirarse antes de la edad legal desde un empleo, se cobra el paro acumulado (salvo salida voluntaria).</li>
-              <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC, menos la cotización del trabajador (4,7% de la base reguladora). Quien empieza el plan ya en paro lo cobra como si hubiera ganado 40.000 € al año.</li>
+              <li>La prestación por desempleo aplica el 70% los primeros seis meses y el 60% después, con el tope legal mensual actualizado con el IPC, menos la cotización del trabajador (4,7% de la base reguladora). Quien empieza el plan ya en paro lo cobra como si hubiera ganado 40.000 € al año. Cada año empleado da cuatro meses, hasta 24. Si quedó paro sin cobrar de una vez anterior no se suma al nuevo: se elige el que dé más meses y el otro se pierde, como manda la ley.</li>
               <li>Los gastos se mantienen constantes en términos reales durante toda la vida, salvo los hijos (que dejan de contar al emanciparse) y los cuidados de mayores (que se activan a la edad que fijes).</li>
               <li>La educación se calcula con precios orientativos por etapa o, si lo eliges, con tu gasto anual: en ese caso es el mismo importe (más inflación) para cada hijo hasta los 23 años, sin encarecerse al llegar a la universidad.</li>
               <li>Un préstamo familiar sin pago mensual se debe entero hasta el mes en que digas que lo devuelves; ese año el dinero sale de tus ahorros. Sin fecha, no se devuelve nunca.</li>
@@ -2514,6 +2514,10 @@
             <span>Cancelación Hipoteca Vinculada:</span>
             <strong id="lblSellMortCancelEst">-€0</strong>
           </div>
+          <div class="flex justify-between text-rose-400">
+            <span>Gastos de Venta (3%):</span>
+            <strong id="lblSellCostEst">-€0</strong>
+          </div>
           <div class="flex justify-between text-amber-400">
             <span>IRPF Plusvalía Estimado (Ahorro):</span>
             <strong id="lblSellTaxEst">-€0</strong>
@@ -2909,8 +2913,9 @@ function populateReSellSelect(targetYear) {
       const available = [];
       const seenIds = new Set();
 
-      // 1. Inmuebles iniciales en cartera (excluyendo los generados en simulación)
-      assetsData.filter(a => a.category === 'real_estate' && !a.isPurchasedInSim).forEach(a => {
+      // 1. Inmuebles iniciales en cartera (excluyendo los generados en simulación). Los de una pareja que no está
+      // en el plan no se ofrecen: venderlos no haría nada.
+      assetsData.filter(a => a.category === 'real_estate' && !a.isPurchasedInSim && enPlan(a)).forEach(a => {
         if (!soldAssetIdsBefore.has(a.id) && !seenIds.has(a.id)) {
           available.push({ id: a.id, name: a.name });
           seenIds.add(a.id);
@@ -2918,7 +2923,7 @@ function populateReSellSelect(targetYear) {
       });
 
       // 2. Inmuebles comprados en ejercicios previos o en el año en curso
-      realEstateEvents.filter(e => e.type === 'buy' && e.year >= START_YEAR && e.year <= targetYear).forEach(e => {
+      realEstateEvents.filter(e => e.type === 'buy' && e.year >= START_YEAR && e.year <= targetYear && enPlan(e)).forEach(e => {
         if (!soldAssetIdsBefore.has(e.assetId) && !seenIds.has(e.assetId)) {
           available.push({ id: e.assetId, name: `${e.name} (Comprado en ${e.year})` }); // se escapa al pintar
           seenIds.add(e.assetId);
@@ -2997,6 +3002,8 @@ function populateReSellSelect(targetYear) {
 
       document.getElementById('lblSellValEst').innerText = fmt(curVal);
       document.getElementById('lblSellMortCancelEst').innerText = `${fmtMenos(mortBal)}`;
+      // Sin esta línea, la resta de la ficha no daba el neto.
+      document.getElementById('lblSellCostEst').innerText = fmtMenos(sellExp);
       document.getElementById('lblSellTaxEst').innerText = `${fmtMenos(tax)}`;
       document.getElementById('lblSellNetLiquidityEst').innerText = `${net > 0 ? '+' : ''}${fmt(net)}`;
     }
@@ -3231,7 +3238,7 @@ function deleteReEvent(id) {
       const cpi = getCpiRate();
       list.innerHTML = items.map(ev => `
         <div class="flex justify-between items-center bg-brand-card p-2 rounded border border-brand-border text-xs">
-          <span><span class="text-pink-300 font-bold">🚗 ${escHtml(ev.name || 'Bien mueble')}:</span> ${fmt(chattelNominalPrice(ev, cpi))} · ${chattelLifeYears(ev)} años · ${chattelMaintPct(ev)}% mant.</span>
+          <span><span class="text-pink-300 font-bold">🚗 ${escHtml(ev.name || 'Bien mueble')}:</span> ${fmt(chattelNominalPrice(ev, cpi))} · ${chattelLifeYears(ev)} años · ${fmtPctLibre(chattelMaintPct(ev))}% mant.</span>
           <button type="button" onclick="deleteChattelEvent('${ev.id}')" class="text-rose-400 hover:underline font-bold text-[13px]">Eliminar</button>
         </div>
       `).join('');
@@ -3576,6 +3583,8 @@ let familyExpenses = {
     // Un importe que se resta. Cuando no hay nada que restar, «0 €» y no «-0 €».
     const fmtMenos = (v) => (Math.round(Number(v)) ? '-' : '') + fmt(v);
     const fmtNumber = (v, decimals = 0) => new Intl.NumberFormat('es-ES', { useGrouping: 'always', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(v) || 0);
+    // Un porcentaje tal como se escribió, con coma y sin ceros de relleno: 2,5 y no «2.5» ni «2,50».
+    const fmtPctLibre = (v) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(Number(v) || 0);
     const fmtCompact = (v) => {
       const num = Number(v) || 0;
       if (Math.abs(num) >= 1000000) return fmtNumber(num / 1000000, 2) + ' M€';
@@ -3908,7 +3917,7 @@ let familyExpenses = {
       const mes = suma('food', 'clothes', 'supplies_p', 'transport', 'other_p') * personas
         + suma('supplies_h', 'subs', 'otherHouse') + suma('housekeeper', 'vacations', 'vehicle', 'otherFixed') / 12;
       const signo = pct > 0 ? '+' : '';
-      document.getElementById('valExpenseChange').innerText = pct === 0 ? 'Sin cambio' : `${signo}${pct}% (${signo}${fmt(mes * pct / 100)}/mes)`;
+      document.getElementById('valExpenseChange').innerText = pct === 0 ? 'Sin cambio' : `${signo}${fmtPctLibre(pct)}% (${signo}${fmt(mes * pct / 100)}/mes)`;
     }
     function getExpenseChangeFactor() {
       return 1 + (numParam('expenseChangeParam', 0) / 100);
@@ -5393,11 +5402,10 @@ function handleUseTypeChange(byUser = false) {
       let last = firstWork ? baseFor(firstWork) : 40000;
       const out = past > 0 ? [{ base: last, years: past }] : [];
       let reta = firstWork?.type === 'freelance', t = 0, blocked = false;
-      let paro = Math.min(2, (pObj.paroInitMonths !== undefined ? Number(pObj.paroInitMonths) || 0 : 24) / 12);
+      const cuenta = nuevaCuentaDeParo(pObj);
       // Sin trabajar: primero lo que cubra la prestación, y el resto es laguna.
       const idle = (years) => {
-        const paid = blocked ? 0 : Math.min(years, paro);
-        paro -= paid;
+        const paid = blocked ? 0 : cobraParo(cuenta, years * 12) / 12;
         if (paid > 0) out.push({ base: last, years: paid });
         if (years - paid > 1e-9) out.push({ base: null, years: years - paid, reta });
       };
@@ -5413,7 +5421,7 @@ function handleUseTypeChange(byUser = false) {
             out.push({ base: last, years: w });
           }
           reta = st.type === 'freelance';
-          paro = Math.min(2, paro + 0.33 * years);
+          if (!reta) ganaParo(cuenta, years);
           blocked = reta || st.endType === 'voluntary';
         }
         t += years;
@@ -5503,16 +5511,43 @@ function handleUseTypeChange(byUser = false) {
       return segs.reduce((s, x) => s + (x.work ? x.len : 0), 0) / segs.reduce((s, x) => s + x.len, 0);
     }
 
-    // Lo que arrastra una persona de un tramo a otro: meses de prestación devengados (`avail`) y ya
-    // cobrados en el paro en curso (`used`: marcan el paso del 70 al 60 %), si no tiene derecho
-    // (`blocked`), meses seguidos sin trabajar (`idle`) y su último sueldo anual.
-    function newCareerState(pObj) {
+    // Cuenta del paro de una persona. Se ganan 4 meses por año empleado, hasta 24 (`quedan`). Pero lo que no se llegó
+    // a cobrar no se suma a lo que se gana después: con un paro ya empezado, el trabajo posterior va aparte
+    // (`nuevo`), y si llega a un año, al siguiente despido se elige entre reabrir el viejo con lo que quedaba o
+    // estrenar el nuevo, y el otro se pierde (art. 269.3 LGSS). Aquí se elige el que da más meses. Con menos de un
+    // año solo se puede reabrir el viejo. `cobrados` marca el paso del 70 al 60 %: al reabrir se sigue donde iba.
+    function nuevaCuentaDeParo(pObj) {
       const meses = pObj?.paroInitMonths;
-      return { avail: Math.min(24, Math.max(0, meses === undefined ? 24 : Number(meses) || 0)), used: 0, blocked: false, idle: 0, salary: 40000 };
+      const hoy = Math.min(24, Math.max(0, meses === undefined ? 24 : Number(meses) || 0));
+      return { quedan: hoy, hoy, nuevo: 0, abierto: false, cobrados: 0 };
+    }
+    function ganaParo(p, anios) {
+      const k = p.abierto ? 'nuevo' : 'quedan';
+      p[k] = Math.min(24, p[k] + 4 * anios);
+    }
+    function cobraParo(p, meses) {
+      // Por debajo de un año cotizado no nace ningún derecho: queda lo que ya se tuviera hoy.
+      if (!p.abierto && p.quedan < 4 - 1e-9) p.quedan = p.hoy;
+      if (p.abierto && p.nuevo >= 4 - 1e-9) {
+        if (p.nuevo > p.quedan) { p.quedan = p.nuevo; p.cobrados = 0; }
+        p.nuevo = 0;
+      }
+      const paga = Math.min(meses, p.quedan);
+      if (paga > 0) p.abierto = true;
+      p.quedan -= paga; p.cobrados += paga;
+      return paga;
+    }
+    // Lo que cobraría si se quedara en la calle ahora.
+    function paroDisponible(p) { return cobraParo({ ...p }, 24); }
+
+    // Lo que arrastra una persona de un tramo a otro: su cuenta del paro, si no tiene derecho (`blocked`),
+    // meses seguidos sin trabajar (`idle`) y su último sueldo anual, y el que cuenta para el paro (`base`).
+    function newCareerState(pObj) {
+      return { cuenta: nuevaCuentaDeParo(pObj), blocked: false, idle: 0, salary: 40000, base: 40000 };
     }
 
-    // Avanza un tramo y devuelve los meses de prestación que se cobran en él. Se devengan 4 meses por año
-    // empleado, hasta 24. Sin trabajo se cobra hasta agotarlos, también después del retiro: quien se
+    // Avanza un tramo y devuelve los meses de prestación que se cobran en él. Sin trabajo se
+    // cobra hasta agotarlos, también después del retiro: quien se
     // retira antes de la edad legal desde un empleo sale despedido. No hay prestación tras una salida
     // voluntaria, ni para el autónomo que se retira, hasta volver a trabajar; ni desde la edad legal.
     // La usan los dos motores y el cronograma: una sola contabilidad.
@@ -5520,15 +5555,15 @@ function handleUseTypeChange(byUser = false) {
       if (seg.work) {
         const ajena = seg.stage.type === 'employed';
         state.idle = 0;
-        if (ajena) { state.avail = Math.min(24, state.avail + 4 * seg.len); state.used = 0; }
+        if (ajena) ganaParo(state.cuenta, seg.len);
         state.blocked = ((seg.ends || seg.retires) && ajena && seg.stage.endType === 'voluntary') || (seg.retires && !ajena);
         return 0;
       }
       const meses = 12 * seg.len;
       state.idle += meses;
-      const paid = underLegal && !state.blocked ? Math.min(meses, state.avail) : 0;
-      state.avail -= paid;
-      state.used += paid;
+      const paid = underLegal && !state.blocked ? cobraParo(state.cuenta, meses) : 0;
+      // La base es la del empleo que dio el derecho: al reabrir uno viejo, la de entonces.
+      if (paid > 0 && state.cuenta.cobrados - paid < 1e-9) state.base = state.salary;
       return paid;
     }
 
@@ -5536,13 +5571,13 @@ function handleUseTypeChange(byUser = false) {
     // motores. `o`: { i, yearFrac0, retireIdx, age, legalAge, inflation, infParo, hijos, pensions, pId }.
     function laborYear(state, pObj, o) {
       const r = { grossLabor: 0, taxableLabor: 0, activityIncome: 0, empContribution: 0, paro: 0, paroMonths: 0, isSev: false, sevAmount: 0, sevTaxed: 0,
-        rsus: 0, salaryBase: 0, benefits: 0, ssWorker: 0, savings: {}, looseSavings: 0 };
+        rsus: 0, salaryBase: 0, benefits: 0, primaImputada: 0, ssWorker: 0, savings: {}, looseSavings: 0 };
       const inc = Math.pow(1 + o.inflation, o.i), yearFrac = o.i === 0 ? o.yearFrac0 : 1;
       for (const seg of careerSegments(pObj.stages, o.i, o.yearFrac0, o.retireIdx)) {
         const st = seg.stage;
         const meses = careerStep(state, seg, o.age < o.legalAge);
         if (meses > 0) {
-          r.paro += unemploymentBenefitFor(state.salary / 12, meses, state.used - meses, o.infParo, o.hijos);
+          r.paro += unemploymentBenefitFor(state.base / 12, meses, state.cuenta.cobrados - meses, o.infParo, o.hijos);
           r.paroMonths += meses;
         }
         if (!seg.work) continue;
@@ -5573,7 +5608,7 @@ function handleUseTypeChange(byUser = false) {
         // la base máxima con el sueldo pagaba menos cuota de la que le descuentan.
         const ss = calculateWorkerSocialSecurity(brutoAnual * seg.len, seg.len, inc);
         const bruto = brutoAnual * seg.len + imputada;
-        r.grossLabor += bruto; r.salaryBase += anual * seg.len; r.rsus += rsusAnual * seg.len; r.benefits += especieAnual * seg.len;
+        r.grossLabor += bruto; r.salaryBase += anual * seg.len; r.rsus += rsusAnual * seg.len; r.benefits += especieAnual * seg.len; r.primaImputada += imputada;
         r.empContribution += ahorro.worker; r.ssWorker += ss;
         r.taxableLabor += Math.max(0, bruto - ahorro.worker - ss);
         // Qué cuenta como despido (indemnización): que la etapa termine por su duración, o que se salga de
@@ -6137,9 +6172,8 @@ let nonMortgageInit = 0, mortgageInit = 0;
   let cPensions = evalIndividualPensions.filter(p => p.category === 'pensions').reduce((s, p) => s + p.balance, 0);
   let cPensionIns = evalIndividualPensions.filter(p => p.category === 'pensionIns').reduce((s, p) => s + p.balance, 0);
 
-  // Titular de la caja: de él son los intereses (conjunta, mitad y mitad).
+  // Qué parte de cada cartera es del primero, la caja incluida. Se mueve con lo que va entrando.
   const partesCarteras = partesPorTitular(evalAssets);
-  const p1CashShareEval = shareByOwner(evalAssets.filter(a => a.category === 'cash').map(a => ({ owner: a.owner, value: toEUR(a.value, a.currency) })))[0];
 
   // Lotes FIFO: uno por posición inicial, con su coste de adquisición.
   const buildInitialLots = (category) => activeAssets
@@ -6219,7 +6253,7 @@ let nonMortgageInit = 0, mortgageInit = 0;
     const incFiscal = P.taxesIndexed ? infIndex[i] : 1;
 
 let capitalGainsTaxPaid = 0;
-    const startGrowthVal = cGrowth;
+    const startGrowthVal = cGrowth, startCashVal = cCash;
     const startDivVal = cDiv;
     const startBondVal = cBonds;
     const startTipsVal = cTips;
@@ -6505,8 +6539,8 @@ let capitalGainsTaxPaid = 0;
 
     // Los intereses son de quien tiene la caja (titular de cada cuenta; conjunta 50/50), no 50/50 siempre.
     const grossCashYield = Math.max(0, cCash) * yr.cashYield * yearFrac;
-    grossSavingsP1 += hasPartner ? (grossCashYield * p1CashShareEval) : grossCashYield;
-    grossSavingsP2 += hasPartner ? (grossCashYield * (1 - p1CashShareEval)) : 0;
+    grossSavingsP1 += hasPartner ? (grossCashYield * partesCarteras.cash) : grossCashYield;
+    grossSavingsP2 += hasPartner ? (grossCashYield * (1 - partesCarteras.cash)) : 0;
 
     // Trabajo = flujo del año; lo que tributa de la indemnización es una renta puntual. La
     // actividad (autónomo) va aparte: no es rendimiento del trabajo.
@@ -6839,6 +6873,8 @@ if (totalInvestableAvailable >= 0) {
 
     const totalGrowthAdded = netRSU1 + netRSU2 + growthSurplusAdded;
     entraEnCartera(partesCarteras, 'stocks', startGrowthVal - growthWithdrawn, totalGrowthAdded, netRSU1 + growthSurplusAdded / 2);
+    // La caja, también: sin esto seguía siendo entera de quien la tuviera hoy, con sus intereses y su patrimonio.
+    entraEnCartera(partesCarteras, 'cash', startCashVal, cCash - startCashVal, (cCash - startCashVal) / 2);
     [['divStocks', startDivVal - divWithdrawn, divSurplusAdded], ['bonds', startBondVal - bondWithdrawn, bondSurplusAdded], ['tips', startTipsVal - tipsWithdrawn, tipsSurplusAdded], ['gold', startGoldVal - goldWithdrawn, goldSurplusAdded]]
       .forEach(([c, antes, entra]) => entraEnCartera(partesCarteras, c, antes, entra, entra / 2));
     const growthReval = (startGrowthVal - (growthWithdrawn / 2)) * yr.stockGrowth * yearFrac + (totalGrowthAdded * (yr.stockGrowth / 2) * yearFrac);
@@ -7832,7 +7868,7 @@ const MC_WORKER_FUNCTIONS = () => [
   calculateWorkerSocialSecurity, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
   simulationYears, irpfAnioFraccionado, ahorroAnioFraccionado, rentalBaseByOwner, rentaImputada, gananciaQueTributa, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
-  contributionTimeline, pensionBaseDetails, taxableSeverance, careerSegments, workedShare, newCareerState, careerStep, laborYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
+  contributionTimeline, pensionBaseDetails, taxableSeverance, careerSegments, workedShare, nuevaCuentaDeParo, ganaParo, cobraParo, newCareerState, careerStep, laborYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
   loanMonthsElapsedAtYearEnd, loanMonthlyPaymentOwnCurrency, prepaymentAtOrigin, loanAfterPrepayments, recordPrepayment, settleAfterReturn, surplusDestFor, deficitSourceFor,
   variableRatePct, nextMonthOf, lumpRepaymentEUR, loanForEngine, soloShare, soloScaleAsset, soloScaleLoan, enPlan, titularPorDefecto,
   makeRng, mcStandardShocks, mcMeanRevert, mcPropertyShocks, mcPathOverrides, mcPercentile, wilsonInterval, mcComputeAll, safeAgesComputeAll
@@ -8146,7 +8182,7 @@ function renderMonteCarlo(r) {
         <td class="p-2 text-right font-semibold">${fmtNumber(100 * d.success, 1)}%${d.base ? '' : ` <span class="text-[12px] ${okCls}">${dPts >= 0 ? '+' : ''}${fmtNumber(dPts, 1)}</span>`}</td>
         <td class="p-2 text-right">${fmtCompact(d.p50)}</td>
         <td class="p-2 text-right">${fmtCompact(d.p10)}${d.base ? '' : ` <span class="text-[12px] ${gain10 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${gain10 >= 0 ? '+' : ''}${fmtCompact(gain10)}</span>`}</td>
-        <td class="p-2 text-right ${d.base ? 'text-brand-textMuted' : (cost < 0 ? 'text-rose-400' : 'text-emerald-400')}">${d.base ? '--' : fmtCompact(cost)}</td>
+        <td class="p-2 text-right ${d.base ? 'text-brand-textMuted' : (cost < 0 ? 'text-rose-400' : 'text-emerald-400')}">${d.base ? '--' : (cost > 0 ? '+' : '') + fmtCompact(cost)}</td>
       </tr>`;
     }).join('');
 
@@ -8304,8 +8340,9 @@ function renderRobustnessTab() {
   const chips = document.getElementById('robScenarioChips');
   if (!chips) return;
   const sc = stressScenarioById(robSelectedScenarioId);
-  const { p1InitAge, a1, a2 } = robustnessAges();
+  const { p1InitAge, p2InitAge, a1, a2 } = robustnessAges();
   const retireIdx = Math.max(0, a1 - p1InitAge);
+  const anioRetiroP2 = START_YEAR + Math.max(0, a2 - p2InitAge);
   const horizonAge = robustnessHorizonAge();
   const horizonIdx = Math.max(1, horizonAge - p1InitAge);
   const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
@@ -8344,7 +8381,8 @@ function renderRobustnessTab() {
   const lbl = document.getElementById('robPlanLabel');
   if (lbl) {
     lbl.innerText = hasPartner
-      ? `Sobre tu plan actual: retiro a los ${a1} / ${a2} (${START_YEAR + retireIdx})`
+      // Cada uno con su año: «45 / 44 (2033)» hacía creer que los dos se retiran el mismo.
+      ? `Sobre tu plan actual: retiro a los ${a1} (${START_YEAR + retireIdx}) y a los ${a2} (${anioRetiroP2})${anioRetiroP2 !== START_YEAR + retireIdx ? `. La crisis se cuenta desde el retiro de «${careers[1].name}»` : ''}`
       : `Sobre tu plan actual: retiro a los ${a1} (${START_YEAR + retireIdx})`;
   }
 
@@ -8632,7 +8670,7 @@ function renderRobustnessTab() {
 
   robLastAnalysis = {
     scenario: sc, ages: { a1, a2 }, retireYear: START_YEAR + retireIdx,
-    horizonAge, baseNW: baseRun.realNW,
+    retireYearP2: anioRetiroP2, horizonAge, baseNW: baseRun.realNW,
     scenarioRuns: scenarioRuns.map(({ s, out }) => ({ name: s.name, realNW: out.realNW, failYear: out.failYear })),
     rows, breakEvenAge: breakEven ? breakEven.age : null,
     ranAt: new Date().toISOString()
@@ -8818,9 +8856,8 @@ let individualPensions = assetsData
           isActivePP: !!a.isActivePP
         }));
 
-      // Titular de la caja: de él son los intereses (conjunta, mitad y mitad).
+      // Qué parte de cada cartera es del primero, la caja incluida. Se mueve con lo que va entrando.
       const partesCarteras = partesPorTitular(assetsData.filter(enPlan));
-      const p1CashShare = shareByOwner(assetsData.filter(a => a.category === 'cash' && enPlan(a)).map(a => ({ owner: a.owner, value: toEUR(a.value, a.currency) })))[0];
 
 	let activeLoans = activeLiabs.map(m => {
         const amort = calculateLoanAmortizationExact(m.initialPrincipal, m.interestRatePct, m.durationMonths, m.startDate, START_YEAR, currentMonth, m.monthlyPayment, m.currency, !!m.noMonthlyPayment, m.repayDate);
@@ -8984,7 +9021,6 @@ for (let i = 0; i < totalSimulationYears; i++) {
         let reExtraInvestableInflow = 0;
         let reExtraPurchaseOutflow = 0;
         let reEventBadges = [];
-        let reEventReportLines = [];
 
         // 1. Procesar Compras Programadas en este año
         const buysThisYear = realEstateEvents.filter(e => e.type === 'buy' && e.year === year && enPlan(e));
@@ -9062,16 +9098,17 @@ if (b.hasMort && b.downPct < 100) {
             }
           }
 
-reEventBadges.push(`
-            <span class="text-[11px] text-emerald-400 font-bold flex items-center justify-between gap-1 bg-emerald-950/40 border border-emerald-500/30 px-1 py-0.5 rounded mt-0.5">
+const entrada = b.hasMort && b.downPct < 100;
+          const detalle = `Precio: ${fmt(nominalPrice * buySh)}${buySh < 1 ? ' (tu mitad)' : ''}\n${entrada ? 'Entrada' : 'Pago del precio'}: ${fmtMenos(downAmount * buySh)}\nGastos de compra (${fmtNumber(b.expPct, 1)}%): ${fmtMenos(expAmount * buySh)}\n(=) Pagas este año: ${fmtMenos(totalOutflow)}${entrada ? `\nHipoteca: ${fmt((nominalPrice - downAmount) * buySh)}` : ''}`;
+          reEventBadges.push(`
+            <span class="text-[11px] text-emerald-400 font-bold flex items-center justify-between gap-1 bg-emerald-950/40 border border-emerald-500/30 px-1 py-0.5 rounded mt-0.5" title="${escHtml(detalle)}">
               <span>🏠 Compra ${escHtml(b.name)} (${fmtMenos(totalOutflow)})</span>
               <button onclick="deleteReEvent('${b.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar compra">✕</button>
             </span>
           `);
-          reEventReportLines.push(`• Adquisición Inmueble: ${b.name} (Coste total: ${fmt(nominalPrice)} | Desembolso líquido inicial: ${fmtMenos(totalOutflow)})`);
         });
 
-        const startGrowthVal = cGrowth;
+        const startGrowthVal = cGrowth, startCashVal = cCash;
         const startDivVal = cDiv;
         const startBondVal = cBonds;
         const startTipsVal = cTips;
@@ -9157,7 +9194,7 @@ if (loan.propertyLink) {
 
             const [gv1, gv2] = gananciaQueTributa(asset, gain, [ageP1, ageP2], year, currentSaleVal - sellExp - mortCancelled, e => e.priceTodayEUR * Math.pow(1 + propertyInflationRate, Math.max(0, e.year - START_YEAR)));
             ventaInmP1 += gv1; ventaInmP2 += gv2;
-            ventasPend.push({ exenta: gain - gv1 - gv2, preNet: currentSaleVal - sellExp - mortCancelled, g1: gv1, g2: gv2, s, asset, currentSaleVal, mortCancelled });
+            ventasPend.push({ exenta: gain - gv1 - gv2, preNet: currentSaleVal - sellExp - mortCancelled, g1: gv1, g2: gv2, s, asset, currentSaleVal, sellExp, mortCancelled });
             asset.isSold = true;
             asset.soldYear = year;
           }
@@ -9275,8 +9312,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
 
         // Los intereses son de quien tiene la caja (titular de cada cuenta; conjunta 50/50).
         const grossCashYield = Math.max(0, cCash) * effRates.cashYield * yearFrac;
-        grossSavingsP1 += hasPartner ? (grossCashYield * p1CashShare) : grossCashYield;
-        grossSavingsP2 += hasPartner ? (grossCashYield * (1 - p1CashShare)) : 0;
+        grossSavingsP1 += hasPartner ? (grossCashYield * partesCarteras.cash) : grossCashYield;
+        grossSavingsP2 += hasPartner ? (grossCashYield * (1 - partesCarteras.cash)) : 0;
 
 		const totalGrossSavings = grossSavingsP1 + grossSavingsP2;
         const totalGrossDiv = Math.max(0, totalGrossSavings - grossCashYield);
@@ -9325,13 +9362,13 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
             capitalGainsTaxPaid += plusvaliaTax;
             const netFromSale = v.preNet - plusvaliaTax;
             reExtraInvestableInflow += netFromSale;
+            const detalle = `Venta: ${fmt(v.currentSaleVal)}\n(-) Gastos de venta (3%): ${fmtMenos(v.sellExp)}\n(-) Hipoteca cancelada: ${fmtMenos(v.mortCancelled)}\n(-) IRPF de la ganancia: ${fmtMenos(plusvaliaTax)}${v.exenta > 0.5 ? ` (${fmt(v.exenta)} exentos por ser tu vivienda habitual)` : ''}\n(=) Queda: ${fmt(netFromSale)}`;
             reEventBadges.push(`
-              <span class="text-[11px] text-amber-400 font-bold flex items-center justify-between gap-1 bg-amber-950/40 border border-amber-500/30 px-1 py-0.5 rounded mt-0.5">
+              <span class="text-[11px] text-amber-400 font-bold flex items-center justify-between gap-1 bg-amber-950/40 border border-amber-500/30 px-1 py-0.5 rounded mt-0.5" title="${escHtml(detalle)}">
                 <span>🏷️ Venta ${escHtml(v.asset.name)} (${netFromSale >= 0 ? '+' : ''}${fmt(netFromSale)})</span>
                 <button onclick="deleteReEvent('${v.s.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar venta">✕</button>
               </span>
             `);
-            reEventReportLines.push(`• Desinversión Inmueble: ${v.asset.name} (Venta: ${fmt(v.currentSaleVal)} | Hipoteca cancelada: ${fmtMenos(v.mortCancelled)} | IRPF Plusvalía: ${fmtMenos(plusvaliaTax)}${v.exenta > 0.5 ? `, con ${fmt(v.exenta)} exentos por ser tu vivienda habitual` : ''} ➜ Neto inyectado: +${fmt(netFromSale)})`);
           });
         }
 
@@ -9386,6 +9423,7 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
           if (res.salaryBase > 0) lines.push(`  (+) Salario Base Dinerario: ${fmt(res.salaryBase)}`);
           if (res.rsus > 0) lines.push(`  (+) Retribución en Acciones (RSUs): ${fmt(res.rsus)}`);
           if (res.benefits > 0) lines.push(`  (+) Beneficios Sociales / Especie: ${fmt(res.benefits)}`);
+          if (res.primaImputada > 0.5) lines.push(`  (+) Prima del seguro por encima de ${fmt(EMPLOYER_PREMIUM_IMPUTATION_CAP)} de hoy (tributa y no se cobra): ${fmt(res.primaImputada)}`);
           if (res.isSev && res.sevAmount > 0) lines.push(`  (+) Indemnización por Despido: ${fmt(res.sevAmount)}`);
           lines.push(`  (=) Total Devengado: ${fmt(totalWithSev)}`);
           return lines.join('\n');
@@ -9583,13 +9621,11 @@ const totalInflows = totalDirectInflows;
             executedChattels.push(ev);
           }
           reEventBadges.push(`
-            <span class="text-[11px] ${fits ? 'text-pink-300 bg-pink-950/40 border-pink-500/30' : 'text-amber-300 bg-amber-950/40 border-amber-500/40'} font-bold flex items-center justify-between gap-1 border px-1 py-0.5 rounded mt-0.5" title="${fits ? `Se paga con el excedente de ${year}. Pierde ${(100 / chattelLifeYears(ev)).toFixed(1).replace('.', ',')}% de su valor de compra&#10;cada año durante ${chattelLifeYears(ev)} años y cuesta un ${chattelMaintPct(ev)}% anual de mantenimiento.` : `No cabe en el excedente de ${year}: harían falta ${fmt(price)} y sólo hay&#10;${fmt(Math.max(0, chattelBudgetByYear[year]))}. La compra no se ha realizado.`}">
+            <span class="text-[11px] ${fits ? 'text-pink-300 bg-pink-950/40 border-pink-500/30' : 'text-amber-300 bg-amber-950/40 border-amber-500/40'} font-bold flex items-center justify-between gap-1 border px-1 py-0.5 rounded mt-0.5" title="${fits ? `Se paga con el excedente de ${year}. Pierde ${(100 / chattelLifeYears(ev)).toFixed(1).replace('.', ',')}% de su valor de compra&#10;cada año durante ${chattelLifeYears(ev)} años y cuesta un ${fmtPctLibre(chattelMaintPct(ev))}% anual de mantenimiento.` : `No cabe en el excedente de ${year}: harían falta ${fmt(price)} y sólo hay&#10;${fmt(Math.max(0, chattelBudgetByYear[year]))}. La compra no se ha realizado.`}">
               <span>${fits ? '🚗' : '⚠️'} ${escHtml(ev.name || 'Bien mueble')} (${fits ? `${fmtMenos(price)}` : 'no cabe'})</span>
               <button onclick="deleteChattelEvent('${ev.id}')" class="text-rose-400 hover:text-white font-black ml-1" title="Eliminar compra">✕</button>
             </span>
           `);
-          if (fits) reEventReportLines.push(`• Compra de Bien Mueble: ${ev.name || 'Bien mueble'} (Desembolso: ${fmtMenos(price)} | Vida útil: ${chattelLifeYears(ev)} años)`);
-          else reEventReportLines.push(`• Compra de Bien Mueble NO realizada: ${ev.name || 'Bien mueble'} (Faltan ${fmt(price - Math.max(0, chattelBudgetByYear[year]))})`);
         });
 
 // Tooltips de Entradas y Salidas
@@ -9986,6 +10022,7 @@ if (totalInvestableAvailable >= 0) {
         // settleAfterReturn): lo que se anota es lo que cierra la cuenta, o el desglose no sumaría.
 		const totalGrowthAdded = totalNetRSU + growthSurplusAdded;
         entraEnCartera(partesCarteras, 'stocks', startGrowthVal - growthWithdrawn, totalGrowthAdded, netRSU1 + growthSurplusAdded / 2);
+        entraEnCartera(partesCarteras, 'cash', startCashVal, cCash - startCashVal, (cCash - startCashVal) / 2);
         [['divStocks', startDivVal - divWithdrawn, divSurplusAdded], ['bonds', startBondVal - bondWithdrawn, bondSurplusAdded], ['tips', startTipsVal - tipsWithdrawn, tipsSurplusAdded], ['gold', startGoldVal - goldWithdrawn, goldSurplusAdded]]
           .forEach(([c, antes, entra]) => entraEnCartera(partesCarteras, c, antes, entra, entra / 2));
         const growthReval = growthLots.length ? (startGrowthVal - (growthWithdrawn / 2)) * effRates.stockGrowth * yearFrac + (totalGrowthAdded * (effRates.stockGrowth / 2) * yearFrac) : growthWithdrawn - startGrowthVal - totalGrowthAdded;
@@ -11824,7 +11861,7 @@ deflatedAssetsChartInstance = makeYearChart(elDef.getContext('2d'), {
                   <input type="number" step="${esParo ? '0.5' : 'any'}" min="${esParo ? '0.5' : '0.25'}" max="40" value="${st.years || 1}" class="w-20 h-8 bg-brand-bg border border-brand-border rounded px-2 text-white font-mono text-center" onchange="updateStage(${pId}, ${sIdx}, 'years', Math.max(0.25, parseFloat(this.value)||1))">
                 </label>
                 <span class="text-[13px] text-brand-textMuted whitespace-nowrap" data-etapa-fechas>${desde} → ${hasta}</span>
-                ${esParo ? `<span class="text-[13px] text-brand-amber" data-group="paro" title="Se acumulan 4 meses por año trabajado, hasta 24.">${isLongParo
+                ${esParo ? `<span class="text-[13px] text-brand-amber" data-group="paro" title="Se acumulan 4 meses por año trabajado, hasta 24.&#10;Si ya cobraste parte de un paro, lo que sobró no se suma al nuevo: cuenta el que dé más meses.">${isLongParo
                   ? 'Paro de larga duración (2 años o más): permite rescatar los planes de pensiones y los seguros de jubilación.'
                   : 'Cobra el paro acumulado.'}</span>` : ''}
                 ${sIdx > 0 ? `<button onclick="if (confirm('¿Eliminar esta etapa? Esta acción no se puede deshacer.')) removeJobStage(${pId}, ${sIdx})" class="ml-auto text-rose-400 hover:underline whitespace-nowrap" aria-label="Eliminar ${escHtml(title)}">Eliminar</button>` : ''}
@@ -13733,7 +13770,8 @@ function ponerEdadesAlDia(plan) {
 // sumar solo la edad alargaba el trabajo actual y restaba cotización.
 function correrVidaLaboral(c, d, real = d, retiro = NaN) {
   const etapas = Array.isArray(c.stages) ? c.stages : [];
-  let paro = Number(c.paroInitMonths ?? 24) || 0, cotizado = 0;
+  const cuenta = nuevaCuentaDeParo(c);
+  let cotizado = 0;
   const antes = Number(c.age) - d, hasta = retiro > 0 && Number.isFinite(antes) ? Math.max(0, retiro - antes) : Infinity;
   const sinTrabajo = (st) => { c.stages = [{ ...st, type: 'unemployed', years: 1, tenureBefore: 0 }]; };
   // Tras una salida voluntaria no hay paro hasta volver a trabajar, aunque quede acumulado.
@@ -13741,10 +13779,10 @@ function correrVidaLaboral(c, d, real = d, retiro = NaN) {
   for (let quedan = Math.min(real, hasta); quedan > 1e-9 && etapas.length;) {
     const st = etapas[0], total = Number(st.years) || 1, usados = Math.min(quedan, total);
     if (st.type === 'employed' || st.type === 'freelance') {
-      cotizado += usados; if (st.type === 'employed') paro = Math.min(24, paro + 4 * usados);
+      cotizado += usados; if (st.type === 'employed') ganaParo(cuenta, usados);
       sinDerecho = st.type === 'employed' && st.endType === 'voluntary' && usados > total - 1e-6;
       if (st.type === 'employed') st.tenureBefore = (Number(st.tenureBefore) || 0) + usados;
-    } else { const pagado = Math.min(paro, usados * 12); paro -= pagado; cotizado += pagado / 12; }
+    } else cotizado += cobraParo(cuenta, usados * 12) / 12;
     quedan -= usados;
     if (total - usados > 1e-6) { st.years = Math.round((total - usados) * 1e4) / 1e4; continue; }
     // Una carrera sin etapas no es un plan válido: acabada la última, sin trabajo.
@@ -13754,6 +13792,7 @@ function correrVidaLaboral(c, d, real = d, retiro = NaN) {
   }
   const trabaja = etapas.length > 0 && etapas[0].type !== 'unemployed';
   const corrido = Math.min(real, hasta), sumado = corrido > 1e-9 ? cotizado * Math.min(d, hasta) / corrido : trabaja ? Math.min(d, hasta) : 0;
+  let paro = paroDisponible(cuenta);
   c.cotizados = Math.round(((Number(c.cotizados) || 0) + sumado) * 100) / 100;
   // Quien ya se había retirado no vuelve a trabajar ni a cobrar el despido. Si salió despedido sigue cobrando
   // el paro que le quede desde la línea de retiro, que es la mitad de aquel año.
@@ -14275,9 +14314,9 @@ function generatePDFReport(ventana = null) {
       ['Edad jubilación legal', `${normalizeLegalPensionAge(document.getElementById('legalPensionAgeParam')?.value)} años`],
       ['Retiro seguro si el dinero llega en', `${safeSuccessTarget()} % de los futuros`],
       ['Rdto. efectivo alquileres', valReRent],
-      ['Mantenimiento inmueble', `${pdfVal('param_reMaint', '0.6')}%`],
-      ['Gastos operativos alquiler', `${pdfVal('param_reOpex', '15.0')}%`],
-      ['Reduc. alq. habitual', `${valReDed}%`],
+      ['Mantenimiento inmueble', `${fmtPctLibre(pdfVal('param_reMaint', 0.6))}%`],
+      ['Gastos operativos alquiler', `${fmtPctLibre(pdfVal('param_reOpex', 15))}%`],
+      ['Reduc. alq. habitual', `${fmtPctLibre(valReDed)}%`],
       ['Colchón de seguridad', pdfTxt('valBufferMonthsParam', '6m')],
       ['Caja mínima', pdfTxt('valMinCashParam', '0')],
       ['Aport. plan pensiones', `${fmt(Number(pdfVal('param_ppContribution', 1500)) || 0)}/año`],
@@ -14322,7 +14361,7 @@ function generatePDFReport(ventana = null) {
               <td>${fmtNumber(100 * d.success, 1)}% (${d.success - baseOkPdf >= 0 ? '+' : ''}${fmtNumber(100 * (d.success - baseOkPdf), 1)})</td>
               <td>${fmt(d.p50)}</td>
               <td>${fmt(d.p10)}</td>
-              <td>${fmt(d.p50 - baseP50pdf)}</td>
+              <td>${d.p50 > baseP50pdf ? '+' : ''}${fmt(d.p50 - baseP50pdf)}</td>
             </tr>`)).join('')
         : '';
       const matrixRows = m.matrix.map(row => `<tr>
@@ -14444,7 +14483,7 @@ function generatePDFReport(ventana = null) {
         </div>
 
         <div class="params-grid" style="grid-template-columns: repeat(3, 1fr);">
-          <div class="params-item"><span>Edad de retiro analizada</span><strong>${agesTxt} (${r.retireYear})</strong></div>
+          <div class="params-item"><span>Edad de retiro analizada</span><strong>${hasPartner ? `${r.ages.a1} (${r.retireYear}) y ${r.ages.a2} (${r.retireYearP2})` : `${agesTxt} (${r.retireYear})`}</strong></div>
           <div class="params-item"><span>La crisis empieza en</span><strong>${r.retireYear}, el año del retiro</strong></div>
           <div class="params-item"><span>Patrimonio medido a los</span><strong>${r.horizonAge} años, en € de hoy</strong></div>
         </div>
@@ -14738,7 +14777,7 @@ function generatePDFReport(ventana = null) {
             <h1 style="color: #0f172a;">FIRE Balance Personal — Posición Inicial</h1>
             <p>Informe Integral de Activos, Pasivos y Flujo de Caja Mensual | Generado el: ${reportDate}</p>
           </div>
-          <span class="badge-brand">Paso 0/7 Libertad Financiera</span>
+          <span class="badge-brand">pacolucena.com/retiro</span>
         </div>
 
         <div class="grid-kpis">
@@ -14828,7 +14867,7 @@ function generatePDFReport(ventana = null) {
               <div style="font-size: 7.5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;">
                 ${hitos.map(e => {
                   if (e.type === 'buy') {
-                    return `<div>• <b>${e.year} (Compra):</b> ${escHtml(e.name)} — ${fmt(e.priceTodayEUR)}${soloShare(e) !== 1 ? ` (${Math.round(soloShare(e) * 100)} %: ${fmt(e.priceTodayEUR * soloShare(e))})` : ''} (de hoy) | Entrada: ${e.hasMort ? e.downPct : 100}% | Hipoteca: ${e.hasMort ? `${e.mortYears}a al ${e.mortRate}%` : 'Contado'}</div>`;
+                    return `<div>• <b>${e.year} (Compra):</b> ${escHtml(e.name)} — ${fmt(e.priceTodayEUR)}${soloShare(e) !== 1 ? ` (${Math.round(soloShare(e) * 100)} %: ${fmt(e.priceTodayEUR * soloShare(e))})` : ''} (de hoy) | Entrada: ${e.hasMort ? fmtPctLibre(e.downPct) : 100}% | Hipoteca: ${e.hasMort ? `${e.mortYears}a al ${fmtPctLibre(e.mortRate)}%` : 'Contado'}</div>`;
                   } else {
                     const target = assetsData.find(a => a.id === e.assetId) || realEstateEvents.find(b => b.assetId === e.assetId);
                     const propName = target ? target.name : (e.name || e.assetId);
@@ -14841,7 +14880,7 @@ function generatePDFReport(ventana = null) {
 			${muebles.length > 0 ? `
               <div class="section-title" style="margin-top: 6px;">${hitos.length > 0 ? '6' : '5'}. COMPRAS DE BIENES MUEBLES PROGRAMADAS (${muebles.length})</div>
               <div style="font-size: 7.5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;">
-                ${muebles.map(e => `<div>• <b>${e.year}:</b> ${escHtml(e.name || 'Bien mueble')} — ${fmt(e.priceTodayEUR)} (de hoy) | Vida útil: ${chattelLifeYears(e)} años (${(100 / chattelLifeYears(e)).toFixed(1).replace('.', ',')}%/año) | Mantenimiento: ${chattelMaintPct(e)}%/año</div>`).join('')}
+                ${muebles.map(e => `<div>• <b>${e.year}:</b> ${escHtml(e.name || 'Bien mueble')} — ${fmt(e.priceTodayEUR)} (de hoy) | Vida útil: ${chattelLifeYears(e)} años (${(100 / chattelLifeYears(e)).toFixed(1).replace('.', ',')}%/año) | Mantenimiento: ${fmtPctLibre(chattelMaintPct(e))}%/año</div>`).join('')}
               </div>
             ` : ''}
           </div>

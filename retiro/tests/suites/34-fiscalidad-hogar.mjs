@@ -78,10 +78,11 @@ export default async function run({ open, assert, near }) {
       // El piso de quien no tiene sueldo tributa a un tipo mucho menor: lo que queda en el hogar (sueldo
       // neto + alquiler neto) es mayor con el piso de P2 que con el de P1, y el conjunto va en medio.
       assert(r.total.p2 > r.total.joint + 500 && r.total.joint > r.total.p1 + 500, `el IRPF del alquiler debe seguir al titular: ${JSON.stringify(r.total)}`);
-      // Intereses: 300.000 € al 3 % = 9.000 €/año, enteros a su titular.
+      // Intereses: 300.000 € al 3 % = 9.000 €/año para su titular. Lo que el hogar ahorra después entra a
+      // medias, como en las demás carteras: la diferencia entre los dos tiene que ser justo la de hoy.
       const [b1p1, b2p1] = r.bases.p1, [b1p2, b2p2] = r.bases.p2, [b1j, b2j] = r.bases.joint;
-      assert(b1p1 > 8500 && b2p1 < 10, `caja de P1: bases ${r.bases.p1}`);
-      assert(b1p2 < 10 && b2p2 > 8500, `caja de P2: bases ${r.bases.p2}`);
+      assert(Math.abs(b1p1 - b2p1 - 9000) < 10, `caja de P1: bases ${r.bases.p1}`);
+      assert(Math.abs(b2p2 - b1p2 - 9000) < 10, `caja de P2: bases ${r.bases.p2}`);
       assert(Math.abs(b1j - b2j) < 10 && b1j > 4000, `caja conjunta: mitad cada uno: ${r.bases.joint}`);
     }
 

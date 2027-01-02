@@ -436,6 +436,27 @@ test('Retiro: una posición sin ticker entra para meterse por su importe', () =>
   }
 });
 
+test('Retiro: el valor escrito a mano manda sobre unos títulos y un precio que se quedaron viejos', () => {
+  const { assets: [con, sin, bien] } = parseImportPayload({ assetsData: [
+    { id: 'a', name: 'Con títulos', category: 'stocks', currency: 'USD', value: 34156, stockType: 'shares', sharesCount: 586, sharePrice: 78.63, ticker: 'UBER', market: 'NYSE' },
+    { id: 'b', name: 'Sin títulos', category: 'stocks', currency: 'EUR', value: 1366, stockType: 'shares', sharesCount: 0, sharePrice: 0, ticker: '', market: '' },
+    { id: 'c', name: 'Ya cuadra', category: 'stocks', currency: 'EUR', value: 1000, stockType: 'shares', sharesCount: 10, sharePrice: 100, ticker: 'ITX', market: 'IBEX' }
+  ] });
+  // Lo que la ficha escribe al guardar.
+  assert.equal(Math.round(con.sharesCount * con.sharePrice * 100) / 100, 34156);
+  assert.equal(con.ticker, 'UBER');
+  assert.deepEqual([sin.stockType, sin.value, sin.sharesCount], ['fund', 1366, 0]);
+  assert.deepEqual([bien.stockType, bien.sharePrice, bien.value], ['shares', 100, 1000]);
+});
+
+test('importar: lo que la ficha de un plan o de un bono no enseña no se suma a escondidas', () => {
+  const { assets: [p] } = parseImportPayload({ assetsData: [{ id: 'p', name: 'Plan', category: 'pensions', currency: 'EUR', value: 1000, cashReturnPct: 3, useReturnPct: 1, capitalReturnPct: 5 }] });
+  assert.deepEqual([p.cashReturnPct, p.useReturnPct, p.capitalReturnPct], [0, 0, 5]);
+  // En el fichero el cupón de un bono va en la revalorización, que es como lo lee Retiro; lo que venga en el otro campo no es nada.
+  const { assets: [b] } = parseImportPayload({ assetsData: [{ id: 'b', name: 'Bono', category: 'bonds', currency: 'EUR', value: 1000, cashReturnPct: 2, useReturnPct: 0, capitalReturnPct: 3 }] });
+  assert.deepEqual([b.cashReturnPct, b.capitalReturnPct], [3, 0]);
+});
+
 test('supuestos: la ligada a inflación y el oro siguen a la inflación; los bonos, a su cupón', () => {
   const macro = { ...DEFAULT_MACRO_PARAMS, inflationPct: 4, tipsRealYieldPct: 1.5, goldRealReturnPct: 0.5, stockGrowthPct: 7 };
   const [tips, oro, bonos, fondo, accion] = syncAssetRatesToMacro([
@@ -2029,4 +2050,12 @@ test('la vista previa de cargar cuenta las deudas con el euríbor de hoy', () =>
   const r = summarizeImport({ liabilities: [l] }, { assets: [], liabilities: [l] }, 'EUR', RATES, 3);
   assert.ok(Math.abs(r.liabilityValue.from - hoy) < 0.01 && Math.abs(r.liabilityValue.to - hoy) < 0.01, `${r.liabilityValue.to} frente a ${hoy}`);
   assert.ok(Math.abs(hoy - 150000) > 1000, 'el saldo guardado era otro');
+});
+
+test('una deuda de categoría desconocida no se queda fuera de los bloques', () => {
+  for (const subcategory of ['otra', 7, null, undefined]) {
+    const [l] = deserializeLiabilities([{ id: 'x', name: 'X', subcategory, currency: 'EUR', initialPrincipal: 10000, durationMonths: 120, startDate: '2024-01', interestRatePct: 2 }]);
+    assert.equal(l.subcategory, 'mortgages');
+  }
+  assert.equal(deserializeLiabilities([{ id: 'x', name: 'X', subcategory: 'family_loans', currency: 'EUR', value: 100 }])[0].subcategory, 'family_loans');
 });

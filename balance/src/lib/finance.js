@@ -149,6 +149,7 @@ export function clampParam(key, valor) {
 }
 
 const ASSET_SUBCATEGORIES = ['cash', 'stocks', 'real_estate', 'pensions', 'tangibles'];
+const LIABILITY_SUBCATEGORIES = ['short_term', 'personal_loans', 'family_loans', 'mortgages'];
 
 // --- SUBTIPOS DENTRO DE LOS BLOQUES ---
 //
@@ -892,6 +893,18 @@ export function retireUnsupportedCurrencies(items, fileRates, kind = 'asset') {
   return { items: out, converted };
 }
 
+// El valor de una posición por acciones sale de multiplicar títulos por precio, y eso hace la ficha al guardar.
+// Pero en Retiro se cambia el valor a mano y los títulos y el precio se quedan como estaban: abrir aquí la ficha
+// y guardarla sin tocar nada devolvía la cifra vieja, o cero si no había títulos. Manda el valor: el precio pasa
+// a ser el que le corresponde, y sin títulos que contar la posición va por su importe, como un fondo.
+export function cuadrarAcciones(a) {
+  if (a?.subcategory !== 'stocks' || a.stockType !== 'shares') return a;
+  const valor = Number(a.value) || 0, titulos = Number(a.sharesCount) || 0;
+  if (!(valor > 0) || Math.abs(titulos * (Number(a.sharePrice) || 0) - valor) < 0.01) return a;
+  if (!(titulos > 0)) return { ...a, stockType: 'fund', sharesCount: 0, sharePrice: 0, market: '', ticker: '' };
+  return { ...a, sharePrice: Math.round(valor / titulos * 1e6) / 1e6 };
+}
+
 // --- ACTUALIZACIÓN DE COTIZACIONES ---
 
 // Revalúa las posiciones en acciones con los datos de mercado del día.
@@ -1536,6 +1549,10 @@ export function deserializeAssets(rawAssets, importedMacro, exchangeRates, cashY
       // El efectivo no se revaloriza ni se usa: su ficha no enseña esos campos, así que un porcentaje que
       // venga de cuando era otra cosa se quedaría sumando a escondidas.
       if (sub === 'cash') usePct = capPct = 0;
+      // Un bono devuelve lo que costó: lo que rinde es el cupón, y así lo guarda la ficha.
+      if (stockClass === 'bonds') capPct = 0;
+      // Un plan o un seguro no reparte nada hasta que se rescata: lo mismo.
+      if (sub === 'pensions') cashPct = usePct = 0;
 
       return {
         id: a.id || `asset_${Date.now()}_${idx}`,
@@ -1583,7 +1600,7 @@ export function deserializeAssets(rawAssets, importedMacro, exchangeRates, cashY
                   : importe(a.purchasePrice) }
               : {}))
       };
-    }), 'asset');
+    }).map(cuadrarAcciones), 'asset');
 }
 
 export function deserializeLiabilities(rawLiabs) {
@@ -1597,6 +1614,8 @@ export function deserializeLiabilities(rawLiabs) {
     // época desplaza el cuadro entero. Solo se tocan los campos presentes.
     .map(l => ({
       ...l,
+      // Una categoría desconocida contaba en el total y no salía en ningún bloque: va donde ya iba la que falta.
+      subcategory: LIABILITY_SUBCATEGORIES.includes(l.subcategory) ? l.subcategory : 'mortgages',
       ...(l.startDate !== undefined ? { startDate: fechaMes(l.startDate) } : {}),
       ...(numeroOr(l.durationMonths, null) !== null ? { durationMonths: Math.min(MAX_PLAZO_MESES, importe(l.durationMonths)) } : {}),
       ...(numeroOr(l.interestRatePct, null) !== null ? { interestRatePct: acotar(LIMITE_TIPO_DEUDA, numeroOr(l.interestRatePct, 0)) } : {}),

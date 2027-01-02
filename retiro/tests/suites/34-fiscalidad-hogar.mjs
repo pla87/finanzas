@@ -24,7 +24,7 @@ const escala = (tramos, x) => { let t = 0, previo = 0; for (const [tope, tipo] o
 const ESTATAL = [[12450, .095], [20200, .12], [35200, .15], [60000, .185], [300000, .225], [1e18, .245]];
 const MADRID = [[13362.22, .085], [19004.63, .107], [35425.68, .128], [57320.4, .174], [1e18, .205]];
 const ASTURIAS = [[12450, .09], [17707.2, .12], [33007.2, .14], [53407.2, .192], [70000, .215], [90000, .225], [175000, .25], [1e18, .26]];
-const CANARIAS = [[13748, .09], [19422, .115], [35924, .14], [57566, .185], [93268, .235], [123745, .25], [1e18, .26]];
+const CANARIAS = [[14064, .09], [19869, .115], [36750, .14], [58890, .185], [95413, .235], [126591, .25], [1e18, .26]];
 const CEUTA = [[12450, .095], [20200, .12], [35200, .15], [60000, .185], [1e18, .225]];
 const AHORRO = [[6000, .19], [50000, .21], [200000, .23], [300000, .27], [1e18, .30]];
 const ahorro = (x) => (x > 0 ? escala(AHORRO, x) : 0);
@@ -177,7 +177,7 @@ export default async function run({ open, assert, near }) {
       const e = await page.evaluate(() => {
         const f = planMinimo({ s1: 24000, stage: { type: 'freelance', freelanceExpenses: 0 }, macro: { inflation: '0.5' } });
         const p = cargaPlan(f).proj.find(x => x.y === new Date().getFullYear() + 4);
-        return { netLabor: p.netLabor, cuota: AUTONOMO_ANNUAL_QUOTA_TODAY };
+        return { netLabor: p.netLabor, cuota: 1143.79 * 0.316 * 12 }; // 23.525 € de hoy: 1.823 € netos al mes
       });
       const inf = Math.pow(1.005, 4);
       const ny = 24000 - e.cuota * inf;
@@ -194,7 +194,7 @@ export default async function run({ open, assert, near }) {
       const base = 98000;
       near(r.mad, cuota(MADRID, base), 0.5, 'Madrid');
       near(r.ast, cuota(ASTURIAS, base), 0.5, 'Asturias (Ley 3/2025)');
-      near(r.can, cuota(CANARIAS, base), 0.5, 'Canarias (Ley 9/2025)');
+      near(r.can, cuota(CANARIAS, base), 0.5, 'Canarias (Ley 11/2026)');
       // Ceuta y Melilla: el residente deduce el 60 % de la cuota (estatal + autonómica) por las rentas obtenidas allí.
       near(r.ceu, 0.4 * cuota(CEUTA, base), 0.5, 'Ceuta/Melilla: art. 65 y 60 % de deducción (art. 68.4 LIRPF)');
       assert(r.ceu < r.mad * 0.5, 'Ceuta/Melilla paga mucho menos que Madrid');

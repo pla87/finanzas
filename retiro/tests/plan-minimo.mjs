@@ -16,7 +16,7 @@ export async function instalaPlanMinimo(page) {
       f.liabilitiesData = o.liabs || [];
       f.realEstateEvents = o.ree || [];
       f.chattelEvents = [];
-      f.otherPensions = [];
+      f.otherPensions = o.otherPensions || [];
       f.customYearlyRouting = {};
       const etapa = (s) => ({ type: 'employed', company: 'X', years: 40, salary: s, rsus: 0, salaryInc: 0, salaryIncCoupled: false, benefits: 0, otherKind: 0, tenureBefore: 3, layoffDays: 20, freelanceExpenses: 0, empPensionPct: 0, compPensionPct: 0, targetAssetId: '', endType: 'voluntary', ...(o.stage || {}) });
       f.careers['1'].age = o.age1 ?? 40; f.careers['1'].cotizados = 15; f.careers['1'].paroInitMonths = 0; f.careers['1'].stages = [etapa(o.s1 ?? 40000)];

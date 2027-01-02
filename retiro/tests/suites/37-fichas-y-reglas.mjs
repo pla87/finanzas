@@ -80,7 +80,7 @@ export default async function ({ open, assert, near }) {
     // 29 años hasta los 67: de los 38 a los 45 trabajados, 4 a la mínima y el resto a la mitad; quedan 27.
     near(r.joven.base, (7 * 40000 + 4 * r.min + 16 * r.min / 2) / 27, 1, 'base de quien se retira a los 45');
     assert(r.joven.recentYears === 0, `cotizados en los 15 últimos: ${r.joven.recentYears}`);
-    near(r.autonomo, 7 * 28000 / 27, 1, 'las lagunas de un autónomo cuentan cero');
+    near(r.autonomo, 7 * 1437.91 * 12 / 27, 1, 'las lagunas de un autónomo cuentan cero');
     near(r.escala[0], 50, 1e-9, '15 años, 50 %'); near(r.escala[1], 52.28, 1e-9, '16 años');
     assert(r.escala[2] < 100 && Math.abs(r.escala[3] - 100) < 1e-9, `100 % con 37 años: ${r.escala}`);
     assert(r.casilla && !r.casillaSinEmpresa, 'la casilla del plan solo existe si la empresa aporta');

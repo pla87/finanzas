@@ -475,7 +475,8 @@ test('un piso alquilado sin renta escrita y con % propio conserva su alquiler', 
 
 test('la comunidad: la que falta aquí es la estatal, y manda el último cambio en cualquiera de las dos', () => {
   const base = { ...DEFAULT_MACRO_PARAMS, wealthTaxRegion: 'madrid' };
-  assert.equal(deserializeMacro({ ccaa: 'galicia' }, base).wealthTaxRegion, 'estatal');
+  assert.equal(deserializeMacro({ ccaa: 'galicia' }, base).wealthTaxRegion, 'galicia');
+  assert.equal(deserializeMacro({ ccaa: 'asturias' }, base).wealthTaxRegion, 'estatal');
   assert.equal(deserializeMacro({}, base).wealthTaxRegion, 'madrid');
   const viaje = (macro, region) => {
     const r = parseImportPayload({ hasPartner: false, childrenAges: [], assetsData: [], liabilitiesData: [], macro }, {});

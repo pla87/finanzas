@@ -1208,7 +1208,8 @@ function revalorizacionDelFichero(src) {
 // Las demás comunidades de Retiro no tienen fila propia aquí y se quedan en el régimen estatal.
 const REGION_DE_LA_CCAA_DE_RETIRO = {
   madrid: 'madrid', andalucia: 'andalucia', aragon: 'aragon', baleares: 'baleares',
-  catalunya: 'cataluna', extremadura: 'extremadura', murcia: 'murcia', valencia: 'valencia'
+  catalunya: 'cataluna', extremadura: 'extremadura', murcia: 'murcia', valencia: 'valencia',
+  cantabria: 'cantabria', rioja: 'rioja', galicia: 'galicia'
 };
 
 // La comunidad que se devuelve a Retiro: la elegida aquí, si allí existe con otro nombre. El régimen

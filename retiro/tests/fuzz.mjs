@@ -79,7 +79,8 @@ function inPage({ seedFrom, n, doRound, dump }) {
         const type = s === 0 ? pick(['employed', 'employed', 'employed', 'freelance']) : pick(['employed', 'freelance', 'unemployed']);
         st.push({
           type, company: 'E' + s, years: ri(1, 25),
-          salary: type === 'unemployed' ? 0 : ri(0, 12) * 20000,
+          // La mitad, sueldos bajos: ahí viven la cuota de autónomos, la deducción y el complemento a mínimos.
+          salary: type === 'unemployed' ? 0 : chance(0.5) ? ri(0, 30) * 1000 : ri(0, 12) * 20000,
           rsus: type === 'employed' && chance(0.4) ? ri(0, 5) * 10000 : 0,
           salaryInc: rf(0, 5), salaryIncCoupled: chance(0.7),
           benefits: chance(0.5) ? ri(0, 12000) : 0, otherKind: 0,
@@ -232,15 +233,21 @@ function inPage({ seedFrom, n, doRound, dump }) {
       bufferMonths: ri(3, 6), retireAgeP1, retireAgeP2,
       surplusDest: pick(['divStocks', 'growthStocks', 'splitStocks', 'growth90_cash10', 'growth50_cash50', 'bonds', 'tips', 'gold', 'cash', 'debt', 'debtQuota']),
       deficitDest: pick(['divStocks', 'stocks', 'bonds', 'tips', 'gold', 'cash', 'taxOptimized']),
-      ccaa: pick(['madrid', 'andalucia', 'catalunya', 'galicia', 'pais_vasco', 'valencia', 'canarias', 'ceuta_melilla']),
+      ccaa: pick(['madrid', 'andalucia', 'catalunya', 'galicia', 'pais_vasco', 'navarra', 'valencia', 'canarias', 'ceuta_melilla']),
       eduGuarderia: pick(['publica', 'privada']), eduColegio: pick(['publico', 'concertado', 'privado']),
       eduUniversidad: pick(['publica', 'privada_std', 'prestigio']), chartHorizon: 'auto',
       ppContribution: pick([0, 1500, 4250, 8500]), elderCareMonthly: ri(0, 3000), elderCareAge: ri(70, 95),
       childrenEmancipationAge: ri(16, 30), robHorizonAge: 65
     };
 
+    // Viudedades, rentas y demás: las públicas se suman a la jubilación para la mínima y la máxima.
+    const otherPensions = Array.from({ length: chance(0.4) ? ri(1, 3) : 0 }, (_, k) => ({
+      id: 'o' + k, name: 'O' + k, type: pick(['orfandad', 'viudedad', 'incapacidad', 'alimentos', 'renta', 'otra']), owner: pick(['p1', 'p2']),
+      amount: ri(0, 50) * 50, period: pick(['monthly', 'annual']), payments: pick([12, 14]), startYear: START_YEAR + ri(-5, 40), years: chance(0.5) ? null : ri(1, 30),
+      indexation: pick(['none', 'cpi', 'fixed']), indexPct: ri(-2, 5), taxable: chance(0.8)
+    }));
     const state = { version: '10.0', careers, familyExpenses, hasPartner, childrenAges, customYearlyRouting,
-      realEstateEvents, chattelEvents, assetsData, liabilitiesData, macro };
+      realEstateEvents, chattelEvents, assetsData, liabilitiesData, macro, otherPensions };
 
     if (dump) {
       applyStateObject(JSON.parse(JSON.stringify(state)));

@@ -79,6 +79,8 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `57-segundo-paro` | El segundo paro de una carrera: lo que sobró del primero no se suma a lo que se gana después, se elige el que da más meses (art. 269.3 LGSS). Al reabrir el viejo se sigue por el mes en que iba, con menos de un año de trabajo no nace otro, y los dos motores cobran lo mismo |
 | `58-ficha-de-venta` | Vender un piso: la ficha enseña los gastos de venta y suma, da el mismo valor e hipoteca que la proyección y no ofrece pisos de una pareja que no está en el plan. Robustez dice el año de retiro de cada uno |
 | `59-ya-jubilados` | Quien ya estaba jubilado: gráficas y cronograma no le inventan año de retiro ni empleo, la edad segura y Robustez hablan de hoy, y una deuda más larga que la proyección no es «permanente» |
+| `60-autonomos-y-forales` | La cuota de autónomos y su pensión salen de la misma base de la tabla de 2027, y Navarra y País Vasco pagan con su escala, su ahorro y sus deducciones |
+| `61-complemento-a-minimos` | Una pensión por debajo de la mínima se completa si las otras rentas lo permiten, con su tope, y los dos motores lo cuentan igual |
 
 ## Dos detalles que conviene saber
 

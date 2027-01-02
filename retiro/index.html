@@ -1697,7 +1697,7 @@
             <strong class="text-brand-accent block text-[13px] font-bold uppercase tracking-wider">Fiscalidad</strong>
             <ul class="list-disc list-inside space-y-1.5 text-[13px] text-slate-300">
               <li>Los tipos impositivos son los de hoy durante todo el horizonte (no se proyectan cambios legislativos). Los tramos, mínimos y umbrales suben con el IPC, salvo que lo desmarques en Parámetros.</li>
-              <li>Cada miembro de la pareja declara por separado: no se simula la tributación conjunta. Cada uno aplica su mínimo personal (más alto desde los 65 y los 75) y la mitad del mínimo por los hijos menores de 25 que siguen en casa, con los importes estatales. Navarra y País Vasco usan su propia escala y restan de la cuota sus deducciones.</li>
+              <li>Cada miembro de la pareja declara por separado: no se simula la tributación conjunta. Cada uno aplica su mínimo personal (más alto desde los 65 y los 75) y la mitad del mínimo por los hijos menores de 25 que siguen en casa, con los importes estatales. Navarra y País Vasco usan su propia escala y restan de la cuota sus deducciones. Sus alquileres se calculan con la reducción y los gastos del régimen común, que allí son otros.</li>
               <li>El Impuesto sobre el Patrimonio y el de Grandes Fortunas se calculan por persona al cierre de cada año y se pagan al siguiente, con el mínimo y la bonificación de tu comunidad y la escala estatal. Los inmuebles cuentan por lo que costaron con sus gastos (si su valor catastral es mayor, la ley manda ese, y aquí saldría de menos). Están exentos los planes de pensiones, los seguros de jubilación (se suponen de empresa) y 300.000 € de la vivienda habitual por persona. Se aplica el límite del 60% de la renta. El que corresponda al año pasado no se cuenta.</li>
               <li>No se aplican las deducciones por maternidad, familia numerosa, discapacidad, donativos o alquiler, ni las que cada comunidad añade por su cuenta. Sí se aplica la de sueldos de hasta 23.172 € brutos. Si te tocan, pagarás algo menos de lo que sale.</li>
               <li>La indemnización por despido está exenta hasta lo que marca la ley (33 días por año trabajado, 45 los anteriores a febrero de 2012), con un máximo de 180.000 €. El resto tributa como sueldo, con una reducción del 30 % si llevabas más de dos años en la empresa.</li>
@@ -1730,7 +1730,8 @@
             <ul class="list-disc list-inside space-y-1.5 text-[13px] text-slate-300">
               <li>La base reguladora usa los años inmediatamente anteriores a cobrar la pensión (de 25 a 29, según el calendario de la ley), se haya cotizado o no: los 4 primeros años sin cotizar cuentan con la base mínima y el resto con la mitad; las lagunas de un autónomo cuentan cero. Por eso retirarse muy pronto baja mucho la pensión pública. Los años ya cotizados antes de hoy no tienen salario en el modelo y se aproximan con el salario actual, o con 40.000 € si no has puesto ningún empleo.</li>
               <li>Quien lleva más de 13 años sin cotizar al llegar a la edad legal solo conserva el derecho a la pensión si ha seguido inscrito como demandante de empleo o con un convenio especial. La herramienta supone que sí y lo avisa.</li>
-              <li>Si la pensión pública se queda por debajo de la mínima (14.266 € al año quien vive solo, 13.542 € en pareja, 20.089 € con el cónyuge a cargo), se le suma el complemento a mínimos los años en que tus otras rentas lo permiten: con más de 9.773 € al año entre alquileres, dividendos, ganancias y rescates empieza a bajar. De las ventas y los rescates se miran los del año anterior. Exige vivir en España.</li>
+              <li>Si la pensión pública se queda por debajo de la mínima (14.266 € al año quien vive solo, 13.542 € en pareja, 20.089 € con el cónyuge a cargo), se le suma el complemento a mínimos los años en que tus otras rentas lo permiten: con más de 9.773 € al año entre alquileres, dividendos, ganancias y rescates empieza a bajar. De las ventas y los rescates se miran los del año anterior. Una viudedad, orfandad o incapacidad no cuenta como renta: se suma a la jubilación, y es la suma la que no puede llegar a la mínima. Exige vivir en España. La pensión máxima (48.734 €) también es para la suma de las dos.</li>
+              <li>La incapacidad permanente y la jubilación casi nunca se cobran a la vez: si la pones en «Otras pensiones», ponle los años que faltan para jubilarte.</li>
               <li>No se aplican coeficientes reductores por jubilación anticipada ni se modela la jubilación parcial o la pensión de viudedad.</li>
               <li>El rescate de planes y seguros tributa como rendimiento del trabajo, encima de las demás rentas de ese año; no se modela la reducción del 40% por aportaciones anteriores a 2007 ni la elección entre renta y capital.</li>
               <li>El trabajo y el paro se cuentan por meses: cada etapa dura lo que pone su ficha desde hoy, y el año del retiro se trabaja hasta la mitad. Tras el último empleo, o al retirarse antes de la edad legal desde un empleo, se cobra el paro acumulado (salvo salida voluntaria).</li>
@@ -5023,11 +5024,20 @@ function calculateWorkerSocialSecurity(grossLabor, fraccionAnio = 1, incFactor =
     };
     // `pensiones` y `otras` son [P1, P2] en euros del año entero; `g`, lo que han subido las pensiones desde hoy.
     // El cónyuge está a cargo si no tiene pensión y las rentas de los dos, sin contarla, no llegan al límite.
-    function complementoMinimos(pensiones, otras, g, pareja) {
-      return pensiones.map((p, n) => {
-        if (!(p > 0)) return 0;
+    // La pensión máxima es para la suma de las públicas (art. 57 LGSS): con una viudedad, la jubilación solo llega hasta
+    // donde la deje el tope. Devuelve qué parte de la jubilación se cobra. Las dos en euros del año entero.
+    function parteBajoElTope(jubilacion, publicas, g) {
+      return jubilacion > 0 && publicas > 0 ? Math.min(1, Math.max(0, PENSION_MAXIMA_INICIAL * g - publicas) / jubilacion) : 1;
+    }
+
+    // `publicas` son las demás pensiones públicas de cada uno (viudedad, orfandad, incapacidad): no cuentan como rentas,
+    // sino que se suman a la suya, y es la suma la que tiene que quedarse corta.
+    function complementoMinimos(pensiones, otras, g, pareja, publicas = [0, 0]) {
+      return pensiones.map((propia, n) => {
+        if (!(propia > 0)) return 0;
+        const p = propia + publicas[n];
         const juntas = otras[0] + otras[1];
-        const aCargo = pareja && !(pensiones[1 - n] > 0) && juntas < MINIMA_PENSION.aCargo.limite * g;
+        const aCargo = pareja && !(pensiones[1 - n] + publicas[1 - n] > 0) && juntas < MINIMA_PENSION.aCargo.limite * g;
         const m = MINIMA_PENSION[aCargo ? 'aCargo' : pareja ? 'pareja' : 'solo'];
         return Math.max(0, Math.min(m.minima * g - p, (m.limite + m.minima) * g - p - (aCargo ? juntas : otras[n]), m.tope * g));
       });
@@ -5761,7 +5771,7 @@ function handleUseTypeChange(byUser = false) {
     //    resto); `life*` la vitalicia (years null), que es la única que cuenta como renta pasiva en
     //    la edad FIRE: una temporal se acaba y el criterio FIRE mira un solo año, no la duración.
     function otherPensionsAt(list, calYear, yearFrac, inflationRate) {
-      const out = { p1: 0, p2: 0, taxP1: 0, taxP2: 0, lifeP1: 0, lifeP2: 0, lifeTaxP1: 0, lifeTaxP2: 0, total: 0, items: [] };
+      const out = { p1: 0, p2: 0, taxP1: 0, taxP2: 0, lifeP1: 0, lifeP2: 0, lifeTaxP1: 0, lifeTaxP2: 0, publicas: [0, 0], total: 0, items: [] };
       if (!Array.isArray(list)) return out;
       for (const p of list) {
         if (!p || !enPlan(p)) continue;
@@ -5778,6 +5788,7 @@ function handleUseTypeChange(byUser = false) {
         const k = p.owner === 'p2' ? 2 : 1;
         out['p' + k] += gross;
         if (taxable) out['taxP' + k] += gross;
+        if (['viudedad', 'orfandad', 'incapacidad'].includes(p.type)) out.publicas[k - 1] += gross;
         if (vitalicia) { out['lifeP' + k] += gross; if (taxable) out['lifeTaxP' + k] += gross; }
         out.total += gross;
         out.items.push({ id: p.id, name: p.name, type: p.type, owner: p.owner, gross, taxable, vitalicia });
@@ -6559,6 +6570,9 @@ let capitalGainsTaxPaid = 0;
     let publicPensionP2 = (hasPartner && ageP2 >= pubStartP2 && P.countPublicPension) ? p2PenDetails.grossAnnual * Math.pow(1 + pensionGrowthRate, i) * yearFrac * publicPensionYearFactor(legalAge, testAgeP2, ageP2, careers[2]?.stages, i, yearFrac0) : 0;
     // Otras pensiones (orfandad, viudedad, renta...). Ver runSimulation(): la misma función.
     const otherPen = otherPensionsAt(otherPensions, currentSimYear, yearFrac, inflationRate);
+    const pensionesSuben = Math.pow(1 + pensionGrowthRate, i);
+    publicPensionP1 *= parteBajoElTope(p1PenDetails.grossAnnual * pensionesSuben, otherPen.publicas[0] / yearFrac, pensionesSuben);
+    if (publicPensionP2 > 0) publicPensionP2 *= parteBajoElTope(p2PenDetails.grossAnnual * pensionesSuben, otherPen.publicas[1] / yearFrac, pensionesSuben);
 
     let totalGrossRentAnnual = 0, totalRealEstateMaintAnnual = 0, totalOpexAnnual = 0;
     const rentalItems = [], pisosVacios = [];
@@ -6629,9 +6643,9 @@ let capitalGainsTaxPaid = 0;
     {
       const g = Math.pow(1 + pensionGrowthRate, i), ahorro = rentasPrevias || [grossSavingsP1 / yearFrac, grossSavingsP2 / yearFrac];
       const pisos = rentalBaseByOwner(rentalItems, hasPartner, 0);
-      const otras = [res1, res2].map((x, n) => (x.taxableLabor + (x.activityIncome || 0) + x.paro + otherPen['p' + (n + 1)] + pisos[n] + vaciosImp[n] * yearFrac) / yearFrac + ahorro[n]);
+      const otras = [res1, res2].map((x, n) => (x.taxableLabor + (x.activityIncome || 0) + x.paro + otherPen['p' + (n + 1)] - otherPen.publicas[n] + pisos[n] + vaciosImp[n] * yearFrac) / yearFrac + ahorro[n]);
       const enteras = [publicPensionP1 > 0 ? p1PenDetails.grossAnnual * g : 0, publicPensionP2 > 0 ? p2PenDetails.grossAnnual * g : 0];
-      const [c1, c2] = complementoMinimos(enteras, otras, g, hasPartner).map((c, n) => c > 0 ? c * [publicPensionP1, publicPensionP2][n] / enteras[n] : 0);
+      const [c1, c2] = complementoMinimos(enteras, otras, g, hasPartner, otherPen.publicas.map(v => v / yearFrac)).map((c, n) => c > 0 ? c * [publicPensionP1, publicPensionP2][n] / enteras[n] : 0);
       publicPensionP1 += c1; publicPensionP2 += c2;
     }
     // Trabajo = flujo del año; lo que tributa de la indemnización es una renta puntual. La
@@ -7971,7 +7985,7 @@ const MC_WORKER_FUNCTIONS = () => [
   chattelsBookValueAt, chattelsMaintAt, weightedCategoryRatePct, irpfDeRescates, buyCostPct,
   makeLot, lotsValue, lotsCost, stockAcquisitionCost, applyLotsReturn, gainForGrossSale, savingsTaxOnGain,
   impliedLotsTaxRate, liquidWithdrawalOrder, forcedPensionRescue, sellLotsForNet, toEUR, isLand, ownRatePct, propertyGrowthRate, propertySpread, propertyCash, defaultSavingTargets, workerPlanMax, splitRetirementSaving, realEstateValueAtYearEnd, calculateLoanAmortizationExact,
-  calculateWorkerSocialSecurity, baseAutonomo, complementoMinimos, esForal, cuotaPorTramos, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
+  calculateWorkerSocialSecurity, baseAutonomo, complementoMinimos, parteBajoElTope, esForal, cuotaPorTramos, getGeneralBaseBreakdown, calculateIRPFTax, calculateSavingsTax,
   simulationYears, irpfAnioFraccionado, deduccionSueldoBajo, ahorroAnioFraccionado, rentalBaseByOwner, rentaImputada, gananciaQueTributa, shareByOwner,
   calculatePublicPensionDetails, getAnnualEducationCost, getParticipantContributedYears,
   contributionTimeline, pensionBaseDetails, taxableSeverance, careerSegments, workedShare, nuevaCuentaDeParo, ganaParo, cobraParo, newCareerState, careerStep, laborYear, otherPensionBaseAnnual, otherPensionsAt, annuityPayment,
@@ -9332,6 +9346,12 @@ if (loan.propertyLink) {
         // Otras pensiones y rentas periódicas (orfandad, viudedad, renta...): ingreso del titular que
         // no cotiza ni genera derecho a pensión. Mismo cálculo que el optimizador (otherPensionsAt).
         const otherPen = otherPensionsAt(otherPensions, year, yearFrac, inflationRate);
+        const pensionesSuben = Math.pow(1 + pensionGrowthRate, i);
+        const sinTope = [publicPensionAnnualP1, publicPensionAnnualP2];
+        publicPensionAnnualP1 *= parteBajoElTope(p1PenDetails.grossAnnual * pensionesSuben, otherPen.publicas[0] / yearFrac, pensionesSuben);
+        if (publicPensionAnnualP2 > 0) publicPensionAnnualP2 *= parteBajoElTope(p2PenDetails.grossAnnual * pensionesSuben, otherPen.publicas[1] / yearFrac, pensionesSuben);
+        publicPensionAnnual = publicPensionAnnualP1 + publicPensionAnnualP2;
+        const fueraDelTope = [sinTope[0] - publicPensionAnnualP1, sinTope[1] - publicPensionAnnualP2];
 
 		let p1PensionInsAddedThisYear = 0;
         let p2PensionInsAddedThisYear = 0;
@@ -9456,9 +9476,9 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
         {
           const g = Math.pow(1 + pensionGrowthRate, i), ahorro = rentasPrevias || [grossSavingsP1 / yearFrac, grossSavingsP2 / yearFrac];
           const pisos = rentalBaseByOwner(rentalItems, hasPartner, 0);
-          const otras = [res1, res2].map((x, n) => (x.taxableLabor + (x.activityIncome || 0) + x.paro + otherPen['p' + (n + 1)] + pisos[n] + vaciosImp[n] * yearFrac) / yearFrac + ahorro[n]);
+          const otras = [res1, res2].map((x, n) => (x.taxableLabor + (x.activityIncome || 0) + x.paro + otherPen['p' + (n + 1)] - otherPen.publicas[n] + pisos[n] + vaciosImp[n] * yearFrac) / yearFrac + ahorro[n]);
           const enteras = [publicPensionAnnualP1 > 0 ? p1PenDetails.grossAnnual * g : 0, publicPensionAnnualP2 > 0 ? p2PenDetails.grossAnnual * g : 0];
-          const [c1, c2] = complementoMinimos(enteras, otras, g, hasPartner).map((c, n) => c > 0 ? c * [publicPensionAnnualP1, publicPensionAnnualP2][n] / enteras[n] : 0);
+          const [c1, c2] = complementoMinimos(enteras, otras, g, hasPartner, otherPen.publicas.map(v => v / yearFrac)).map((c, n) => c > 0 ? c * [publicPensionAnnualP1, publicPensionAnnualP2][n] / enteras[n] : 0);
           publicPensionAnnualP1 += c1; publicPensionAnnualP2 += c2; complemento = [c1, c2];
           publicPensionAnnual += c1 + c2; totalParoAndPension += c1 + c2;
         }
@@ -9577,8 +9597,8 @@ let grossSavingsP1 = 0, grossSavingsP2 = 0;
 
         const paroPensionTooltipText = [
           `DESGLOSE PRESTACIONES Y PENSIONES PÚBLICAS:`,
-          `• ${personTag(1)}: ${fmt(res1.paro + publicPensionAnnualP1)} (Paro: ${fmt(res1.paro)} [${fmtNumber(res1.paroMonths, 1)}m] | Pensión ${pubStartP1}a: ${fmt(publicPensionAnnualP1)}${complemento[0] > 0.5 ? `, con ${fmt(complemento[0])} de complemento a mínimos` : ''})`,
-          hasPartner ? `• ${personTag(2)}: ${fmt(res2.paro + publicPensionAnnualP2)} (Paro: ${fmt(res2.paro)} [${fmtNumber(res2.paroMonths, 1)}m] | Pensión ${pubStartP2}a: ${fmt(publicPensionAnnualP2)}${complemento[1] > 0.5 ? `, con ${fmt(complemento[1])} de complemento a mínimos` : ''})` : '',
+          `• ${personTag(1)}: ${fmt(res1.paro + publicPensionAnnualP1)} (Paro: ${fmt(res1.paro)} [${fmtNumber(res1.paroMonths, 1)}m] | Pensión ${pubStartP1}a: ${fmt(publicPensionAnnualP1)}${complemento[0] > 0.5 ? `, con ${fmt(complemento[0])} de complemento a mínimos` : ''}${fueraDelTope[0] > 0.5 ? `; ${fmt(fueraDelTope[0])} menos porque con tu otra pensión pública pasas de la máxima` : ''})`,
+          hasPartner ? `• ${personTag(2)}: ${fmt(res2.paro + publicPensionAnnualP2)} (Paro: ${fmt(res2.paro)} [${fmtNumber(res2.paroMonths, 1)}m] | Pensión ${pubStartP2}a: ${fmt(publicPensionAnnualP2)}${complemento[1] > 0.5 ? `, con ${fmt(complemento[1])} de complemento a mínimos` : ''}${fueraDelTope[1] > 0.5 ? `; ${fmt(fueraDelTope[1])} menos porque con tu otra pensión pública pasas de la máxima` : ''})` : '',
           `----------------------------`,
           `Total Pensión / Paro Percibido: ${fmt(totalParoAndPension)}`
         ].filter(Boolean).join('\n');

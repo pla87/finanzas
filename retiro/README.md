@@ -116,11 +116,14 @@ ficha.
   (personal, hijos y, en Navarra, edad y rentas bajas), con cifras de 2027. **No están** la deducción por edad
   del País Vasco, las de alquiler y vivienda, ni sus reglas propias para alquileres; su impuesto sobre el
   patrimonio se aproxima con el estatal. Para los tres territorios vascos se usan las cifras comunes.
+  Los alquileres van con la reducción y los gastos del régimen común, que en los forales son otros.
 - **Escalas autonómicas** puestas al día el 2-ene-2027 con lo aprobado para 2026 y 2027. El medio punto menos
   que Madrid tiene anunciado no consta publicado a esa fecha y no se aplica.
 - **Sueldos bajos**: deducción de la disp. adicional 61.ª LIRPF con las cifras de 2027 (`deduccionSueldoBajo`).
 - **Complemento a mínimos** de la pensión pública (`complementoMinimos`): la mínima, el límite de rentas y el tope
   de 2027. De las ventas y los rescates mira los del año anterior, porque los del mismo año dependen de él.
+  Viudedad, orfandad e incapacidad no cuentan como rentas: se suman a la jubilación, tanto para la mínima como para
+  la máxima (`parteBajoElTope`).
 - **Ceuta y Melilla**: escala del art. 65 y deducción del 60 % de la cuota por la parte de la base que es
   trabajo o actividad (art. 68.4 LIRPF). No se aplica al ahorro.
 - Asturias (Ley 3/2025) y Canarias (Ley 11/2026): sus escalas son las de la tabla. Asturias fija además su propio mínimo del contribuyente (6.105 €) que no se modela: se usa

@@ -14,7 +14,7 @@ import {
   assetAnnualCashflow,
   resolveLiability,
   effectiveInterestRatePct,
-  refreshHoldingsFromMarket,
+  refreshHoldingsFromMarket, cuadrarAcciones,
   summarizeImport,
   syncLiabilitiesAmortization,
   convertToBase,
@@ -372,7 +372,7 @@ function App() {
   const [assets, setAssets] = useState(() => {
     const r = retireUnsupportedCurrencies(safeParse('v14_assets', INITIAL_ASSETS), null, 'asset');
     conversionAlCargar.current.push(...r.converted);
-    return r.items.map(conUsoDeInmueble);
+    return r.items.map(conUsoDeInmueble).map(cuadrarAcciones);
   });
   const [liabilities, setLiabilities] = useState(() => {
     const r = retireUnsupportedCurrencies(safeParse('v14_liabilities', INITIAL_LIABILITIES), null, 'liability');
@@ -928,8 +928,9 @@ const applyCountryPreset = () => {
     const compacta = (valor, decimales, sufijo) => {
       const texto = new Intl.NumberFormat(numberLocale, {
         minimumFractionDigits: decimales, maximumFractionDigits: decimales
-      }).format(valor) + sufijo;
-      return lang === 'es' ? `${sign}${texto}\u00A0${sym}` : `${sign}${sym}${texto}`;
+      }).format(valor);
+      // En castellano la M va con el símbolo, «2,61 M€», que es como lo escribe Retiro.
+      return lang === 'es' ? `${sign}${texto}\u00A0${sufijo}${sym}` : `${sign}${sym}${texto}${sufijo}`;
     };
     if (abs >= 1000000) return compacta(abs / 1000000, 2, 'M');
     if (abs >= 10000) return compacta(abs / 1000, 0, 'K');

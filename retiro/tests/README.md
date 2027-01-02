@@ -75,6 +75,9 @@ fichero como un origen distinto y sin ese flag no deja leer las reglas de la hoj
 | `53-patrimonio-y-tramos` | Impuesto sobre el patrimonio y grandes fortunas contra cifras hechas a mano: escala de Cataluña, Madrid desde los 3,7 millones por persona, límite del 60 %, vivienda habitual con hipoteca, reparto en pareja, planes exentos e inmuebles por su coste. Y los tramos con el IPC: 50 % más de sueldo con precios un 50 % más altos paga un 50 % más |
 | `54-robustez-a-mano` | Cada crisis contra el producto de sus rentabilidades, en un plan con un solo activo: bolsa, oro, vivienda y planes de pensiones, que caen en la parte que tienen en acciones. Y el sorteo sin flujos, que tiene que dar la dispersión de libro |
 | `55-vivienda-habitual-y-vacios` | La renta que se imputa por los pisos vacíos, con la escala de 2027, y la exención al vender la vivienda habitual: con 65 años, reinvirtiendo toda o parte, y los casos en que no toca. La vista previa de la venta dice lo mismo que la proyección |
+| `56-caja-prima-e-informe` | La caja que se ahorra es de los dos, aunque los primeros euros fueran de uno: sin eso pagaba él solo los intereses y el patrimonio. El globo del sueldo bruto suma también con una prima de empresa de más de 100.000 €, y la página de balance del informe no dice un paso que no calcula ni escribe porcentajes con punto |
+| `57-segundo-paro` | El segundo paro de una carrera: lo que sobró del primero no se suma a lo que se gana después, se elige el que da más meses (art. 269.3 LGSS). Al reabrir el viejo se sigue por el mes en que iba, con menos de un año de trabajo no nace otro, y los dos motores cobran lo mismo |
+| `58-ficha-de-venta` | Vender un piso: la ficha enseña los gastos de venta y suma, da el mismo valor e hipoteca que la proyección y no ofrece pisos de una pareja que no está en el plan. Robustez dice el año de retiro de cada uno |
 
 ## Dos detalles que conviene saber
 

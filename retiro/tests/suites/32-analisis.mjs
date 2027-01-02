@@ -64,7 +64,7 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       };
       out.anticipado = retiroAnticipado('layoff', 5);
       out.anticipadoVol = retiroAnticipado('voluntary', 5);
-      out.anticipadoPoco = retiroAnticipado('layoff', 0, 0);   // devengado solo lo trabajado hasta la mitad de lo que queda de año: paga lo que hay
+      out.anticipadoPoco = retiroAnticipado('layoff', 0, 0);   // devengado solo lo trabajado hasta la mitad de lo que queda de año: no llega al año que pide la ley
       // c) Singular (punto 6): etapa de 2,795 años: 11,18 meses de prestación para un hueco de 12,18.
       monta([{ years: 2.795 }], 0, a1 + 4);
       openTab('careersTab');
@@ -86,7 +86,7 @@ export default async function run({ open, assert, near, esperaDialogo }) {
       assert(a.celda > 0, 'y hay importe en la columna de paro del Cash Flow');
       near(crono.anticipadoVol.cron, 0, 1e-9, 'una salida voluntaria no cobra en el retiro anticipado (cronograma)');
       near(crono.anticipadoVol.motor, 0, 1e-9, 'ni en el motor');
-      near(crono.anticipadoPoco.cron, 4 * 0.155, 1e-9, 'con poco devengado (4 meses x 0,155 años) paga eso, no 6');
+      near(crono.anticipadoPoco.cron, 0, 1e-9, 'con 0,155 años cotizados y nada de antes no hay derecho: hace falta un año (art. 269.1 LGSS)');
       near(crono.anticipadoPoco.cron, crono.anticipadoPoco.motor, 1e-9, 'cronograma y motor pagan lo mismo con poco devengo');
     }
     assert(/el resto, 1 mes, sin ingresos/.test(crono.singular) && !/1 meses/.test(crono.singular), 'el aviso dice «1 mes»: ' + crono.singular);

@@ -276,7 +276,8 @@ export function buildAudit(input) {
   const effStrengths = [];
   if (!empty) {
     if (totalLiabilities > 0 && expensiveDebt.length === 0) effStrengths.push(bien('eff_debt_cheap'));
-    if (totalAssets > 20000 && cashPct <= 35) effStrengths.push(bien('eff_cash_working', round1(cashPct), 'pct'));
+    // Con menos de tres meses de colchón la liquidez no está «dimensionada», es que falta.
+    if (totalAssets > 20000 && cashPct <= 35 && runwayMonths >= 3) effStrengths.push(bien('eff_cash_working', round1(cashPct), 'pct'));
     if ((assetCategoryTotals.cash || 0) > 0 && unremuneratedCash.length === 0) effStrengths.push(bien('eff_cash_paid'));
     if ((assetCategoryTotals.pensions || 0) > 0 && lowYieldPensions.length === 0) effStrengths.push(bien('eff_pensions'));
     if (totalAnnualExpenses > 0 && excessExpenses.length === 0) effStrengths.push(bien('eff_expenses'));
